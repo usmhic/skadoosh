@@ -4,8 +4,8 @@
   "private": true,
   "main": "index.js",
   "scripts": {
-    "dev": "expo start --port 8081",
-    "dev:with-db": "pnpm db:sync && expo start --port 8081",
+    "dev": "node ../../scripts/with-root-env.mjs --mobile expo start",
+    "dev:with-db": "pnpm db:sync && node ../../scripts/with-root-env.mjs --mobile expo start",
     "db:sync": "pnpm --filter @skaddosh/db db:push && pnpm --filter @skaddosh/db db:seed",
     "android": "expo run:android",
     "ios": "expo run:ios",

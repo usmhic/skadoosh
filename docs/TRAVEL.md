@@ -79,8 +79,8 @@ The rate limits are per web instance and protect the shared ORS quota.
 | Variable | Meaning |
 | --- | --- |
 | `ORS_API_KEY` | Server-only HeiGIT key from [account.heigit.org](https://account.heigit.org). If empty, place search is off and journeys are drawn as straight lines. |
-| `ORS_BASE_URL` | Optional. Point at a self-hosted ORS instance. It defaults to `https://api.openrouteservice.org`. The geocoder only exists on the hosted API. |
-| `NEXT_PUBLIC_MAP_TILE_URL` | Optional tile URL template. It defaults to the OpenStreetMap standard layer, whose [usage policy](https://operations.osmfoundation.org/policies/tiles/) suits light traffic only. Use a tile provider for production volumes. |
+| `ORS_BASE_URL` | Optional deployment override, not in `.env.example`. Point at a self-hosted ORS instance. It defaults to `https://api.openrouteservice.org`. The geocoder only exists on the hosted API. |
+| `NEXT_PUBLIC_MAP_TILE_URL` | Optional build-time override, not in `.env.example`. Tile URL template. It defaults to the OpenStreetMap standard layer, whose [usage policy](https://operations.osmfoundation.org/policies/tiles/) suits light traffic only. Use a tile provider for production volumes. |
 | `NEXT_PUBLIC_MAP_TILE_ATTRIBUTION` | Optional attribution HTML for your tile provider. |
 
 The map always credits OpenStreetMap contributors and openrouteservice by HeiGIT. The site footer

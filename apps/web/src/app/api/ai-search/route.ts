@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { billingSubscriptions, db, portfolioProfiles } from "@skaddosh/db";
+import { completeWithOpenRouter, isOpenRouterConfigured } from "@skaddosh/api/ai";
 
 type AiSearchRequest = {
   username?: string;
@@ -14,25 +15,6 @@ type AiSearchRequest = {
 
 function clip(value: string, max = 12000) {
   return value.length <= max ? value : `${value.slice(0, max)}...`;
-}
-
-function extractResponseText(payload: {
-  output?: Array<{
-    type?: string;
-    content?: Array<{
-      type?: string;
-      text?: string;
-    }>;
-  }>;
-}) {
-  return (
-    payload.output
-      ?.flatMap((item) => item.content ?? [])
-      .filter((item) => item.type === "output_text" && typeof item.text === "string")
-      .map((item) => item.text ?? "")
-      .join("\n")
-      .trim() ?? ""
-  );
 }
 
 async function isPremiumPortfolio(username: string) {
@@ -70,9 +52,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "AI search is available on Premium portfolios only." }, { status: 403 });
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({ error: "OPENAI_API_KEY is not configured." }, { status: 503 });
+  if (!isOpenRouterConfigured()) {
+    return NextResponse.json({ error: "OPENROUTER_API_KEY is not configured." }, { status: 503 });
   }
 
   const context = clip(body.context?.trim() || "", 14000);
@@ -90,32 +71,19 @@ export async function POST(request: Request) {
     .filter(Boolean)
     .join("\n\n");
 
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_MODEL ?? "gpt-5.2",
-      instructions:
+  try {
+    const answer = await completeWithOpenRouter({
+      system:
         "You are a portfolio assistant embedded in a public portfolio. Answer only using the provided portfolio context. Be concise, helpful, and specific. If the answer is not supported by the provided context, say that clearly and suggest what to ask instead.",
-      input,
-      text: {
-        verbosity: "low",
-      },
-    }),
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
+      user: input,
+    });
+    return NextResponse.json({
+      answer: answer || "I could not generate an answer from the portfolio context.",
+    });
+  } catch (error) {
     return NextResponse.json(
-      { error: `OpenAI request failed: ${await response.text()}` },
+      { error: error instanceof Error ? error.message : "AI request failed." },
       { status: 502 },
     );
   }
-
-  return NextResponse.json({
-    answer: extractResponseText(await response.json()) || "I could not generate an answer from the portfolio context.",
-  });
 }

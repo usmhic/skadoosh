@@ -25,7 +25,7 @@ function getPaddleBaseUrl() {
 }
 
 function getKudosPriceId() {
-  return process.env.NEXT_PUBLIC_PADDLE_PRICE_ID ?? process.env.PADDLE_PRICE_ID;
+  return process.env.PADDLE_PRICE_ID;
 }
 
 async function paddleApi<T>(path: string, init?: RequestInit): Promise<T> {
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   const priceId = getKudosPriceId();
   if (!priceId) {
     return NextResponse.json(
-      { error: "NEXT_PUBLIC_PADDLE_PRICE_ID is not configured." },
+      { error: "PADDLE_PRICE_ID is not configured." },
       { status: 500 },
     );
   }

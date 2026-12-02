@@ -7,8 +7,8 @@
  * provider's API or persisted.
  *
  * Providers:
- *   veriff — production default (IDENTITY_PROVIDER=veriff, VERIFF_API_KEY, VERIFF_SHARED_SECRET,
- *            VERIFF_BASE_URL). Decisions arrive by HMAC-signed webhook.
+ *   veriff — production default (IDENTITY_PROVIDER=veriff, VERIFF_API_KEY, VERIFF_SHARED_SECRET;
+ *            VERIFF_BASE_URL overrides the station URL). Decisions arrive by HMAC-signed webhook.
  *   mock   — development only. Refused when NODE_ENV=production.
  * With no provider configured, verification is not enforced and the UI hides it.
  */
@@ -26,8 +26,8 @@ let warned = false;
 export function identityProvider(): IdentityProviderName | null {
   const name = process.env.IDENTITY_PROVIDER;
   if (name === "veriff") {
-    if (process.env.VERIFF_API_KEY && process.env.VERIFF_SHARED_SECRET && process.env.VERIFF_BASE_URL) return "veriff";
-    warnOnce("IDENTITY_PROVIDER=veriff but VERIFF_API_KEY, VERIFF_SHARED_SECRET, or VERIFF_BASE_URL is missing.");
+    if (process.env.VERIFF_API_KEY && process.env.VERIFF_SHARED_SECRET) return "veriff";
+    warnOnce("IDENTITY_PROVIDER=veriff but VERIFF_API_KEY or VERIFF_SHARED_SECRET is missing.");
     return null;
   }
   if (name === "mock") {
@@ -68,7 +68,11 @@ export async function assertVerified(userId: string, action: string) {
 }
 
 function appUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+}
+
+function veriffBaseUrl() {
+  return (process.env.VERIFF_BASE_URL || "https://stationapi.veriff.com").replace(/\/$/, "");
 }
 
 /** Start a verification session and return the URL of the provider's hosted flow. */
@@ -82,7 +86,7 @@ export async function startVerification(userId: string): Promise<{ url: string; 
   let sessionId: string;
   let url: string;
   if (provider === "veriff") {
-    const response = await fetch(`${process.env.VERIFF_BASE_URL!.replace(/\/$/, "")}/v1/sessions`, {
+    const response = await fetch(`${veriffBaseUrl()}/v1/sessions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-AUTH-CLIENT": process.env.VERIFF_API_KEY! },
       body: JSON.stringify({

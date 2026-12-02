@@ -44,7 +44,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        APP_URL: ${APP_URL:-http://localhost:3000}
     restart: unless-stopped
     depends_on:
       db:
@@ -55,9 +55,8 @@ services:
       - ./.env
     environment:
       DATABASE_URL: postgresql://skaddosh:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/skaddosh
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      APP_URL: ${APP_URL:-http://localhost:3000}
       MINIO_ENDPOINT: http://minio:9000
     ports:
       - "${WEB_PORT:-3000}:3000"

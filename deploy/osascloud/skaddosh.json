@@ -1,0 +1,70 @@
+{
+  "$comment": "How skaddosh runs on Osas Cloud. `pnpm osascloud apply` makes the platform match this file; it only adds and updates, never deletes. See docs/OSASCLOUD.md.",
+  "project": {
+    "slug": "skaddosh",
+    "name": "skaddosh",
+    "description": "Multilingual publishing and creator portfolios (github.com/usmhic/skadoosh).",
+    "visibility": "workspace"
+  },
+  "environments": [
+    { "slug": "production", "name": "Production", "kind": "production", "protected": true },
+    { "slug": "staging", "name": "Staging", "kind": "staging", "protected": false }
+  ],
+  "databases": [
+    { "slug": "postgres", "engine": "postgres", "version": "16", "environments": ["production", "staging"] }
+  ],
+  "services": [
+    {
+      "slug": "web",
+      "name": "Web",
+      "environments": ["production", "staging"],
+      "image": "ghcr.io/usmhic/skadoosh:dev",
+      "port": 3000,
+      "healthcheckPath": "/api/health",
+      "variables": [{ "key": "DATABASE_URL", "value": "${{POSTGRES_URL}}" }]
+    },
+    {
+      "slug": "chain-cron",
+      "name": "Chain reconcile",
+      "environments": ["production"],
+      "image": "curlimages/curl:8.10.1",
+      "command": "while :; do if [ -n \"$CRON_SECRET\" ] && [ \"$CHAIN_ENABLED\" = true ]; then curl -fsS -m 60 -X POST -H \"Authorization: Bearer $CRON_SECRET\" http://web:3000/api/chain/reconcile || true; echo; fi; sleep 300; done",
+      "variables": []
+    }
+  ],
+  "sharedVariables": [
+    { "key": "RUN_MIGRATIONS", "value": "true" },
+    { "key": "RUN_SEED", "value": "false" },
+    { "key": "APP_URL", "value": "https://skadoosh.osas.cloud", "environments": ["production"] },
+    { "key": "APP_URL", "fromEnv": "OSASCLOUD_STAGING_APP_URL", "environments": ["staging"] },
+    { "key": "MINIO_BUCKET", "value": "skaddosh-staging", "environments": ["staging"] },
+    { "key": "PADDLE_ENV", "value": "sandbox", "environments": ["staging"] }
+  ],
+  "secrets": {
+    "$comment": "Keys `secrets import` leaves out: Osas Cloud manages DATABASE_URL, and the rest only matter on a laptop.",
+    "skip": [
+      "DATABASE_URL",
+      "POSTGRES_PASSWORD",
+      "EXPO_PUBLIC_API_URL",
+      "WEB_PORT",
+      "EXPO_PORT",
+      "POSTGRES_PORT",
+      "MINIO_PORT",
+      "MINIO_CONSOLE_PORT"
+    ]
+  },
+  "workflows": [
+    {
+      "slug": "redeploy-staging",
+      "name": "Redeploy staging",
+      "description": "Apply changed staging variables or secrets by redeploying the running image.",
+      "steps": [{ "type": "deploy", "environment": "staging", "services": [] }]
+    },
+    {
+      "slug": "redeploy-production",
+      "name": "Redeploy production",
+      "description": "Apply changed production variables or secrets by redeploying the running image. Project admins only.",
+      "steps": [{ "type": "deploy", "environment": "production", "services": [] }]
+    }
+  ]
+}

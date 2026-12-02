@@ -75,7 +75,7 @@ Retention:
 | `IDENTITY_PROVIDER` | `veriff`, `mock`, or empty (verification off) |
 | `VERIFF_API_KEY` | Public API key (`X-AUTH-CLIENT`) |
 | `VERIFF_SHARED_SECRET` | HMAC secret for requests and webhooks. Server-only. |
-| `VERIFF_BASE_URL` | For example `https://stationapi.veriff.com` |
+| `VERIFF_BASE_URL` | Optional deployment override; defaults to `https://stationapi.veriff.com` (not in `.env.example`) |
 
 The `mock` provider is for development and demos only. It sends the member to
 `/welcome/verify-mock`, where they choose an outcome. It is refused when `NODE_ENV=production`.

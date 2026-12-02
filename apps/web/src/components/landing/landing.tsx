@@ -142,36 +142,8 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Four ways */}
-      <section className="border-y border-border/70 bg-card/50">
-        <div className="mx-auto max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-primary">Support, clearly</p>
-            <h2 className="mt-2 text-balance font-display text-4xl sm:text-5xl">Four ways to back the work you love.</h2>
-            <p className="mt-4 text-muted-foreground">
-              Each one does something different, and none of them quietly turns into ownership. You always know what you&apos;re
-              giving and what you get.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {WAYS.map(({ icon: Icon, title, body, tone }) => (
-              <div key={title} className="rounded-3xl border border-border bg-card p-6 shadow-soft transition-transform hover:-translate-y-0.5">
-                <span className={`flex size-11 items-center justify-center rounded-2xl ${tone}`}>
-                  <Icon className="size-5" />
-                </span>
-                <h3 className="mt-5 font-display text-xl">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
-              </div>
-            ))}
-          </div>
-          <Link href="/how-it-works" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-            How it works <ArrowRightIcon className="size-4" />
-          </Link>
-        </div>
-      </section>
-
       {/* Gallery preview */}
-      <section className="border-t border-border/70 bg-card/40">
+      <section className="border-t border-border/70">
         <div className="mx-auto max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -188,9 +160,37 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Four ways */}
+      <section className="border-y border-border/70 bg-muted/40">
+        <div className="mx-auto max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">Support, clearly</p>
+            <h2 className="mt-2 text-balance font-display text-4xl sm:text-5xl">Four ways to back the work you love.</h2>
+            <p className="mt-4 text-muted-foreground">
+              Each one does something different, and none of them quietly turns into ownership. You always know what you&apos;re
+              giving and what you get.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {WAYS.map(({ icon: Icon, title, body, tone }) => (
+              <div key={title} className="rounded-2xl border border-border bg-card p-6 shadow-xs transition-shadow hover:shadow-soft">
+                <span className={`flex size-11 items-center justify-center rounded-2xl ${tone}`}>
+                  <Icon className="size-5" />
+                </span>
+                <h3 className="mt-5 font-display text-xl">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
+              </div>
+            ))}
+          </div>
+          <Link href="/how-it-works" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+            How it works <ArrowRightIcon className="size-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* Travel collections */}
       <section className="mx-auto max-w-[90rem] px-4 py-20 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+        <div className={`grid items-center gap-12 ${trips.data?.length ? "lg:grid-cols-[1fr_1.1fr]" : "max-w-2xl"}`}>
           <div>
             <p className="text-sm font-semibold text-primary">Travel collections</p>
             <h2 className="mt-2 text-balance font-display text-4xl sm:text-5xl">The places behind the work.</h2>
@@ -218,11 +218,13 @@ export function Landing() {
               </Link>
             </Button>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {(trips.data ?? []).slice(0, 2).map((collection) => (
-              <CollectionCard key={collection.id} collection={collection} />
-            ))}
-          </div>
+          {trips.data?.length ? (
+            <div className="grid gap-5 sm:grid-cols-2">
+              {trips.data.slice(0, 2).map((collection) => (
+                <CollectionCard key={collection.id} collection={collection} />
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 

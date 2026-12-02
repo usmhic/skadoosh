@@ -12,6 +12,7 @@ import { canViewFull, hasContentAccess } from "../lib/content-access";
 import { KUDOS } from "../lib/kudos-economy";
 import { creditHot, debitHot } from "../lib/kudos-ledger";
 import { parseAiUsage } from "../lib/project-view";
+import { completeWithOpenRouter, isOpenRouterConfigured } from "../lib/openrouter";
 import { AI_USAGE } from "@skaddosh/db";
 
 const WORK_TYPES = ["story", "novel", "poem", "essay", "article", "journal", "script", "research"] as const;
@@ -43,24 +44,6 @@ function parseWork(w: typeof work.$inferSelect) {
     tags:    JSON.parse(w.tagsJson)    as string[],
     aiUsage: parseAiUsage(w.aiUsageJson),
   };
-}
-
-function extractResponseText(payload: {
-  output?: Array<{
-    content?: Array<{
-      type?: string;
-      text?: string;
-    }>;
-  }>;
-}) {
-  return (
-    payload.output
-      ?.flatMap((item) => item.content ?? [])
-      .filter((item) => item.type === "output_text" && typeof item.text === "string")
-      .map((item) => item.text ?? "")
-      .join("\n")
-      .trim() ?? ""
-  );
 }
 
 function parseModelJson(value: string) {
@@ -217,11 +200,10 @@ export const worksRouter = router({
         };
       }
 
-      const apiKey = process.env.OPENAI_API_KEY;
-      if (!apiKey) {
+      if (!isOpenRouterConfigured()) {
         throw new TRPCError({
           code: "SERVICE_UNAVAILABLE",
-          message: "OPENAI_API_KEY is not configured.",
+          message: "OPENROUTER_API_KEY is not configured.",
         });
       }
 
@@ -237,17 +219,12 @@ export const worksRouter = router({
       const sourceTag = parsed.tag[sourceLang] || parsed.tag.en || "";
       const sourceSummary = parsed.summary[sourceLang] || parsed.summary.en || "";
 
-      const response = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: process.env.OPENAI_MODEL ?? "gpt-4o",
-          instructions:
+      let reply: string;
+      try {
+        reply = await completeWithOpenRouter({
+          system:
             "Translate literary and article content faithfully. Preserve paragraph breaks, tone, names, markdown emphasis markers, and quoted dialogue. Return only valid JSON with keys: title, tag, summary, body.",
-          input: JSON.stringify({
+          user: JSON.stringify({
             sourceLanguage: LANG_LABEL[sourceLang],
             targetLanguage: LANG_LABEL[targetLang],
             title: sourceTitle,
@@ -255,27 +232,22 @@ export const worksRouter = router({
             summary: sourceSummary,
             body: sourceBody,
           }),
-          text: {
-            verbosity: "low",
-          },
-        }),
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
+          json: true,
+        });
+      } catch (error) {
         throw new TRPCError({
           code: "BAD_GATEWAY",
-          message: `OpenAI translation failed: ${await response.text()}`,
+          message: error instanceof Error ? error.message : "AI translation failed.",
         });
       }
 
       let translated: ReturnType<typeof parseModelJson>;
       try {
-        translated = parseModelJson(extractResponseText(await response.json()));
+        translated = parseModelJson(reply);
       } catch {
         throw new TRPCError({
           code: "BAD_GATEWAY",
-          message: "OpenAI returned an invalid translation payload.",
+          message: "The AI model returned an invalid translation payload.",
         });
       }
 
@@ -287,7 +259,7 @@ export const worksRouter = router({
       if (!translatedBody) {
         throw new TRPCError({
           code: "BAD_GATEWAY",
-          message: "OpenAI returned an empty translation.",
+          message: "The AI model returned an empty translation.",
         });
       }
 

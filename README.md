@@ -104,7 +104,7 @@ pnpm install
 
 # 2) Environment
 cp .env.example .env       # PowerShell: Copy-Item .env.example .env
-# Set DATABASE_URL and BETTER_AUTH_SECRET for native development.
+# Set DATABASE_URL and AUTH_SECRET for native development.
 # For Compose, also set POSTGRES_PASSWORD, MINIO_ACCESS_KEY, and MINIO_SECRET_KEY.
 
 # 3) Prepare the database and start development
@@ -171,18 +171,18 @@ backend service. Full breakdown in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## 🔧 Environment variables
 
-Copy [`.env.example`](./.env.example) to `.env` and fill values locally; the tracked template is
-intentionally empty. Native development requires `DATABASE_URL` and `BETTER_AUTH_SECRET`. The
+Copy [`.env.example`](./.env.example) to `.env` (and to `.env.prod` for production values) and fill
+values locally; the tracked template keeps secrets empty. Native development requires `DATABASE_URL` and `AUTH_SECRET`. The
 Compose stack also requires `POSTGRES_PASSWORD`, `MINIO_ACCESS_KEY`, and `MINIO_SECRET_KEY`.
-Paddle, OpenAI, Resend, OAuth, travel collections (`ORS_API_KEY`, see [docs/TRAVEL.md](./docs/TRAVEL.md)), identity verification (`IDENTITY_PROVIDER`, `VERIFF_*`), and
+Paddle, OpenRouter (AI), Resend (email), OAuth, travel collections (`ORS_API_KEY`, see [docs/TRAVEL.md](./docs/TRAVEL.md)), identity verification (`IDENTITY_PROVIDER`, `VERIFF_*`), and
 on-chain Kudos (`CHAIN_*`, `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS`, `CRON_SECRET`)
 remain optional. Each feature switches itself off when its variables are missing. See
 [docs/IDENTITY.md](./docs/IDENTITY.md), [docs/CHAIN.md](./docs/CHAIN.md), and
-[CONTRIBUTING.md](./CONTRIBUTING.md#getting-started) for details.
+[LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment) for details.
 
 ⚠️ The install hook prepares the database only when `.env` already exists. On a fresh clone,
 configure the environment first and run `pnpm db:prepare` explicitly. Set `SKIP_DB_PREPARE=true`
-in the shell or `.env` to skip the hook in automation.
+in the shell to skip the hook in automation.
 
 ## Mobile apps
 
@@ -219,6 +219,7 @@ address when testing on a physical device. See [apps/mobile/](./apps/mobile).
 | `mobile-android-release.yml` | manual dispatch from `dev` (production environment) | signed AAB → Google Play Console |
 | `mobile-ios-release.yml` | manual dispatch from `dev` (production environment) | signed IPA → App Store Connect |
 | `release.yml` | push of tag `v*.*.*` | creates a GitHub Release with auto-generated notes |
+| `osascloud.yml` | green `CI - Web` on `dev`, tag `v*.*.*`, manual dispatch | builds the staging or production image and deploys it on Osas Cloud ([docs/OSASCLOUD.md](./docs/OSASCLOUD.md)); off until `OSASCLOUD_URL` is set |
 | `contracts-ci.yml` | changes under `packages/contracts` | forge fmt check, build, fuzz tests, ABI drift check, Slither |
 | `contracts-deploy.yml` | manual dispatch, or push to `dev` touching contract sources | idempotent CREATE2 deploy to Base Sepolia or Base, behind environment approval; skips until secrets exist |
 
@@ -227,8 +228,8 @@ ref are cancelled automatically.
 
 Required GitHub secrets/vars:
 
-- `NEXT_PUBLIC_APP_URL` as a repository variable (recommended for Docker/app metadata)
-- `DOKPLOY_WEBHOOK_URL` (optional, CI deploy notification — not currently wired into `web-ci.yml`, see `ARCHITECTURE.md`)
+- `APP_URL` as a repository variable (recommended for Docker/app metadata)
+- **Osas Cloud deploys** — variables `OSASCLOUD_URL`, `OSASCLOUD_WORKSPACE`, `OSASCLOUD_STAGING_APP_URL` (and optional `OSASCLOUD_PROJECT`), secret `OSASCLOUD_TOKEN`; see [docs/OSASCLOUD.md](./docs/OSASCLOUD.md)
 - **Android signing/delivery** — `ANDROID_INTERNAL_*` and `ANDROID_RELEASE_*` keystore secrets, plus `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
 - **iOS signing/delivery** — `IOS_ADHOC_*`, `IOS_DISTRIBUTION_*`, `IOS_APPSTORE_PROVISIONING_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`, and the `APPSTORE_CONNECT_API_*` trio
 - **Tester distribution** — `FIREBASE_SERVICE_ACCOUNT_JSON`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`
@@ -246,6 +247,7 @@ The full mobile signing and delivery setup is documented in
 | [Kudos on Base](./docs/CHAIN.md) | Contracts, roles, queue, jurisdictions, deployment runbook |
 | [Identity](./docs/IDENTITY.md) | Verification flow, data minimisation, retention, accessibility |
 | [Travel collections](./docs/TRAVEL.md) | Places with photos on a map, OpenRouteService integration, caching, limits, configuration |
+| [Osas Cloud](./docs/OSASCLOUD.md) | Hosted environments, onboarding, releases, rollbacks, secrets, and the `pnpm osascloud` CLI |
 | [Contributing](./CONTRIBUTING.md) | Local setup, branch conventions, coding standards, release process |
 | [Architecture](./ARCHITECTURE.md) | How the pieces fit together, directory purposes |
 | [Engineering standards](./STANDARDS.md) | Shared conventions across every usmhic project |

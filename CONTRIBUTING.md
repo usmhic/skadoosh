@@ -33,13 +33,14 @@ pnpm db:prepare
 | Variable | Description |
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string for the selected runtime |
-| `BETTER_AUTH_SECRET` | Any 32+ character random string — `openssl rand -base64 32` |
+| `AUTH_SECRET` | Any 32+ character random string — `openssl rand -base64 32` |
 
 For native development, also fill the local Postgres credentials used by the
 Compose database service; keep `DATABASE_URL` consistent with them. The Compose stack also needs
 `POSTGRES_PASSWORD`, `MINIO_ACCESS_KEY`, and `MINIO_SECRET_KEY`. MinIO uploads
 fall back to the local filesystem outside Compose; Paddle, email, and OAuth are
-skipped when keys are empty.
+skipped when keys are empty. See [LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment)
+for the shared `.env` / `.env.example` / `.env.prod` layout.
 
 ```bash
 # 5. Start development servers

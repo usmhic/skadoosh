@@ -11,7 +11,7 @@ import {
   sendVerificationEmail,
 } from "./mailer";
 
-const configuredSecret = process.env.BETTER_AUTH_SECRET;
+const configuredSecret = process.env.AUTH_SECRET;
 const isBetterAuthDefaultSecret = configuredSecret === "better-auth-secret-12345678901234567890";
 const isNextBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const buildPlaceholder = ["build", "only", "placeholder", "not", "a", "credential"].join("-");
@@ -21,6 +21,7 @@ const authSecret = configuredSecret && !isBetterAuthDefaultSecret
 
 export const auth = betterAuth({
   secret: authSecret,
+  baseURL: process.env.APP_URL,
 
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -93,12 +94,9 @@ export const auth = betterAuth({
   },
 
   trustedOrigins: [
-    process.env.BETTER_AUTH_URL     ?? "https://skadoosh.osas.cloud",
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://skadoosh.osas.cloud",
-    process.env.MOBILE_APP_API_URL  ?? "https://skadoosh.osas.cloud",
-    process.env.MOBILE_APP_SCHEME
-      ? `${process.env.MOBILE_APP_SCHEME}://`
-      : "skaddosh://",
+    process.env.APP_URL ?? "https://skadoosh.osas.cloud",
+    process.env.EXPO_PUBLIC_API_URL,
+    "skaddosh://",
   ].filter((v): v is string => Boolean(v)),
 });
 

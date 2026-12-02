@@ -118,10 +118,11 @@ migrations" means.
 - **Shared typed packages over a network boundary**: `packages/api`'s tRPC routers are consumed
   directly (in-process) by `apps/web` and over HTTP by `apps/mobile`, so both clients share exact
   input/output types with zero codegen.
-- **CI/CD**: `web-ci.yml` builds and pushes the Docker image;
-  deployment beyond that (e.g. notifying a host like Dokploy) is not yet wired into the workflow —
-  the `DOKPLOY_WEBHOOK_URL` secret referenced in the README is aspirational until that step is
-  added. Mobile ships independently via EAS, triggered by `mobile-v*` tags.
+- **CI/CD**: `web-ci.yml` checks and builds the Docker image. Osas Cloud runs the hosted
+  environments (`docs/OSASCLOUD.md`, layout in `deploy/osascloud/skaddosh.json`). `osascloud.yml`
+  builds a per-environment image, because `APP_URL` is baked in, and records it in Osas Cloud,
+  which deploys it behind the `/api/health` check: staging on every green `dev` push, production
+  on `v*.*.*` tags. Mobile ships independently via EAS, triggered by `mobile-v*` tags.
   Contracts have their own `contracts-ci.yml` (format, build, fuzz tests, ABI drift, Slither) and an
   environment-protected `contracts-deploy.yml` whose CREATE2 deploy script only deploys what's missing.
 - **The off-chain ledger stays authoritative**: on-chain Kudos exist only as mirrors of

@@ -19,6 +19,10 @@
       "import": "./src/lib/kudos-economy.ts",
       "require": "./src/lib/kudos-economy.ts"
     },
+    "./ai": {
+      "import": "./src/lib/openrouter.ts",
+      "require": "./src/lib/openrouter.ts"
+    },
     "./trips": {
       "import": "./src/lib/trip-planning.ts",
       "require": "./src/lib/trip-planning.ts"

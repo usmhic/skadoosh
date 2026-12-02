@@ -29,7 +29,8 @@
     "db:migrate": "node scripts/with-root-env.mjs turbo db:migrate",
     "db:push": "node scripts/with-root-env.mjs turbo db:push",
     "db:seed": "node scripts/with-root-env.mjs turbo db:seed",
-    "db:studio": "node scripts/with-root-env.mjs turbo db:studio"
+    "db:studio": "node scripts/with-root-env.mjs turbo db:studio",
+    "osascloud": "node scripts/osascloud.mjs"
   },
   "devDependencies": {
     "prettier": "3.4.0",

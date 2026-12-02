@@ -14,7 +14,7 @@ import { debitHot } from "../lib/kudos-ledger";
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 
 function challengeNonce(userId: string, address: string, issuedAt: string) {
-  return createHmac("sha256", process.env.BETTER_AUTH_SECRET ?? "dev")
+  return createHmac("sha256", process.env.AUTH_SECRET ?? "dev")
     .update(`${userId}|${address.toLowerCase()}|${issuedAt}`)
     .digest("hex")
     .slice(0, 24);

@@ -1,0 +1,174 @@
+name: Deploy - Osas Cloud
+
+# Hands images to Osas Cloud, which runs them (docs/OSASCLOUD.md):
+#   dev passes "CI - Web"  → build a staging image → record it in Osas Cloud staging and deploy
+#   tag v*.*.* on dev      → build the production image → record it in production and deploy
+#   manual run             → deploy any image to either environment
+# Every job is skipped until the repository variable OSASCLOUD_URL is set.
+
+on:
+  workflow_run:
+    workflows: ["CI - Web"]
+    types: [completed]
+    branches: [dev]
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Osas Cloud environment"
+        required: true
+        type: choice
+        options: [staging, production]
+      image:
+        description: "Image to deploy (default: this commit's image for that environment)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  OSASCLOUD_URL: ${{ vars.OSASCLOUD_URL }}
+  OSASCLOUD_WORKSPACE: ${{ vars.OSASCLOUD_WORKSPACE }}
+  OSASCLOUD_PROJECT: ${{ vars.OSASCLOUD_PROJECT || 'skaddosh' }}
+
+jobs:
+  staging:
+    name: Staging
+    runs-on: ubuntu-latest
+    if: >-
+      vars.OSASCLOUD_URL != '' && vars.OSASCLOUD_STAGING_APP_URL != '' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: osascloud-staging
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tag
+        id: tag
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "ref=$IMAGE:staging-sha-${SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # APP_URL is baked into the client bundle, so staging gets its own build.
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.tag.outputs.ref }}
+            ${{ env.IMAGE }}:staging
+          cache-from: type=gha,scope=staging
+          cache-to: type=gha,scope=staging,mode=max
+          build-args: APP_URL=${{ vars.OSASCLOUD_STAGING_APP_URL }}
+
+      - name: Deploy on Osas Cloud
+        env:
+          OSASCLOUD_TOKEN: ${{ secrets.OSASCLOUD_TOKEN }}
+        run: >-
+          node scripts/osascloud.mjs release staging
+          --image "${{ steps.tag.outputs.ref }}" --digest "${{ steps.build.outputs.digest }}"
+
+  production:
+    name: Production
+    runs-on: ubuntu-latest
+    if: vars.OSASCLOUD_URL != '' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: osascloud-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify release belongs to dev
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:production
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: APP_URL=${{ vars.APP_URL || 'https://skadoosh.osas.cloud' }}
+
+      - name: Deploy on Osas Cloud
+        env:
+          OSASCLOUD_TOKEN: ${{ secrets.OSASCLOUD_TOKEN }}
+        run: >-
+          node scripts/osascloud.mjs release production
+          --image "$IMAGE:${{ github.ref_name }}" --digest "${{ steps.build.outputs.digest }}"
+
+  manual:
+    name: Manual deploy
+    runs-on: ubuntu-latest
+    if: vars.OSASCLOUD_URL != '' && github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: osascloud-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+
+      - name: Deploy on Osas Cloud
+        env:
+          OSASCLOUD_TOKEN: ${{ secrets.OSASCLOUD_TOKEN }}
+          TARGET: ${{ inputs.environment }}
+          REQUESTED: ${{ inputs.image }}
+        run: |
+          prefix="sha-"
+          if [ "$TARGET" = staging ]; then prefix="staging-sha-"; fi
+          image="${REQUESTED:-$IMAGE:$prefix${GITHUB_SHA::7}}"
+          node scripts/osascloud.mjs release "$TARGET" --image "$image"

@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+// .env keeps one APP_URL; expose it to client code under the name Next.js inlines.
+const appUrl = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+
 const config: NextConfig = {
   output: "standalone",
+  env: appUrl ? { NEXT_PUBLIC_APP_URL: appUrl } : {},
   transpilePackages: [
     "@skaddosh/ui",
     "@skaddosh/db",

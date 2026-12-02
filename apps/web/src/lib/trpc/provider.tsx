@@ -15,7 +15,7 @@ export function TRPCProvider({ children }: { children: any }) {
       links: [httpBatchLink({
         url: typeof window !== "undefined"
           ? `${window.location.origin}/api/trpc`
-          : `${process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/api/trpc`,
+          : `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/api/trpc`,
         transformer: superjson,
       })],
     })

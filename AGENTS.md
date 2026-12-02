@@ -16,6 +16,8 @@ repository is named `skadoosh`; internal packages intentionally use the
 - `packages/contracts`: Foundry contracts (`KudosToken`, `CreativeRegistry`), tests, deploy script,
   and the generated ABI. Run its tools with `pnpm --filter @skaddosh/contracts contracts:<build|test|abi>`.
 - `packages/i18n` and `packages/ui`: shared language and UI primitives.
+- `deploy/osascloud/skaddosh.json` and `scripts/osascloud.mjs`: the Osas Cloud layout for hosted
+  environments, and the `pnpm osascloud` CLI that applies it and deploys (`docs/OSASCLOUD.md`).
 
 Read `ARCHITECTURE.md` before changing boundaries or data flow, `docs/PRODUCT.md` /
 `docs/KUDOS.md` before changing product surfaces or anything that moves Kudos, and `docs/CHAIN.md` /
@@ -51,5 +53,8 @@ Copy `.env.example` to `.env` before commands that require services.
 - Giving or backing must never grant ownership. Rights come only from licences and contributor agreements.
 - Call OpenRouteService only from the server (`packages/api/src/lib/ors.ts`). Never expose `ORS_API_KEY`
   to a client, and keep the hosted-API limits in `trip-planning.ts` and `docs/TRAVEL.md` in sync.
+- Hosted environments are managed through Osas Cloud. Change their layout in
+  `deploy/osascloud/skaddosh.json` and keep `docs/OSASCLOUD.md` and `scripts/osascloud.test.mjs`
+  in sync. Never promote images between environments, because `APP_URL` is baked in at build time.
 - skaddosh is a gallery, not a travel planner: travel collections are photos and stories on a map, with
   no itineraries, schedules, or route optimisation.

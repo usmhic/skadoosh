@@ -26,14 +26,14 @@ ENV CI=1 \
     NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1
 
-# APP_URL is baked into the client bundle (NEXT_PUBLIC_APP_URL). Server-only
-# secrets are deliberately absent from the build and supplied at runtime.
+# APP_URL is baked into the client bundle (next.config exposes it as
+# NEXT_PUBLIC_APP_URL). Server-only secrets are deliberately absent from the
+# build and supplied at runtime, including APP_URL for server-side code.
 # hadolint ignore=DL3044
 ARG APP_URL=https://skaddosh
 
 # hadolint ignore=DL3044
-ENV NEXT_PUBLIC_APP_URL=$APP_URL \
-    BETTER_AUTH_URL=$APP_URL \
+ENV APP_URL=$APP_URL \
     DATABASE_URL=postgresql://build@localhost/stub
 
 COPY . .

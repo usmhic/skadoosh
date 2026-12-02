@@ -5,7 +5,7 @@ import { auth } from "@skaddosh/auth/server";
 import { db, portfolioProfiles } from "@skaddosh/db";
 import { uploadToStorage } from "@/lib/storage";
 
-const MAX_SIZE_MB = parseInt(process.env.UPLOAD_MAX_SIZE_MB ?? "10", 10);
+const MAX_SIZE_MB = parseInt(process.env.UPLOAD_MAX_SIZE_MB || "12", 10);
 const MAX_SIZE = MAX_SIZE_MB * 1024 * 1024;
 
 // Maps accepted MIME types to their canonical file extension.

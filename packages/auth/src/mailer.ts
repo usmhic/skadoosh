@@ -13,7 +13,7 @@ type MailResult =
 const appName = "skaddosh";
 
 function getAppUrl() {
-  return process.env.NEXT_PUBLIC_APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  return process.env.APP_URL ?? "http://localhost:3000";
 }
 
 function getFromAddress() {
