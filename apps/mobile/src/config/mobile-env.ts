@@ -39,5 +39,4 @@ export const mobileConfig = {
   uploadsUrl: `${apiBaseUrl}/api/uploads/images`,
   billingPortalUrl: `${apiBaseUrl}/api/billing/portal`,
   kudosCheckoutUrl: `${apiBaseUrl}/api/billing/kudos/checkout`,
-  aiSearchUrl: `${apiBaseUrl}/api/ai-search`,
 } as const;

@@ -37,5 +37,6 @@ export type AppRouter = typeof appRouter;
 export * from "./trpc";
 export type { DiscoverItem, DiscoverMode } from "./routers/discover";
 export { reconcileChainOps } from "./lib/chain-ops";
+export { creditHot } from "./lib/kudos-ledger";
 export { applyDecision, parseVeriffDecision, verifyVeriffSignature } from "./lib/identity";
 export { secureCompare } from "./lib/secure-compare";

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { eq, desc, and, or, ilike, isNotNull, ne, sql, gt } from "drizzle-orm";
 import { db, follow, portfolioProfiles, project, projectBacking, projectContributor, user, userSettings, work } from "@skaddosh/db";
 import { router, publicProcedure, protectedProcedure } from "../trpc";
+import { withoutBodies } from "../lib/content-access";
 import { reputationFor } from "../lib/reputation";
 import { projectCard } from "../lib/project-view";
 import {
@@ -12,9 +13,10 @@ import {
   parseMetadata,
 } from "./portfolios";
 
+/** A profile's work card. The text stays behind works.byId's access check. */
 function parseWork(w: typeof work.$inferSelect) {
   return {
-    ...w,
+    ...withoutBodies(w),
     title: JSON.parse(w.titleJson) as Record<string,string>,
     tag: JSON.parse(w.tagJson) as Record<string,string>,
     summary: JSON.parse(w.summaryJson) as Record<string,string>,

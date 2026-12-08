@@ -8,11 +8,12 @@ import {
 } from "@skaddosh/auth/mailer";
 import { router, publicProcedure, protectedProcedure, creatorProcedure } from "../trpc";
 import { randomUUID } from "crypto";
-import { canViewFull, hasContentAccess } from "../lib/content-access";
+import { canRead, withoutBodies } from "../lib/content-access";
 import { KUDOS } from "../lib/kudos-economy";
 import { creditHot, debitHot } from "../lib/kudos-ledger";
 import { parseAiUsage } from "../lib/project-view";
 import { completeWithOpenRouter, isOpenRouterConfigured } from "../lib/openrouter";
+import { rateLimit } from "../lib/rate-limit";
 import { AI_USAGE } from "@skaddosh/db";
 
 const WORK_TYPES = ["story", "novel", "poem", "essay", "article", "journal", "script", "research"] as const;
@@ -97,13 +98,14 @@ export const worksRouter = router({
       const { limit = 20, offset = 0, type, tag, interests = [], search, sort = "popular" } = input ?? {};
       const conditions = [eq(work.published, true)];
       if (type) conditions.push(eq(work.type, type));
-      // Full-text search across title/tag JSON and body
+      // Search titles and tags, and the text only of public works: matching a confidential body
+      // would reveal what it says.
       if (search) {
         const q = `%${search}%`;
         conditions.push(or(
           ilike(work.titleJson, q),
           ilike(work.tagJson, q),
-          ilike(work.bodyEn, q),
+          and(eq(work.visibility, "public"), ilike(work.bodyEn, q)),
         )!);
       }
       if (tag) {
@@ -123,7 +125,7 @@ export const worksRouter = router({
         .where(and(...conditions))
         .orderBy(...orderBy)
         .limit(limit).offset(offset);
-      return rows.map(r => ({ ...parseWork(r.w), creator: r.creator }));
+      return rows.map(r => ({ ...withoutBodies(parseWork(r.w)), creator: r.creator }));
     }),
 
   byId: publicProcedure
@@ -135,11 +137,7 @@ export const worksRouter = router({
         .where(and(eq(work.id, input.id), eq(work.published, true))).limit(1);
       if (!rows[0]) return null;
 
-      const viewerId = ctx.session?.user?.id;
-      const unlocked =
-        canViewFull(rows[0].w, viewerId) || (await hasContentAccess("work", rows[0].w.id, viewerId));
-
-      if (!unlocked) {
+      if (!(await canRead("work", rows[0].w, ctx.session?.user?.id))) {
         const parsed = parseWork(rows[0].w);
         return {
           locked: true as const,
@@ -164,7 +162,8 @@ export const worksRouter = router({
       workId: z.string(),
       targetLang: z.enum(LANG_ORDER),
     }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
+      const viewerId = ctx.session?.user?.id;
       const [existing] = await db
         .select()
         .from(work)
@@ -172,6 +171,9 @@ export const worksRouter = router({
         .limit(1);
 
       if (!existing) throw new TRPCError({ code: "NOT_FOUND" });
+      if (!(await canRead("work", existing, viewerId))) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Unlock this work to read it." });
+      }
 
       const parsed = parseWork(existing);
       const sourceLang = detectSourceLanguage(existing, parsed.title);
@@ -206,6 +208,9 @@ export const worksRouter = router({
           message: "OPENROUTER_API_KEY is not configured.",
         });
       }
+      // A new translation is a paid model call that is saved onto the work, so it needs an account.
+      if (!viewerId) throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in to translate this work." });
+      rateLimit(`translate:${viewerId}`, 10, 60_000);
 
       const sourceBody = existing[BODY_KEY[sourceLang]] || existing.bodyEn || existing.bodyAr;
       if (!sourceBody?.trim()) {
@@ -365,15 +370,14 @@ export const worksRouter = router({
       return { ok: true };
     }),
 
-  sendKudos: publicProcedure
+  sendKudos: protectedProcedure
     .input(z.object({
       workId:  z.string(),
       amount:  z.number().int().min(KUDOS.GIVE_MIN).max(KUDOS.GIVE_MAX).default(1),
       message: z.string().max(280).optional(),
     }))
     .mutation(async ({ ctx, input }) => {
-      const fromUserId = ctx.session?.user?.id;
-      if (!fromUserId) throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in to send kudos." });
+      const fromUserId = ctx.session.user.id;
 
       const [sender] = await db.select().from(user).where(eq(user.id, fromUserId)).limit(1);
       if (!sender) throw new TRPCError({ code: "NOT_FOUND", message: "Sender not found." });
@@ -390,7 +394,7 @@ export const worksRouter = router({
         })
         .from(work)
         .innerJoin(user, eq(work.creatorId, user.id))
-        .where(eq(work.id, input.workId))
+        .where(and(eq(work.id, input.workId), eq(work.published, true)))
         .limit(1);
       if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "Work not found." });
       if (target.creator.id === fromUserId) {
@@ -478,7 +482,7 @@ export const worksRouter = router({
         })
         .from(work)
         .innerJoin(user, eq(work.creatorId, user.id))
-        .where(eq(work.id, input.workId))
+        .where(and(eq(work.id, input.workId), eq(work.published, true)))
         .limit(1);
       if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "Work not found." });
 
@@ -509,11 +513,15 @@ export const worksRouter = router({
 
   summarize: publicProcedure
     .input(z.object({ workId: z.string(), lang: z.enum(["ar","en","fr","es"]).default("en") }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const [w] = await db.select().from(work).where(and(eq(work.id, input.workId), eq(work.published, true))).limit(1);
       if (!w) throw new TRPCError({ code: "NOT_FOUND" });
       const existing = JSON.parse(w.summaryJson) as Record<string, string>;
       if (existing[input.lang]) return { summary: existing[input.lang], fromCache: true };
+      // The fallback quotes the opening of the text, so it is only for readers who may see it.
+      if (!(await canRead("work", w, ctx.session?.user?.id))) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Unlock this work to read it." });
+      }
       // Fallback: extract first ~3 sentences of the body as summary
       const bodyMap: Record<string, keyof typeof w> = { ar:"bodyAr", en:"bodyEn", fr:"bodyFr", es:"bodyEs" };
       const body = (w[bodyMap[input.lang] as keyof typeof w] as string) || w.bodyEn;

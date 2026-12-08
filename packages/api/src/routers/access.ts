@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db, contentAccess, work, project, galleryCollection, user } from "@skaddosh/db";
 import { protectedProcedure, router } from "../trpc";
 import { notifyOwnerInbox } from "./portfolios";
@@ -176,17 +176,15 @@ export const accessRouter = router({
       return { ok: true };
     }),
 
+  /** Pending access requests for the viewer's own content. Ownership is filtered in SQL. */
   mine: protectedProcedure.query(async ({ ctx }) => {
     const creatorId = ctx.session.user.id;
-    const [myWorks, myProjects, myGalleries] = await Promise.all([
-      db.select({ id: work.id }).from(work).where(eq(work.creatorId, creatorId)),
-      db.select({ id: project.id }).from(project).where(eq(project.creatorId, creatorId)),
-      db.select({ id: galleryCollection.id }).from(galleryCollection).where(eq(galleryCollection.creatorId, creatorId)),
-    ]);
-    const ownedIds: Record<ContentType, Set<string>> = {
-      work: new Set(myWorks.map((w) => w.id)),
-      project: new Set(myProjects.map((p) => p.id)),
-      gallery: new Set(myGalleries.map((g) => g.id)),
+    const ownedBy = (contentType: ContentType) => {
+      const table = TABLES[contentType];
+      return and(
+        eq(contentAccess.contentType, contentType),
+        inArray(contentAccess.contentId, db.select({ id: table.id }).from(table).where(eq(table.creatorId, creatorId))),
+      );
     };
 
     const pending = await db
@@ -196,10 +194,8 @@ export const accessRouter = router({
       })
       .from(contentAccess)
       .innerJoin(user, eq(contentAccess.userId, user.id))
-      .where(eq(contentAccess.status, "pending"));
+      .where(and(eq(contentAccess.status, "pending"), or(ownedBy("work"), ownedBy("project"), ownedBy("gallery"))));
 
-    return pending
-      .filter((row) => ownedIds[row.access.contentType as ContentType]?.has(row.access.contentId))
-      .map((row) => ({ ...row.access, requester: row.requester }));
+    return pending.map((row) => ({ ...row.access, requester: row.requester }));
   }),
 });

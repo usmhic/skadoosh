@@ -75,7 +75,7 @@ intentional; just be aware which one a given URL needs. See
 | 🖋 | **Creator** | Studio, pieces, projects, drafts, and publishing controls |
 | 🎨 | **Portfolio** | Public pages, projects, contact forms, analytics, premium features |
 | 📱 | **Mobile** | Expo app with Explore, Travel, project pages (give Kudos, licence, see contributors), Kudos, Verify, read, and studio |
-| 🔎 | **AI search** | OpenAI-backed discovery across published works |
+| 🔎 | **AI translation** | OpenRouter-backed translation of published works into the four reading languages |
 | 🌍 | **i18n** | Shared i18next localization across web and mobile |
 
 ## 🧱 Tech stack
@@ -88,7 +88,7 @@ intentional; just be aware which one a given URL needs. See
 | Auth | Better Auth (`packages/auth`) |
 | Database | PostgreSQL via Drizzle ORM (`packages/db`) |
 | i18n | i18next (`packages/i18n`) |
-| Integrations | Paddle (billing), OpenAI (AI search), Resend (email), MinIO (uploads) |
+| Integrations | Paddle (billing), OpenRouter (AI translation), Resend (email), MinIO (uploads) |
 | CI/CD | GitHub Actions → GHCR (`ghcr.io/usmhic/skadoosh`) |
 
 ## 🚀 Quick start

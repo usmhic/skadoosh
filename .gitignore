@@ -20,6 +20,15 @@ node_modules/
 .flaskenv.*
 .streamlit/secrets.toml
 !/.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+service-account*.json
 
 # Build outputs
 .next/
@@ -39,13 +48,29 @@ coverage/
 .turbo/
 .cache/
 
-# Expo / EAS local artifacts
+# Expo / EAS / fastlane local artifacts (native projects come from `expo prebuild`)
 .expo/
 .expo-shared/
 eas-build-local-*
+apps/mobile/ios/
+apps/mobile/android/
+*.aab
+*.apk
+*.ipa
+.metro-health-check*
+**/fastlane/report.xml
+**/fastlane/README.md
+**/fastlane/Preview.html
+**/fastlane/screenshots/
+**/fastlane/test_output/
 
 # Generated framework files
 next-env.d.ts
+expo-env.d.ts
+
+# Local upgrade-tool state
+.tsupgrader/
+.github/modernize/
 
 # Logs
 *.log

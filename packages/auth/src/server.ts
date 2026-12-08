@@ -15,9 +15,19 @@ const configuredSecret = process.env.AUTH_SECRET;
 const isBetterAuthDefaultSecret = configuredSecret === "better-auth-secret-12345678901234567890";
 const isNextBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const buildPlaceholder = ["build", "only", "placeholder", "not", "a", "credential"].join("-");
-const authSecret = configuredSecret && !isBetterAuthDefaultSecret
-  ? configuredSecret
-  : (isNextBuildPhase ? buildPlaceholder : configuredSecret);
+const hasUsableSecret = Boolean(configuredSecret) && !isBetterAuthDefaultSecret;
+// Fail closed: a production server must never sign sessions with a missing or well-known secret.
+if (!hasUsableSecret && !isNextBuildPhase && process.env.NODE_ENV === "production") {
+  throw new Error("AUTH_SECRET must be set to a unique random value in production.");
+}
+const authSecret = hasUsableSecret ? configuredSecret : isNextBuildPhase ? buildPlaceholder : configuredSecret;
+
+/** Register a social provider only when both of its credentials are configured. */
+function socialProvider(clientId?: string, clientSecret?: string) {
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+const google = socialProvider(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
+const apple = socialProvider(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET);
 
 export const auth = betterAuth({
   secret: authSecret,
@@ -47,21 +57,17 @@ export const auth = betterAuth({
   },
 
   socialProviders: {
-    google: {
-      clientId:     process.env.GOOGLE_CLIENT_ID     ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-    },
-    apple: {
-      clientId:     process.env.APPLE_CLIENT_ID     ?? "",
-      clientSecret: process.env.APPLE_CLIENT_SECRET ?? "",
-    },
+    ...(google && { google }),
+    ...(apple && { apple }),
   },
 
-  // Expose app-specific user fields
+  // App-specific user fields. None are writable through Better Auth's sign-up or update-user
+  // endpoints: the role is assigned by the server, and usernames go through users.updateProfile,
+  // which enforces the format, reserved names, and uniqueness.
   user: {
     additionalFields: {
-      role:     { type: "string", defaultValue: "reader", input: true },
-      username: { type: "string", required: false,        input: true },
+      role:     { type: "string", defaultValue: "reader", input: false },
+      username: { type: "string", required: false,        input: false },
       bio:      { type: "string", required: false,        input: false },
     },
   },

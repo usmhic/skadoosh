@@ -3,12 +3,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db, user, userSettings } from "@skaddosh/db";
 import { router, protectedProcedure } from "../trpc";
-
-/** Usernames that would collide with top-level routes (profiles live at /:username). */
-const RESERVED_USERNAMES = new Set([
-  "api", "auth", "circles", "creator", "inbox", "kudos", "portfolio", "profile",
-  "projects", "read", "settings", "studio",
-]);
+import { RESERVED_USERNAMES } from "../lib/usernames";
 
 export const usersRouter = router({
 

@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { creditHot } from "@skaddosh/api";
 import { sendKudosPurchaseCompletedEmail } from "@skaddosh/auth/mailer";
-import { billingSubscriptions, db, kudosLedger, kudosPurchases, user } from "@skaddosh/db";
+import { billingSubscriptions, db, kudosPurchases, user } from "@skaddosh/db";
 
 type PaddleSubscriptionEvent = {
   event_type: string;
@@ -82,58 +83,50 @@ function parsePositiveInteger(value?: number | string | null) {
   return null;
 }
 
+/**
+ * Credit a completed Kudos purchase exactly once. Paddle retries and can deliver the same event
+ * concurrently, so the purchase row is locked (or claimed by insert) inside the transaction, and
+ * the balance moves through the Kudos ledger. The checkout route records who bought how much; the
+ * webhook's custom data is only used if that row is missing.
+ */
 async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEvent["data"]>) {
-  if (data.custom_data?.kind !== "kudos" || !data.id || !data.custom_data.userId) return;
+  const transactionId = data.id;
+  if (data.custom_data?.kind !== "kudos" || !transactionId) return;
+  const priceId = data.items?.[0]?.price?.id ?? null;
 
-  const amount =
-    parsePositiveInteger(data.custom_data.kudosAmount) ??
-    parsePositiveInteger(data.items?.[0]?.quantity);
-  if (!amount) return;
+  const granted = await db.transaction(async (tx) => {
+    const [purchase] = await tx
+      .select()
+      .from(kudosPurchases)
+      .where(eq(kudosPurchases.paddleTransactionId, transactionId))
+      .for("update")
+      .limit(1);
 
-  const [existingPurchase] = await db
-    .select()
-    .from(kudosPurchases)
-    .where(eq(kudosPurchases.paddleTransactionId, data.id))
-    .limit(1);
-
-  if (existingPurchase?.status === "completed") return;
-
-  await db.transaction(async (tx) => {
-    if (existingPurchase) {
+    let buyer: { userId: string; amount: number } | null = null;
+    if (purchase) {
+      if (purchase.status === "completed") return null;
       await tx
         .update(kudosPurchases)
-        .set({
-          amount,
-          status: "completed",
-          paddlePriceId: data.items?.[0]?.price?.id ?? existingPurchase.paddlePriceId,
-          updatedAt: new Date(),
-        })
-        .where(eq(kudosPurchases.id, existingPurchase.id));
+        .set({ status: "completed", paddlePriceId: priceId ?? purchase.paddlePriceId, updatedAt: new Date() })
+        .where(eq(kudosPurchases.id, purchase.id));
+      buyer = { userId: purchase.userId, amount: purchase.amount };
     } else {
-      await tx.insert(kudosPurchases).values({
-        userId: data.custom_data!.userId!,
-        paddleTransactionId: data.id,
-        paddlePriceId: data.items?.[0]?.price?.id ?? null,
-        amount,
-        status: "completed",
-      });
+      const userId = data.custom_data?.userId;
+      const amount = parsePositiveInteger(data.custom_data?.kudosAmount);
+      if (!userId || !amount) return null;
+      const [claimed] = await tx
+        .insert(kudosPurchases)
+        .values({ userId, paddleTransactionId: transactionId, paddlePriceId: priceId, amount, status: "completed" })
+        .onConflictDoNothing({ target: kudosPurchases.paddleTransactionId })
+        .returning({ id: kudosPurchases.id });
+      if (!claimed) return null; // A concurrent delivery claimed it first.
+      buyer = { userId, amount };
     }
 
-    await tx
-      .update(user)
-      .set({
-        kudosBalance: sql`${user.kudosBalance} + ${amount}`,
-        updatedAt: new Date(),
-      })
-      .where(eq(user.id, data.custom_data!.userId!));
-
-    await tx.insert(kudosLedger).values({
-      userId: data.custom_data!.userId!,
-      currency: "hot",
-      delta: amount,
-      kind: "purchase",
-    });
+    await creditHot(tx, buyer.userId, buyer.amount, { kind: "purchase" });
+    return buyer;
   });
+  if (!granted) return;
 
   const [recipient] = await db
     .select({
@@ -142,14 +135,14 @@ async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEven
       kudosBalance: user.kudosBalance,
     })
     .from(user)
-    .where(eq(user.id, data.custom_data.userId))
+    .where(eq(user.id, granted.userId))
     .limit(1);
 
   if (recipient?.email) {
     await sendKudosPurchaseCompletedEmail({
       to: recipient.email,
       name: recipient.name,
-      amount,
+      amount: granted.amount,
       balance: recipient.kudosBalance,
     });
   }

@@ -13,26 +13,7 @@ import {
 } from "@skaddosh/db";
 import { protectedProcedure, publicProcedure, router } from "../trpc";
 import { hasContentAccess } from "../lib/content-access";
-
-const RESERVED_USERNAMES = new Set([
-  "admin",
-  "api",
-  "app",
-  "assets",
-  "auth",
-  "blog",
-  "creator",
-  "docs",
-  "edit",
-  "marketing",
-  "portfolio",
-  "profile",
-  "read",
-  "settings",
-  "studio",
-  "support",
-  "www",
-]);
+import { RESERVED_USERNAMES } from "../lib/usernames";
 
 const slugifyUsername = (value: string) =>
   value
@@ -188,7 +169,7 @@ const inboxMessageSchema = z.object({
     company: z.string().optional(),
   }),
   body: z.string(),
-  meta: z.record(z.string()).optional(),
+  meta: z.record(z.string(), z.string()).optional(),
 });
 
 type PortfolioCustomization = z.infer<typeof portfolioCustomizationSchema>;
@@ -915,7 +896,7 @@ export const portfoliosRouter = router({
       path: z.string().max(500).default(""),
       visitorId: z.string().max(120).optional().nullable(),
       referrer: z.string().max(500).optional().nullable(),
-      metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
+      metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
     }))
     .mutation(async ({ input }) => {
       const profile = await getProfileByUsername(input.username);
@@ -1010,7 +991,7 @@ export const portfoliosRouter = router({
         company: z.string().max(120).optional(),
       }),
       body: z.string().min(1).max(2000),
-      meta: z.record(z.string().max(240)).optional(),
+      meta: z.record(z.string(), z.string().max(240)).optional(),
     }))
     .mutation(async ({ input }) => {
       const username = slugifyUsername(input.username);

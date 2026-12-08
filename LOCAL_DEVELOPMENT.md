@@ -19,8 +19,8 @@ skaddosh, Expenn and FreeSolo share one environment layout:
 | App | `APP_URL`, `API_URL` (Expenn and FreeSolo; skaddosh serves its API from `APP_URL`), `EXPO_PUBLIC_API_URL` |
 | Local ports | `WEB_PORT`, `API_PORT`, `EXPO_PORT`, `POSTGRES_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT` (empty in `.env.prod`) |
 | Database | `POSTGRES_PASSWORD`, `DATABASE_URL` as `postgresql://user:password@host:port/database` |
-| Auth | `AUTH_SECRET` (32+ random characters, e.g. `openssl rand -base64 32`), optional Google and Apple sign-in |
-| Storage | `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL` (Expenn and FreeSolo), `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` |
+| Auth | `AUTH_SECRET` (32+ random characters, e.g. `openssl rand -base64 32`; skaddosh refuses to start in production without one), optional Google and Apple sign-in (each turns on only when both its keys are set) |
+| Storage | `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL` (Expenn and FreeSolo), `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `UPLOAD_MAX_SIZE_MB` (skaddosh, default 12) |
 | Email | `RESEND_API_KEY`, `EMAIL_FROM`: Resend is the only email provider |
 | AI | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: OpenRouter is the only AI provider (skaddosh and FreeSolo) |
 | Maps | `ORS_API_KEY` (OpenRouteService, server-only) |
