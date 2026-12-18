@@ -4,7 +4,8 @@ A gallery of small games, played in the browser with no account, sorted into Act
 **Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
 bigger ones. **Pulsar** puts you at the heart of a galaxy, sending shockwaves to shatter incoming
 meteors. **Orbit Hop** flings a comet from orbit to orbit up an endless sky. **Frames** is a calm puzzle: every room is a tiny painting with a hidden rule. **Constellation**
-is a quick one: join every star in one line before the clock runs out. No account, no server. Progress, Kudos and stars stay on the player's device.
+is a quick one: join every star in one line before the clock runs out. **Wormhole** is an aiming
+puzzle: fling a comet so the planets' gravity bends it into a wormhole. No account, no server. Progress, Kudos and stars stay on the player's device.
 
 ```
 apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
@@ -13,6 +14,7 @@ apps/play                 Vite + React 19 + Tailwind 4 static web app (this fold
   src/games/pulsar        Pulsar: canvas runner and page
   src/games/orbit         Orbit Hop: canvas runner and page
   src/games/constellation Constellation: canvas runner and page
+  src/games/wormhole      Wormhole: canvas runner and page
   src/games/shared        What every canvas game shares: the loop and effects (arcade-runner.ts),
                           and the frame with top bar, full screen, start and end cards
   src/games/frames        Frames: lobby, rooms, canvas
@@ -24,6 +26,7 @@ packages/nova             Nova Rush engine: orbs, eating, near misses, power-ups
 packages/pulsar           Pulsar engine: meteors, shockwaves, catch chains, waves, fixed-step
 packages/orbit            Orbit Hop engine: planets, orbits, flight, decay, sectors, fixed-step
 packages/constellation    Constellation engine: one-stroke puzzles that always have a solution, clock
+packages/wormhole         Wormhole engine: gravity, slingshot shots, levels checked to be winnable
 packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
 packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
 ```
@@ -195,6 +198,21 @@ undo a step, or press any star on the line to cut it back there.
   clean solve with no undo or restart. Each constellation earns Supernova stars by how quickly it
   was drawn, with more time allowed for bigger ones.
 
+## How Wormhole works
+
+Pull back anywhere on the screen and let go: the comet flies the other way, faster the further you
+pulled. Every planet's gravity bends its path, and the wormhole pulls a little too. A dotted line
+shows the first part of the flight; it gets shorter on later levels.
+
+- **Five comets a run.** Sinking the comet opens the next level. A miss (into a planet or off into
+  space) costs a comet and you try the same level again. A hole in one gives a comet back.
+- **Checked levels.** Before a level is played, the engine fires a spread of test shots and keeps
+  it only if some go in, not too many, and (from level 2) not the one aimed straight at the
+  wormhole. Stardust sits on one of the winning paths.
+- **Further in,** levels get more planets, up to four, and from level 6 some planets circle.
+- **Points.** 100 a level, a fifth more for each level further in, double for a hole in one;
+  stardust pays 25. Stars per level: 3 for one shot, 2 for two, 1 after that.
+
 ## How Frames works
 
 Each room hangs three exhibits: a 5×5 picture before and after one hidden rule. The player paints
@@ -232,6 +250,7 @@ shared by every game in the gallery.
 | Pulsar run         | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from waves cleared         |
 | Orbit Hop run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from sectors climbed       |
 | Constellation run  | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from constellations drawn  |
+| Wormhole run       | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from levels cleared        |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must

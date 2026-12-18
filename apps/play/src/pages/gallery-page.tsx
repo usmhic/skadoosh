@@ -189,9 +189,37 @@ const CARD_BG: Record<string, string> = {
   pulsar: "#06121f",
   orbit: "#070b1f",
   constellation: "#060a1c",
+  wormhole: "#08051a",
 };
 
 function Cover({ id }: { id: string }) {
+  if (id === "wormhole") {
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#231045,#08051a_75%)]">
+        <span className="absolute left-[58%] top-[24%] grid size-14 place-items-center">
+          <span className="absolute inset-0 animate-[spin_4s_linear_infinite] rounded-full border-4 border-dotted border-[#d46bff] shadow-[0_0_24px_#d46bff]" />
+          <span className="size-5 rounded-full bg-[#05020f]" />
+        </span>
+        <span className="absolute left-[30%] top-[42%] size-10 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff,#ff9e7a_30%,#2a1426)] shadow-[0_0_24px_#ff9e7a66]" />
+        <svg
+          viewBox="0 0 100 80"
+          className="absolute inset-0 size-full"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M44 74 C 20 58, 22 40, 50 34 S 64 26, 66 24"
+            fill="none"
+            stroke="#dff6ff"
+            strokeWidth="1"
+            strokeDasharray="1.5 2.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="absolute left-[44%] top-[90%] size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#dff6ff] shadow-[0_0_12px_#8fd8ff]" />
+      </div>
+    );
+  }
   if (id === "constellation") {
     return (
       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#15183d,#060a1c_75%)]">

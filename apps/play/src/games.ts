@@ -56,6 +56,16 @@ export const GAMES: GameInfo[] = [
     minutes: "1–2 min",
   },
   {
+    id: "wormhole",
+    name: "Wormhole",
+    tagline: "Fling a comet past planets and into the wormhole.",
+    description:
+      "Pull back and let go. Every planet's gravity bends the comet's path; sink it in the wormhole with as few comets as you can.",
+    status: "live",
+    category: "puzzle",
+    minutes: "2–4 min",
+  },
+  {
     id: "echoes",
     name: "Echoes",
     tagline: "A melody plays back with one thing changed.",

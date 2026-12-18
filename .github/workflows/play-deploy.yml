@@ -26,6 +26,7 @@ on:
       - "packages/pulsar/**"
       - "packages/orbit/**"
       - "packages/constellation/**"
+      - "packages/wormhole/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
