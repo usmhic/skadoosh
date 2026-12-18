@@ -201,6 +201,42 @@ export const CUES = {
     { wave: "sine", from: 70, to: 110, dur: 1.2, gain: 0.14, attack: 0.3 },
   ],
 
+  // ── Conveyor Panic: points, rollers and chutes ──────────────────────────
+  clack: [
+    {
+      wave: "square",
+      from: 300,
+      to: 240,
+      dur: 0.05,
+      gain: 0.08,
+      lowpass: 1600,
+    },
+    { wave: "noise", from: 2600, dur: 0.03, gain: 0.06 },
+  ],
+  thud: [
+    { wave: "sine", from: 140, to: 70, dur: 0.12, gain: 0.22 },
+    { wave: "noise", from: 700, dur: 0.06, gain: 0.06 },
+  ],
+  klaxon: [
+    {
+      wave: "sawtooth",
+      from: 330,
+      to: 300,
+      dur: 0.22,
+      gain: 0.07,
+      lowpass: 1400,
+    },
+    {
+      wave: "sawtooth",
+      from: 330,
+      to: 300,
+      at: 0.26,
+      dur: 0.22,
+      gain: 0.07,
+      lowpass: 1400,
+    },
+  ],
+
   // ── Puzzles: cards, tiles and pencils ─────────────────────────────────────
   place: [{ wave: "triangle", from: 440, to: 420, dur: 0.07, gain: 0.16 }],
   pick: [{ wave: "triangle", from: 760, dur: 0.05, gain: 0.12 }],
@@ -277,6 +313,15 @@ export const MOODS = {
     density: 0.35,
     gain: 0.06,
     lowpass: 1800,
+  },
+  factory: {
+    root: NOTE.D4 / 2,
+    scale: [0, 3, 5, 7, 10, 12],
+    bpm: 116,
+    wave: "square",
+    density: 0.4,
+    gain: 0.035,
+    lowpass: 900,
   },
   study: {
     root: NOTE.C4,

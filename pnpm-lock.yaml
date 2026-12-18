@@ -155,12 +155,18 @@ importers:
       '@fontsource-variable/geist':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/saira-stencil-one':
+        specifier: 5.3.1
+        version: 5.3.1
       '@skaddosh/brain':
         specifier: workspace:*
         version: link:../../packages/brain
       '@skaddosh/constellation':
         specifier: workspace:*
         version: link:../../packages/constellation
+      '@skaddosh/conveyor':
+        specifier: workspace:*
+        version: link:../../packages/conveyor
       '@skaddosh/frames':
         specifier: workspace:*
         version: link:../../packages/frames
@@ -530,6 +536,21 @@ importers:
       '@openzeppelin/contracts':
         specifier: 5.6.1
         version: 5.6.1
+
+  packages/conveyor:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
 
   packages/db:
     dependencies:
@@ -2246,6 +2267,9 @@ packages:
 
   '@fontsource-variable/geist@5.3.1':
     resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+
+  '@fontsource/saira-stencil-one@5.3.1':
+    resolution: {integrity: sha512-c+a5Adhm7nF53xCwBpSFqM29vZstgoWdQC8cK4m9g2ISXsZ0j4IWpyjRPa8e7QcwgNCktkCaHomijqbQ+J9+Cg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -7502,6 +7526,8 @@ snapshots:
   '@fontsource-variable/fraunces@5.3.2': {}
 
   '@fontsource-variable/geist@5.3.1': {}
+
+  '@fontsource/saira-stencil-one@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

@@ -88,7 +88,9 @@ function GameCard({ game }: { game: GameInfo }) {
           </p>
           <h2
             className={cn(
-              "truncate font-display font-semibold leading-tight sm:text-xl lg:text-2xl",
+              "font-display font-semibold leading-tight sm:text-xl lg:text-2xl",
+              // Long names take a second line rather than an ellipsis.
+              game.name.length > 12 ? "line-clamp-2" : "truncate",
               game.name.length > 10 ? "text-base" : "text-lg",
             )}
           >

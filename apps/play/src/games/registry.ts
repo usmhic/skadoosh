@@ -1,6 +1,7 @@
 import type { GameInfo } from "@skaddosh/play-core";
 import { balanceGame } from "./balance";
 import { mow } from "./constellation";
+import { conveyorGame } from "./conveyor";
 import { cutterGame } from "./cutter";
 import { frames } from "./frames";
 import { glueGame } from "./glue";
@@ -23,6 +24,7 @@ export const GAME_MODULES: GameModule[] = [
   croak,
   bumble,
   moonBase,
+  conveyorGame,
   postRoomGame,
   frames,
   seatingGame,

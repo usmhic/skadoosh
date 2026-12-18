@@ -33,6 +33,7 @@ COPY packages/wormhole/package.json            packages/wormhole/package.json
 COPY packages/sound/package.json               packages/sound/package.json
 COPY packages/brain/package.json               packages/brain/package.json
 COPY packages/moonbase/package.json            packages/moonbase/package.json
+COPY packages/conveyor/package.json            packages/conveyor/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
@@ -49,6 +50,7 @@ COPY packages/wormhole packages/wormhole
 COPY packages/sound packages/sound
 COPY packages/brain packages/brain
 COPY packages/moonbase packages/moonbase
+COPY packages/conveyor packages/conveyor
 COPY packages/play-core packages/play-core
 COPY apps/play apps/play
 COPY apps/play-server apps/play-server
@@ -61,6 +63,7 @@ RUN pnpm --filter @skaddosh/frames test \
     && pnpm --filter @skaddosh/sound test \
     && pnpm --filter @skaddosh/brain test \
     && pnpm --filter @skaddosh/moonbase test \
+    && pnpm --filter @skaddosh/conveyor test \
     && pnpm --filter @skaddosh/play test \
     && pnpm --filter @skaddosh/play build \
     && pnpm --filter @skaddosh/play-server build

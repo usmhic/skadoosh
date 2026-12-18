@@ -34,6 +34,7 @@ on:
       - "packages/sound/**"
       - "packages/brain/**"
       - "packages/moonbase/**"
+      - "packages/conveyor/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
