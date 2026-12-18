@@ -251,6 +251,7 @@ shared by every game in the gallery.
 | Orbit Hop run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from sectors climbed       |
 | Constellation run  | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from constellations drawn  |
 | Wormhole run       | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from levels cleared        |
+| Action supernova   | Three-star stages 1 to 5 (then 6 to 10, and so on) of an action game for 25 Kudos, once each     |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must
@@ -259,6 +260,35 @@ go through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, as `AGEN
 **Supernova stars** are new with the play app. Nothing in the main app used the name before, so
 the design here is a proposal: the four-point star from the skadoosh mark, filled with the brand
 gradient, earned per room and turned into a supernova when a wing is full.
+
+## Ranks
+
+`packages/play-core/src/rank.ts` works the player's rank out of the same progress record, so it
+can never drift from it. Every cleared stage is a star whose type comes from its best stars:
+
+| Star type  | Earned by                         | Rank points |
+| ---------- | --------------------------------- | ----------- |
+| Red dwarf  | Clearing a stage with one star    | 5           |
+| Yellow sun | Clearing a stage with two stars   | 15          |
+| Blue giant | Clearing a stage with three stars | 30          |
+| Supernova  | Three-starring a group of stages  | 100         |
+
+Each game's best score adds its square root, so every game's scale counts about the same. The
+ladder runs Stardust, Comet, Moon, Planet, Sun, Nova, Neutron star, Quasar, Black hole. From Moon
+up a rank asks for stars of a type as well as points (Moon one blue giant, Nova one supernova,
+Black hole twelve), so grinding one easy stage can't carry a player up.
+
+The header shows the rank; tapping it opens `#/rank` with the progress bar, the stars by type,
+the bests and the ladder. A run or a solve that moves the player up shows "New rank" on its
+result. There are no accounts yet: `LeaderboardSource` is the interface a server-backed board
+will implement, `rankEntry` builds the row a player would submit, and `localLeaderboard` is the
+device-only version.
+
+## The gallery
+
+Games show the most recently opened first (`openedAt` in the progress record); games never
+opened keep their order after them. The category chips filter the grid, and every visit starts
+on All.
 
 ## Adding a game
 

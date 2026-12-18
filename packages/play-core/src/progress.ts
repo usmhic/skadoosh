@@ -1,5 +1,7 @@
+import { rankOf, type Rank } from "./rank";
+
 /**
- * Progress for skaddosh Play, kept on the player's device. No account, no server.
+ * Progress for skadoosh play, kept on the player's device. No account, no server.
  *
  * Hot Kudos here are play Kudos: they look and behave like the Hot Kudos in docs/KUDOS.md (a
  * starter grant, earned by doing, spent on help), and every change writes a ledger row, but
@@ -7,7 +9,8 @@
  * packages/api/src/lib/kudos-ledger.ts, as AGENTS.md requires.
  *
  * Supernova stars: every room awards up to three stars. When every room in a group (a wing of
- * the gallery) holds three stars, the group goes supernova and pays a one-time bonus.
+ * the gallery) holds three stars, the group goes supernova and pays a one-time bonus. Action
+ * games group their stages in fives: three-star stages 1 to 5 of one game and they go supernova.
  *
  * Every function here is pure: it takes a state and returns a new one.
  */
@@ -23,6 +26,8 @@ export const PLAY_KUDOS = {
   STREAK_BONUS_MAX: 7,
   HINT_COST: 2,
   SUPERNOVA_BONUS: 25,
+  /** Action games: stages per supernova group. */
+  RUN_GROUP: 5,
   /** Action games: one Kudos per this many points in a run, capped per run. */
   RUN_POINTS_PER_KUDOS: 600,
   RUN_KUDOS_MAX: 10,
@@ -71,6 +76,8 @@ export interface GameProgress {
   streak: { count: number; lastDate: string | null; best: number };
   /** Action games: the best run so far. Missing in older saves. */
   best?: { score: number; galaxy: number; at: string };
+  /** When the player last opened the game, for the gallery's order. Missing in older saves. */
+  openedAt?: string;
 }
 
 export interface PlayState {
@@ -153,11 +160,23 @@ export interface Award {
   lines: Array<{ reason: LedgerReason; amount: number }>;
   supernova: string | null;
   streak: number | null;
+  /** The new rank, when this solve moved the player up. */
+  rankUp: Rank | null;
 }
 
 function write(state: PlayState, entry: LedgerEntry): PlayState {
   const ledger = [...state.ledger, entry].slice(-PLAY_KUDOS.LEDGER_LIMIT);
   return { ...state, kudos: state.kudos + entry.amount, ledger };
+}
+
+/** The new rank when `after` sits higher on the ladder than `before`, else null. */
+export function rankUpBetween(
+  before: PlayState,
+  after: PlayState,
+): Rank | null {
+  const a = rankOf(before);
+  const b = rankOf(after);
+  return b.level > a.level ? b.rank : null;
 }
 
 export function recordSolve(
@@ -247,6 +266,7 @@ export function recordSolve(
       lines,
       supernova,
       streak,
+      rankUp: rankUpBetween(state, next),
     },
   };
 }
@@ -267,6 +287,34 @@ export interface RunAward {
   /** True when this run beat the saved best score. */
   best: boolean;
   bestScore: number;
+  /** Groups of stages that went supernova on this run, with a name to show. */
+  supernovas: Array<{ id: string; label: string }>;
+  /** The new rank, when this run moved the player up. */
+  rankUp: Rank | null;
+}
+
+/**
+ * The group of five stages an action-game stage id belongs to, from ids like `sector-7`:
+ * `{ id: "sector-6-10", label: "Sectors 6 to 10", ids: [...] }`. Null for other ids.
+ */
+export function runGroupOf(
+  stageId: string,
+): { id: string; label: string; ids: string[] } | null {
+  const match = /^([a-z]+)-(\d+)$/.exec(stageId);
+  if (!match) return null;
+  const prefix = match[1]!;
+  const n = Number(match[2]);
+  if (n < 1) return null;
+  const size = PLAY_KUDOS.RUN_GROUP;
+  const start = Math.floor((n - 1) / size) * size + 1;
+  const end = start + size - 1;
+  const ids = Array.from({ length: size }, (_, i) => `${prefix}-${start + i}`);
+  const name = prefix[0]!.toUpperCase() + prefix.slice(1);
+  return {
+    id: `${prefix}-${start}-${end}`,
+    label: `${name}s ${start} to ${end}`,
+    ids,
+  };
 }
 
 /**
@@ -302,9 +350,20 @@ export function recordRun(
   }
   const previous = game.best?.score ?? 0;
   const isBest = input.score > previous;
+  const supernovas: RunAward["supernovas"] = [];
+  const known = new Set(game.supernovas);
+  for (const clear of input.clears) {
+    const group = runGroupOf(clear.id);
+    if (!group || known.has(group.id)) continue;
+    if (group.ids.every((id) => rooms[id]?.stars === 3)) {
+      known.add(group.id);
+      supernovas.push({ id: group.id, label: group.label });
+    }
+  }
   game = {
     ...game,
     rooms,
+    supernovas: [...game.supernovas, ...supernovas.map((g) => g.id)],
     best: isBest ? { score: input.score, galaxy: input.galaxy, at } : game.best,
   };
   pay(
@@ -315,6 +374,9 @@ export function recordRun(
     ),
   );
   pay("stars", newStars * PLAY_KUDOS.PER_STAR);
+  for (const group of supernovas) {
+    pay("supernova", PLAY_KUDOS.SUPERNOVA_BONUS, group.id);
+  }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
   return {
@@ -325,8 +387,46 @@ export function recordRun(
       newStars,
       best: isBest,
       bestScore: Math.max(previous, input.score),
+      supernovas,
+      rankUp: rankUpBetween(state, next),
     },
   };
+}
+
+/** Notes that the player opened a game, so the gallery can show it first. */
+export function recordOpen(
+  state: PlayState,
+  gameId: string,
+  now: Date = new Date(),
+): PlayState {
+  const game = gameOf(state, gameId);
+  return {
+    ...state,
+    games: {
+      ...state.games,
+      [gameId]: { ...game, openedAt: now.toISOString() },
+    },
+  };
+}
+
+/**
+ * Orders games with the most recently opened first. Games never opened keep their order,
+ * after the opened ones.
+ */
+export function byRecent<T extends { id: string }>(
+  games: T[],
+  state: PlayState,
+): T[] {
+  const opened = (id: string) => state.games[id]?.openedAt ?? "";
+  return games
+    .map((game, index) => ({ game, index }))
+    .sort((a, b) => {
+      const x = opened(a.game.id);
+      const y = opened(b.game.id);
+      if (x !== y) return x < y ? 1 : -1;
+      return a.index - b.index;
+    })
+    .map(({ game }) => game);
 }
 
 /** Spends Kudos on a hint. Returns null when the balance is too low. */

@@ -1,5 +1,6 @@
 import {
   loadState,
+  recordOpen,
   recordRun,
   recordSolve,
   saveState,
@@ -26,6 +27,8 @@ interface PlayStore {
   finishRun(input: RunInput): RunAward;
   /** False when there aren't enough Kudos. */
   spendHint(gameId: string, ref: string): boolean;
+  /** Notes that a game was opened, for the gallery's recently-opened order. */
+  open(gameId: string): void;
 }
 
 const Context = createContext<PlayStore | null>(null);
@@ -79,9 +82,16 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const open = useCallback(
+    (gameId: string) => {
+      commit(recordOpen(loadState(storage()), gameId));
+    },
+    [commit],
+  );
+
   const value = useMemo(
-    () => ({ state, solve, spendHint, finishRun }),
-    [state, solve, spendHint, finishRun],
+    () => ({ state, solve, spendHint, finishRun, open }),
+    [state, solve, spendHint, finishRun, open],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

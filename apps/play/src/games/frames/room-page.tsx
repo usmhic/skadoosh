@@ -639,6 +639,20 @@ function ResultCard({
             <SupernovaStar className="size-4" /> {wingName} went supernova
           </span>
         ) : null}
+        {award.rankUp ? (
+          <a
+            href={href("/rank")}
+            className="animate-pop inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 font-semibold text-background"
+            style={{ animationDelay: "900ms" }}
+          >
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-full"
+              style={{ background: award.rankUp.colour }}
+            />
+            New rank: {award.rankUp.name}
+          </a>
+        ) : null}
       </div>
 
       <div className="mt-3 flex items-center justify-center gap-2">

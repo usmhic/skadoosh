@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Ranks** in skadoosh play: cleared stages become red dwarfs, yellow suns and blue giants by their
+  stars, three-starred groups go supernova, and rank points from star types and best scores climb a
+  ladder from Stardust to Black hole. The higher ranks also ask for stars of a type. Shown in the
+  header and on a small rank page; stored on the device, with a `LeaderboardSource` interface ready
+  for a shared board later.
+- Action games now go supernova too: three-star five stages in a row for a 25 Kudos bonus.
+
 ### Changed
+
+- The gallery shows the most recently opened games first, and every visit starts on All.
 
 - The games gallery now spells its brand **skadoosh** everywhere players see it (page title, wordmark,
   PWA manifest, desktop and mobile app names, Docker image tag in the docs). Package names and

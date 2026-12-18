@@ -2,7 +2,8 @@ import { dailyRoom, dateKey, getRoom } from "@skaddosh/frames";
 import { Header } from "./components/header";
 import { LobbyPage } from "./games/frames/lobby-page";
 import { RoomPage } from "./games/frames/room-page";
-import { PlayProvider } from "./lib/play-store";
+import { PlayProvider, usePlay } from "./lib/play-store";
+import { RankPage } from "./pages/rank-page";
 import { href, useRoute } from "./lib/router";
 import { GalleryPage } from "./pages/gallery-page";
 import { NovaPage } from "./games/nova/nova-page";
@@ -12,9 +13,11 @@ import { ConstellationPage } from "./games/constellation/constellation-page";
 import { WormholePage } from "./games/wormhole/wormhole-page";
 import { exitImmersive } from "./lib/immersive";
 import { useEffect } from "react";
+import { GAMES } from "./games";
 
 function Route({ path }: { path: string }) {
   if (path === "/") return <GalleryPage />;
+  if (path === "/rank") return <RankPage />;
   if (path === "/nova") return <NovaPage />;
   if (path === "/pulsar") return <PulsarPage />;
   if (path === "/orbit") return <OrbitPage />;
@@ -54,6 +57,18 @@ function NotFound() {
   );
 }
 
+/** Remembers which game the player opened last, so the gallery can show it first. */
+function OpenTracker({ path }: { path: string }) {
+  const { open } = usePlay();
+  const gameId = /^\/([a-z]+)/.exec(path)?.[1];
+  useEffect(() => {
+    if (gameId && GAME_IDS.has(gameId)) open(gameId);
+  }, [gameId, open]);
+  return null;
+}
+
+const GAME_IDS = new Set(GAMES.map((game) => game.id));
+
 export function App() {
   const path = useRoute();
   // Full screen belongs to rooms; going back to a lobby or the gallery leaves it.
@@ -70,6 +85,7 @@ export function App() {
   }, [inRoom]);
   return (
     <PlayProvider>
+      <OpenTracker path={path} />
       <Header />
       <main>
         <Route path={path} />

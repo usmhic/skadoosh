@@ -1,4 +1,4 @@
-import type { RunAward } from "@skaddosh/play-core";
+import type { Rank, RunAward } from "@skaddosh/play-core";
 import {
   ArrowLeftIcon,
   Maximize2Icon,
@@ -8,7 +8,7 @@ import {
   ShareIcon,
 } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
-import { KudosAmount, StarRow } from "../../components/kudos";
+import { KudosAmount, StarRow, SupernovaStar } from "../../components/kudos";
 import { cn } from "../../lib/cn";
 import {
   canFullscreen,
@@ -246,9 +246,37 @@ export function RunResult({
             {starLabel}
           </span>
         ) : null}
+        {award.supernovas.map((group, i) => (
+          <span
+            key={group.id}
+            className="animate-pop brand-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold"
+            style={{ animationDelay: `${650 + i * 120}ms` }}
+          >
+            <SupernovaStar className="size-3.5" /> {group.label} went supernova
+          </span>
+        ))}
+        {award.rankUp ? <RankUp rank={award.rankUp} delay={800} /> : null}
       </div>
       <PlayButton onClick={onAgain} label="Again" again />
     </Overlay>
+  );
+}
+
+/** A chip for a new rank, linking to the rank page. */
+export function RankUp({ rank, delay = 0 }: { rank: Rank; delay?: number }) {
+  return (
+    <a
+      href={href("/rank")}
+      className="animate-pop inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-bold text-black"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <span
+        aria-hidden="true"
+        className="size-3 rounded-full"
+        style={{ background: rank.colour, boxShadow: `0 0 8px ${rank.colour}` }}
+      />
+      New rank: {rank.name}
+    </a>
   );
 }
 

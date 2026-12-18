@@ -1,5 +1,6 @@
 import { fromRows } from "@skaddosh/frames";
 import {
+  byRecent,
   CATEGORIES,
   gameOf,
   type GameCategory,
@@ -61,30 +62,19 @@ const PULSAR_METEORS: Array<[number, number, number, string]> = [
 ];
 
 /**
- * The home page: the games, one card each, filling the screen. A row of category chips on top
- * picks a shelf; the choice lasts for the visit.
+ * The home page: the games, one card each, the most recently opened first. A row of category
+ * chips on top filters them; every visit starts on All.
  */
 export function GalleryPage() {
-  const [category, setCategory] = useState<GameCategory | "all">(() => {
-    try {
-      const saved = sessionStorage.getItem("skaddosh.play.shelf");
-      return saved === "action" || saved === "puzzle" ? saved : "all";
-    } catch {
-      return "all";
-    }
-  });
-  const pick = (next: GameCategory | "all") => {
-    setCategory(next);
-    try {
-      sessionStorage.setItem("skaddosh.play.shelf", next);
-    } catch {
-      // Private mode: the choice lasts until the page closes.
-    }
-  };
-  const live = GAMES.filter(
-    (game) =>
-      game.status === "live" &&
-      (category === "all" || game.category === category),
+  const { state } = usePlay();
+  const [category, setCategory] = useState<GameCategory | "all">("all");
+  const live = byRecent(
+    GAMES.filter(
+      (game) =>
+        game.status === "live" &&
+        (category === "all" || game.category === category),
+    ),
+    state,
   );
 
   return (
@@ -98,7 +88,7 @@ export function GalleryPage() {
           <button
             key={c.id}
             type="button"
-            onClick={() => pick(c.id)}
+            onClick={() => setCategory(c.id)}
             aria-pressed={category === c.id}
             className={cn(
               "h-9 rounded-full px-4 text-sm font-semibold transition-colors",
@@ -150,7 +140,12 @@ function GameCard({ game }: { game: GameInfo }) {
           >
             {CATEGORIES.find((c) => c.id === game.category)?.name}
           </p>
-          <h2 className="truncate font-display text-lg font-extrabold leading-tight sm:text-xl lg:text-2xl">
+          <h2
+            className={cn(
+              "truncate font-display font-extrabold leading-tight sm:text-xl lg:text-2xl",
+              game.name.length > 10 ? "text-base" : "text-lg",
+            )}
+          >
             {game.name}
           </h2>
           {best ? (
