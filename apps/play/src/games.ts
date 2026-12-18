@@ -7,10 +7,10 @@ import type { GameInfo } from "@skaddosh/play-core";
 export const GAMES: GameInfo[] = [
   {
     id: "nova",
-    name: "Nova Rush",
-    tagline: "Eat smaller stars, dodge bigger ones, go supernova.",
+    name: "Big Fish",
+    tagline: "Eat the little fish, dodge the big ones, grow up.",
     description:
-      "Steer a small star through space, grow by swallowing smaller orbs, and burst into a supernova that opens a faster galaxy.",
+      "Steer a small fish round the reef, grow by eating anything smaller than you, keep clear of anything bigger, and once you're big enough swim down to a busier sea.",
     status: "live",
     category: "action",
     minutes: "1–3 min",

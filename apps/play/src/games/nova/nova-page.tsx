@@ -1,7 +1,6 @@
 import { starsForClear, type RunStats } from "@skaddosh/nova";
 import { gameOf, type RunAward } from "@skaddosh/play-core";
 import { useEffect, useRef, useState } from "react";
-import { SupernovaStar } from "../../components/kudos";
 import { cn } from "../../lib/cn";
 import { buzz } from "../../lib/haptics";
 import { usePlay } from "../../lib/play-store";
@@ -55,6 +54,7 @@ export function NovaPage() {
           gameId: NOVA_ID,
           score: stats.score,
           galaxy,
+          stageName: "Seas",
           clears: stats.cleared.map((c) => ({
             id: `galaxy-${c.galaxy}`,
             stars: starsForClear(c.seconds),
@@ -87,22 +87,23 @@ export function NovaPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
-      label="Nova Rush"
-      background="#120c2e"
+      label="Big Fish"
+      background="#8ccbc8"
+      tone="light"
       center={
         phase === "play" ? (
           <>
-            <span className="font-display text-4xl font-extrabold tabular-nums drop-shadow short:text-3xl">
+            <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
             </span>
             {hud.fever > 0 ? (
-              <span className="animate-pop mt-0.5 rounded-full bg-[#ffd36b] px-2.5 py-0.5 text-sm font-extrabold text-[#3a2400]">
-                fever x2
+              <span className="animate-pop mt-0.5 rounded-full border-2 border-[var(--ink)] bg-[#f2b33d] px-2.5 py-0.5 text-sm font-bold">
+                frenzy x2
               </span>
             ) : hud.combo >= 2 ? (
               <span
                 key={hud.combo}
-                className="animate-pop mt-0.5 rounded-full bg-white/15 px-2.5 py-0.5 text-sm font-bold"
+                className="animate-pop hud-chip mt-0.5 rounded-full px-2.5 py-0.5 text-sm font-bold"
               >
                 combo x{hud.combo}
               </span>
@@ -113,12 +114,12 @@ export function NovaPage() {
       bottom={
         phase === "play" ? (
           <div className="mx-auto flex max-w-md items-center gap-3">
-            <span className="shrink-0 text-sm font-semibold text-white/80">
-              Galaxy {hud.galaxy}
+            <span className="shrink-0 text-sm font-semibold opacity-80">
+              Sea {hud.galaxy}
             </span>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
+            <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
               <div
-                className="brand-gradient h-full rounded-full transition-[width] duration-150"
+                className="h-full bg-[#f29b38] transition-[width] duration-150"
                 style={{ width: `${Math.round(hud.progress * 100)}%` }}
               />
             </div>
@@ -127,19 +128,19 @@ export function NovaPage() {
               .map((p) => (
                 <span
                   key={p.key}
-                  className="animate-pop size-3 shrink-0 rounded-full"
+                  className="animate-pop size-3 shrink-0 rounded-full border-2 border-[var(--ink)]"
                   title={p.key}
                   style={{
                     background: POWER_COLORS[p.key],
-                    boxShadow: `0 0 10px ${POWER_COLORS[p.key]}`,
                     opacity: 0.4 + 0.6 * Math.min(1, p.left),
                   }}
                 />
               ))}
-            <SupernovaStar
+            <FishIcon
+              color="#f29b38"
               className={cn(
-                "size-6 shrink-0 transition-transform",
-                hud.progress > 0.85 && "scale-125 animate-pulse",
+                "h-5 w-8 shrink-0 transition-transform",
+                hud.progress > 0.85 && "scale-125",
               )}
             />
           </div>
@@ -148,34 +149,34 @@ export function NovaPage() {
     >
       {phase === "ready" ? (
         <Overlay>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl short:text-4xl">
-            Nova <span className="brand-text">Rush</span>
+          <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
+            Big Fish
           </h1>
-          <div className="mt-6 grid grid-cols-4 gap-4 text-xs font-semibold text-white/85 sm:text-sm short:mt-3">
+          <div className="mt-6 grid grid-cols-4 gap-4 text-xs font-semibold sm:text-sm short:mt-3">
             <Legend label="Eat smaller">
-              <span className="size-4 rounded-full bg-[#7cf5c8] shadow-[0_0_14px_#7cf5c8]" />
+              <FishIcon color="#f2c14e" className="h-3 w-5" />
             </Legend>
             <Legend label="Dodge bigger">
-              <span className="size-6 rounded-full bg-[#ff7a8f] shadow-[0_0_14px_#ff4d6d] ring-2 ring-white/70" />
+              <FishIcon color="#e2583e" className="h-5 w-8" />
             </Legend>
-            <Legend label="Grab powers">
+            <Legend label="Grab shells">
               <span className="flex gap-1">
                 {Object.values(POWER_COLORS).map((c) => (
                   <span
                     key={c}
-                    className="size-3 rounded-full ring-2 ring-white"
+                    className="size-3 rounded-full border-2 border-[var(--ink)]"
                     style={{ background: c }}
                   />
                 ))}
               </span>
             </Legend>
-            <Legend label="Go supernova">
-              <SupernovaStar className="size-6" />
+            <Legend label="Grow, dive deeper">
+              <FishIcon color="#f29b38" className="h-5 w-8" />
             </Legend>
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm text-white/70 short:mt-2">
+            <p className="mt-4 text-sm opacity-70 short:mt-2">
               Best {best.toLocaleString()}
             </p>
           ) : null}
@@ -184,7 +185,7 @@ export function NovaPage() {
 
       {phase === "over" && result ? (
         <RunResult
-          title={`Galaxy ${result.galaxy}`}
+          title={`Sea ${result.galaxy}`}
           score={result.stats.score}
           award={result.award}
           stars={
@@ -195,11 +196,36 @@ export function NovaPage() {
               : 0
           }
           starLabel={`${result.stats.cleared.length} ${
-            result.stats.cleared.length === 1 ? "supernova" : "supernovas"
-          }`}
+            result.stats.cleared.length === 1 ? "sea" : "seas"
+          } grown through`}
           onAgain={start}
         />
       ) : null}
     </ArcadeFrame>
+  );
+}
+
+/** A small side-on fish in the printed style, for the legend and the progress bar. */
+function FishIcon({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 32 20" className={className} aria-hidden="true">
+      <path
+        d="M9 10 L2 3 Q5 10 2 17 Z"
+        fill={color}
+        stroke="var(--ink)"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <ellipse
+        cx="18"
+        cy="10"
+        rx="11"
+        ry="7.5"
+        fill={color}
+        stroke="var(--ink)"
+        strokeWidth="1.6"
+      />
+      <circle cx="24" cy="8" r="1.6" fill="var(--ink)" />
+    </svg>
   );
 }

@@ -15,10 +15,11 @@ import {
 import { buzz } from "../../lib/haptics";
 
 /**
- * Draws Nova Rush on a canvas and runs its loop. The engine in @skaddosh/nova decides what
- * happens; this file makes it feel good: a fixed 120 Hz simulation, hit-stop on big moments,
- * screen shake scaled to the impact, particles that fly into the star when it eats, a flash and
- * shockwave on supernova, and a slow-motion end.
+ * Draws Big Fish on a canvas and runs its loop. The engine in @skaddosh/nova decides what
+ * happens (its "orbs" are fish, its "supernova" is growing big enough to swim down to the next
+ * sea); this file makes it feel good: a fixed 120 Hz simulation, hit-stop on big moments,
+ * screen shake scaled to the impact, crumbs that drift into your fish as it eats, and a
+ * slow-motion end.
  */
 
 export interface Hud {
@@ -39,42 +40,28 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-/** Each galaxy gets its own sky and food colours; dangers are always the same warm red. */
-const GALAXIES = [
-  {
-    sky: ["#120c2e", "#2a1356"],
-    food: ["#8b7bff", "#5ad1ff", "#7cf5c8", "#c79bff", "#9fb4ff"],
-  },
-  {
-    sky: ["#071a2b", "#0d3a52"],
-    food: ["#5ad1ff", "#7cf5c8", "#b8f36b", "#68a8ff", "#a0fff0"],
-  },
-  {
-    sky: ["#1e0b24", "#4a1240"],
-    food: ["#ff9ee8", "#c79bff", "#ffd36b", "#ffb2c8", "#e7a6ff"],
-  },
-  {
-    sky: ["#0b1d14", "#164a35"],
-    food: ["#7cf5c8", "#b8f36b", "#ffe680", "#5ad1ff", "#d4ff9a"],
-  },
-  {
-    sky: ["#221405", "#4d2a08"],
-    food: ["#ffd36b", "#ffe680", "#ffb86b", "#fff3b0", "#c7ff7a"],
-  },
+/** Each sea is deeper than the last: its own water and its own little fish. Danger is always coral. */
+const SEAS = [
+  { water: ["#8ccbc8", "#a6d8d2"], food: ["#f2c14e", "#fbf6ea", "#a6c86b", "#f4c6c0", "#e98a5b"] },
+  { water: ["#7cbec0", "#93cdca"], food: ["#f2c14e", "#fbf6ea", "#c6d96b", "#f4c6c0", "#b9a6e0"] },
+  { water: ["#6cb0b8", "#82c0c2"], food: ["#fbf6ea", "#f2c14e", "#c6d96b", "#e8b7d4", "#e98a5b"] },
+  { water: ["#5fa3b0", "#72b4bb"], food: ["#fbf6ea", "#f6d98f", "#d6e6a0", "#f4c6c0", "#e98a5b"] },
+  { water: ["#5497a8", "#65a8b3"], food: ["#f6d98f", "#fbf6ea", "#d6e6a0", "#f4c6c0", "#e98a5b"] },
 ];
-const DANGER = "#ff4d6d";
-const DANGER_CORE = "#ff7a8f";
-const PLAYER = "#fff6d8";
-const GOLD = "#ffd36b";
+const INK = "#2b2620";
+const PAPER = "#fbf6ea";
+const DANGER = "#e2583e";
+const PLAYER = "#f29b38";
+const GOLD = "#f2b33d";
 export const POWER_COLORS: Record<PowerKind, string> = {
-  magnet: "#5ad1ff",
-  bubble: "#7cf5c8",
-  slow: "#c79bff",
+  magnet: "#e2583e",
+  bubble: "#8fd3e0",
+  slow: "#6f9e4c",
 };
 const POWER_NAMES: Record<PowerKind, string> = {
-  magnet: "Magnet",
+  magnet: "Lure",
   bubble: "Bubble",
-  slow: "Slow-mo",
+  slow: "Kelp",
 };
 
 interface Particle {
@@ -131,7 +118,7 @@ export class NovaRunner {
   private rings: Ring[] = [];
   private trail: Array<{ x: number; y: number; r: number }> = [];
   private stars: Array<{ x: number; y: number; z: number }> = [];
-  private sprites = new Map<string, HTMLCanvasElement>();
+  private facing = 0;
   private sky: HTMLCanvasElement | null = null;
   private skyGalaxy = -1;
   private input: Input = { target: null, keys: { x: 0, y: 0 } };
@@ -456,20 +443,20 @@ export class NovaRunner {
         );
       }
       this.ring(e.x, e.y, POWER_COLORS.bubble, 0.8, 1.8);
-      this.floater(e.x, e.y, "pop!", "#ffffff", 3.6, 1);
+      this.floater(e.x, e.y, "pop!", PAPER, 3.6, 1);
       this.hitStop = Math.max(this.hitStop, 0.09);
       this.shake(0.55);
       buzz([20, 30, 40]);
     } else if (e.type === "fever") {
-      this.floater(this.width / 2, this.height * 0.3, "FEVER x2", GOLD, 6, 1.4);
+      this.floater(this.width / 2, this.height * 0.3, "Frenzy x2", GOLD, 6, 1.4);
       this.ring(p.x, p.y, GOLD, 0.9, 2);
       this.flash = Math.max(this.flash, 0.25);
       buzz([12, 20, 12, 20, 30]);
     } else if (e.type === "comet") {
       buzz(6);
     } else if (e.type === "nearMiss") {
-      this.floater(e.x, e.y, "close!", "#ffffff", 2.2);
-      this.ring(e.x, e.y, "#ffffff", 0.35, 0.6);
+      this.floater(e.x, e.y, "close!", PAPER, 2.2);
+      this.ring(e.x, e.y, PAPER, 0.35, 0.6);
       this.hitStop = Math.max(this.hitStop, 0.045);
       this.shake(0.22);
       buzz(12);
@@ -517,8 +504,8 @@ export class NovaRunner {
       this.floater(
         this.width / 2,
         this.height / 2,
-        `Galaxy ${e.galaxy + 1}`,
-        "#ffffff",
+        `Sea ${e.galaxy + 1}`,
+        PAPER,
         7,
         1.6,
       );
@@ -652,46 +639,63 @@ export class NovaRunner {
 
   // ── Drawing ──────────────────────────────────────────────────────────────
 
-  private sprite(color: string): HTMLCanvasElement {
-    let s = this.sprites.get(color);
-    if (s) return s;
-    s = document.createElement("canvas");
-    s.width = s.height = 128;
-    const g = s.getContext("2d")!;
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, color);
-    grad.addColorStop(0.35, color + "aa");
-    grad.addColorStop(1, color + "00");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-    this.sprites.set(color, s);
-    return s;
-  }
-
-  private skyFor(galaxy: number): HTMLCanvasElement {
-    if (this.sky && this.skyGalaxy === galaxy) return this.sky;
-    const sky = this.sky ?? document.createElement("canvas");
-    sky.width = Math.max(1, Math.round(this.width / 2));
-    sky.height = Math.max(1, Math.round(this.height / 2));
-    const g = sky.getContext("2d")!;
-    const { sky: colors } = galaxyOf(galaxy);
-    g.fillStyle = colors[0]!;
-    g.fillRect(0, 0, sky.width, sky.height);
-    const neb = g.createRadialGradient(
-      sky.width * 0.3,
-      sky.height * 0.25,
-      0,
-      sky.width * 0.3,
-      sky.height * 0.25,
-      Math.max(sky.width, sky.height) * 0.9,
-    );
-    neb.addColorStop(0, colors[1]!);
-    neb.addColorStop(1, colors[0]!);
-    g.fillStyle = neb;
-    g.fillRect(0, 0, sky.width, sky.height);
-    this.sky = sky;
-    this.skyGalaxy = galaxy;
-    return sky;
+  /** The sea, drawn once per size and depth: flat water, a sandy floor and rocks. */
+  private seaFor(depth: number): HTMLCanvasElement {
+    if (this.sky && this.skyGalaxy === depth) return this.sky;
+    const sea = this.sky ?? document.createElement("canvas");
+    sea.width = Math.max(1, Math.round(this.width * this.dpr));
+    sea.height = Math.max(1, Math.round(this.height * this.dpr));
+    const g = sea.getContext("2d")!;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const { water } = galaxyOf(depth);
+    const { unit } = this.game;
+    const w = this.width;
+    const h = this.height;
+    g.fillStyle = water[0]!;
+    g.fillRect(0, 0, w, h);
+    // A band of lighter water near the surface, flat like a print.
+    g.fillStyle = water[1]!;
+    g.fillRect(0, 0, w, h * 0.18);
+    g.fillStyle = water[0]!;
+    g.beginPath();
+    g.moveTo(0, h * 0.18);
+    for (let x = 0; x <= w + unit * 6; x += unit * 6)
+      g.quadraticCurveTo(x + unit * 3, h * 0.18 - unit * 1.6, x + unit * 6, h * 0.18);
+    g.lineTo(w, h * 0.3);
+    g.lineTo(0, h * 0.3);
+    g.fill();
+    // The sandy floor, with a few rocks.
+    let seed = depth * 31 + 5;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    const floor = h - unit * 7;
+    g.fillStyle = "#d9c28f";
+    g.strokeStyle = INK;
+    g.lineWidth = Math.max(1.5, unit * 0.4);
+    g.beginPath();
+    g.moveTo(0, h);
+    g.lineTo(0, floor);
+    for (let x = 0; x <= w + unit * 14; x += unit * 14)
+      g.quadraticCurveTo(x + unit * 7, floor - unit * (1 + rnd() * 3), x + unit * 14, floor);
+    g.lineTo(w, h);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    for (let i = 0; i < Math.ceil(w / (unit * 30)); i++) {
+      const x = rnd() * w;
+      const r = unit * (2.5 + rnd() * 4);
+      g.beginPath();
+      g.ellipse(x, floor + r * 0.2, r * 1.3, r, 0, Math.PI, 0);
+      g.closePath();
+      g.fillStyle = "#8c8578";
+      g.fill();
+      g.stroke();
+    }
+    this.sky = sea;
+    this.skyGalaxy = depth;
+    return sea;
   }
 
   private draw(): void {
@@ -699,27 +703,43 @@ export class NovaRunner {
     const { player: p, unit } = game;
     const palette = galaxyOf(game.galaxy.number);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.drawImage(
-      this.skyFor(game.galaxy.number),
-      0,
-      0,
-      this.width,
-      this.height,
-    );
+    ctx.drawImage(this.seaFor(game.galaxy.number), 0, 0, this.width, this.height);
 
-    // Parallax stars drift against the star's motion.
-    ctx.fillStyle = "#ffffff";
-    for (const s of this.stars) {
-      s.x -= p.vx * 0.004 * s.z;
-      s.y -= p.vy * 0.004 * s.z + 0.05 * s.z;
+    // Seaweed swaying on the floor.
+    const floor = this.height - unit * 6;
+    ctx.lineCap = "round";
+    for (let i = 0; i < this.stars.length; i += 12) {
+      const s = this.stars[i]!;
+      const len = unit * (8 + s.z * 14);
+      const sway = Math.sin(game.time * 1.2 + i) * unit * 2.5;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = Math.max(3, unit * 1.3);
+      ctx.beginPath();
+      ctx.moveTo(s.x, floor);
+      ctx.quadraticCurveTo(s.x - sway, floor - len * 0.5, s.x + sway, floor - len);
+      ctx.stroke();
+      ctx.strokeStyle = i % 24 ? "#6f9e4c" : "#a6c86b";
+      ctx.lineWidth = Math.max(1.5, unit * 0.8);
+      ctx.stroke();
+    }
+    // Bubbles rising, drifting a little against the fish's motion.
+    ctx.strokeStyle = PAPER;
+    for (let i = 0; i < this.stars.length; i += 4) {
+      const s = this.stars[i]!;
+      s.x -= p.vx * 0.003 * s.z;
+      s.y -= 0.25 * s.z + p.vy * 0.002 * s.z;
       if (s.x < 0) s.x += this.width;
       if (s.x > this.width) s.x -= this.width;
       if (s.y < 0) s.y += this.height;
       if (s.y > this.height) s.y -= this.height;
-      ctx.globalAlpha = 0.25 + s.z * 0.55;
-      ctx.fillRect(s.x, s.y, s.z * 1.8, s.z * 1.8);
+      ctx.globalAlpha = 0.25 + s.z * 0.35;
+      ctx.lineWidth = Math.max(1, unit * 0.2);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, unit * 0.5 * s.z + 1, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.lineCap = "butt";
 
     // Shake: trauma squared, so small bumps stay small.
     const shake = this.trauma * this.trauma * 2.2 * unit;
@@ -733,52 +753,25 @@ export class NovaRunner {
     const pulse = 0.5 + 0.5 * Math.sin(game.time * 7);
     for (const o of game.orbs) this.drawOrb(o, palette.food, pulse);
 
-    // The star's trail.
-    for (let i = 0; i < this.trail.length; i++) {
+    // A wake of small bubbles behind your fish.
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = Math.max(1, unit * 0.2);
+    for (let i = 0; i < this.trail.length; i += 3) {
       const t = this.trail[i]!;
       const a = (i + 1) / this.trail.length;
-      ctx.globalAlpha = a * (p.fever > 0 ? 0.5 : 0.25);
-      ctx.drawImage(
-        this.sprite(p.fever > 0 ? galaxyOf(i + 1).food[i % 5]! : PLAYER),
-        t.x - t.r * 1.6 * a,
-        t.y - t.r * 1.6 * a,
-        t.r * 3.2 * a,
-        t.r * 3.2 * a,
-      );
+      ctx.globalAlpha = a * 0.6;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.r * 0.18 * a + 1, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
     if (this.mode !== "dying" && this.mode !== "over") {
-      const progress = novaProgress(game);
-      const glow = p.r * (3 + progress * 2.5);
-      ctx.drawImage(
-        this.sprite(PLAYER),
-        p.x - glow,
-        p.y - glow,
-        glow * 2,
-        glow * 2,
-      );
-      drawStar(ctx, p.x, p.y, p.r * 1.25, game.time * (1 + progress * 3));
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 0.55, 0, Math.PI * 2);
-      ctx.fill();
-      if (p.bubble) {
-        ctx.globalAlpha = 0.25 + 0.15 * pulse;
-        ctx.fillStyle = POWER_COLORS.bubble;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 1.9 + unit, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.9;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(1.5, unit * 0.3);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+      if (Math.hypot(p.vx, p.vy) > unit * 2) this.facing = Math.atan2(p.vy, p.vx);
       if (p.magnet > 0) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, p.magnet) * 0.5;
-        ctx.strokeStyle = POWER_COLORS.magnet;
+        ctx.globalAlpha = Math.min(1, p.magnet) * 0.6;
+        ctx.strokeStyle = PAPER;
         ctx.lineWidth = Math.max(1, unit * 0.25);
         ctx.setLineDash([unit * 1.5, unit * 2]);
         ctx.lineDashOffset = -game.time * unit * 12;
@@ -787,12 +780,34 @@ export class NovaRunner {
         ctx.stroke();
         ctx.restore();
       }
-      if (p.shield > 0 && this.mode === "play" && Number.isFinite(p.shield)) {
-        ctx.strokeStyle = `rgba(255,255,255,${0.3 + 0.5 * pulse})`;
-        ctx.lineWidth = Math.max(1.5, unit * 0.3);
+      const body = p.fever > 0 ? palette.food[Math.floor(game.time * 8) % 5]! : PLAYER;
+      drawFish(ctx, p.x, p.y, p.r, this.facing, body, {
+        stripes: true,
+        wag: game.time * 12,
+        line: Math.max(1.5, Math.min(unit * 0.5, p.r * 0.14)),
+      });
+      if (p.bubble) {
+        ctx.globalAlpha = 0.25 + 0.1 * pulse;
+        ctx.fillStyle = POWER_COLORS.bubble;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r + unit * 1.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * 1.9 + unit, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = PAPER;
+        ctx.lineWidth = Math.max(1.5, unit * 0.35);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(p.x - p.r, p.y - p.r, p.r * 0.3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (p.shield > 0 && this.mode === "play" && Number.isFinite(p.shield)) {
+        ctx.strokeStyle = `rgba(251,246,234,${0.3 + 0.5 * pulse})`;
+        ctx.lineWidth = Math.max(1.5, unit * 0.3);
+        ctx.setLineDash([unit, unit]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 1.6 + unit, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
     }
 
@@ -810,17 +825,23 @@ export class NovaRunner {
       ctx.globalAlpha = Math.min(1, q.life / q.max + 0.15);
       ctx.fillStyle = q.color;
       const s = q.size * (0.4 + 0.6 * (q.life / q.max));
-      ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, s / 2, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
     for (const f of this.floaters) {
       const t = f.life / f.max;
       const pop = t > 0.8 ? 1 + (t - 0.8) * 2 : 1;
       ctx.globalAlpha = Math.min(1, t * 2);
-      ctx.font = `800 ${Math.round(f.size * pop)}px "Fraunces Variable", system-ui, sans-serif`;
+      ctx.font = `700 ${Math.round(f.size * pop)}px "Fraunces Variable", Georgia, serif`;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = Math.max(2, unit * 0.7);
+      ctx.strokeText(f.text, f.x, f.y);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, f.y);
     }
@@ -828,15 +849,15 @@ export class NovaRunner {
     ctx.restore();
 
     if (p.slow > 0 && this.mode === "play") {
-      ctx.globalAlpha = Math.min(1, p.slow) * 0.16;
+      ctx.globalAlpha = Math.min(1, p.slow) * 0.14;
       ctx.fillStyle = POWER_COLORS.slow;
       ctx.fillRect(0, 0, this.width, this.height);
       ctx.globalAlpha = 1;
     }
 
     if (this.flash > 0) {
-      ctx.globalAlpha = this.flash * 0.85;
-      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = this.flash * 0.7;
+      ctx.fillStyle = PAPER;
       ctx.fillRect(0, 0, this.width, this.height);
       ctx.globalAlpha = 1;
     }
@@ -845,19 +866,23 @@ export class NovaRunner {
   private drawOrb(o: Orb, food: readonly string[], pulse: number): void {
     const { ctx, game } = this;
     const { unit } = game;
+    const line = Math.max(1.2, Math.min(unit * 0.45, o.r * 0.16));
+    const heading = Math.atan2(o.vy, o.vx);
+    const wag = game.time * 10 + o.id;
     if (o.kind === "comet") {
       if (o.warn > 0) {
-        // The warning: a blinking chevron on the edge where the comet will enter.
+        // The warning: a blinking arrow on the edge where the swordfish will burst in.
         const m = unit * 3.5;
         const x = Math.max(m, Math.min(this.width - m, o.x));
         const y = Math.max(m, Math.min(this.height - m, o.y));
-        const angle = Math.atan2(o.vy, o.vx);
         const blink = Math.sin(o.warn * 28) > 0 ? 1 : 0.35;
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(angle);
+        ctx.rotate(heading);
         ctx.globalAlpha = blink;
         ctx.fillStyle = DANGER;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(1.5, unit * 0.35);
         ctx.beginPath();
         ctx.moveTo(unit * 2.4, 0);
         ctx.lineTo(-unit * 1.4, -unit * 1.8);
@@ -865,9 +890,10 @@ export class NovaRunner {
         ctx.lineTo(-unit * 1.4, unit * 1.8);
         ctx.closePath();
         ctx.fill();
-        ctx.globalAlpha = 0.18 * blink;
-        ctx.strokeStyle = DANGER;
-        ctx.lineWidth = o.r * 1.4;
+        ctx.stroke();
+        ctx.globalAlpha = 0.2 * blink;
+        ctx.setLineDash([unit * 2, unit * 2]);
+        ctx.strokeStyle = PAPER;
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(Math.hypot(this.width, this.height), 0);
@@ -875,31 +901,21 @@ export class NovaRunner {
         ctx.restore();
         return;
       }
-      const speed = Math.hypot(o.vx, o.vy) || 1;
-      const tail = unit * 16;
-      const tx = o.x - (o.vx / speed) * tail;
-      const ty = o.y - (o.vy / speed) * tail;
-      const grad = ctx.createLinearGradient(o.x, o.y, tx, ty);
-      grad.addColorStop(0, "rgba(255,122,143,0.85)");
-      grad.addColorStop(1, "rgba(255,77,109,0)");
-      ctx.strokeStyle = grad;
-      ctx.lineCap = "round";
-      ctx.lineWidth = o.r * 1.6;
-      ctx.beginPath();
-      ctx.moveTo(o.x, o.y);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-      ctx.drawImage(
-        this.sprite(DANGER),
-        o.x - o.r * 2.4,
-        o.y - o.r * 2.4,
-        o.r * 4.8,
-        o.r * 4.8,
-      );
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(o.x, o.y, o.r * 0.8, 0, Math.PI * 2);
-      ctx.fill();
+      // Speed lines, then a long silver swordfish.
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(heading);
+      ctx.strokeStyle = PAPER;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = Math.max(1, unit * 0.3);
+      for (const off of [-0.6, 0, 0.6]) {
+        ctx.beginPath();
+        ctx.moveTo(-o.r * 2.6, off * o.r);
+        ctx.lineTo(-o.r * 2.6 - unit * 8, off * o.r);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawFish(ctx, o.x, o.y, o.r, heading, "#9fb4c4", { long: 1.6, sword: true, mean: true, wag, line });
       return;
     }
     if (o.kind === "power") {
@@ -907,17 +923,13 @@ export class NovaRunner {
       const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
       const bob = 1 + 0.12 * pulse;
       ctx.globalAlpha = fade;
-      ctx.drawImage(
-        this.sprite(color),
-        o.x - o.r * 3,
-        o.y - o.r * 3,
-        o.r * 6,
-        o.r * 6,
-      );
-      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(o.x, o.y, o.r * bob, 0, Math.PI * 2);
+      ctx.fillStyle = PAPER;
       ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = line;
+      ctx.stroke();
       drawPowerGlyph(ctx, o.power!, o.x, o.y, o.r * 0.62, color);
       ctx.globalAlpha = 1;
       return;
@@ -925,90 +937,142 @@ export class NovaRunner {
     if (o.kind === "golden") {
       const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
       ctx.globalAlpha = fade;
-      ctx.drawImage(
-        this.sprite(GOLD),
-        o.x - o.r * 3,
-        o.y - o.r * 3,
-        o.r * 6,
-        o.r * 6,
-      );
-      drawStar(ctx, o.x, o.y, o.r * 1.4, game.time * 3, GOLD);
+      drawFish(ctx, o.x, o.y, o.r, heading, GOLD, { fancy: true, wag: wag * 1.5, line });
       ctx.globalAlpha = 1;
       return;
     }
     const danger = isDanger(game, o);
     const color = danger ? DANGER : food[o.hue]!;
-    ctx.drawImage(
-      this.sprite(color),
-      o.x - o.r * 2.2,
-      o.y - o.r * 2.2,
-      o.r * 4.4,
-      o.r * 4.4,
-    );
     if (o.kind === "hunter") {
-      // Spikes, slowly turning, so a hunter reads as different from a plain orb.
-      ctx.save();
-      ctx.translate(o.x, o.y);
-      ctx.rotate(game.time * 1.5);
-      ctx.beginPath();
-      for (let i = 0; i < 16; i++) {
-        const a = (i * Math.PI) / 8;
-        const d = i % 2 === 0 ? o.r * 1.3 : o.r * 0.95;
-        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-      }
-      ctx.closePath();
-      ctx.fillStyle = danger ? DANGER_CORE : color;
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = "#1a0c22";
-      ctx.beginPath();
-      ctx.arc(o.x, o.y, o.r * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+      // A pike: long, spiny, and it follows you.
+      drawFish(ctx, o.x, o.y, o.r, heading, danger ? DANGER : "#7a9a3c", {
+        long: 1.4,
+        spines: true,
+        mean: danger,
+        wag,
+        line,
+      });
       return;
     }
-    ctx.beginPath();
-    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-    ctx.fillStyle = danger ? DANGER_CORE : color;
-    ctx.fill();
-    if (danger) {
-      ctx.lineWidth = Math.max(1.5, unit * 0.35);
-      ctx.strokeStyle = `rgba(255,255,255,${0.35 + pulse * 0.4})`;
-      ctx.beginPath();
-      ctx.arc(o.x, o.y, o.r + unit * (0.5 + pulse * 0.5), 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    drawFish(ctx, o.x, o.y, o.r, heading, color, { mean: danger, wag, line });
   }
 }
 
 function galaxyOf(n: number) {
-  return GALAXIES[(n - 1) % GALAXIES.length]!;
+  return SEAS[(n - 1) % SEAS.length]!;
 }
 
-/** The four-point star from the skadoosh mark, spinning gently. */
-function drawStar(
+interface FishLook {
+  /** Body length as a multiple of the usual. */
+  long?: number;
+  stripes?: boolean;
+  spines?: boolean;
+  /** Angry brow and teeth: this one eats you. */
+  mean?: boolean;
+  fancy?: boolean;
+  sword?: boolean;
+  /** Phase of the tail's wag. */
+  wag: number;
+  line: number;
+}
+
+/** A fish seen side-on, facing `angle`, never upside down. */
+function drawFish(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   r: number,
-  spin: number,
-  color = PLAYER,
+  angle: number,
+  body: string,
+  look: FishLook,
 ): void {
+  const L = look.long ?? 1;
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(spin * 0.4);
+  ctx.rotate(angle);
+  if (Math.cos(angle) < 0) ctx.scale(1, -1);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = look.line;
+  ctx.fillStyle = body;
+  // Tail.
+  const tail = look.fancy ? 1.2 : 0.75;
+  const flick = Math.sin(look.wag) * r * 0.18;
   ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    const d = i % 2 === 0 ? r : r * 0.32;
-    ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-  }
+  ctx.moveTo(-r * 0.8 * L, 0);
+  ctx.lineTo(-r * (0.8 * L + tail), -r * tail * 0.85 + flick);
+  ctx.quadraticCurveTo(-r * (0.6 * L + tail), flick, -r * (0.8 * L + tail), r * tail * 0.85 + flick);
   ctx.closePath();
-  ctx.fillStyle = color;
   ctx.fill();
+  ctx.stroke();
+  // Back fin, spiny for a pike.
+  ctx.beginPath();
+  if (look.spines) {
+    for (let i = 0; i <= 6; i++) {
+      const fx = -r * 0.5 * L + (i * r * 0.9 * L) / 6;
+      ctx.lineTo(fx, i % 2 ? -r * 1.05 : -r * 0.6);
+    }
+  } else {
+    ctx.moveTo(-r * 0.35 * L, -r * 0.6);
+    ctx.quadraticCurveTo(-r * 0.05 * L, -r * 1.15, r * 0.3 * L, -r * 0.62);
+  }
+  ctx.fill();
+  ctx.stroke();
+  if (look.sword) {
+    ctx.beginPath();
+    ctx.moveTo(r * 0.9 * L, -r * 0.05);
+    ctx.lineTo(r * 2.1 * L, -r * 0.02);
+    ctx.stroke();
+  }
+  // Body.
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * L, r * 0.72, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (look.stripes) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(r * 0.25 * L, -r, r * 0.24, r * 2);
+    ctx.fillRect(-r * 0.35 * L, -r, r * 0.24, r * 2);
+    ctx.restore();
+  }
+  ctx.stroke();
+  // Gill and eye.
+  ctx.beginPath();
+  ctx.arc(r * 0.2 * L, 0, r * 0.5, -0.7, 0.7);
+  ctx.stroke();
+  const ex = r * 0.6 * L;
+  const ey = -r * 0.18;
+  ctx.beginPath();
+  ctx.arc(ex, ey, r * 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = PAPER;
+  ctx.fill();
+  ctx.lineWidth = look.line * 0.8;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(ex + r * 0.05, ey, r * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = INK;
+  ctx.fill();
+  if (look.mean) {
+    ctx.lineWidth = look.line;
+    ctx.beginPath();
+    ctx.moveTo(ex - r * 0.25, ey - r * 0.32);
+    ctx.lineTo(ex + r * 0.22, ey - r * 0.16);
+    ctx.stroke();
+    // Teeth.
+    ctx.beginPath();
+    ctx.moveTo(r * 0.98 * L, r * 0.18);
+    for (let i = 1; i <= 4; i++)
+      ctx.lineTo(r * (0.98 * L - i * 0.12), r * (i % 2 ? 0.34 : 0.2));
+    ctx.fillStyle = PAPER;
+    ctx.fill();
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
-/** A small picture of each power, drawn on its pickup. */
+/** A small picture of each power, drawn on its shell. */
 function drawPowerGlyph(
   ctx: CanvasRenderingContext2D,
   power: PowerKind,
@@ -1021,15 +1085,14 @@ function drawPowerGlyph(
   ctx.translate(x, y);
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
-  ctx.lineWidth = r * 0.42;
+  ctx.lineWidth = r * 0.36;
   ctx.lineCap = "round";
   ctx.beginPath();
   if (power === "magnet") {
-    ctx.arc(0, -r * 0.05, r * 0.62, Math.PI, 0, true);
-    ctx.moveTo(-r * 0.62, -r * 0.05);
-    ctx.lineTo(-r * 0.62, -r * 0.7);
-    ctx.moveTo(r * 0.62, -r * 0.05);
-    ctx.lineTo(r * 0.62, -r * 0.7);
+    // A fishing lure's hook.
+    ctx.moveTo(r * 0.2, -r * 0.8);
+    ctx.lineTo(r * 0.2, r * 0.25);
+    ctx.arc(-r * 0.15, r * 0.25, r * 0.35, 0, Math.PI);
     ctx.stroke();
   } else if (power === "bubble") {
     ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2);
@@ -1038,11 +1101,13 @@ function drawPowerGlyph(
     ctx.arc(-r * 0.22, -r * 0.22, r * 0.16, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -r * 0.45);
-    ctx.moveTo(0, 0);
-    ctx.lineTo(r * 0.35, r * 0.15);
+    // A kelp frond: everything slows down.
+    ctx.moveTo(0, r * 0.8);
+    ctx.quadraticCurveTo(-r * 0.6, 0, 0, -r * 0.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.2, 0);
+    ctx.lineTo(r * 0.4, -r * 0.3);
     ctx.stroke();
   }
   ctx.restore();
