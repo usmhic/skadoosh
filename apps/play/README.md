@@ -99,22 +99,24 @@ docker run -d --name skadoosh -p 8080:8080 --env-file .env \
 To update, pull again, then `docker rm -f skadoosh` and run the same line; the database keeps
 everything. Routes use the URL hash (`#/frames/foyer-1`), so links work without rewrites.
 
-### Desktop and mobile (templates)
+### Desktop and mobile
 
-The same web build runs inside Tauri 2 shells. The Rust side is a plain window with no extra
-permissions. Icons are generated from `public/brand/icon-512.png`, so they always match the brand.
+Android and iOS are `apps/play-mobile`, an Expo app with native Google and Apple sign-in around
+these web games; `.github/workflows/play-android.yml` sends it to Google Play's internal testing
+track. See its README.
 
-| Target                | Local command (in `apps/play`)                 | CI                                                            |
-| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
-| macOS, Windows, Linux | `pnpm desktop:dev`, `pnpm desktop:build`       | `play-desktop.yml`, manual, unsigned                          |
-| Android               | `pnpm android:init`, then `pnpm android:build` | `play-mobile.yml`, manual, debug APK                          |
-| iOS                   | `pnpm ios:init`, then `pnpm ios:build`         | `play-mobile.yml`, needs `PLAY_IOS_ENABLED` and Apple secrets |
+For desktops the same web build runs inside Tauri 2 shells (templates). The Rust side is a plain
+window with no extra permissions. Icons are generated from `public/brand/icon-512.png`, so they
+always match the brand.
 
-Prerequisites are the usual Tauri ones: Rust, plus Xcode (macOS and iOS), the Android SDK and
-NDK with Java 17 (Android), or WebKitGTK (Linux). Before a store release, add signing:
-Apple certificates and notarization for macOS, a code-signing certificate for Windows, an upload
-keystore for Android, and an Apple team for iOS. The bundle identifier is
-`com.osascloud.skadoosh.play`, next to the main app's `com.osascloud.skadoosh`.
+| Target                | Local command (in `apps/play`)           | CI                                   |
+| --------------------- | ---------------------------------------- | ------------------------------------ |
+| macOS, Windows, Linux | `pnpm desktop:dev`, `pnpm desktop:build` | `play-desktop.yml`, manual, unsigned |
+
+Prerequisites are the usual Tauri ones: Rust, plus Xcode (macOS) or WebKitGTK (Linux). Before a
+release, add signing: Apple certificates and notarization for macOS and a code-signing
+certificate for Windows. The phone app's id is `com.osascloud.skadoosh.play`, next to the main
+app's `com.osascloud.skadoosh`.
 
 ## Play feel
 

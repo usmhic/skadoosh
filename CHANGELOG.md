@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Sign in with Google or Apple** in skadoosh play, with guest play kept as the default. A guest
   who signs in keeps their name, runs and rank; signed-in progress is saved on the server and
   follows the player to other devices. Each button shows only when its keys are set.
+- **skadoosh phone app** (`apps/play-mobile`, Expo): the games on Android and iOS with guest play
+  and native Google and Apple sign-in, and a workflow that builds a signed App Bundle and uploads
+  it to Google Play's internal testing track.
 - `apps/play-server`: the games' server in TypeScript, with Better Auth for guests and sign-in,
   Postgres through Drizzle, and migrations applied when it starts. `apps/play/.env.example`
   explains every setting, and `compose.yaml` now brings its own Postgres.

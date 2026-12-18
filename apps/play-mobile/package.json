@@ -1,0 +1,39 @@
+{
+  "name": "@skaddosh/play-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "skadoosh for Android and iOS: native Google and Apple sign-in around the web games.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test src/*.test.ts",
+    "prebuild:android": "expo prebuild --platform android --no-install"
+  },
+  "dependencies": {
+    "@better-auth/expo": "1.7.29",
+    "better-auth": "1.7.29",
+    "expo": "^55.0.31",
+    "expo-constants": "~55.0.17",
+    "expo-linking": "~55.0.17",
+    "expo-secure-store": "~55.0.18",
+    "expo-status-bar": "~55.0.6",
+    "expo-system-ui": "~55.0.22",
+    "expo-web-browser": "~55.0.20",
+    "react": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-webview": "13.16.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.19.0",
+    "@types/react": "~19.2.10",
+    "babel-preset-expo": "~55.0.25",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

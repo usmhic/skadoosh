@@ -1,0 +1,14 @@
+{
+  "extends": "@skaddosh/typescript-config/base.json",
+  "compilerOptions": {
+    "jsx": "react-native",
+    "declaration": false,
+    "declarationMap": false,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["App.tsx", "app.config.ts", "src"],
+  "exclude": ["node_modules"]
+}

@@ -116,11 +116,13 @@ async function call(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<Response> {
-  const token = appShell()?.token;
+  const shell = appShell();
+  const token = shell?.token;
   try {
     return await fetch(`/api/${path}`, {
       method: init.method ?? "GET",
-      credentials: "same-origin",
+      // Inside the phone app the token is the only sign-in; the web view's cookies aren't used.
+      credentials: shell ? "omit" : "same-origin",
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
