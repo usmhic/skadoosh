@@ -50,6 +50,7 @@ export function PulsarPage() {
           gameId: PULSAR_ID,
           score: stats.score,
           galaxy: wave,
+          stageName: "Ponds",
           clears: stats.cleared.map((c) => ({
             id: `wave-${c.wave}`,
             stars: starsForWave(c.lost),
@@ -76,18 +77,19 @@ export function PulsarPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
-      label="Pulsar"
-      background="#06121f"
+      label="Croak"
+      background="#8fc3b8"
+      tone="light"
       center={
         phase === "play" ? (
           <>
-            <span className="font-display text-4xl font-extrabold tabular-nums drop-shadow short:text-3xl">
+            <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
             </span>
             {hud.streak >= 3 ? (
               <span
                 key={hud.streak}
-                className="animate-pop mt-0.5 rounded-full bg-white/15 px-2.5 py-0.5 text-sm font-bold"
+                className="animate-pop hud-chip mt-0.5 rounded-full px-2.5 py-0.5 text-sm font-bold"
               >
                 streak {hud.streak}
               </span>
@@ -98,12 +100,12 @@ export function PulsarPage() {
       bottom={
         phase === "play" ? (
           <div className="mx-auto flex max-w-md items-center gap-3">
-            <span className="shrink-0 text-sm font-semibold text-white/80">
-              Wave {hud.wave}
+            <span className="shrink-0 text-sm font-semibold opacity-80">
+              Pond {hud.wave}
             </span>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
+            <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
               <div
-                className="h-full rounded-full bg-[#8fd8ff] transition-[width] duration-150"
+                className="h-full bg-[#86b84a] transition-[width] duration-150"
                 style={{ width: `${Math.round(hud.progress * 100)}%` }}
               />
             </div>
@@ -113,22 +115,22 @@ export function PulsarPage() {
     >
       {phase === "ready" ? (
         <Overlay>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl short:text-4xl">
-            Pulsar
+          <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
+            Croak
           </h1>
-          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold text-white/85 sm:text-sm short:mt-3">
-            <Legend label="Tap to pulse">
-              <span className="size-6 rounded-full border-[3px] border-[#8fd8ff] shadow-[0_0_14px_#8fd8ff]" />
+          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold sm:text-sm short:mt-3">
+            <Legend label="Tap to croak">
+              <span className="size-6 rounded-full border-[3px] border-[var(--ink)] bg-[#86b84a]" />
             </Legend>
-            <Legend label="Hold to reach far">
-              <span className="size-6 rounded-full border-2 border-dashed border-[#ffd36b]" />
+            <Legend label="Hold to croak louder">
+              <span className="size-6 rounded-full border-2 border-dashed border-[var(--ink)]/60" />
             </Legend>
-            <Legend label="Line them up">
+            <Legend label="Knock bugs in a row">
               <span className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="size-2.5 rounded-full bg-[#b9a6ff]"
+                    className="h-2 w-3 rounded-full border border-[var(--ink)] bg-[#3a332b]"
                   />
                 ))}
               </span>
@@ -136,7 +138,7 @@ export function PulsarPage() {
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm text-white/70 short:mt-2">
+            <p className="mt-4 text-sm opacity-70 short:mt-2">
               Best {best.toLocaleString()}
             </p>
           ) : null}
@@ -145,7 +147,7 @@ export function PulsarPage() {
 
       {phase === "over" && result ? (
         <RunResult
-          title={`Wave ${result.wave}`}
+          title={`Pond ${result.wave}`}
           score={result.stats.score}
           award={result.award}
           stars={
@@ -156,7 +158,7 @@ export function PulsarPage() {
               : 0
           }
           starLabel={`${result.stats.cleared.length} ${
-            result.stats.cleared.length === 1 ? "wave" : "waves"
+            result.stats.cleared.length === 1 ? "pond" : "ponds"
           } cleared`}
           onAgain={start}
         />

@@ -17,10 +17,10 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: "pulsar",
-    name: "Pulsar",
-    tagline: "Pulse to shatter meteors before they reach your core.",
+    name: "Croak",
+    tagline: "Croak ripples across the pond to knock the bugs away.",
     description:
-      "Tap to send a shockwave from the heart of the galaxy, hold to reach further, and catch meteors as they line up for big combos.",
+      "A frog on a lily pad. Tap to croak a ripple, hold to croak louder and further, and wait for bugs to line up so one ripple sends several flying.",
     status: "live",
     category: "action",
     minutes: "1–3 min",

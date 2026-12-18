@@ -28,39 +28,6 @@ const NOVA_ORBS: Array<[number, number, number, string]> = [
   [34, 58, 6, "#7cf5c8"],
 ];
 
-/** Meteors falling toward the Pulsar cover's core: [angle°, distance %, size px, colour]. */
-/** [left %, top %, size px, colour] for the planets on the Orbit Hop cover. */
-const ORBIT_PLANETS: Array<[number, number, number, string]> = [
-  [30, 76, 34, "#7c9cff"],
-  [66, 32, 26, "#5ad1c8"],
-  [22, 18, 14, "#ffd36b"],
-];
-
-/** The Constellation cover: a line part way through a 4 by 3 field of stars. */
-const CONSTELLATION_STARS: Array<[number, number]> = [
-  [20, 15],
-  [40, 15],
-  [40, 37],
-  [20, 37],
-  [20, 59],
-  [40, 59],
-  [60, 59],
-  [60, 37],
-  [60, 15],
-  [80, 15],
-  [80, 37],
-  [80, 59],
-];
-const CONSTELLATION_LINE = CONSTELLATION_STARS.slice(0, 8);
-
-const PULSAR_METEORS: Array<[number, number, number, string]> = [
-  [-30, 38, 9, "#b9a6ff"],
-  [200, 34, 14, "#ff9e7a"],
-  [120, 42, 8, "#b9a6ff"],
-  [60, 30, 7, "#ffd36b"],
-  [280, 44, 8, "#b9a6ff"],
-];
-
 /**
  * The home page: the games, one card each, the most recently opened first. A row of category
  * chips on top filters them; every visit starts on All.
@@ -160,7 +127,7 @@ function GameCard({ game }: { game: GameInfo }) {
 /** The card colour behind each action game's cover. */
 const CARD_BG: Record<string, string> = {
   nova: "#120c2e",
-  pulsar: "#06121f",
+  pulsar: "#8fc3b8",
   orbit: "#dfe6bf",
   constellation: "#e4e8c8",
   wormhole: "#2f6b68",
@@ -170,96 +137,7 @@ function Cover({ id }: { id: string }) {
   if (id === "orbit") return <BumbleCover />;
   if (id === "constellation") return <MowCover />;
   if (id === "wormhole") return <GolfCover />;
-  if (id === "wormhole") {
-    return (
-      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#231045,#08051a_75%)]">
-        <span className="absolute left-[58%] top-[24%] grid size-14 place-items-center">
-          <span className="absolute inset-0 animate-[spin_4s_linear_infinite] rounded-full border-4 border-dotted border-[#d46bff] shadow-[0_0_24px_#d46bff]" />
-          <span className="size-5 rounded-full bg-[#05020f]" />
-        </span>
-        <span className="absolute left-[30%] top-[42%] size-10 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff,#ff9e7a_30%,#2a1426)] shadow-[0_0_24px_#ff9e7a66]" />
-        <svg
-          viewBox="0 0 100 80"
-          className="absolute inset-0 size-full"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M44 74 C 20 58, 22 40, 50 34 S 64 26, 66 24"
-            fill="none"
-            stroke="#dff6ff"
-            strokeWidth="1"
-            strokeDasharray="1.5 2.5"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="absolute left-[44%] top-[90%] size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#dff6ff] shadow-[0_0_12px_#8fd8ff]" />
-      </div>
-    );
-  }
-  if (id === "constellation") {
-    return (
-      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#15183d,#060a1c_75%)]">
-        <svg
-          viewBox="0 0 100 80"
-          className="h-4/5 transition-transform duration-500 group-hover:scale-110"
-          aria-hidden="true"
-        >
-          <polyline
-            points={CONSTELLATION_LINE.map((p) => p.join(",")).join(" ")}
-            fill="none"
-            stroke="#9fd4ff"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            className="drop-shadow-[0_0_4px_#9fd4ff]"
-          />
-          {CONSTELLATION_STARS.map(([x, y], i) => (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={i < CONSTELLATION_LINE.length ? 2.6 : 1.8}
-              fill={i < CONSTELLATION_LINE.length ? "#ffffff" : "#8aa4ff"}
-            />
-          ))}
-        </svg>
-      </div>
-    );
-  }
-  if (id === "orbit") {
-    return (
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,#1b2150,#070b1f_75%)]">
-        {ORBIT_PLANETS.map(([left, top, size, color], i) => (
-          <span
-            key={i}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${left}%`, top: `${top}%` }}
-          >
-            <span
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed transition-transform duration-700 group-hover:rotate-90"
-              style={{
-                width: size * 2.2,
-                height: size * 2.2,
-                borderColor: color + "88",
-              }}
-            />
-            <span
-              className="block rounded-full"
-              style={{
-                width: size,
-                height: size,
-                background: `radial-gradient(circle at 35% 35%, #fff, ${color} 30%, #1a1a40)`,
-                boxShadow: `0 0 ${size}px ${color}66`,
-              }}
-            />
-          </span>
-        ))}
-        <span className="absolute left-[38%] top-[58%] h-0.5 w-16 origin-left -rotate-[50deg] bg-gradient-to-r from-transparent to-[#dff6ff] transition-transform duration-500 group-hover:scale-x-125" />
-        <span className="absolute left-[calc(38%+40px)] top-[calc(58%-48px)] size-3 rounded-full bg-[#dff6ff] shadow-[0_0_14px_4px_#8fd8ff]" />
-      </div>
-    );
-  }
+  if (id === "pulsar") return <CroakCover />;
   if (id === "nova") {
     return (
       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_30%_25%,#2a1356,#120c2e_70%)]">
@@ -279,37 +157,6 @@ function Cover({ id }: { id: string }) {
         ))}
         <span className="absolute size-28 rounded-full bg-[#fff6d8]/20 blur-2xl transition-transform duration-500 group-hover:scale-150" />
         <SupernovaStar className="relative size-14 drop-shadow-[0_0_18px_#fff6d8] transition-transform duration-500 group-hover:rotate-45 group-hover:scale-125" />
-      </div>
-    );
-  }
-  if (id === "pulsar") {
-    return (
-      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_50%,#122a4a,#06121f_75%)]">
-        {[0, 1].map((i) => (
-          <span
-            key={i}
-            className="absolute aspect-square rounded-full border-2 border-[#8fd8ff] transition-transform duration-700 group-hover:scale-125"
-            style={{
-              height: `${38 + i * 26}%`,
-              opacity: 0.8 - i * 0.4,
-            }}
-          />
-        ))}
-        {PULSAR_METEORS.map(([angle, dist, size, color], i) => (
-          <span
-            key={i}
-            className="absolute rounded-full"
-            style={{
-              left: `calc(50% + ${Math.cos((angle * Math.PI) / 180) * dist}% - ${size / 2}px)`,
-              top: `calc(50% + ${Math.sin((angle * Math.PI) / 180) * dist}% - ${size / 2}px)`,
-              width: size,
-              height: size,
-              background: color,
-              boxShadow: `0 0 ${size}px ${color}`,
-            }}
-          />
-        ))}
-        <span className="size-10 rounded-full bg-white shadow-[0_0_30px_12px_#bfe8ff] transition-transform duration-500 group-hover:scale-110" />
       </div>
     );
   }
@@ -668,6 +515,49 @@ function GolfCover() {
         strokeWidth={1}
       />
       <circle cx={21} cy={69} r={1} fill="#fff" />
+    </svg>
+  );
+}
+
+/** A frog on its pad, a croak spreading out, bugs coming in. */
+function CroakCover() {
+  const bugs: Array<[number, number, number, string]> = [
+    [18, 22, 20, "#3a332b"],
+    [82, 18, 160, "#f2c14e"],
+    [86, 62, 200, "#8a6142"],
+    [14, 64, -20, "#3a332b"],
+  ];
+  return (
+    <svg
+      viewBox="0 0 100 80"
+      className="absolute inset-0 size-full"
+      aria-hidden="true"
+    >
+      <ellipse cx={24} cy={70} rx={18} ry={5} fill="#82b8ad" />
+      <ellipse cx={80} cy={10} rx={14} ry={4} fill="#82b8ad" />
+      <g className="origin-center transition-transform duration-700 [transform-box:fill-box] group-hover:scale-110">
+        <circle cx={50} cy={42} r={30} fill="none" stroke="#eef6ef" strokeWidth={1.6} opacity={0.6} />
+        <circle cx={50} cy={42} r={21} fill="none" stroke="#eef6ef" strokeWidth={2.2} />
+      </g>
+      <path d="M50 42 L 62.2 47 A 13 13 0 1 1 62.2 37 Z" fill="#5d8f3c" stroke={INK} strokeWidth={1.2} strokeLinejoin="round" transform="rotate(90 50 42)" />
+      <g stroke={INK} strokeWidth={1} fill="#86b84a">
+        <ellipse cx={44} cy={46} rx={4} ry={2} transform="rotate(50 44 46)" />
+        <ellipse cx={56} cy={46} rx={4} ry={2} transform="rotate(-50 56 46)" />
+        <ellipse cx={50} cy={41} rx={5.5} ry={6.5} />
+        <circle cx={47} cy={36} r={2.2} />
+        <circle cx={53} cy={36} r={2.2} />
+      </g>
+      <circle cx={47} cy={36} r={1.3} fill="#fbf6ea" />
+      <circle cx={53} cy={36} r={1.3} fill="#fbf6ea" />
+      <circle cx={47.3} cy={35.6} r={0.7} fill={INK} />
+      <circle cx={53.3} cy={35.6} r={0.7} fill={INK} />
+      {bugs.map(([x, y, turn, color], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
+          <ellipse cx={-0.5} cy={-2} rx={2.4} ry={1.3} fill="#fbf6ea" stroke={INK} strokeWidth={0.6} transform="rotate(-25)" />
+          <ellipse cx={-0.5} cy={2} rx={2.4} ry={1.3} fill="#fbf6ea" stroke={INK} strokeWidth={0.6} transform="rotate(25)" />
+          <ellipse rx={3.2} ry={1.9} fill={color} stroke={INK} strokeWidth={0.8} />
+        </g>
+      ))}
     </svg>
   );
 }
