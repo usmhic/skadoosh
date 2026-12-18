@@ -13,6 +13,7 @@ import {
   type RunStats,
 } from "@skaddosh/pulsar";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 
 /**
  * Draws Pulsar on a canvas and runs its loop. The engine in @skaddosh/pulsar decides what
@@ -209,6 +210,7 @@ export class PulsarRunner {
       const wave = release(this.game);
       if (wave) {
         buzz(wave.charged ? 18 : 6);
+        sound.play(wave.charged ? "croakBig" : "croak");
         if (wave.charged) this.shake(0.15);
       } else {
         // Out of energy: the core sputters.
@@ -221,6 +223,7 @@ export class PulsarRunner {
           0.6,
         );
         buzz([4, 30, 4]);
+        sound.play("wrong");
       }
     };
     on(this.canvas, "pointerdown", (e: PointerEvent) => {
@@ -337,6 +340,10 @@ export class PulsarRunner {
     if (e.type === "break") {
       const color = COLORS[e.kind];
       this.shards(e.x, e.y, color, e.destroyed ? 18 : 8, e.r);
+      sound.play("bonk", {
+        pitch: 1 + Math.min(e.chain, 8) * 0.08,
+        volume: 0.8,
+      });
       if (e.chain >= 2) {
         this.floater(
           e.x,
@@ -360,6 +367,7 @@ export class PulsarRunner {
         this.floater(e.x, e.y, `+${e.points}`, CHARGED, 3.2, 1.1);
         this.ring(g.cx, g.cy, CHARGED, 0.5, 0.9, 3);
         buzz([10, 30, 14]);
+        sound.play("coin");
       }
       if (!e.destroyed) this.ring(e.x, e.y, color, 0.3, 0.6, 2);
     } else if (e.type === "multi") {
@@ -373,6 +381,7 @@ export class PulsarRunner {
       );
       this.hitStop = Math.max(this.hitStop, 0.05);
       buzz([12, 20, 18]);
+      sound.play("right");
     } else if (e.type === "fizzle") {
       // Nothing to show: the wave simply fades out.
     } else if (e.type === "hit") {
@@ -381,6 +390,7 @@ export class PulsarRunner {
       this.hitStop = 0.1;
       this.shake(0.85);
       buzz([40, 30, 60]);
+      sound.play("hurt");
       this.shards(e.x, e.y, DANGER, 30, this.unit * 3);
       this.ring(g.cx, g.cy, DANGER, 0.8, 1.6, 4);
       // The core throws everything nearby back out as it takes the hit.
@@ -408,6 +418,7 @@ export class PulsarRunner {
       this.hitStop = 0.08;
       this.shake(0.3);
       buzz([20, 40, 60]);
+      sound.play("clear");
     } else if (e.type === "waveStart") {
       this.floater(
         g.cx,
@@ -426,6 +437,7 @@ export class PulsarRunner {
       this.flashColor = DANGER;
       this.shake(1);
       buzz(120);
+      sound.play("splash");
       this.shards(g.cx, g.cy, CORE, 80, this.unit * 6);
     }
   }
@@ -550,7 +562,15 @@ export class PulsarRunner {
       const x = rnd() * this.width;
       const y = rnd() * this.height;
       g.beginPath();
-      g.ellipse(x, y, unit * (5 + rnd() * 10), unit * (2 + rnd() * 4), rnd() * 3, 0, Math.PI * 2);
+      g.ellipse(
+        x,
+        y,
+        unit * (5 + rnd() * 10),
+        unit * (2 + rnd() * 4),
+        rnd() * 3,
+        0,
+        Math.PI * 2,
+      );
       g.fill();
     }
     // Lily pads round the edge, kept clear of the frog's patch of water.
@@ -560,7 +580,10 @@ export class PulsarRunner {
       const y = rnd() * this.height;
       const r = unit * (4 + rnd() * 5);
       if (Math.hypot(x - cx, y - cy) < unit * 38 + r) continue;
-      if (pads.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + unit)) continue;
+      if (
+        pads.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + unit)
+      )
+        continue;
       pads.push([x, y, r]);
     }
     for (const [x, y, r] of pads) {
@@ -570,8 +593,8 @@ export class PulsarRunner {
     // Reeds in two corners.
     g.lineCap = "round";
     for (const [bx, by, dir] of [
-      [0, this.height, 1],
-      [this.width, 0, -1],
+      [0, this.height * 0.78, 1],
+      [this.width, this.height * 0.22, -1],
     ] as const) {
       for (let i = 0; i < 7; i++) {
         const x = bx + dir * unit * (2 + i * 2.6 + rnd() * 2);
@@ -580,7 +603,12 @@ export class PulsarRunner {
         g.lineWidth = Math.max(2, unit * 0.9);
         g.beginPath();
         g.moveTo(x, by);
-        g.quadraticCurveTo(x + dir * unit * 2, by - dir * len * 0.6, x + dir * unit * 3, by - dir * len);
+        g.quadraticCurveTo(
+          x + dir * unit * 2,
+          by - dir * len * 0.6,
+          x + dir * unit * 3,
+          by - dir * len,
+        );
         g.stroke();
         g.strokeStyle = "#7a9a3c";
         g.lineWidth = Math.max(1, unit * 0.5);
@@ -625,7 +653,12 @@ export class PulsarRunner {
     g.restore();
   }
 
-  private drawLily(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  private drawLily(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+  ): void {
     g.save();
     g.translate(x, y);
     for (let i = 0; i < 6; i++) {
@@ -805,7 +838,13 @@ export class PulsarRunner {
   }
 
   /** A frog seen from above, facing up, with a throat that swells as you hold. */
-  private drawFrog(x: number, y: number, core: number, charge: number, clock: number): void {
+  private drawFrog(
+    x: number,
+    y: number,
+    core: number,
+    charge: number,
+    clock: number,
+  ): void {
     const { ctx, game } = this;
     const line = Math.max(1.5, game.unit * 0.4);
     ctx.save();
@@ -816,17 +855,34 @@ export class PulsarRunner {
     // Back legs, folded.
     for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(side * core * 0.62, core * 0.45, core * 0.42, core * 0.2, side * 0.9, 0, Math.PI * 2);
+      ctx.ellipse(
+        side * core * 0.62,
+        core * 0.45,
+        core * 0.42,
+        core * 0.2,
+        side * 0.9,
+        0,
+        Math.PI * 2,
+      );
       ctx.fillStyle = FROG;
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(side * core * 0.25, -core * 0.55, core * 0.16, core * 0.26, side * -0.5, 0, Math.PI * 2);
+      ctx.ellipse(
+        side * core * 0.25,
+        -core * 0.55,
+        core * 0.16,
+        core * 0.26,
+        side * -0.5,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
       ctx.stroke();
     }
     // Throat sac, under the chin.
-    const sac = core * (0.18 + charge * 0.42 + (this.mode === "dying" ? 0.3 : 0));
+    const sac =
+      core * (0.18 + charge * 0.42 + (this.mode === "dying" ? 0.3 : 0));
     if (sac > core * 0.2) {
       ctx.beginPath();
       ctx.arc(0, -core * 0.62, sac, 0, Math.PI * 2);
@@ -884,7 +940,13 @@ export class PulsarRunner {
       ctx.fillStyle = PAPER;
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(ex + Math.cos(look) * core * 0.05, ey + Math.sin(look) * core * 0.05, core * 0.07, 0, Math.PI * 2);
+      ctx.arc(
+        ex + Math.cos(look) * core * 0.05,
+        ey + Math.sin(look) * core * 0.05,
+        core * 0.07,
+        0,
+        Math.PI * 2,
+      );
       ctx.fillStyle = INK;
       ctx.fill();
     }
@@ -927,7 +989,15 @@ export class PulsarRunner {
       ctx.fillStyle = "rgba(251,246,234,0.85)";
       for (const side of [-1, 1]) {
         ctx.beginPath();
-        ctx.ellipse(-back, side * wide * flap, len, wide * 0.55 * flap + 0.5, side * 0.5, 0, Math.PI * 2);
+        ctx.ellipse(
+          -back,
+          side * wide * flap,
+          len,
+          wide * 0.55 * flap + 0.5,
+          side * 0.5,
+          0,
+          Math.PI * 2,
+        );
         ctx.fill();
         ctx.stroke();
       }
@@ -987,7 +1057,8 @@ export class PulsarRunner {
       ctx.save();
       ctx.clip();
       ctx.fillStyle = INK;
-      for (let i = -2; i <= 1; i++) ctx.fillRect(i * r * 0.55, -r, r * 0.22, r * 2);
+      for (let i = -2; i <= 1; i++)
+        ctx.fillRect(i * r * 0.55, -r, r * 0.22, r * 2);
       ctx.restore();
       ctx.stroke();
     } else {

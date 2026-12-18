@@ -9,6 +9,7 @@ import {
   type RunStats,
 } from "@skaddosh/constellation";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 import { ArcadeRunner } from "../shared/arcade-runner";
 
 /**
@@ -209,12 +210,19 @@ export class ConstellationRunner extends ArcadeRunner {
         case "link": {
           const [x, y] = this.centre(e.cell);
           this.shards(x, y, LONG_DARK, 6, 0.3);
-          if (playing)
+          if (playing) {
             buzz(e.type === "link" ? Math.min(14, 3 + e.length / 2) : 4);
+            sound.play("mow", {
+              pitch: e.type === "link" ? 1 + Math.min(e.length, 30) * 0.012 : 1,
+            });
+          }
           break;
         }
         case "undo":
-          if (playing) buzz(2);
+          if (playing) {
+            buzz(2);
+            sound.play("snip");
+          }
           break;
         case "solve":
           this.solved(e, playing);
@@ -233,12 +241,14 @@ export class ConstellationRunner extends ArcadeRunner {
               1,
             );
             buzz([20, 60, 20]);
+            sound.play("tick");
           }
           break;
         case "over":
           if (playing) {
             this.flashWith(CORAL, 0.35);
             buzz([30, 40, 60]);
+            sound.play("wrong");
             this.die(0.8);
           }
           break;
@@ -279,6 +289,7 @@ export class ConstellationRunner extends ArcadeRunner {
     this.flashWith(GOLD, 0.18);
     this.pause(0.05);
     buzz([10, 40, 10, 40, 24]);
+    sound.play("clear");
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────

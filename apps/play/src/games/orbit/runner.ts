@@ -13,6 +13,7 @@ import {
   type RunStats,
 } from "@skaddosh/orbit";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 import { ArcadeRunner } from "../shared/arcade-runner";
 
 /**
@@ -87,6 +88,7 @@ export class OrbitRunner extends ArcadeRunner {
     const e = launch(this.game);
     if (!e) return;
     buzz(6);
+    sound.play("dart");
     const p = this.game.player;
     for (let i = 0; i < 8; i++)
       this.spark(
@@ -202,9 +204,11 @@ export class OrbitRunner extends ArcadeRunner {
           this.pause(0.05);
           this.shake(0.12);
           buzz([8, 30, 12]);
+          sound.play("land", { pitch: 1.5 });
         } else {
           this.pause(0.025);
           buzz(10);
+          sound.play("land", { pitch: 1 + Math.min(e.chain, 8) * 0.06 });
         }
         if (e.skipped > 0)
           this.floater(
@@ -227,7 +231,10 @@ export class OrbitRunner extends ArcadeRunner {
       }
       case "dust":
         this.shards(this.sx(e.x), this.sy(e.y), GOLD, 6, 0.4);
-        if (playing) buzz(3);
+        if (playing) {
+          buzz(3);
+          sound.play("pollen");
+        }
         return;
       case "decay":
         if (playing)
@@ -253,6 +260,7 @@ export class OrbitRunner extends ArcadeRunner {
         );
         this.flashWith("#ffffff", 0.25);
         buzz([10, 40, 10, 40, 20]);
+        sound.play("clear");
         return;
       case "crash":
       case "lost":
@@ -263,6 +271,7 @@ export class OrbitRunner extends ArcadeRunner {
         this.shake(0.6);
         this.pause(0.08);
         buzz([30, 40, 60]);
+        sound.play("hurt");
         this.die();
         return;
       default:

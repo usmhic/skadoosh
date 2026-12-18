@@ -1,4 +1,5 @@
 import type { Rank, RunAward } from "@skaddosh/play-core";
+import type { MoodName } from "@skaddosh/sound";
 import {
   ArrowLeftIcon,
   Maximize2Icon,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { KudosAmount, StarRow, SupernovaStar } from "../../components/kudos";
+import { SoundToggles } from "../../components/sound-toggle";
 import { cn } from "../../lib/cn";
 import {
   canFullscreen,
@@ -17,6 +19,7 @@ import {
   useImmersive,
 } from "../../lib/immersive";
 import { href } from "../../lib/router";
+import { sound } from "../../lib/sound";
 
 /**
  * The frame every action game shares: a canvas that fills the screen (or the whole window in
@@ -30,15 +33,21 @@ export const ArcadeFrame = forwardRef<
     background: string;
     /** "light" for a daylight scene: ink text and a paper scrim instead of white on dark. */
     tone?: "light" | "dark";
+    /** The background tune while this game is open, if music is on. */
+    mood?: MoodName;
     center?: ReactNode;
     bottom?: ReactNode;
     children?: ReactNode;
   }
 >(function ArcadeFrame(
-  { label, background, tone = "dark", center, bottom, children },
+  { label, background, tone = "dark", mood, center, bottom, children },
   ref,
 ) {
   const { immersive, toggle } = useImmersive();
+  useEffect(() => {
+    sound.music(mood ?? null);
+    return () => sound.music(null);
+  }, [mood]);
   return (
     <div
       className={cn(
@@ -75,19 +84,22 @@ export const ArcadeFrame = forwardRef<
         <div className="flex min-w-0 flex-col items-center" aria-live="off">
           {center}
         </div>
-        <button
-          type="button"
-          onClick={toggle}
-          className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
-          aria-label={immersive ? "Leave full screen" : "Full screen"}
-          title={immersive ? "Leave full screen" : "Full screen"}
-        >
-          {immersive ? (
-            <Minimize2Icon className="size-5" />
-          ) : (
-            <Maximize2Icon className="size-5" />
-          )}
-        </button>
+        <div className="flex gap-2">
+          <SoundToggles className="max-[359px]:hidden" />
+          <button
+            type="button"
+            onClick={toggle}
+            className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
+            aria-label={immersive ? "Leave full screen" : "Full screen"}
+            title={immersive ? "Leave full screen" : "Full screen"}
+          >
+            {immersive ? (
+              <Minimize2Icon className="size-5" />
+            ) : (
+              <Maximize2Icon className="size-5" />
+            )}
+          </button>
+        </div>
       </div>
       {immersive ? <HomeScreenTip /> : null}
     </div>
@@ -154,6 +166,7 @@ export function PlayButton({
       onClick={() => {
         // On a phone, a run fills the screen from the first tap: that's where the game plays best.
         if (isPhone()) enterImmersive();
+        sound.play("start");
         onClick();
       }}
       className="mt-6 inline-flex h-16 items-center gap-3 rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] px-10 font-display text-2xl font-bold text-[var(--ink)] shadow-[0_5px_0_var(--ink)] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] short:mt-3 short:h-12"
@@ -213,6 +226,16 @@ export function RunResult({
   onAgain: () => void;
 }) {
   const gap = award.bestScore - score;
+  useEffect(() => {
+    sound.play(stars > 0 || (award.best && score > 0) ? "clear" : "over");
+    const later: Array<ReturnType<typeof setTimeout>> = [];
+    if (award.kudos > 0) later.push(setTimeout(() => sound.play("coin"), 350));
+    if (stars > 0) later.push(setTimeout(() => sound.play("star"), 500));
+    if (award.rankUp) later.push(setTimeout(() => sound.play("rankUp"), 800));
+    return () => later.forEach(clearTimeout);
+    // Once per result card.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <Overlay>
       <p className="text-sm font-semibold uppercase tracking-widest opacity-70">

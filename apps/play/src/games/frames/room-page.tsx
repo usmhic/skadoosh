@@ -40,6 +40,7 @@ import {
 import { FitStage } from "../../components/fit-stage";
 import { cn } from "../../lib/cn";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 import { useImmersive } from "../../lib/immersive";
 import { usePlay } from "../../lib/play-store";
 import { href } from "../../lib/router";
@@ -108,6 +109,7 @@ export function RoomPage({
   const paint = (r: number, c: number, color: Color) => {
     touched();
     buzz(6);
+    sound.play("place");
     setCanvas((g) => {
       const next = cloneGrid(g);
       next[r]![c] = color;
@@ -136,6 +138,8 @@ export function RoomPage({
       setRun(perfectRun);
       setAward(result);
       buzz([14, 50, 22]);
+      sound.play("clear");
+      if (result.stars > 0) setTimeout(() => sound.play("star"), 350);
       return;
     }
     const matched = canvas.map((row, r) =>
@@ -148,6 +152,7 @@ export function RoomPage({
     );
     setShakeKey((k) => k + 1);
     buzz(35);
+    sound.play("wrong");
   };
 
   const hint = () => {
@@ -472,6 +477,7 @@ function ExhibitCard({
       type="button"
       onClick={() => {
         buzz(5);
+        sound.play("pick");
         play(260);
       }}
       aria-label={`Exhibit ${ROMAN[index]}. Before: ${describeGrid(exhibit.before)}. After: ${describeGrid(exhibit.after)}. Tap to watch it change.`}

@@ -11,6 +11,7 @@ import {
   type WormholeEvent,
 } from "@skaddosh/wormhole";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 import { ArcadeRunner } from "../shared/arcade-runner";
 
 /**
@@ -142,6 +143,7 @@ export class WormholeRunner extends ArcadeRunner {
     const [x, y] = this.px(this.game.level.start.x, this.game.level.start.y);
     this.ring(x, y, COMET, this.unit * 2, 0.35, 0.8, 2);
     buzz(10);
+    sound.play("putt");
   }
 
   // ── Loop ───────────────────────────────────────────────────────────────
@@ -195,7 +197,10 @@ export class WormholeRunner extends ArcadeRunner {
         const [x, y] = this.px(e.x, e.y);
         this.shards(x, y, GOLD, 8, 0.4);
         this.floater(x, y - u * 3, `+${WORMHOLE.POINTS_DUST}`, GOLD, 2.6, 0.6);
-        if (playing) buzz(4);
+        if (playing) {
+          buzz(4);
+          sound.play("coin");
+        }
         return;
       }
       case "sink": {
@@ -209,8 +214,10 @@ export class WormholeRunner extends ArcadeRunner {
           this.floater(x, y - u * 7, "hole in one!", PAPER, 4.6, 1.2);
           this.flashWith(GOLD, 0.25);
           buzz([10, 40, 10, 40, 24]);
+          sound.play("clear");
         } else {
           buzz([10, 40, 16]);
+          sound.play("cup");
         }
         this.pause(0.06);
         this.shake(0.2);
@@ -233,6 +240,7 @@ export class WormholeRunner extends ArcadeRunner {
           0.9,
         );
         buzz([20, 40, 20]);
+        sound.play(e.type === "crash" ? "clunk" : "whoosh");
         return;
       }
       case "level":

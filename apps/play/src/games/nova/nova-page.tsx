@@ -87,6 +87,7 @@ export function NovaPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
+      mood="sea"
       label="Big Fish"
       background="#8ccbc8"
       tone="light"

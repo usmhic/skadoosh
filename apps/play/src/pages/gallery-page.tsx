@@ -17,7 +17,6 @@ import { href } from "../lib/router";
 /** A little still life for the Frames card. */
 const FRAMES_COVER = fromRows(["..A..", ".AAA.", "..M..", "V.M.C", "VVMCC"]);
 
-
 /**
  * The home page: the games, one card each, the most recently opened first. A row of category
  * chips on top filters them; every visit starts on All.
@@ -36,7 +35,7 @@ export function GalleryPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:gap-4 sm:p-4">
-      <h1 className="sr-only">skadoosh play</h1>
+      <h1 className="sr-only">skadoosh</h1>
       <nav
         aria-label="Categories"
         className="flex shrink-0 justify-center gap-2"
@@ -505,10 +504,32 @@ function CroakCover() {
       <ellipse cx={24} cy={70} rx={18} ry={5} fill="#82b8ad" />
       <ellipse cx={80} cy={10} rx={14} ry={4} fill="#82b8ad" />
       <g className="origin-center transition-transform duration-700 [transform-box:fill-box] group-hover:scale-110">
-        <circle cx={50} cy={42} r={30} fill="none" stroke="#eef6ef" strokeWidth={1.6} opacity={0.6} />
-        <circle cx={50} cy={42} r={21} fill="none" stroke="#eef6ef" strokeWidth={2.2} />
+        <circle
+          cx={50}
+          cy={42}
+          r={30}
+          fill="none"
+          stroke="#eef6ef"
+          strokeWidth={1.6}
+          opacity={0.6}
+        />
+        <circle
+          cx={50}
+          cy={42}
+          r={21}
+          fill="none"
+          stroke="#eef6ef"
+          strokeWidth={2.2}
+        />
       </g>
-      <path d="M50 42 L 62.2 47 A 13 13 0 1 1 62.2 37 Z" fill="#5d8f3c" stroke={INK} strokeWidth={1.2} strokeLinejoin="round" transform="rotate(90 50 42)" />
+      <path
+        d="M50 42 L 62.2 47 A 13 13 0 1 1 62.2 37 Z"
+        fill="#5d8f3c"
+        stroke={INK}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+        transform="rotate(90 50 42)"
+      />
       <g stroke={INK} strokeWidth={1} fill="#86b84a">
         <ellipse cx={44} cy={46} rx={4} ry={2} transform="rotate(50 44 46)" />
         <ellipse cx={56} cy={46} rx={4} ry={2} transform="rotate(-50 56 46)" />
@@ -522,9 +543,33 @@ function CroakCover() {
       <circle cx={53.3} cy={35.6} r={0.7} fill={INK} />
       {bugs.map(([x, y, turn, color], i) => (
         <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
-          <ellipse cx={-0.5} cy={-2} rx={2.4} ry={1.3} fill="#fbf6ea" stroke={INK} strokeWidth={0.6} transform="rotate(-25)" />
-          <ellipse cx={-0.5} cy={2} rx={2.4} ry={1.3} fill="#fbf6ea" stroke={INK} strokeWidth={0.6} transform="rotate(25)" />
-          <ellipse rx={3.2} ry={1.9} fill={color} stroke={INK} strokeWidth={0.8} />
+          <ellipse
+            cx={-0.5}
+            cy={-2}
+            rx={2.4}
+            ry={1.3}
+            fill="#fbf6ea"
+            stroke={INK}
+            strokeWidth={0.6}
+            transform="rotate(-25)"
+          />
+          <ellipse
+            cx={-0.5}
+            cy={2}
+            rx={2.4}
+            ry={1.3}
+            fill="#fbf6ea"
+            stroke={INK}
+            strokeWidth={0.6}
+            transform="rotate(25)"
+          />
+          <ellipse
+            rx={3.2}
+            ry={1.9}
+            fill={color}
+            stroke={INK}
+            strokeWidth={0.8}
+          />
         </g>
       ))}
     </svg>
@@ -541,19 +586,65 @@ function FishCover() {
     flip = false,
   ) => (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
-      <path d="M-8 0 L-15 -6 Q-12 0 -15 6 Z" fill={color} stroke={INK} strokeWidth={1.4 / s} strokeLinejoin="round" />
+      <path
+        d="M-8 0 L-15 -6 Q-12 0 -15 6 Z"
+        fill={color}
+        stroke={INK}
+        strokeWidth={1.4 / s}
+        strokeLinejoin="round"
+      />
       <ellipse rx={10} ry={7} fill={color} stroke={INK} strokeWidth={1.4 / s} />
-      <circle cx={5} cy={-2} r={2} fill="#fbf6ea" stroke={INK} strokeWidth={0.8 / s} />
+      <circle
+        cx={5}
+        cy={-2}
+        r={2}
+        fill="#fbf6ea"
+        stroke={INK}
+        strokeWidth={0.8 / s}
+      />
       <circle cx={5.5} cy={-2} r={1} fill={INK} />
     </g>
   );
   return (
-    <svg viewBox="0 0 100 80" className="absolute inset-0 size-full" aria-hidden="true">
-      <path d="M0 70 Q 25 64 50 70 T 100 68 V 80 H 0 Z" fill="#d9c28f" stroke={INK} strokeWidth={1.2} />
-      <path d="M14 70 Q 10 60 15 52 T 13 38" fill="none" stroke="#6f9e4c" strokeWidth={2.4} strokeLinecap="round" />
-      <path d="M86 69 Q 90 58 85 50" fill="none" stroke="#a6c86b" strokeWidth={2.4} strokeLinecap="round" />
-      {[[30, 20], [70, 14], [62, 30]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={1.6} fill="none" stroke="#fbf6ea" strokeWidth={0.8} />
+    <svg
+      viewBox="0 0 100 80"
+      className="absolute inset-0 size-full"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 70 Q 25 64 50 70 T 100 68 V 80 H 0 Z"
+        fill="#d9c28f"
+        stroke={INK}
+        strokeWidth={1.2}
+      />
+      <path
+        d="M14 70 Q 10 60 15 52 T 13 38"
+        fill="none"
+        stroke="#6f9e4c"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      />
+      <path
+        d="M86 69 Q 90 58 85 50"
+        fill="none"
+        stroke="#a6c86b"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      />
+      {[
+        [30, 20],
+        [70, 14],
+        [62, 30],
+      ].map(([x, y], i) => (
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={1.6}
+          fill="none"
+          stroke="#fbf6ea"
+          strokeWidth={0.8}
+        />
       ))}
       {fish(72, 50, 1.9, "#e2583e", true)}
       <g className="transition-transform duration-500 group-hover:translate-x-2">

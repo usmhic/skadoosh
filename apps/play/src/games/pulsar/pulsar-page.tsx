@@ -77,6 +77,7 @@ export function PulsarPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
+      mood="pond"
       label="Croak"
       background="#8fc3b8"
       tone="light"

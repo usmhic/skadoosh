@@ -80,6 +80,7 @@ export function WormholePage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
+      mood="golf"
       label="Magnet Golf"
       background="#3a332b"
       center={

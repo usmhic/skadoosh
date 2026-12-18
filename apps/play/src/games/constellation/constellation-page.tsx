@@ -76,6 +76,7 @@ export function ConstellationPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
+      mood="garden"
       label="Mow"
       background="#e4e8c8"
       tone="light"

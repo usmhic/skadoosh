@@ -13,6 +13,7 @@ import {
   type RunStats,
 } from "@skaddosh/nova";
 import { buzz } from "../../lib/haptics";
+import { sound } from "../../lib/sound";
 
 /**
  * Draws Big Fish on a canvas and runs its loop. The engine in @skaddosh/nova decides what
@@ -42,11 +43,26 @@ export interface RunnerOptions {
 
 /** Each sea is deeper than the last: its own water and its own little fish. Danger is always coral. */
 const SEAS = [
-  { water: ["#8ccbc8", "#a6d8d2"], food: ["#f2c14e", "#fbf6ea", "#a6c86b", "#f4c6c0", "#e98a5b"] },
-  { water: ["#7cbec0", "#93cdca"], food: ["#f2c14e", "#fbf6ea", "#c6d96b", "#f4c6c0", "#b9a6e0"] },
-  { water: ["#6cb0b8", "#82c0c2"], food: ["#fbf6ea", "#f2c14e", "#c6d96b", "#e8b7d4", "#e98a5b"] },
-  { water: ["#5fa3b0", "#72b4bb"], food: ["#fbf6ea", "#f6d98f", "#d6e6a0", "#f4c6c0", "#e98a5b"] },
-  { water: ["#5497a8", "#65a8b3"], food: ["#f6d98f", "#fbf6ea", "#d6e6a0", "#f4c6c0", "#e98a5b"] },
+  {
+    water: ["#8ccbc8", "#a6d8d2"],
+    food: ["#f2c14e", "#fbf6ea", "#a6c86b", "#f4c6c0", "#e98a5b"],
+  },
+  {
+    water: ["#7cbec0", "#93cdca"],
+    food: ["#f2c14e", "#fbf6ea", "#c6d96b", "#f4c6c0", "#b9a6e0"],
+  },
+  {
+    water: ["#6cb0b8", "#82c0c2"],
+    food: ["#fbf6ea", "#f2c14e", "#c6d96b", "#e8b7d4", "#e98a5b"],
+  },
+  {
+    water: ["#5fa3b0", "#72b4bb"],
+    food: ["#fbf6ea", "#f6d98f", "#d6e6a0", "#f4c6c0", "#e98a5b"],
+  },
+  {
+    water: ["#5497a8", "#65a8b3"],
+    food: ["#f6d98f", "#fbf6ea", "#d6e6a0", "#f4c6c0", "#e98a5b"],
+  },
 ];
 const INK = "#2b2620";
 const PAPER = "#fbf6ea";
@@ -379,6 +395,9 @@ export class NovaRunner {
           true,
         );
       }
+      sound.play(big ? "bigGulp" : "gulp", {
+        pitch: 1 + Math.min(e.combo, 8) * 0.05,
+      });
       if (big) {
         this.hitStop = Math.max(this.hitStop, 0.035);
         this.shake(0.18);
@@ -413,6 +432,7 @@ export class NovaRunner {
       this.hitStop = Math.max(this.hitStop, 0.06);
       this.shake(0.3);
       buzz([10, 30, 14]);
+      sound.play("coin");
     } else if (e.type === "power") {
       const color = POWER_COLORS[e.power];
       this.ring(e.x, e.y, color, 0.7, 1.6);
@@ -427,6 +447,7 @@ export class NovaRunner {
       );
       this.hitStop = Math.max(this.hitStop, 0.05);
       buzz(15);
+      sound.play("bubble");
     } else if (e.type === "shatter") {
       for (let i = 0; i < 40; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -447,24 +468,36 @@ export class NovaRunner {
       this.hitStop = Math.max(this.hitStop, 0.09);
       this.shake(0.55);
       buzz([20, 30, 40]);
+      sound.play("splash");
     } else if (e.type === "fever") {
-      this.floater(this.width / 2, this.height * 0.3, "Frenzy x2", GOLD, 6, 1.4);
+      this.floater(
+        this.width / 2,
+        this.height * 0.3,
+        "Frenzy x2",
+        GOLD,
+        6,
+        1.4,
+      );
       this.ring(p.x, p.y, GOLD, 0.9, 2);
       this.flash = Math.max(this.flash, 0.25);
       buzz([12, 20, 12, 20, 30]);
+      sound.play("right");
     } else if (e.type === "comet") {
       buzz(6);
+      sound.play("whoosh");
     } else if (e.type === "nearMiss") {
       this.floater(e.x, e.y, "close!", PAPER, 2.2);
       this.ring(e.x, e.y, PAPER, 0.35, 0.6);
       this.hitStop = Math.max(this.hitStop, 0.045);
       this.shake(0.22);
       buzz(12);
+      sound.play("pick");
     } else if (e.type === "supernova") {
       this.hitStop = 0.14;
       this.flash = 1;
       this.shake(0.75);
       buzz([25, 40, 70]);
+      sound.play("clear");
       this.ring(e.x, e.y, PLAYER, 1.6, 2.2);
       this.ring(e.x, e.y, palette.food[0]!, 1.2, 1.6);
       for (const orb of e.cleared) {
@@ -517,6 +550,7 @@ export class NovaRunner {
       this.flash = 0.5;
       this.shake(0.9);
       buzz(90);
+      sound.play("hurt");
       for (let i = 0; i < 70; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = (20 + Math.random() * 110) * this.game.unit;
@@ -660,7 +694,12 @@ export class NovaRunner {
     g.beginPath();
     g.moveTo(0, h * 0.18);
     for (let x = 0; x <= w + unit * 6; x += unit * 6)
-      g.quadraticCurveTo(x + unit * 3, h * 0.18 - unit * 1.6, x + unit * 6, h * 0.18);
+      g.quadraticCurveTo(
+        x + unit * 3,
+        h * 0.18 - unit * 1.6,
+        x + unit * 6,
+        h * 0.18,
+      );
     g.lineTo(w, h * 0.3);
     g.lineTo(0, h * 0.3);
     g.fill();
@@ -678,7 +717,12 @@ export class NovaRunner {
     g.moveTo(0, h);
     g.lineTo(0, floor);
     for (let x = 0; x <= w + unit * 14; x += unit * 14)
-      g.quadraticCurveTo(x + unit * 7, floor - unit * (1 + rnd() * 3), x + unit * 14, floor);
+      g.quadraticCurveTo(
+        x + unit * 7,
+        floor - unit * (1 + rnd() * 3),
+        x + unit * 14,
+        floor,
+      );
     g.lineTo(w, h);
     g.closePath();
     g.fill();
@@ -703,7 +747,13 @@ export class NovaRunner {
     const { player: p, unit } = game;
     const palette = galaxyOf(game.galaxy.number);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.drawImage(this.seaFor(game.galaxy.number), 0, 0, this.width, this.height);
+    ctx.drawImage(
+      this.seaFor(game.galaxy.number),
+      0,
+      0,
+      this.width,
+      this.height,
+    );
 
     // Seaweed swaying on the floor.
     const floor = this.height - unit * 6;
@@ -716,7 +766,12 @@ export class NovaRunner {
       ctx.lineWidth = Math.max(3, unit * 1.3);
       ctx.beginPath();
       ctx.moveTo(s.x, floor);
-      ctx.quadraticCurveTo(s.x - sway, floor - len * 0.5, s.x + sway, floor - len);
+      ctx.quadraticCurveTo(
+        s.x - sway,
+        floor - len * 0.5,
+        s.x + sway,
+        floor - len,
+      );
       ctx.stroke();
       ctx.strokeStyle = i % 24 ? "#6f9e4c" : "#a6c86b";
       ctx.lineWidth = Math.max(1.5, unit * 0.8);
@@ -767,7 +822,8 @@ export class NovaRunner {
     ctx.globalAlpha = 1;
 
     if (this.mode !== "dying" && this.mode !== "over") {
-      if (Math.hypot(p.vx, p.vy) > unit * 2) this.facing = Math.atan2(p.vy, p.vx);
+      if (Math.hypot(p.vx, p.vy) > unit * 2)
+        this.facing = Math.atan2(p.vy, p.vx);
       if (p.magnet > 0) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, p.magnet) * 0.6;
@@ -780,7 +836,8 @@ export class NovaRunner {
         ctx.stroke();
         ctx.restore();
       }
-      const body = p.fever > 0 ? palette.food[Math.floor(game.time * 8) % 5]! : PLAYER;
+      const body =
+        p.fever > 0 ? palette.food[Math.floor(game.time * 8) % 5]! : PLAYER;
       drawFish(ctx, p.x, p.y, p.r, this.facing, body, {
         stripes: true,
         wag: game.time * 12,
@@ -915,7 +972,13 @@ export class NovaRunner {
         ctx.stroke();
       }
       ctx.restore();
-      drawFish(ctx, o.x, o.y, o.r, heading, "#9fb4c4", { long: 1.6, sword: true, mean: true, wag, line });
+      drawFish(ctx, o.x, o.y, o.r, heading, "#9fb4c4", {
+        long: 1.6,
+        sword: true,
+        mean: true,
+        wag,
+        line,
+      });
       return;
     }
     if (o.kind === "power") {
@@ -937,7 +1000,11 @@ export class NovaRunner {
     if (o.kind === "golden") {
       const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
       ctx.globalAlpha = fade;
-      drawFish(ctx, o.x, o.y, o.r, heading, GOLD, { fancy: true, wag: wag * 1.5, line });
+      drawFish(ctx, o.x, o.y, o.r, heading, GOLD, {
+        fancy: true,
+        wag: wag * 1.5,
+        line,
+      });
       ctx.globalAlpha = 1;
       return;
     }
@@ -1002,7 +1069,12 @@ function drawFish(
   ctx.beginPath();
   ctx.moveTo(-r * 0.8 * L, 0);
   ctx.lineTo(-r * (0.8 * L + tail), -r * tail * 0.85 + flick);
-  ctx.quadraticCurveTo(-r * (0.6 * L + tail), flick, -r * (0.8 * L + tail), r * tail * 0.85 + flick);
+  ctx.quadraticCurveTo(
+    -r * (0.6 * L + tail),
+    flick,
+    -r * (0.8 * L + tail),
+    r * tail * 0.85 + flick,
+  );
   ctx.closePath();
   ctx.fill();
   ctx.stroke();

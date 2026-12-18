@@ -1,12 +1,12 @@
 import { href } from "../lib/router";
 
-/** The skadoosh mark and wordmark, with "play" set beside it. */
+/** The skadoosh mark and wordmark. */
 export function Brand() {
   return (
     <a
       href={href("/")}
       className="flex items-center gap-2 rounded-lg"
-      aria-label="skadoosh play, home"
+      aria-label="skadoosh, home"
     >
       <img
         src="./brand/mark.png"
@@ -15,8 +15,8 @@ export function Brand() {
         height={32}
         className="size-8"
       />
-      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-tight sm:text-xl">
-        skadoosh <span className="brand-text italic">play</span>
+      <span className="whitespace-nowrap font-display text-base font-semibold tracking-tight min-[360px]:text-lg sm:text-xl">
+        skadoosh
       </span>
     </a>
   );

@@ -74,6 +74,7 @@ export function OrbitPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
+      mood="meadow"
       label="Bumble"
       background="#e6ebcd"
       tone="light"
