@@ -1,9 +1,10 @@
 /** The shelves of the gallery. */
-export type GameCategory = "action" | "puzzle";
+export type GameCategory = "action" | "puzzle" | "brain";
 
 export const CATEGORIES: Array<{ id: GameCategory; name: string }> = [
   { id: "action", name: "Action" },
   { id: "puzzle", name: "Puzzle" },
+  { id: "brain", name: "Brain" },
 ];
 
 /** What the gallery needs to know to hang a game on its wall. */

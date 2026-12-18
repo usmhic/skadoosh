@@ -3,6 +3,8 @@ import { mow } from "./constellation";
 import { frames } from "./frames";
 import { bigFish } from "./nova";
 import { bumble } from "./orbit";
+import { postRoomGame } from "./postroom";
+import { seatingGame } from "./seating";
 import { croak } from "./pulsar";
 import type { GameModule } from "./types";
 import { magnetGolf } from "./wormhole";
@@ -15,7 +17,9 @@ export const GAME_MODULES: GameModule[] = [
   bigFish,
   croak,
   bumble,
+  postRoomGame,
   frames,
+  seatingGame,
   mow,
   magnetGolf,
 ];

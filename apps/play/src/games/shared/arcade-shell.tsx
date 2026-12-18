@@ -21,28 +21,36 @@ import {
 import { href } from "../../lib/router";
 import { sound } from "../../lib/sound";
 
+interface FrameProps {
+  label: string;
+  background: string;
+  /** "light" for a daylight scene: ink text and a paper scrim instead of white on dark. */
+  tone?: "light" | "dark";
+  /** The background tune while this game is open, if music is on. */
+  mood?: MoodName;
+  /** The score and anything else that sits between the top buttons. */
+  center?: ReactNode;
+  /** A strip along the bottom edge: level, progress, lives. */
+  bottom?: ReactNode;
+  children?: ReactNode;
+}
+
 /**
- * The frame every action game shares: a canvas that fills the screen (or the whole window in
- * full screen), a top bar with the way back, the score and the expand button, and the start and
- * game-over cards. Controls keep clear of the notch and the home bar with safe-area insets.
+ * The frame every game shares: it fills the screen (or the whole window in full screen), with a
+ * top bar holding the way back, the score, the sound switches and the expand button. Controls
+ * keep clear of the notch and the home bar with safe-area insets. Arcade games draw on a canvas
+ * under it (ArcadeFrame); board games put their own pieces in `children` (BoardFrame).
  */
-export const ArcadeFrame = forwardRef<
-  HTMLCanvasElement,
-  {
-    label: string;
-    background: string;
-    /** "light" for a daylight scene: ink text and a paper scrim instead of white on dark. */
-    tone?: "light" | "dark";
-    /** The background tune while this game is open, if music is on. */
-    mood?: MoodName;
-    center?: ReactNode;
-    bottom?: ReactNode;
-    children?: ReactNode;
-  }
->(function ArcadeFrame(
-  { label, background, tone = "dark", mood, center, bottom, children },
-  ref,
-) {
+function GameFrame({
+  label,
+  background,
+  tone = "dark",
+  mood,
+  center,
+  bottom,
+  children,
+  canvas,
+}: FrameProps & { canvas?: ReactNode }) {
   const { immersive, toggle } = useImmersive();
   useEffect(() => {
     sound.music(mood ?? null);
@@ -59,15 +67,13 @@ export const ArcadeFrame = forwardRef<
       )}
       style={{ background }}
       data-tone={tone}
+      role="region"
+      aria-label={label}
     >
-      <canvas
-        ref={ref}
-        className="absolute inset-0 size-full touch-none"
-        aria-label={label}
-      />
+      {canvas}
 
       {bottom ? (
-        <div className="safe-bottom safe-x pointer-events-none absolute inset-x-0 bottom-0 pt-4">
+        <div className="safe-bottom safe-x pointer-events-none absolute inset-x-0 bottom-0 z-10 pt-4">
           {bottom}
         </div>
       ) : null}
@@ -104,7 +110,41 @@ export const ArcadeFrame = forwardRef<
       {immersive ? <HomeScreenTip /> : null}
     </div>
   );
-});
+}
+
+/** An arcade game: a canvas that fills the frame, drawn by the game's runner. */
+export const ArcadeFrame = forwardRef<HTMLCanvasElement, FrameProps>(
+  function ArcadeFrame(props, ref) {
+    return (
+      <GameFrame
+        {...props}
+        canvas={
+          <canvas
+            ref={ref}
+            className="absolute inset-0 size-full touch-none"
+            aria-label={props.label}
+          />
+        }
+      />
+    );
+  },
+);
+
+/**
+ * A board game: its pieces are ordinary elements, laid out in the space between the top bar
+ * and the bottom strip, centred and kept to a comfortable width on big screens.
+ */
+export function BoardFrame({ children, ...props }: FrameProps) {
+  return (
+    <GameFrame {...props}>
+      <div className="safe-x absolute inset-x-0 bottom-14 top-16 flex flex-col items-center justify-center overflow-y-auto">
+        <div className="flex w-full max-w-xl flex-col items-center px-3">
+          {children}
+        </div>
+      </div>
+    </GameFrame>
+  );
+}
 
 /**
  * iPhone Safari can't hide its own bars for a web page. When full screen was asked for there,
