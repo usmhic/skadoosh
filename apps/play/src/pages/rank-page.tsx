@@ -1,6 +1,7 @@
 import { RANKS, rankOf, STAR_TYPES } from "@skaddosh/play-core";
 import { ChevronLeftIcon } from "lucide-react";
 import { RankBadge, StarTypeIcon } from "../components/rank";
+import { BadgeShelf } from "../components/badges";
 import { YouCard } from "../components/you-card";
 import { GAMES } from "../games/registry";
 import { cn } from "../lib/cn";
@@ -135,6 +136,8 @@ export function RankPage() {
           </ul>
         </section>
       ) : null}
+
+      <BadgeShelf state={state} />
 
       <section aria-labelledby="ladder-title">
         <h2

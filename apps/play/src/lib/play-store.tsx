@@ -1,11 +1,13 @@
 import {
   loadState,
+  scoreFeats,
   recordOpen,
   recordRun,
   recordSolve,
   saveState,
   spendOnHint,
   type Award,
+  type GameBadge,
   type PlayState,
   type RunAward,
   type RunInput,
@@ -46,10 +48,13 @@ function storage(): Storage | undefined {
 export function PlayProvider({
   children,
   onRun,
+  badgesOf,
 }: {
   children: ReactNode;
   /** Told about every finished run, after it is saved here. */
   onRun?: (input: RunInput, state: PlayState) => void;
+  /** A game's own badges, so a score that earns one is noticed. */
+  badgesOf?: (gameId: string) => GameBadge[] | undefined;
 }) {
   const [state, setState] = useState<PlayState>(() => {
     const loaded = loadState(storage());
@@ -83,13 +88,20 @@ export function PlayProvider({
   );
 
   const finishRun = useCallback(
-    (input: RunInput) => {
+    (run: RunInput) => {
+      const input: RunInput = {
+        ...run,
+        feats: [
+          ...(run.feats ?? []),
+          ...scoreFeats(run.gameId, badgesOf?.(run.gameId), run.score),
+        ],
+      };
       const { state: next, award } = recordRun(loadState(storage()), input);
       commit(next);
       onRun?.(input, next);
       return award;
     },
-    [commit, onRun],
+    [commit, onRun, badgesOf],
   );
 
   const open = useCallback(

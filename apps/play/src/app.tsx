@@ -94,6 +94,9 @@ const ON_THE_BOARD = new Set(
   ),
 );
 
+const badgesOf = (gameId: string) =>
+  GAME_MODULES.find((game) => game.info.id === gameId)?.info.badges;
+
 /** Finished runs go to the world leaderboard too, for games that have one. */
 function shareRun(input: RunInput, state: PlayState) {
   if (ON_THE_BOARD.has(input.gameId)) reportRun(input, state);
@@ -112,7 +115,7 @@ export function App() {
     document.documentElement.toggleAttribute("data-in-game", inRound);
   }, [inRound]);
   return (
-    <PlayProvider onRun={shareRun}>
+    <PlayProvider onRun={shareRun} badgesOf={badgesOf}>
       <OpenTracker path={path} />
       <ProgressSync />
       <Header />

@@ -1,3 +1,4 @@
+import type { GameBadge } from "./achievements";
 /** The shelves of the gallery. */
 export type GameCategory = "action" | "puzzle" | "brain";
 
@@ -35,6 +36,8 @@ export interface GameInfo {
   platforms?: Platform[];
   /** False for games with no score to rank, like Frames. */
   leaderboard?: boolean;
+  /** The game's own achievement badges. */
+  badges?: GameBadge[];
 }
 
 export function platformsOf(game: GameInfo): Platform[] {

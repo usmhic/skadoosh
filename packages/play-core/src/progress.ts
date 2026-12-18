@@ -1,3 +1,4 @@
+import { grantBadges } from "./achievements";
 import { rankOf, type Rank } from "./rank";
 
 /**
@@ -31,6 +32,8 @@ export const PLAY_KUDOS = {
   /** Action games: one Kudos per this many points in a run, capped per run. */
   RUN_POINTS_PER_KUDOS: 600,
   RUN_KUDOS_MAX: 10,
+  /** Paid once for each achievement badge. */
+  BADGE_KUDOS: 10,
   /** The ledger keeps this many recent rows. */
   LEDGER_LIMIT: 200,
 } as const;
@@ -44,7 +47,8 @@ export type LedgerReason =
   | "streak"
   | "supernova"
   | "hint"
-  | "run";
+  | "run"
+  | "badge";
 
 export interface LedgerEntry {
   at: string;
@@ -85,6 +89,8 @@ export interface PlayState {
   kudos: number;
   ledger: LedgerEntry[];
   games: Record<string, GameProgress>;
+  /** Achievement badges held, by key, with when each was earned. Missing in older saves. */
+  badges?: Record<string, string>;
 }
 
 export function createState(now: Date = new Date()): PlayState {
@@ -150,6 +156,8 @@ export interface SolveInput {
   group?: { id: string; roomIds: string[] };
   /** Set when this is a daily room, as YYYY-MM-DD. */
   dailyKey?: string;
+  /** Keys of game badges this solve earned (see achievements.ts). */
+  feats?: string[];
 }
 
 export interface Award {
@@ -162,6 +170,8 @@ export interface Award {
   streak: number | null;
   /** The new rank, when this solve moved the player up. */
   rankUp: Rank | null;
+  /** Keys of the badges this solve earned. */
+  badges: string[];
 }
 
 function write(state: PlayState, entry: LedgerEntry): PlayState {
@@ -257,6 +267,10 @@ export function recordSolve(
   }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
+  const earned = grantBadges(next, input.feats ?? [], at);
+  for (const _ of earned.granted)
+    lines.push({ reason: "badge", amount: PLAY_KUDOS.BADGE_KUDOS });
+  next = earned.state;
   return {
     state: next,
     award: {
@@ -267,6 +281,7 @@ export function recordSolve(
       supernova,
       streak,
       rankUp: rankUpBetween(state, next),
+      badges: earned.granted,
     },
   };
 }
@@ -280,6 +295,8 @@ export interface RunInput {
   clears: Array<{ id: string; stars: Exclude<Stars, 0> }>;
   /** What the game calls its stages, plural, for supernova labels ("Fields"). */
   stageName?: string;
+  /** Keys of game badges this run earned (see achievements.ts). */
+  feats?: string[];
 }
 
 export interface RunAward {
@@ -293,6 +310,8 @@ export interface RunAward {
   supernovas: Array<{ id: string; label: string }>;
   /** The new rank, when this run moved the player up. */
   rankUp: Rank | null;
+  /** Keys of the badges this run earned. */
+  badges: string[];
 }
 
 /**
@@ -382,6 +401,10 @@ export function recordRun(
   }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
+  const earned = grantBadges(next, input.feats ?? [], at);
+  for (const _ of earned.granted)
+    lines.push({ reason: "badge", amount: PLAY_KUDOS.BADGE_KUDOS });
+  next = earned.state;
   return {
     state: next,
     award: {
@@ -392,6 +415,7 @@ export function recordRun(
       bestScore: Math.max(previous, input.score),
       supernovas,
       rankUp: rankUpBetween(state, next),
+      badges: earned.granted,
     },
   };
 }

@@ -9,6 +9,7 @@ import {
   ShareIcon,
 } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
+import { NewBadges } from "../../components/badges";
 import { KudosAmount, StarRow, SupernovaStar } from "../../components/kudos";
 import { SoundToggles } from "../../components/sound-toggle";
 import { cn } from "../../lib/cn";
@@ -272,6 +273,8 @@ export function RunResult({
     if (award.kudos > 0) later.push(setTimeout(() => sound.play("coin"), 350));
     if (stars > 0) later.push(setTimeout(() => sound.play("star"), 500));
     if (award.rankUp) later.push(setTimeout(() => sound.play("rankUp"), 800));
+    if (award.badges.length)
+      later.push(setTimeout(() => sound.play("star"), 950));
     return () => later.forEach(clearTimeout);
     // Once per result card.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -326,6 +329,7 @@ export function RunResult({
           </span>
         ))}
         {award.rankUp ? <RankUp rank={award.rankUp} delay={800} /> : null}
+        <NewBadges keys={award.badges} />
       </div>
       <PlayButton onClick={onAgain} label="Again" again />
     </Overlay>

@@ -16,6 +16,16 @@ import {
   supernovaCount,
   totalStars,
 } from "./index";
+import { GALLERY_BADGES } from "./achievements";
+import type { PlayState } from "./progress";
+
+/** A new state that already holds the gallery badges, so these tests count only their own Kudos. */
+function withBadges(now?: Date): PlayState {
+  return {
+    ...createState(now),
+    badges: Object.fromEntries(GALLERY_BADGES.map((b) => [b.id, "earlier"])),
+  };
+}
 
 const now = new Date("2026-12-18T10:00:00Z");
 const game = "frames";
@@ -32,13 +42,13 @@ describe("stars", () => {
 
 describe("Kudos", () => {
   it("starts with the signup grant and keeps the ledger in step", () => {
-    const s = createState(now);
+    const s = withBadges(now);
     assert.equal(s.kudos, PLAY_KUDOS.STARTER_GRANT);
     assert.ok(ledgerBalances(s));
   });
 
   it("pays only for stars not earned before", () => {
-    let s = createState(now);
+    let s = withBadges(now);
     let r = recordSolve(
       s,
       { gameId: game, roomId: "a", checks: 4, hints: 0 },
@@ -58,7 +68,7 @@ describe("Kudos", () => {
   });
 
   it("charges for hints and refuses when the balance is short", () => {
-    let s: ReturnType<typeof createState> | null = createState(now);
+    let s: ReturnType<typeof createState> | null = withBadges(now);
     for (
       let i = 0;
       i < PLAY_KUDOS.STARTER_GRANT / PLAY_KUDOS.HINT_COST - 0.5;
@@ -75,7 +85,7 @@ describe("Kudos", () => {
 describe("Supernova stars", () => {
   it("goes supernova once, when every room in a wing has three stars", () => {
     const group = { id: "foyer", roomIds: ["f1", "f2"] };
-    let s = createState(now);
+    let s = withBadges(now);
     let r = recordSolve(
       s,
       { gameId: game, roomId: "f1", checks: 1, hints: 0, group },
@@ -114,7 +124,7 @@ describe("Supernova stars", () => {
 
 describe("daily streak", () => {
   it("grows on consecutive days and resets after a gap", () => {
-    let s = createState(now);
+    let s = withBadges(now);
     const solve = (day: string) => {
       const r = recordSolve(
         s,
@@ -167,7 +177,7 @@ describe("storage", () => {
       setItem: (k: string, v: string) => void map.set(k, v),
     };
     const { state } = recordSolve(
-      createState(now),
+      withBadges(now),
       { gameId: game, roomId: "a", checks: 1, hints: 0 },
       now,
     );
@@ -180,7 +190,7 @@ describe("storage", () => {
 });
 
 it("a run pays capped Kudos, stars once per clear, and keeps the best score", () => {
-  let state = createState(new Date("2026-01-01T00:00:00Z"));
+  let state = withBadges(new Date("2026-01-01T00:00:00Z"));
   const first = recordRun(state, {
     gameId: "nova",
     score: 2500,

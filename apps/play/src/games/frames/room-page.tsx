@@ -10,6 +10,7 @@ import {
   type Grid,
   type Room,
 } from "@skaddosh/frames";
+import { NewBadges } from "../../components/badges";
 import { gameOf, PLAY_KUDOS, type Award } from "@skaddosh/play-core";
 import {
   ArrowLeftIcon,
@@ -659,6 +660,7 @@ function ResultCard({
             New rank: {award.rankUp.name}
           </a>
         ) : null}
+        <NewBadges keys={award.badges} delay={1000} />
       </div>
 
       <div className="mt-3 flex items-center justify-center gap-2">
