@@ -49,6 +49,7 @@ export function WormholePage() {
           gameId: WORMHOLE_ID,
           score: stats.score,
           galaxy: stats.levels + 1,
+          stageName: "Holes",
           clears: stats.cleared.map((c) => ({
             id: `level-${c.level}`,
             stars: starsForShots(c.shots),
@@ -79,16 +80,16 @@ export function WormholePage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
-      label="Wormhole"
-      background="#08051a"
+      label="Magnet Golf"
+      background="#3a332b"
       center={
         phase === "play" ? (
           <>
-            <span className="font-display text-4xl font-extrabold tabular-nums drop-shadow short:text-3xl">
+            <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
             </span>
-            <span className="mt-0.5 text-sm font-semibold text-white/70">
-              Level {hud.level}
+            <span className="mt-0.5 text-sm font-semibold opacity-70">
+              Hole {hud.level}
             </span>
           </>
         ) : null
@@ -97,16 +98,14 @@ export function WormholePage() {
         phase === "play" ? (
           <div
             className="flex items-center justify-center gap-2"
-            aria-label={`${hud.comets} comets left`}
+            aria-label={`${hud.comets} balls left`}
           >
             {Array.from({ length: WORMHOLE.COMETS }, (_, i) => (
               <span
                 key={i}
                 className={cn(
-                  "size-3 rounded-full transition-all duration-300",
-                  i < hud.comets
-                    ? "bg-[#dff6ff] shadow-[0_0_10px_#8fd8ff]"
-                    : "scale-75 bg-white/15",
+                  "size-3.5 rounded-full border-2 border-[var(--paper)] transition-all duration-300",
+                  i < hud.comets ? "bg-[#e9e6df]" : "scale-75 opacity-30",
                 )}
               />
             ))}
@@ -116,26 +115,29 @@ export function WormholePage() {
     >
       {phase === "ready" ? (
         <Overlay>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl short:text-4xl">
-            Wormhole
+          <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
+            Magnet Golf
           </h1>
-          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold text-white/85 sm:text-sm short:mt-3">
+          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold sm:text-sm short:mt-3">
             <Legend label="Pull back, let go">
               <span className="flex items-center gap-1">
-                <span className="size-2.5 rounded-full bg-[#dff6ff]" />
-                <span className="h-0.5 w-5 bg-white/60" />
+                <span className="size-3 rounded-full border-2 border-[var(--ink)] bg-[#e9e6df]" />
+                <span className="h-0.5 w-5 bg-white/70" />
               </span>
             </Legend>
-            <Legend label="Gravity bends it">
-              <span className="size-5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff,#ff9e7a_35%,#3a1d1d)]" />
+            <Legend label="Magnets bend it">
+              <span className="grid size-5 overflow-hidden rounded-full border-2 border-[var(--ink)]">
+                <span className="bg-[#e2583e]" />
+                <span className="bg-[var(--paper)]" />
+              </span>
             </Legend>
             <Legend label="Sink it">
-              <span className="size-5 rounded-full border-[3px] border-[#d46bff] bg-[#05020f] shadow-[0_0_12px_#d46bff]" />
+              <span className="size-4 rounded-full border-2 border-[var(--paper)] bg-[#1d1a16]" />
             </Legend>
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm text-white/70 short:mt-2">
+            <p className="mt-4 text-sm opacity-70 short:mt-2">
               Best {best.toLocaleString()}
             </p>
           ) : null}
@@ -144,7 +146,7 @@ export function WormholePage() {
 
       {phase === "over" && result ? (
         <RunResult
-          title={`Level ${result.stats.levels + 1}`}
+          title={`Hole ${result.stats.levels + 1}`}
           score={result.stats.score}
           award={result.award}
           stars={stars}

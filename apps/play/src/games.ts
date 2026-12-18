@@ -57,10 +57,10 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: "wormhole",
-    name: "Wormhole",
-    tagline: "Fling a comet past planets and into the wormhole.",
+    name: "Magnet Golf",
+    tagline: "Putt past magnets that bend the ball into the cup.",
     description:
-      "Pull back and let go. Every planet's gravity bends the comet's path; sink it in the wormhole with as few comets as you can.",
+      "Pull back and let go. Every magnet on the table pulls the steel ball off its line; sink it in as few putts as you can, five balls a round.",
     status: "live",
     category: "puzzle",
     minutes: "2–4 min",
