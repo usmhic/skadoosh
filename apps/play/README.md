@@ -38,8 +38,17 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp skaddosh-play
 ```
 
 The image serves the static build with a strict Content Security Policy and a `/healthz`
-endpoint. CI (`.github/workflows/play-ci.yml`) builds and smoke-tests it on every change and
-publishes `ghcr.io/usmhic/skadoosh-play` from `dev` and `main`. Routes use the URL hash
+endpoint. CI (`.github/workflows/play-ci.yml`) builds and smoke-tests it on every change.
+Every push to `main` that touches the games runs `.github/workflows/play-deploy.yml`, which
+publishes `ghcr.io/usmhic/skadoosh-play` tagged `latest`, the full commit SHA and `sha-<short>`
+(it can also be run by hand from the Actions tab). To deploy:
+
+```sh
+docker pull ghcr.io/usmhic/skadoosh-play:latest
+docker run -d -p 8080:8080 --read-only --tmpfs /tmp ghcr.io/usmhic/skadoosh-play:latest
+```
+
+Routes use the URL hash
 (`#/frames/foyer-1`), so any static host works without rewrites.
 
 ### Desktop and mobile (templates)

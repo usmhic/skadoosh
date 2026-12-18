@@ -1,0 +1,112 @@
+####################################################################
+# skaddosh play: deploy image
+#
+# Every push to main that touches the games (and any manual run)
+# builds the play Docker image, smoke tests it, and publishes it to
+# the GitHub container registry:
+#
+#   ghcr.io/<owner>/skadoosh-play:latest
+#   ghcr.io/<owner>/skadoosh-play:<full commit sha>
+#   ghcr.io/<owner>/skadoosh-play:sha-<short sha>
+#
+# Uses only GITHUB_TOKEN. Deploy by pulling :latest or a sha tag and
+# running it on port 8080 (see apps/play/README.md).
+####################################################################
+name: Deploy - Play image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/play/**"
+      - "packages/frames/**"
+      - "packages/play-core/**"
+      - "packages/typescript-config/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/play-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-play-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build and publish image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-play" >> "$GITHUB_OUTPUT"
+
+      - name: Build for the smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/play/Dockerfile
+          load: true
+          push: false
+          tags: skaddosh-play:deploy
+          cache-from: type=gha,scope=play
+          cache-to: type=gha,scope=play,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run -d --name play --read-only --tmpfs /tmp -p 8080:8080 skaddosh-play:deploy
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:8080/healthz && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8080/ | grep -q "skaddosh play"
+          docker rm -f play
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,format=long
+            type=sha,prefix=sha-,format=short
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/play/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=play
+
+      - name: Summary
+        run: |
+          {
+            echo "### skaddosh play image published"
+            echo
+            echo '```'
+            echo "docker pull ${{ steps.image.outputs.name }}:${{ github.sha }}"
+            echo "docker run -p 8080:8080 ${{ steps.image.outputs.name }}:${{ github.sha }}"
+            echo '```'
+            echo
+            echo "Also tagged \`latest\`."
+          } >> "$GITHUB_STEP_SUMMARY"
