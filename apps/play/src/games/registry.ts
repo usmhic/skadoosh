@@ -5,6 +5,7 @@ import { conveyorGame } from "./conveyor";
 import { cutterGame } from "./cutter";
 import { frames } from "./frames";
 import { glueGame } from "./glue";
+import { lastDropGame } from "./lastdrop";
 import { moonBase } from "./moonbase";
 import { bigFish } from "./nova";
 import { bumble } from "./orbit";
@@ -25,6 +26,7 @@ export const GAME_MODULES: GameModule[] = [
   bumble,
   moonBase,
   conveyorGame,
+  lastDropGame,
   postRoomGame,
   frames,
   seatingGame,

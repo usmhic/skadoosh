@@ -1,0 +1,20 @@
+{
+  "name": "@skaddosh/lastdrop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Last Drop game engine: hold to pour, let go on the line. Pure TypeScript, no DOM.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

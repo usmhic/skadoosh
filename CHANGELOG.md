@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   worth 10 Kudos each, on a shelf on the rank page and shown at the end of the round that earns them.
 - **Conveyor Panic**, a new action game: swing the points so each crate drops into the chute of its
   colour, with more chutes, more speed and self-swinging points every shift.
+- **Last Drop**, a new action game: hold to pour and let go so the drink settles on the line, allowing
+  for the stream still falling and the foam on fizzy drinks, across glasses of different shapes.
 - **Sign in with Google or Apple** in skadoosh play, with guest play kept as the default. A guest
   who signs in keeps their name, runs and rank; signed-in progress is saved on the server and
   follows the player to other devices. Each button shows only when its keys are set.

@@ -237,6 +237,16 @@ export const CUES = {
     },
   ],
 
+  // ── Last Drop: a tap, a glass and a head of foam ──────────────────────────
+  /** One gulp of a pour; played over and over, pitched up as the glass fills. */
+  pour: [
+    { wave: "noise", from: 500, to: 650, dur: 0.16, gain: 0.08, attack: 0.03 },
+    { wave: "sine", from: 260, to: 300, dur: 0.1, gain: 0.05 },
+  ],
+  fizz: [
+    { wave: "noise", from: 6000, to: 4000, dur: 0.5, gain: 0.04, attack: 0.1 },
+  ],
+
   // ── Puzzles: cards, tiles and pencils ─────────────────────────────────────
   place: [{ wave: "triangle", from: 440, to: 420, dur: 0.07, gain: 0.16 }],
   pick: [{ wave: "triangle", from: 760, dur: 0.05, gain: 0.12 }],
@@ -322,6 +332,15 @@ export const MOODS = {
     density: 0.4,
     gain: 0.035,
     lowpass: 900,
+  },
+  lounge: {
+    root: NOTE.A4 / 2,
+    scale: [0, 3, 5, 7, 10, 12, 15],
+    bpm: 92,
+    wave: "triangle",
+    density: 0.42,
+    gain: 0.045,
+    lowpass: 1600,
   },
   study: {
     root: NOTE.C4,
