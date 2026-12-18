@@ -36,6 +36,7 @@ on:
       - "packages/moonbase/**"
       - "packages/conveyor/**"
       - "packages/lastdrop/**"
+      - "packages/bluff/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"

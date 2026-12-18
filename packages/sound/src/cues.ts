@@ -247,6 +247,19 @@ export const CUES = {
     { wave: "noise", from: 6000, to: 4000, dur: 0.5, gain: 0.04, attack: 0.1 },
   ],
 
+  // ── Bluff Club: dice in a leather cup ─────────────────────────────────────
+  rattle: [
+    { wave: "noise", from: 2400, dur: 0.04, gain: 0.08 },
+    { wave: "noise", from: 1900, at: 0.06, dur: 0.04, gain: 0.07 },
+    { wave: "noise", from: 2600, at: 0.11, dur: 0.04, gain: 0.08 },
+    { wave: "noise", from: 2100, at: 0.17, dur: 0.05, gain: 0.07 },
+    { wave: "sine", from: 120, to: 90, at: 0.22, dur: 0.08, gain: 0.12 },
+  ],
+  slam: [
+    { wave: "sine", from: 110, to: 60, dur: 0.16, gain: 0.26 },
+    { wave: "noise", from: 900, dur: 0.08, gain: 0.1 },
+  ],
+
   // ── Puzzles: cards, tiles and pencils ─────────────────────────────────────
   place: [{ wave: "triangle", from: 440, to: 420, dur: 0.07, gain: 0.16 }],
   pick: [{ wave: "triangle", from: 760, dur: 0.05, gain: 0.12 }],
@@ -341,6 +354,15 @@ export const MOODS = {
     density: 0.42,
     gain: 0.045,
     lowpass: 1600,
+  },
+  parlour: {
+    root: NOTE.D4 / 2,
+    scale: [0, 3, 5, 6, 7, 10, 12],
+    bpm: 78,
+    wave: "triangle",
+    density: 0.4,
+    gain: 0.045,
+    lowpass: 1300,
   },
   study: {
     root: NOTE.C4,

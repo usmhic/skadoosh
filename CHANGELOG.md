@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   colour, with more chutes, more speed and self-swinging points every shift.
 - **Last Drop**, a new action game: hold to pour and let go so the drink settles on the line, allowing
   for the stream still falling and the foam on fizzy drinks, across glasses of different shapes.
+- **Bluff Club**, a new brain game: liar's dice against three regulars with their own habits. Bid
+  on the dice under every cup, ones wild, or call the last bid a lie; tables grow sharper.
 - **Sign in with Google or Apple** in skadoosh play, with guest play kept as the default. A guest
   who signs in keeps their name, runs and rank; signed-in progress is saved on the server and
   follows the player to other devices. Each button shows only when its keys are set.

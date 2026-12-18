@@ -416,3 +416,13 @@ html[data-immersive] body {
   padding-left: max(0.75rem, env(safe-area-inset-left));
   padding-right: max(0.75rem, env(safe-area-inset-right));
 }
+
+/* Slow haze drifting across a room. */
+@keyframes drift {
+  from {
+    transform: translateX(-8%) translateY(0);
+  }
+  to {
+    transform: translateX(8%) translateY(-6%);
+  }
+}
