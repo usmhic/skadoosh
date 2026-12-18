@@ -3,7 +3,8 @@
 A gallery of small games, played in the browser with no account, sorted into Action and Puzzle.
 **Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
 bigger ones. **Pulsar** puts you at the heart of a galaxy, sending shockwaves to shatter incoming
-meteors. **Orbit Hop** flings a comet from orbit to orbit up an endless sky. **Frames** is the puzzle: every room is a tiny painting with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
+meteors. **Orbit Hop** flings a comet from orbit to orbit up an endless sky. **Frames** is a calm puzzle: every room is a tiny painting with a hidden rule. **Constellation**
+is a quick one: join every star in one line before the clock runs out. No account, no server. Progress, Kudos and stars stay on the player's device.
 
 ```
 apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
@@ -11,6 +12,7 @@ apps/play                 Vite + React 19 + Tailwind 4 static web app (this fold
   src/games/nova          Nova Rush: canvas runner (feel, particles, input) and page
   src/games/pulsar        Pulsar: canvas runner and page
   src/games/orbit         Orbit Hop: canvas runner and page
+  src/games/constellation Constellation: canvas runner and page
   src/games/shared        What every canvas game shares: the loop and effects (arcade-runner.ts),
                           and the frame with top bar, full screen, start and end cards
   src/games/frames        Frames: lobby, rooms, canvas
@@ -21,6 +23,7 @@ apps/play                 Vite + React 19 + Tailwind 4 static web app (this fold
 packages/nova             Nova Rush engine: orbs, eating, near misses, power-ups, supernovas, fixed-step
 packages/pulsar           Pulsar engine: meteors, shockwaves, catch chains, waves, fixed-step
 packages/orbit            Orbit Hop engine: planets, orbits, flight, decay, sectors, fixed-step
+packages/constellation    Constellation engine: one-stroke puzzles that always have a solution, clock
 packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
 packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
 ```
@@ -176,6 +179,22 @@ ring and it catches you in a new orbit.
 - **Sectors.** Every 10 planets is a sector, worth Supernova stars by how fast you climbed it
   (3 within 24 seconds).
 
+## How Constellation works
+
+A small field of stars sits on a grid. Draw one line through every star, moving up, down, left or
+right, never through a star twice. Press a star to start, swipe to grow the line, swipe back to
+undo a step, or press any star on the line to cut it back there.
+
+- **Always solvable.** Each puzzle is made by walking a random path over the grid first; cells the
+  walk never reached stay empty. The walk prefers cells with fewer free neighbours, which gives
+  winding shapes.
+- **Against the clock.** A run starts with 45 seconds. Each solve adds 3 seconds plus a little per
+  star (up to 99) and brings a bigger field: 3 by 3, then 3 by 4, 4 by 4 and so on up to 6 by 7.
+  The clock stops while a finished constellation shines and gets its name.
+- **Points.** 10 per star, up to double for a solve within 8 seconds, and half as much again for a
+  clean solve with no undo or restart. Each constellation earns Supernova stars by how quickly it
+  was drawn, with more time allowed for bigger ones.
+
 ## How Frames works
 
 Each room hangs three exhibits: a 5×5 picture before and after one hidden rule. The player paints
@@ -212,6 +231,7 @@ shared by every game in the gallery.
 | Nova Rush run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from galaxies cleared      |
 | Pulsar run         | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from waves cleared         |
 | Orbit Hop run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from sectors climbed       |
+| Constellation run  | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from constellations drawn  |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must

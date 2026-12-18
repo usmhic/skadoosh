@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Constellation** in skaddosh play: an original quick puzzle. Draw one line through every star
+  on a small grid, against the clock; each solve adds time and brings a bigger field. Puzzles are
+  generated from a random path, so every one has a solution. Engine in `packages/constellation`
+  with tests.
+
 - **Orbit Hop** in skaddosh play: an original one-tap action game. Tap to fling a comet off its
   orbit and into the pull of the next planet before the orbit decays; bullseyes, skips, stardust
   and quick-hop chains score more, and every 10 planets is a sector worth Supernova stars. Engine

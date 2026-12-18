@@ -46,6 +46,16 @@ export const GAMES: GameInfo[] = [
     minutes: "1–3 min",
   },
   {
+    id: "constellation",
+    name: "Constellation",
+    tagline: "Join every star in one line, against the clock.",
+    description:
+      "Draw one line through every star without crossing one twice. Each constellation adds time and brings a bigger sky.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–2 min",
+  },
+  {
     id: "echoes",
     name: "Echoes",
     tagline: "A melody plays back with one thing changed.",

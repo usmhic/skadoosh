@@ -20,6 +20,7 @@ COPY packages/frames/package.json              packages/frames/package.json
 COPY packages/nova/package.json                packages/nova/package.json
 COPY packages/pulsar/package.json              packages/pulsar/package.json
 COPY packages/orbit/package.json               packages/orbit/package.json
+COPY packages/constellation/package.json       packages/constellation/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json

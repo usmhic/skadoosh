@@ -8,6 +8,7 @@ import { GalleryPage } from "./pages/gallery-page";
 import { NovaPage } from "./games/nova/nova-page";
 import { PulsarPage } from "./games/pulsar/pulsar-page";
 import { OrbitPage } from "./games/orbit/orbit-page";
+import { ConstellationPage } from "./games/constellation/constellation-page";
 import { exitImmersive } from "./lib/immersive";
 import { useEffect } from "react";
 
@@ -16,6 +17,7 @@ function Route({ path }: { path: string }) {
   if (path === "/nova") return <NovaPage />;
   if (path === "/pulsar") return <PulsarPage />;
   if (path === "/orbit") return <OrbitPage />;
+  if (path === "/constellation") return <ConstellationPage />;
   if (path === "/frames") return <LobbyPage />;
   if (path === "/frames/daily") {
     const today = dateKey();
@@ -57,6 +59,7 @@ export function App() {
     path === "/nova" ||
     path === "/pulsar" ||
     path === "/orbit" ||
+    path === "/constellation" ||
     /^\/frames\/[a-z0-9-]+$/.test(path);
   useEffect(() => {
     if (!inRoom) exitImmersive();

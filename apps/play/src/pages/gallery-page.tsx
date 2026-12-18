@@ -35,6 +35,23 @@ const ORBIT_PLANETS: Array<[number, number, number, string]> = [
   [22, 18, 14, "#ffd36b"],
 ];
 
+/** The Constellation cover: a line part way through a 4 by 3 field of stars. */
+const CONSTELLATION_STARS: Array<[number, number]> = [
+  [20, 15],
+  [40, 15],
+  [40, 37],
+  [20, 37],
+  [20, 59],
+  [40, 59],
+  [60, 59],
+  [60, 37],
+  [60, 15],
+  [80, 15],
+  [80, 37],
+  [80, 59],
+];
+const CONSTELLATION_LINE = CONSTELLATION_STARS.slice(0, 8);
+
 const PULSAR_METEORS: Array<[number, number, number, string]> = [
   [-30, 38, 9, "#b9a6ff"],
   [200, 34, 14, "#ff9e7a"],
@@ -108,7 +125,7 @@ export function GalleryPage() {
 function GameCard({ game }: { game: GameInfo }) {
   const { state } = usePlay();
   const best = gameOf(state, game.id).best?.score;
-  const dark = game.category === "action";
+  const dark = game.id in CARD_BG;
   return (
     <a
       href={href(`/${game.id}`)}
@@ -171,9 +188,40 @@ const CARD_BG: Record<string, string> = {
   nova: "#120c2e",
   pulsar: "#06121f",
   orbit: "#070b1f",
+  constellation: "#060a1c",
 };
 
 function Cover({ id }: { id: string }) {
+  if (id === "constellation") {
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#15183d,#060a1c_75%)]">
+        <svg
+          viewBox="0 0 100 80"
+          className="h-4/5 transition-transform duration-500 group-hover:scale-110"
+          aria-hidden="true"
+        >
+          <polyline
+            points={CONSTELLATION_LINE.map((p) => p.join(",")).join(" ")}
+            fill="none"
+            stroke="#9fd4ff"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            className="drop-shadow-[0_0_4px_#9fd4ff]"
+          />
+          {CONSTELLATION_STARS.map(([x, y], i) => (
+            <circle
+              key={i}
+              cx={x}
+              cy={y}
+              r={i < CONSTELLATION_LINE.length ? 2.6 : 1.8}
+              fill={i < CONSTELLATION_LINE.length ? "#ffffff" : "#8aa4ff"}
+            />
+          ))}
+        </svg>
+      </div>
+    );
+  }
   if (id === "orbit") {
     return (
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,#1b2150,#070b1f_75%)]">
