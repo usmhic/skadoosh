@@ -28,21 +28,28 @@ export const ArcadeFrame = forwardRef<
   {
     label: string;
     background: string;
+    /** "light" for a daylight scene: ink text and a paper scrim instead of white on dark. */
+    tone?: "light" | "dark";
     center?: ReactNode;
     bottom?: ReactNode;
     children?: ReactNode;
   }
->(function ArcadeFrame({ label, background, center, bottom, children }, ref) {
+>(function ArcadeFrame(
+  { label, background, tone = "dark", center, bottom, children },
+  ref,
+) {
   const { immersive, toggle } = useImmersive();
   return (
     <div
       className={cn(
-        "relative select-none overflow-hidden overscroll-none text-white",
+        "relative select-none overflow-hidden overscroll-none",
+        tone === "light" ? "text-[var(--ink)]" : "text-white",
         immersive
           ? "fixed inset-0 z-30 h-dvh"
           : "h-[calc(100dvh-var(--header-h))]",
       )}
       style={{ background }}
+      data-tone={tone}
     >
       <canvas
         ref={ref}
@@ -60,7 +67,7 @@ export const ArcadeFrame = forwardRef<
       <div className="safe-top safe-x pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 pb-3">
         <a
           href={href("/")}
-          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20"
+          className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
           aria-label="All games"
         >
           <ArrowLeftIcon className="size-5" />
@@ -71,7 +78,7 @@ export const ArcadeFrame = forwardRef<
         <button
           type="button"
           onClick={toggle}
-          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20"
+          className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
           aria-label={immersive ? "Leave full screen" : "Full screen"}
           title={immersive ? "Leave full screen" : "Full screen"}
         >
@@ -123,7 +130,7 @@ function HomeScreenTip() {
 
 export function Overlay({ children }: { children: ReactNode }) {
   return (
-    <div className="animate-rise safe-x absolute inset-0 grid place-items-center overflow-y-auto bg-black/45 pb-6 pt-16 text-center">
+    <div className="animate-rise safe-x absolute inset-0 grid place-items-center scrim overflow-y-auto pb-6 pt-16 text-center">
       <div className="flex flex-col items-center">{children}</div>
     </div>
   );
@@ -208,7 +215,7 @@ export function RunResult({
   const gap = award.bestScore - score;
   return (
     <Overlay>
-      <p className="text-sm font-semibold uppercase tracking-widest text-white/70">
+      <p className="text-sm font-semibold uppercase tracking-widest opacity-70">
         {title}
       </p>
       <p className="animate-pop mt-1 font-display text-6xl font-extrabold tabular-nums short:text-5xl">
@@ -223,7 +230,7 @@ export function RunResult({
             New best
           </span>
         ) : (
-          <span className="rounded-full bg-white/10 px-3 py-1">
+          <span className="hud-chip rounded-full px-3 py-1">
             {gap > 0
               ? `${gap.toLocaleString()} to beat your best`
               : `Best ${award.bestScore.toLocaleString()}`}
@@ -231,7 +238,7 @@ export function RunResult({
         )}
         {award.kudos > 0 ? (
           <span
-            className="animate-pop rounded-full bg-white/10 px-3 py-1"
+            className="animate-pop hud-chip rounded-full px-3 py-1"
             style={{ animationDelay: "350ms" }}
           >
             <KudosAmount value={award.kudos} sign />
@@ -239,7 +246,7 @@ export function RunResult({
         ) : null}
         {stars > 0 ? (
           <span
-            className="animate-pop inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"
+            className="animate-pop inline-flex items-center gap-1.5 hud-chip rounded-full px-3 py-1"
             style={{ animationDelay: "500ms" }}
           >
             <StarRow stars={stars} size="size-3.5" />

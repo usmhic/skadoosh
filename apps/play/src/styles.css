@@ -191,6 +191,20 @@
   .brand-text {
     color: var(--brand-2);
   }
+  /* Controls and chips over a game: a tint of the text colour, so they suit dark and light scenes. */
+  .hud-chip {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+  .hud-chip:hover {
+    background: color-mix(in oklab, currentColor 20%, transparent);
+  }
+  .scrim {
+    background: oklch(0 0 0 / 45%);
+  }
+  [data-tone="light"] .scrim {
+    background: oklch(0.975 0.012 85 / 74%);
+    backdrop-filter: blur(2px);
+  }
   /* A printed sticker: ink outline and a hard shadow that presses down when tapped. */
   .print {
     border: 2px solid var(--foreground);

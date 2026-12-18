@@ -278,6 +278,8 @@ export interface RunInput {
   galaxy: number;
   /** Stages cleared this run, each with the stars it earned. */
   clears: Array<{ id: string; stars: Exclude<Stars, 0> }>;
+  /** What the game calls its stages, plural, for supernova labels ("Fields"). */
+  stageName?: string;
 }
 
 export interface RunAward {
@@ -299,6 +301,7 @@ export interface RunAward {
  */
 export function runGroupOf(
   stageId: string,
+  stageName?: string,
 ): { id: string; label: string; ids: string[] } | null {
   const match = /^([a-z]+)-(\d+)$/.exec(stageId);
   if (!match) return null;
@@ -309,10 +312,10 @@ export function runGroupOf(
   const start = Math.floor((n - 1) / size) * size + 1;
   const end = start + size - 1;
   const ids = Array.from({ length: size }, (_, i) => `${prefix}-${start + i}`);
-  const name = prefix[0]!.toUpperCase() + prefix.slice(1);
+  const name = stageName ?? `${prefix[0]!.toUpperCase()}${prefix.slice(1)}s`;
   return {
     id: `${prefix}-${start}-${end}`,
-    label: `${name}s ${start} to ${end}`,
+    label: `${name} ${start} to ${end}`,
     ids,
   };
 }
@@ -353,7 +356,7 @@ export function recordRun(
   const supernovas: RunAward["supernovas"] = [];
   const known = new Set(game.supernovas);
   for (const clear of input.clears) {
-    const group = runGroupOf(clear.id);
+    const group = runGroupOf(clear.id, input.stageName);
     if (!group || known.has(group.id)) continue;
     if (group.ids.every((id) => rooms[id]?.stars === 3)) {
       known.add(group.id);

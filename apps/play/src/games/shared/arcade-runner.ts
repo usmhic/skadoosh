@@ -446,16 +446,13 @@ export abstract class ArcadeRunner {
     return sky;
   }
 
-  /** How far the starfield has scrolled, for a little parallax. */
-  protected starScroll(): { x: number; y: number } {
-    return { x: 0, y: 0 };
-  }
-
-  private draw(clock: number): void {
+  /**
+   * The scene behind the game. The default is a night sky with drifting stars; a game with its
+   * own world (a pond, a meadow) draws that instead.
+   */
+  protected drawBackdrop(clock: number): void {
     const { ctx } = this;
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.drawImage(this.skyCanvas(), 0, 0, this.width, this.height);
-
     const scroll = this.starScroll();
     ctx.fillStyle = "#ffffff";
     for (const s of this.stars) {
@@ -469,6 +466,17 @@ export abstract class ArcadeRunner {
       ctx.fillRect(x, y, s.z * 1.7, s.z * 1.7);
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** How far the starfield has scrolled, for a little parallax. */
+  protected starScroll(): { x: number; y: number } {
+    return { x: 0, y: 0 };
+  }
+
+  private draw(clock: number): void {
+    const { ctx } = this;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.drawBackdrop(clock);
 
     const shake = this.trauma * this.trauma * 2.4 * this.unit;
     ctx.save();

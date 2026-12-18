@@ -27,10 +27,10 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: "orbit",
-    name: "Orbit Hop",
-    tagline: "Leap from orbit to orbit up an endless sky.",
+    name: "Bumble",
+    tagline: "Loop each flower, then dart to the next.",
     description:
-      "Tap to fling your comet off its orbit and into the pull of the next planet, before the orbit decays.",
+      "Your bee circles a flower until you tap; it darts off in a straight line and the next flower it reaches catches it. Climb the meadow before the bee tires.",
     status: "live",
     category: "action",
     minutes: "1–3 min",

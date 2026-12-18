@@ -16,10 +16,10 @@ import { buzz } from "../../lib/haptics";
 import { ArcadeRunner } from "../shared/arcade-runner";
 
 /**
- * Draws Orbit Hop and runs its loop. The engine decides where the comet goes; this file makes
- * each catch land: a ring and a pop of sparks when a planet takes hold, a gold "bullseye" for a
- * dead-centre hop, a short aim line off the comet, an orbit line that turns red as it decays,
- * and a camera that rises with you.
+ * Draws Bumble and runs its loop. The engine (packages/orbit) is the physics of a body caught
+ * by one pull after another; here it's a bee looping round flowers up a summer meadow. Each
+ * landing pops a ring and a puff of pollen, a dead-centre landing says "bullseye", a short aim
+ * line shows where the bee will dart, and the loop line turns coral as the bee tires.
  */
 
 export interface Hud {
@@ -37,10 +37,15 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-const PLANET_COLORS = ["#7c9cff", "#ff9e7a", "#5ad1c8", "#c79bff", "#ffd36b"];
-const COMET = "#dff6ff";
-const GOLD = "#ffd36b";
-const DANGER = "#ff4d6d";
+/** Petal and heart colours for the five kinds of flower. */
+const PETALS = ["#fbf6ea", "#f4a3ad", "#f2c14e", "#9db8e3", "#c9a3d8"];
+const HEARTS = ["#f2b33d", "#e2583e", "#6b4226", "#f2b33d", "#e2583e"];
+const PLANET_COLORS = PETALS;
+const INK = "#2b2620";
+const COMET = "#f2c14e";
+const GOLD = "#e8a21a";
+const DANGER = "#e2583e";
+const MEADOW = "#e6ebcd";
 
 export class OrbitRunner extends ArcadeRunner {
   private game: Game;
@@ -52,7 +57,7 @@ export class OrbitRunner extends ArcadeRunner {
     canvas: HTMLCanvasElement,
     private options: RunnerOptions,
   ) {
-    super(canvas, options.reducedMotion, ["#070b1f", "#1b2150"]);
+    super(canvas, options.reducedMotion, [MEADOW, MEADOW]);
     this.game = this.newGame(9);
     this.lastCam = this.game.camY;
     this.boot();
@@ -181,11 +186,18 @@ export class OrbitRunner extends ArcadeRunner {
           this.sx(e.x),
           this.sy(e.y) - u * 5,
           `+${e.points}`,
-          "#ffffff",
+          INK,
           3.6,
         );
         if (e.bullseye) {
-          this.floater(this.sx(q.x), this.sy(q.y), "bullseye!", GOLD, 4.2, 0.9);
+          this.floater(
+            this.sx(q.x),
+            this.sy(q.y),
+            "bullseye!",
+            DANGER,
+            4.2,
+            0.9,
+          );
           this.ring(this.sx(q.x), this.sy(q.y), GOLD, q.r * u, 0.45, 1.4, 4);
           this.pause(0.05);
           this.shake(0.12);
@@ -199,7 +211,7 @@ export class OrbitRunner extends ArcadeRunner {
             this.sx(q.x),
             this.sy(q.y) + u * 8,
             e.skipped > 1 ? `skip x${e.skipped}!` : "skip!",
-            "#7cf5c8",
+            "#3f7f4f",
             3.6,
             0.9,
           );
@@ -208,7 +220,7 @@ export class OrbitRunner extends ArcadeRunner {
             this.sx(q.x),
             this.sy(q.y) - q.orbit * u - u * 4,
             `chain ${e.chain}`,
-            "#c79bff",
+            "#6d4c8f",
             3,
           );
         return;
@@ -226,8 +238,8 @@ export class OrbitRunner extends ArcadeRunner {
         this.floater(
           this.width / 2,
           this.height * 0.3,
-          `Sector ${e.sector} clear`,
-          GOLD,
+          `Field ${e.sector} clear`,
+          INK,
           5.5,
           1.4,
         );
@@ -235,7 +247,7 @@ export class OrbitRunner extends ArcadeRunner {
           this.width / 2,
           this.height * 0.3 + u * 7,
           "★".repeat(e.stars),
-          "#ff7aa8",
+          GOLD,
           5,
           1.4,
         );
@@ -246,7 +258,7 @@ export class OrbitRunner extends ArcadeRunner {
       case "lost":
         if (!playing) return;
         this.shards(this.sx(e.x), this.sy(e.y), DANGER, 60, 1);
-        this.shards(this.sx(e.x), this.sy(e.y), COMET, 30, 0.7);
+        this.shards(this.sx(e.x), this.sy(e.y), INK, 30, 0.7);
         this.flashWith(DANGER, 0.45);
         this.shake(0.6);
         this.pause(0.08);
@@ -272,77 +284,152 @@ export class OrbitRunner extends ArcadeRunner {
     return { x: 0, y: -this.game.camY * this.unit };
   }
 
+  /** A meadow: pale grass with tufts and tiny flowers that scroll past as the bee climbs. */
+  protected drawBackdrop(): void {
+    const { ctx } = this;
+    const u = this.unit;
+    ctx.fillStyle = MEADOW;
+    ctx.fillRect(0, 0, this.width, this.height);
+    const scrollY = -this.game.camY * u;
+    ctx.lineCap = "round";
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i]!;
+      const x = s.x;
+      const y =
+        (((s.y + scrollY * s.z * 0.5) % this.height) + this.height) %
+        this.height;
+      if (i % 9 === 0) {
+        ctx.fillStyle = i % 2 ? "#f6f1e2" : "#f2c9cf";
+        ctx.beginPath();
+        ctx.arc(x, y, u * 0.55 * s.z + 1, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+      ctx.strokeStyle = s.z > 0.6 ? "#c3cf9a" : "#d3dcb0";
+      ctx.lineWidth = Math.max(1, u * 0.3 * s.z);
+      const h = u * (1.2 + s.z * 1.4);
+      ctx.beginPath();
+      ctx.moveTo(x - h * 0.45, y - h);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + h * 0.15, y - h * 1.15);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + h * 0.55, y - h * 0.8);
+      ctx.stroke();
+    }
+  }
+
   protected drawWorld(clock: number): void {
     const { ctx, game } = this;
     const u = this.unit;
     const p = game.player;
     const current = planetById(game, p.planet);
+    const line = Math.max(1.5, u * 0.35);
 
+    // Thistle burrs: the things not to fly into.
     for (const r of game.rocks) {
       const x = this.sx(r.x);
       const y = this.sy(r.y);
-      ctx.fillStyle = "#6b6f8f";
+      const rr = r.r * u;
       ctx.beginPath();
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2 + clock * 0.6;
-        const rr = r.r * u * (0.82 + 0.18 * Math.sin(i * 2.3));
-        if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-        else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      for (let i = 0; i < 22; i++) {
+        const a = (i / 22) * Math.PI * 2 + clock * 0.4;
+        const k = i % 2 ? 0.72 : 1.08;
+        ctx.lineTo(x + Math.cos(a) * rr * k, y + Math.sin(a) * rr * k);
       }
       ctx.closePath();
+      ctx.fillStyle = "#7a4f86";
       ctx.fill();
-      ctx.fillStyle = "#8d91b3";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = line;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.fillStyle = "#9b74a6";
       ctx.beginPath();
-      ctx.arc(
-        x - r.r * u * 0.3,
-        y - r.r * u * 0.3,
-        r.r * u * 0.3,
-        0,
-        Math.PI * 2,
-      );
+      ctx.arc(x - rr * 0.25, y - rr * 0.25, rr * 0.25, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // Pollen to collect.
     for (const d of game.dust) {
-      const tw = 0.6 + 0.4 * Math.sin(clock * 5 + d.x);
-      this.glow(this.sx(d.x), this.sy(d.y), u * 2.6 * tw, GOLD);
-      ctx.fillStyle = "#fff6d6";
-      ctx.fillRect(
-        this.sx(d.x) - u * 0.4,
-        this.sy(d.y) - u * 0.4,
-        u * 0.8,
-        u * 0.8,
-      );
+      const bob = Math.sin(clock * 4 + d.x) * u * 0.4;
+      ctx.fillStyle = GOLD;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = Math.max(1, u * 0.22);
+      ctx.beginPath();
+      ctx.arc(this.sx(d.x), this.sy(d.y) + bob, u * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
 
     for (const q of game.planets) this.drawPlanet(q, q === current, clock);
 
     if (p.state !== "gone") {
-      // A short aim line off the comet while it orbits.
-      if (
-        p.state === "orbit" &&
-        (this.mode === "play" || this.mode === "attract")
-      ) {
-        const t = tangent(p);
-        ctx.save();
-        ctx.strokeStyle = "rgba(223,246,255,0.45)";
-        ctx.lineWidth = Math.max(1, u * 0.35);
-        ctx.setLineDash([u * 1.2, u * 1.4]);
-        ctx.lineDashOffset = -clock * u * 12;
-        ctx.beginPath();
-        ctx.moveTo(this.sx(p.x), this.sy(p.y));
-        ctx.lineTo(this.sx(p.x + t.x * 14), this.sy(p.y + t.y * 14));
-        ctx.stroke();
-        ctx.restore();
-      }
       const x = this.sx(p.x);
       const y = this.sy(p.y);
-      this.glow(x, y, u * 6, "#8fd8ff");
-      ctx.fillStyle = COMET;
-      ctx.beginPath();
-      ctx.arc(x, y, ORBIT.PLAYER_R * u, 0, Math.PI * 2);
-      ctx.fill();
+      let heading = Math.atan2(p.vy, p.vx);
+      if (p.state === "orbit") {
+        const t = tangent(p);
+        heading = Math.atan2(t.y, t.x);
+        if (this.mode === "play" || this.mode === "attract") {
+          ctx.save();
+          ctx.strokeStyle = "rgba(43,38,32,0.4)";
+          ctx.lineWidth = Math.max(1, u * 0.3);
+          ctx.setLineDash([u * 0.9, u * 1.3]);
+          ctx.lineDashOffset = -clock * u * 10;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(this.sx(p.x + t.x * 14), this.sy(p.y + t.y * 14));
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      this.drawBee(x, y, heading, clock);
     }
+  }
+
+  /** A bumblebee: a striped body, a dark head and two quick wings. */
+  private drawBee(x: number, y: number, heading: number, clock: number): void {
+    const { ctx } = this;
+    const r = ORBIT.PLAYER_R * this.unit * 1.6;
+    const line = Math.max(1.2, r * 0.18);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading);
+    const flap = 0.55 + 0.45 * Math.abs(Math.sin(clock * 38));
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = line * 0.8;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(
+        -r * 0.2,
+        side * r * 0.85,
+        r * 0.75,
+        r * 0.42 * flap,
+        side * 0.5,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.25, r * 0.9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = COMET;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = INK;
+    ctx.fillRect(-r * 0.55, -r, r * 0.35, r * 2);
+    ctx.fillRect(r * 0.1, -r, r * 0.35, r * 2);
+    ctx.restore();
+    ctx.lineWidth = line;
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(r * 1.2, 0, r * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawPlanet(q: Planet, current: boolean, clock: number): void {
@@ -351,24 +438,28 @@ export class OrbitRunner extends ArcadeRunner {
     const x = this.sx(q.x);
     const y = this.sy(q.y);
     if (y < -q.orbit * u * 2 || y > this.height + q.orbit * u * 2) return;
-    const color = PLANET_COLORS[q.look]!;
+    const petal = PETALS[q.look]!;
+    const heart = HEARTS[q.look]!;
     const p = game.player;
+    const line = Math.max(1.5, u * 0.35);
 
-    // The pull zone: where this planet will catch the comet.
+    // Where the bee loops, or where this flower will catch it.
     ctx.save();
     if (current) {
       const danger = p.decaying;
       ctx.strokeStyle = danger
-        ? `rgba(255,77,109,${0.5 + 0.4 * Math.sin(clock * 18)})`
-        : color + "88";
+        ? `rgba(226,88,62,${0.55 + 0.4 * Math.sin(clock * 18)})`
+        : "rgba(43,38,32,0.28)";
       ctx.lineWidth = Math.max(1, u * (danger ? 0.5 : 0.3));
       ctx.beginPath();
       ctx.arc(x, y, p.radius * u, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.strokeStyle = q.visited ? "rgba(255,255,255,0.08)" : color + "55";
+      ctx.strokeStyle = q.visited
+        ? "rgba(43,38,32,0.06)"
+        : "rgba(43,38,32,0.2)";
       ctx.lineWidth = Math.max(1, u * 0.25);
-      ctx.setLineDash([u * 0.8, u * 1.6]);
+      ctx.setLineDash([u * 0.6, u * 1.4]);
       ctx.lineDashOffset = clock * u * 3;
       ctx.beginPath();
       ctx.arc(x, y, (q.orbit + ORBIT.CAPTURE_PAD) * u, 0, Math.PI * 2);
@@ -376,40 +467,44 @@ export class OrbitRunner extends ArcadeRunner {
     }
     ctx.restore();
 
-    this.glow(x, y, q.r * u * 2.4, color);
-    const body = ctx.createRadialGradient(
-      x - q.r * u * 0.35,
-      y - q.r * u * 0.35,
-      q.r * u * 0.1,
-      x,
-      y,
-      q.r * u,
-    );
-    body.addColorStop(0, "#ffffff");
-    body.addColorStop(0.25, color);
-    body.addColorStop(1, shade(color));
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(x, y, q.r * u, 0, Math.PI * 2);
-    ctx.fill();
-    if (q.look % 2 === 1) {
-      // A thin ring around every other planet.
-      ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = Math.max(1, u * 0.4);
+    const r = q.r * u;
+    const petals = 5 + (q.look % 4);
+    const spin = clock * 0.25 * (q.look % 2 ? 1 : -1) + q.index;
+    ctx.fillStyle = petal;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = line;
+    for (let i = 0; i < petals; i++) {
+      const a = spin + (i / petals) * Math.PI * 2;
       ctx.beginPath();
-      ctx.ellipse(x, y, q.r * u * 1.6, q.r * u * 0.45, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(
+        x + Math.cos(a) * r * 0.62,
+        y + Math.sin(a) * r * 0.62,
+        r * 0.55,
+        r * 0.3,
+        a,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
       ctx.stroke();
-      ctx.restore();
+    }
+    ctx.fillStyle = heart;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(43,38,32,0.35)";
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4 + q.index;
+      ctx.beginPath();
+      ctx.arc(
+        x + Math.cos(a) * r * 0.2,
+        y + Math.sin(a) * r * 0.2,
+        Math.max(0.8, r * 0.05),
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
     }
   }
-}
-
-/** A darker edge for a planet's colour. */
-function shade(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  const r = ((n >> 16) & 255) * 0.35;
-  const g = ((n >> 8) & 255) * 0.35;
-  const b = (n & 255) * 0.45;
-  return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
