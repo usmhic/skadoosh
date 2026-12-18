@@ -11,7 +11,12 @@ describe("Frames gallery progress", () => {
     assert.ok(isWingOpen(state, foyer));
     assert.ok(!isWingOpen(state, stillLifes));
     for (const roomId of roomIdsOf(foyer).slice(0, ROOMS_TO_OPEN_NEXT_WING)) {
-      state = recordSolve(state, { gameId: GAME_ID, roomId, checks: 1, hints: 0 }).state;
+      state = recordSolve(state, {
+        gameId: GAME_ID,
+        roomId,
+        checks: 1,
+        hints: 0,
+      }).state;
     }
     assert.equal(solvedIn(state, foyer), ROOMS_TO_OPEN_NEXT_WING);
     assert.equal(starsIn(state, foyer), ROOMS_TO_OPEN_NEXT_WING * 3);

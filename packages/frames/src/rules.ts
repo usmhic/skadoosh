@@ -1,4 +1,11 @@
-import { cloneGrid, colorName, emptyGrid, PAINTS, type Color, type Grid } from "./grid";
+import {
+  cloneGrid,
+  colorName,
+  emptyGrid,
+  PAINTS,
+  type Color,
+  type Grid,
+} from "./grid";
 
 /**
  * Hidden rules. Each rule is plain data (so rooms serialize and creators can save them) and
@@ -28,7 +35,12 @@ export type Rule =
 export type RuleKind = Rule["kind"];
 
 const DIRECTIONS: readonly Direction[] = ["up", "down", "left", "right"];
-const STEP: Record<Direction, [number, number]> = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+const STEP: Record<Direction, [number, number]> = {
+  up: [-1, 0],
+  down: [1, 0],
+  left: [0, -1],
+  right: [0, 1],
+};
 
 function gravity(grid: Grid, dir: Direction): Grid {
   const n = grid.length;
@@ -38,7 +50,8 @@ function gravity(grid: Grid, dir: Direction): Grid {
     const cells: Color[] = [];
     for (let i = 0; i < n; i++) {
       const k = dir === "down" || dir === "right" ? n - 1 - i : i;
-      const v = dir === "up" || dir === "down" ? grid[k]![line]! : grid[line]![k]!;
+      const v =
+        dir === "up" || dir === "down" ? grid[k]![line]! : grid[line]![k]!;
       if (v !== 0) cells.push(v);
     }
     cells.forEach((v, i) => {
@@ -53,7 +66,8 @@ function gravity(grid: Grid, dir: Direction): Grid {
 function rotateOnce(grid: Grid): Grid {
   const n = grid.length;
   const out = emptyGrid(n);
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) out[c]![n - 1 - r] = grid[r]![c]!;
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < n; c++) out[c]![n - 1 - r] = grid[r]![c]!;
   return out;
 }
 
@@ -76,7 +90,9 @@ export function applyRule(rule: Rule, grid: Grid): Grid {
     case "gravity":
       return gravity(grid, rule.dir);
     case "mirror":
-      return rule.axis === "horizontal" ? grid.map((row) => row.slice().reverse()) : cloneGrid(grid).reverse();
+      return rule.axis === "horizontal"
+        ? grid.map((row) => row.slice().reverse())
+        : cloneGrid(grid).reverse();
     case "rotate": {
       let g = grid;
       for (let i = 0; i < rule.turns; i++) g = rotateOnce(g);
@@ -85,24 +101,37 @@ export function applyRule(rule: Rule, grid: Grid): Grid {
     case "transpose":
       return map(grid, (_v, r, c) => grid[c]![r]!);
     case "swap":
-      return map(grid, (v) => (v === rule.a ? rule.b : v === rule.b ? rule.a : v));
+      return map(grid, (v) =>
+        v === rule.a ? rule.b : v === rule.b ? rule.a : v,
+      );
     case "recolor":
       return map(grid, (v) => (v === rule.from ? rule.to : v));
     case "shift": {
       const [dr, dc] = STEP[rule.dir];
-      return map(grid, (_v, r, c) => grid[(r - dr + n) % n]![(c - dc + n) % n]!);
+      return map(
+        grid,
+        (_v, r, c) => grid[(r - dr + n) % n]![(c - dc + n) % n]!,
+      );
     }
     case "grow":
-      return map(grid, (v, r, c) => (v === 0 && neighbors(grid, r, c).includes(rule.color) ? rule.color : v));
+      return map(grid, (v, r, c) =>
+        v === 0 && neighbors(grid, r, c).includes(rule.color) ? rule.color : v,
+      );
     case "erase":
       return map(grid, (v) => (v === rule.color ? 0 : v));
     case "lonely":
-      return map(grid, (v, r, c) => (v !== 0 && neighbors(grid, r, c).every((x) => x === 0) ? 0 : v));
+      return map(grid, (v, r, c) =>
+        v !== 0 && neighbors(grid, r, c).every((x) => x === 0) ? 0 : v,
+      );
     case "fillRow":
-      return grid.map((row) => (row.includes(rule.color) ? row.map(() => rule.color) : row.slice()));
+      return grid.map((row) =>
+        row.includes(rule.color) ? row.map(() => rule.color) : row.slice(),
+      );
     case "fillColumn": {
       const cols = new Set<number>();
-      grid.forEach((row) => row.forEach((v, c) => v === rule.color && cols.add(c)));
+      grid.forEach((row) =>
+        row.forEach((v, c) => v === rule.color && cols.add(c)),
+      );
       return map(grid, (v, _r, c) => (cols.has(c) ? rule.color : v));
     }
     case "invert":
@@ -112,7 +141,12 @@ export function applyRule(rule: Rule, grid: Grid): Grid {
   }
 }
 
-const WALL: Record<Direction, string> = { up: "the ceiling", down: "the floor", left: "the left wall", right: "the right wall" };
+const WALL: Record<Direction, string> = {
+  up: "the ceiling",
+  down: "the floor",
+  left: "the left wall",
+  right: "the right wall",
+};
 const name = (p: Paint) => colorName(p);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -126,9 +160,15 @@ export function describeRule(rule: Rule): string {
           ? "Everything rises to the ceiling"
           : `Everything slides to ${WALL[rule.dir]}`;
     case "mirror":
-      return rule.axis === "horizontal" ? "Seen in a mirror" : "Reflected in still water";
+      return rule.axis === "horizontal"
+        ? "Seen in a mirror"
+        : "Reflected in still water";
     case "rotate":
-      return rule.turns === 1 ? "A quarter turn clockwise" : rule.turns === 2 ? "Hung upside down" : "A quarter turn counterclockwise";
+      return rule.turns === 1
+        ? "A quarter turn clockwise"
+        : rule.turns === 2
+          ? "Hung upside down"
+          : "A quarter turn counterclockwise";
     case "transpose":
       return "Folded along the diagonal";
     case "swap":
@@ -172,7 +212,9 @@ export function paintsUsedBy(rule: Rule): Paint[] {
     case "fillColumn":
       return [rule.color];
     case "then":
-      return [...new Set([...paintsUsedBy(rule.first), ...paintsUsedBy(rule.second)])];
+      return [
+        ...new Set([...paintsUsedBy(rule.first), ...paintsUsedBy(rule.second)]),
+      ];
     default:
       return [];
   }
@@ -181,9 +223,17 @@ export function paintsUsedBy(rule: Rule): Paint[] {
 /** Every single rule with every parameter: the space a player could reasonably guess from. */
 export function singleRules(): Rule[] {
   const rules: Rule[] = [];
-  for (const dir of DIRECTIONS) rules.push({ kind: "gravity", dir }, { kind: "shift", dir });
-  rules.push({ kind: "mirror", axis: "horizontal" }, { kind: "mirror", axis: "vertical" });
-  rules.push({ kind: "rotate", turns: 1 }, { kind: "rotate", turns: 2 }, { kind: "rotate", turns: 3 });
+  for (const dir of DIRECTIONS)
+    rules.push({ kind: "gravity", dir }, { kind: "shift", dir });
+  rules.push(
+    { kind: "mirror", axis: "horizontal" },
+    { kind: "mirror", axis: "vertical" },
+  );
+  rules.push(
+    { kind: "rotate", turns: 1 },
+    { kind: "rotate", turns: 2 },
+    { kind: "rotate", turns: 3 },
+  );
   rules.push({ kind: "transpose" }, { kind: "lonely" });
   for (const a of PAINTS) {
     rules.push(

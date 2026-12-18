@@ -1,8 +1,14 @@
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
 
 /** The Kudos glyph from the main app: an italic K in an ember coin (Hot Kudos). */
-export function KudosMark({ size = "sm", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
+export function KudosMark({
+  size = "sm",
+  className,
+}: {
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -19,9 +25,21 @@ export function KudosMark({ size = "sm", className }: { size?: "sm" | "md" | "lg
   );
 }
 
-export function KudosAmount({ value, size = "sm", className, sign = false }: { value: number; size?: "sm" | "md" | "lg"; className?: string; sign?: boolean }) {
+export function KudosAmount({
+  value,
+  size = "sm",
+  className,
+  sign = false,
+}: {
+  value: number;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+  sign?: boolean;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 tabular-nums", className)}>
+    <span
+      className={cn("inline-flex items-center gap-1.5 tabular-nums", className)}
+    >
       <KudosMark size={size} />
       <span className="font-semibold">
         {sign && value > 0 ? "+" : ""}
@@ -36,10 +54,25 @@ export function KudosAmount({ value, size = "sm", className, sign = false }: { v
  * A Supernova star: the four-point star from the skaddosh mark, filled with the brand gradient
  * when earned and drawn as an outline when not.
  */
-export function SupernovaStar({ lit = true, className, animate = false }: { lit?: boolean; className?: string; animate?: boolean }) {
+export function SupernovaStar({
+  lit = true,
+  className,
+  animate = false,
+  style,
+}: {
+  lit?: boolean;
+  className?: string;
+  animate?: boolean;
+  style?: CSSProperties;
+}) {
   const id = useId();
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("size-4", animate && lit && "animate-supernova", className)}>
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      style={style}
+      className={cn("size-4", animate && lit && "animate-supernova", className)}
+    >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--brand-3)" />
@@ -58,11 +91,29 @@ export function SupernovaStar({ lit = true, className, animate = false }: { lit?
   );
 }
 
-export function StarRow({ stars, size = "size-4", animate = false, className }: { stars: number; size?: string; animate?: boolean; className?: string }) {
+export function StarRow({
+  stars,
+  size = "size-4",
+  animate = false,
+  className,
+}: {
+  stars: number;
+  size?: string;
+  animate?: boolean;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-0.5", className)} role="img" aria-label={`${stars} of 3 stars`}>
+    <span
+      className={cn("inline-flex items-center gap-0.5", className)}
+      role="img"
+      aria-label={`${stars} of 3 stars`}
+    >
       {[0, 1, 2].map((i) => (
-        <span key={i} style={animate ? { animationDelay: `${i * 140}ms` } : undefined} className={animate ? "animate-supernova" : undefined}>
+        <span
+          key={i}
+          style={animate ? { animationDelay: `${i * 140}ms` } : undefined}
+          className={animate ? "animate-supernova" : undefined}
+        >
           <SupernovaStar lit={i < stars} className={size} />
         </span>
       ))}
@@ -70,9 +121,17 @@ export function StarRow({ stars, size = "size-4", animate = false, className }: 
   );
 }
 
-export function StarCount({ value, className }: { value: number; className?: string }) {
+export function StarCount({
+  value,
+  className,
+}: {
+  value: number;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 tabular-nums", className)}>
+    <span
+      className={cn("inline-flex items-center gap-1.5 tabular-nums", className)}
+    >
       <SupernovaStar />
       <span className="font-semibold">{value.toLocaleString()}</span>
       <span className="sr-only">Supernova stars</span>

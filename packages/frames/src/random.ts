@@ -33,7 +33,8 @@ export function createRandom(seed: number | string): Random {
     next,
     int,
     pick: (items) => {
-      if (items.length === 0) throw new Error("Cannot pick from an empty list.");
+      if (items.length === 0)
+        throw new Error("Cannot pick from an empty list.");
       return items[int(items.length)]!;
     },
     shuffle: (items) => {

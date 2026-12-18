@@ -58,17 +58,36 @@ Routes use the URL hash
 The same web build runs inside Tauri 2 shells. The Rust side is a plain window with no extra
 permissions. Icons are generated from `public/brand/icon-512.png`, so they always match the brand.
 
-| Target | Local command (in `apps/play`) | CI |
-|---|---|---|
-| macOS, Windows, Linux | `pnpm desktop:dev`, `pnpm desktop:build` | `play-desktop.yml`, manual, unsigned |
-| Android | `pnpm android:init`, then `pnpm android:build` | `play-mobile.yml`, manual, debug APK |
-| iOS | `pnpm ios:init`, then `pnpm ios:build` | `play-mobile.yml`, needs `PLAY_IOS_ENABLED` and Apple secrets |
+| Target                | Local command (in `apps/play`)                 | CI                                                            |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| macOS, Windows, Linux | `pnpm desktop:dev`, `pnpm desktop:build`       | `play-desktop.yml`, manual, unsigned                          |
+| Android               | `pnpm android:init`, then `pnpm android:build` | `play-mobile.yml`, manual, debug APK                          |
+| iOS                   | `pnpm ios:init`, then `pnpm ios:build`         | `play-mobile.yml`, needs `PLAY_IOS_ENABLED` and Apple secrets |
 
 Prerequisites are the usual Tauri ones: Rust, plus Xcode (macOS and iOS), the Android SDK and
 NDK with Java 17 (Android), or WebKitGTK (Linux). Before a store release, add signing:
 Apple certificates and notarization for macOS, a code-signing certificate for Windows, an upload
 keystore for Android, and an Apple team for iOS. The bundle identifier is
 `com.osascloud.skadoosh.play`, next to the main app's `com.osascloud.skadoosh`.
+
+## Play feel
+
+What the games aim for, from puzzle-design writing and how well-loved short games work:
+
+- **Almost no words.** The gallery is cards, the lobby is pictures. Rules are taught by watching
+  them happen: each exhibit replays its change as a sweep of colour when the room opens, and
+  again when tapped.
+- **Every action answers back at once.** Paint pops in, the palette lifts the chosen colour,
+  phones get a light tap of vibration, a wrong check shakes the frame and marks which rows are
+  right (a Wordle-style clue, never the answer).
+- **Cheap failure, fair hints.** Checks are free, they only cost stars. A hint paints one true
+  cell for a few Kudos.
+- **A real payoff.** A solve ripples the canvas, throws Supernova stars, names the hidden rule
+  and puts "Next room" under your thumb (Enter works too) for the one-more-room loop.
+- **Full screen.** The button in a room hides everything but the puzzle and stays on from room
+  to room; Esc or the button leaves it.
+- **Pacing.** Wings teach one kind of rule at a time, then mix them; the daily room is gentle
+  early in the week and hardest on Sunday, and everyone gets the same one to share.
 
 ## How Frames works
 
@@ -95,14 +114,14 @@ the web app, the Tauri shells and any future native client play the same rooms.
 `packages/play-core` keeps one progress record per device (`localStorage` key `skaddosh.play.v1`)
 shared by every game in the gallery.
 
-| | Value |
-|---|---|
-| Starter grant | 25 Hot Kudos, the same as the account signup grant |
-| Stars per room | 3 for a first-check solve with no hints, 2 within three checks and at most one hint, 1 otherwise |
-| Kudos per new star | 2, paid once per star, so replays pay only for improvement |
-| Daily room | 5 Kudos, plus a streak bonus of 1 per day of streak (up to 7) |
-| Hint | Costs 2 Kudos and paints one wrong cell correctly |
-| Supernova | When every room in a wing holds three stars, the wing goes supernova for 25 Kudos, once |
+|                    | Value                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| Starter grant      | 25 Hot Kudos, the same as the account signup grant                                               |
+| Stars per room     | 3 for a first-check solve with no hints, 2 within three checks and at most one hint, 1 otherwise |
+| Kudos per new star | 2, paid once per star, so replays pay only for improvement                                       |
+| Daily room         | 5 Kudos, plus a streak bonus of 1 per day of streak (up to 7)                                    |
+| Hint               | Costs 2 Kudos and paints one wrong cell correctly                                                |
+| Supernova          | When every room in a wing holds three stars, the wing goes supernova for 25 Kudos, once          |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must

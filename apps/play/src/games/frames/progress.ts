@@ -1,9 +1,21 @@
-import { getRoom, roomIdsOf, ROOMS_TO_OPEN_NEXT_WING, WINGS, wingOfRoom, type Wing } from "@skaddosh/frames";
+import {
+  getRoom,
+  roomIdsOf,
+  ROOMS_TO_OPEN_NEXT_WING,
+  WINGS,
+  wingOfRoom,
+  type Wing,
+} from "@skaddosh/frames";
 import { gameOf, type PlayState } from "@skaddosh/play-core";
 
 export const GAME_ID = "frames";
 
-export const DIFFICULTY_LABEL = { 1: "Gentle", 2: "Steady", 3: "Tricky", 4: "Duet" } as const;
+export const DIFFICULTY_LABEL = {
+  1: "Gentle",
+  2: "Steady",
+  3: "Tricky",
+  4: "Duet",
+} as const;
 
 export function solvedIn(state: PlayState, wing: Wing): number {
   const rooms = gameOf(state, GAME_ID).rooms;
@@ -31,9 +43,14 @@ export function nextRoomId(roomId: string): string | null {
 
 export function roomLabel(roomId: string): string {
   const found = wingOfRoom(roomId);
-  return found ? `${found.wing.name} · Room ${found.index + 1}` : (getRoom(roomId)?.title ?? roomId);
+  return found
+    ? `${found.wing.name} · Room ${found.index + 1}`
+    : (getRoom(roomId)?.title ?? roomId);
 }
 
 export function friendlyDate(key: string): string {
-  return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }

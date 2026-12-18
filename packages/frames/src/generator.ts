@@ -1,6 +1,25 @@
-import { colorsIn, emptyGrid, gridKey, gridsEqual, PAINTS, SIZE, type Color, type Grid } from "./grid";
+import {
+  colorsIn,
+  emptyGrid,
+  gridKey,
+  gridsEqual,
+  PAINTS,
+  SIZE,
+  type Color,
+  type Grid,
+} from "./grid";
 import { createRandom, type Random } from "./random";
-import { applyRule, describeRule, paintsUsedBy, singleRules, TIERS, type Direction, type Paint, type Rule, type RuleKind } from "./rules";
+import {
+  applyRule,
+  describeRule,
+  paintsUsedBy,
+  singleRules,
+  TIERS,
+  type Direction,
+  type Paint,
+  type Rule,
+  type RuleKind,
+} from "./rules";
 
 /** 1 to 3 are single rules of rising subtlety; 4 chains two rules. */
 export type Difficulty = 1 | 2 | 3 | 4;
@@ -34,10 +53,30 @@ export interface Ambiguity {
 export const EXHIBITS_PER_ROOM = 3;
 
 export const ROOM_TITLES = [
-  "Quiet Harbor", "Morning Window", "Salt Garden", "The Long Table", "Small Weather", "Paper Moon",
-  "Orchard Study", "North Light", "Tide Clock", "Red Kite", "Glass House", "The Archive",
-  "Lantern Row", "Field Notes", "Blue Hour", "Copper Stair", "Folded Map", "Night Market",
-  "Open Studio", "Still Water", "Amber Room", "The Courtyard", "Low Sun", "Moss Steps",
+  "Quiet Harbor",
+  "Morning Window",
+  "Salt Garden",
+  "The Long Table",
+  "Small Weather",
+  "Paper Moon",
+  "Orchard Study",
+  "North Light",
+  "Tide Clock",
+  "Red Kite",
+  "Glass House",
+  "The Archive",
+  "Lantern Row",
+  "Field Notes",
+  "Blue Hour",
+  "Copper Stair",
+  "Folded Map",
+  "Night Market",
+  "Open Studio",
+  "Still Water",
+  "Amber Room",
+  "The Courtyard",
+  "Low Sun",
+  "Moss Steps",
 ] as const;
 
 let singlesCache: Rule[] | null = null;
@@ -53,7 +92,11 @@ function isComposite(rule: Rule): boolean {
  * Finds rules a careful player could infer from the exhibits that paint the fourth frame
  * differently. Single rules are always checked; chains of two are checked for chained rooms.
  */
-export function findAmbiguities(rule: Rule, exhibitInputs: Grid[], test: Grid): Ambiguity[] {
+export function findAmbiguities(
+  rule: Rule,
+  exhibitInputs: Grid[],
+  test: Grid,
+): Ambiguity[] {
   const expectedOutputs = exhibitInputs.map((g) => applyRule(rule, g));
   const answer = applyRule(rule, test);
   const found = new Map<string, Ambiguity>();
@@ -63,10 +106,12 @@ export function findAmbiguities(rule: Rule, exhibitInputs: Grid[], test: Grid): 
       if (!gridsEqual(apply(exhibitInputs[i]!, i), expectedOutputs[i]!)) return;
     }
     const other = apply(test, -1);
-    if (!gridsEqual(other, answer)) found.set(gridKey(other), { rule: candidate, answer: other });
+    if (!gridsEqual(other, answer))
+      found.set(gridKey(other), { rule: candidate, answer: other });
   };
 
-  for (const candidate of singles()) consider(candidate, (g) => applyRule(candidate, g));
+  for (const candidate of singles())
+    consider(candidate, (g) => applyRule(candidate, g));
 
   if (isComposite(rule)) {
     // Cache each single rule's output on each input so a chain costs one more application.
@@ -75,7 +120,9 @@ export function findAmbiguities(rule: Rule, exhibitInputs: Grid[], test: Grid): 
     singles().forEach((first, fi) => {
       for (const second of singles()) {
         const candidate: Rule = { kind: "then", first, second };
-        consider(candidate, (_g, i) => applyRule(second, firstPass[fi]![i === -1 ? inputs.length - 1 : i]!));
+        consider(candidate, (_g, i) =>
+          applyRule(second, firstPass[fi]![i === -1 ? inputs.length - 1 : i]!),
+        );
       }
     });
   }
@@ -95,28 +142,38 @@ export interface RoomDraft {
 export function validateRoom(draft: RoomDraft): string[] {
   const problems: string[] = [];
   if (draft.inputs.length !== EXHIBITS_PER_ROOM + 1) {
-    problems.push(`A room needs ${EXHIBITS_PER_ROOM} exhibits and one frame to paint (${EXHIBITS_PER_ROOM + 1} inputs).`);
+    problems.push(
+      `A room needs ${EXHIBITS_PER_ROOM} exhibits and one frame to paint (${EXHIBITS_PER_ROOM + 1} inputs).`,
+    );
     return problems;
   }
   const size = draft.inputs[0]!.length;
   draft.inputs.forEach((g, i) => {
-    if (g.length !== size || g.some((row) => row.length !== size)) problems.push(`Input ${i + 1} is not a ${size} by ${size} grid.`);
+    if (g.length !== size || g.some((row) => row.length !== size))
+      problems.push(`Input ${i + 1} is not a ${size} by ${size} grid.`);
   });
   if (problems.length) return problems;
 
   const outputs = draft.inputs.map((g) => applyRule(draft.rule, g));
   outputs.forEach((out, i) => {
     if (gridsEqual(out, draft.inputs[i]!)) {
-      problems.push(i < EXHIBITS_PER_ROOM ? `Exhibit ${i + 1} doesn't change, so it shows nothing.` : "The fourth frame doesn't change.");
+      problems.push(
+        i < EXHIBITS_PER_ROOM
+          ? `Exhibit ${i + 1} doesn't change, so it shows nothing.`
+          : "The fourth frame doesn't change.",
+      );
     }
   });
   const keys = draft.inputs.map(gridKey);
-  if (new Set(keys).size !== keys.length) problems.push("Two frames start from the same picture.");
+  if (new Set(keys).size !== keys.length)
+    problems.push("Two frames start from the same picture.");
 
   const exhibits = draft.inputs.slice(0, EXHIBITS_PER_ROOM);
   const test = draft.inputs[EXHIBITS_PER_ROOM]!;
   for (const a of findAmbiguities(draft.rule, exhibits, test)) {
-    problems.push(`The exhibits also fit "${describeRule(a.rule)}", which paints the fourth frame differently.`);
+    problems.push(
+      `The exhibits also fit "${describeRule(a.rule)}", which paints the fourth frame differently.`,
+    );
   }
   return problems;
 }
@@ -124,8 +181,11 @@ export function validateRoom(draft: RoomDraft): string[] {
 /** Builds a room from a draft. Throws if the draft isn't fair; call validateRoom to see why. */
 export function buildRoom(draft: RoomDraft): Room {
   const problems = validateRoom(draft);
-  if (problems.length) throw new Error(`Room "${draft.id}" isn't ready: ${problems.join(" ")}`);
-  const exhibits = draft.inputs.slice(0, EXHIBITS_PER_ROOM).map((before) => ({ before, after: applyRule(draft.rule, before) }));
+  if (problems.length)
+    throw new Error(`Room "${draft.id}" isn't ready: ${problems.join(" ")}`);
+  const exhibits = draft.inputs
+    .slice(0, EXHIBITS_PER_ROOM)
+    .map((before) => ({ before, after: applyRule(draft.rule, before) }));
   const test = draft.inputs[EXHIBITS_PER_ROOM]!;
   return {
     id: draft.id,
@@ -176,13 +236,21 @@ function ruleOfKind(rng: Random, kind: RuleKind): Rule {
   }
 }
 
-export function pickRule(rng: Random, difficulty: Difficulty, kind?: RuleKind): Rule {
+export function pickRule(
+  rng: Random,
+  difficulty: Difficulty,
+  kind?: RuleKind,
+): Rule {
   if (kind && kind !== "then") return ruleOfKind(rng, kind);
   if (difficulty === 4) {
     const pool: RuleKind[] = [...TIERS[1], ...TIERS[2]];
     const firstKind = rng.pick(pool);
     const secondKind = rng.pick(pool.filter((k) => k !== firstKind));
-    return { kind: "then", first: ruleOfKind(rng, firstKind), second: ruleOfKind(rng, secondKind) };
+    return {
+      kind: "then",
+      first: ruleOfKind(rng, firstKind),
+      second: ruleOfKind(rng, secondKind),
+    };
   }
   return ruleOfKind(rng, rng.pick(TIERS[difficulty]));
 }
@@ -211,14 +279,20 @@ function densityFor(rule: Rule, rng: Random): number {
 export function randomGrid(rng: Random, rule: Rule, size = SIZE): Grid {
   const needed = paintsUsedBy(rule);
   const colorCount = Math.max(needed.length, 2 + rng.int(2));
-  const extras = rng.shuffle(PAINTS.filter((p) => !needed.includes(p))).slice(0, colorCount - needed.length);
+  const extras = rng
+    .shuffle(PAINTS.filter((p) => !needed.includes(p)))
+    .slice(0, colorCount - needed.length);
   const palette: Paint[] = [...needed, ...extras];
 
   const grid = emptyGrid(size);
   const cells = rng.shuffle(Array.from({ length: size * size }, (_, i) => i));
-  const target = Math.max(needed.length + 1, Math.round(size * size * densityFor(rule, rng)));
+  const target = Math.max(
+    needed.length + 1,
+    Math.round(size * size * densityFor(rule, rng)),
+  );
   // Paints that fill whole rows or columns stay rare, or every picture turns into one block.
-  const rare = rule.kind === "fillRow" || rule.kind === "fillColumn" ? rule.color : null;
+  const rare =
+    rule.kind === "fillRow" || rule.kind === "fillColumn" ? rule.color : null;
   let rareLeft = 1 + rng.int(2);
 
   cells.slice(0, target).forEach((index, i) => {
@@ -246,12 +320,20 @@ export interface GenerateOptions {
  * where an exhibit shows no change, where pictures repeat, or where another rule fits the
  * exhibits but paints the fourth frame differently.
  */
-export function generateRoom({ id, seed, difficulty, title, kind }: GenerateOptions): Room {
+export function generateRoom({
+  id,
+  seed,
+  difficulty,
+  title,
+  kind,
+}: GenerateOptions): Room {
   const rng = createRandom(seed);
   const roomTitle = title ?? rng.pick(ROOM_TITLES);
   for (let attempt = 0; attempt < 400; attempt++) {
     const rule = pickRule(rng, difficulty, kind);
-    const inputs = Array.from({ length: EXHIBITS_PER_ROOM + 1 }, () => randomGrid(rng, rule));
+    const inputs = Array.from({ length: EXHIBITS_PER_ROOM + 1 }, () =>
+      randomGrid(rng, rule),
+    );
     if (!isInteresting(rule, inputs)) continue;
     if (validateRoom({ id, rule, inputs }).length) continue;
     return buildRoom({ id, title: roomTitle, difficulty, rule, inputs });
@@ -263,7 +345,9 @@ function isInteresting(rule: Rule, inputs: Grid[]): boolean {
   const outputs = inputs.map((g) => applyRule(rule, g));
   // A chained room must need both steps: no single rule may explain all four frames.
   if (rule.kind === "then") {
-    const explainedBySingle = singles().some((s) => inputs.every((g, i) => gridsEqual(applyRule(s, g), outputs[i]!)));
+    const explainedBySingle = singles().some((s) =>
+      inputs.every((g, i) => gridsEqual(applyRule(s, g), outputs[i]!)),
+    );
     if (explainedBySingle) return false;
   }
   // Pictures with no paint left, or a whole canvas of one paint, teach nothing.

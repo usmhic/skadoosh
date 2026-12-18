@@ -7,7 +7,14 @@ import {
   type PlayState,
   type SolveInput,
 } from "@skaddosh/play-core";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface PlayStore {
   state: PlayState;
@@ -58,7 +65,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
-  const value = useMemo(() => ({ state, solve, spendHint }), [state, solve, spendHint]);
+  const value = useMemo(
+    () => ({ state, solve, spendHint }),
+    [state, solve, spendHint],
+  );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

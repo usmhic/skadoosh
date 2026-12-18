@@ -1,7 +1,7 @@
 # Frames: business plan
 
-*Draft, December 2026. Lines marked **(assumption)** are working guesses to test, not research
-findings. Nothing here has been validated with players yet.*
+_Draft, December 2026. Lines marked **(assumption)** are working guesses to test, not research
+findings. Nothing here has been validated with players yet._
 
 ## In one paragraph
 
@@ -26,13 +26,13 @@ later lets skaddosh creators design rooms and earn Kudos when people play them.
 
 ## The product
 
-| | Today (built) | Next |
-|---|---|---|
-| Rooms | 6 hand-hung Foyer rooms, 32 generated rooms in four wings, one daily room | Themed packs, seasonal wings |
-| Rules | 14 families, from "everything falls" to two-rule duets | New families per pack |
-| Fairness | Every room is checked so no other rule explains the exhibits | Same check for creator rooms |
-| Progress | Stars, Supernova wings, streaks, play Kudos, on the device | Sync with a skaddosh account |
-| Platforms | Web (Docker image), with macOS, Windows, Android and iOS shells as templates | Store releases |
+|           | Today (built)                                                                | Next                         |
+| --------- | ---------------------------------------------------------------------------- | ---------------------------- |
+| Rooms     | 6 hand-hung Foyer rooms, 32 generated rooms in four wings, one daily room    | Themed packs, seasonal wings |
+| Rules     | 14 families, from "everything falls" to two-rule duets                       | New families per pack        |
+| Fairness  | Every room is checked so no other rule explains the exhibits                 | Same check for creator rooms |
+| Progress  | Stars, Supernova wings, streaks, play Kudos, on the device                   | Sync with a skaddosh account |
+| Platforms | Web (Docker image), with macOS, Windows, Android and iOS shells as templates | Store releases               |
 
 ## Who it's for
 
@@ -43,13 +43,13 @@ later lets skaddosh creators design rooms and earn Kudos when people play them.
 
 ## How it makes money
 
-| Stream | What the player gets | Price **(assumption)** |
-|---|---|---|
-| Free | One daily room, the Foyer and the first wings, streaks, sharing | Free |
-| Room packs | A themed wing of 12 to 16 rooms, kept forever | About $1.99 to $2.99 |
-| Frames Pass | Every pack, the full daily archive, extra hints each day | About $2.99 a month or $19.99 a year |
-| Creator rooms | Rooms designed by skaddosh creators | Free to play. Creators earn Kudos per completion, paid from pass revenue |
-| Classroom | Teacher dashboard, class progress, no ads, no accounts for children | Per school or per class, per year |
+| Stream        | What the player gets                                                | Price **(assumption)**                                                   |
+| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Free          | One daily room, the Foyer and the first wings, streaks, sharing     | Free                                                                     |
+| Room packs    | A themed wing of 12 to 16 rooms, kept forever                       | About $1.99 to $2.99                                                     |
+| Frames Pass   | Every pack, the full daily archive, extra hints each day            | About $2.99 a month or $19.99 a year                                     |
+| Creator rooms | Rooms designed by skaddosh creators                                 | Free to play. Creators earn Kudos per completion, paid from pass revenue |
+| Classroom     | Teacher dashboard, class progress, no ads, no accounts for children | Per school or per class, per year                                        |
 
 Principles: no ads in rooms, no paywall on the daily room, no pay-to-win. Hints cost play Kudos
 earned by playing, never money. **(decision to confirm)**
@@ -79,13 +79,13 @@ already rewarded with Kudos, instead of a studio writing every level.
 
 ## What to measure
 
-| Metric | Target to keep going **(assumption)** |
-|---|---|
-| Daily room completion | Most players who open the daily room solve it |
-| Day 1, day 7, day 30 return | Day 7 return high enough to justify mobile builds |
-| Share rate | A meaningful share of daily solvers share their result |
-| Free to paid | Pass conversion comparable to other casual puzzle games |
-| Fairness complaints | Close to none, since every room is machine-checked |
+| Metric                      | Target to keep going **(assumption)**                   |
+| --------------------------- | ------------------------------------------------------- |
+| Daily room completion       | Most players who open the daily room solve it           |
+| Day 1, day 7, day 30 return | Day 7 return high enough to justify mobile builds       |
+| Share rate                  | A meaningful share of daily solvers share their result  |
+| Free to paid                | Pass conversion comparable to other casual puzzle games |
+| Fairness complaints         | Close to none, since every room is machine-checked      |
 
 The web app has no analytics today. Adding privacy-friendly, cookie-free counts is a
 prerequisite for the soft launch.
@@ -99,22 +99,22 @@ prerequisite for the soft launch.
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| Puzzles feel too hard or too abstract | The Foyer teaches by example; difficulty rises by weekday; hints exist |
-| Ambiguous puzzles frustrate players | Every room is checked against every other rule and every two-rule chain |
-| Generated rooms feel samey | Each wing rotates through rule families; packs add new families; creators add hand-made rooms |
-| Kudos rewards invite farming | Stars pay once, the daily bonus pays once per day, and creator payouts need anti-abuse rules |
-| Colour-blind players | Screen readers already read each cell's paint by name. Add a pattern mode before launch |
+| Risk                                  | Mitigation                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Puzzles feel too hard or too abstract | The Foyer teaches by example; difficulty rises by weekday; hints exist                        |
+| Ambiguous puzzles frustrate players   | Every room is checked against every other rule and every two-rule chain                       |
+| Generated rooms feel samey            | Each wing rotates through rule families; packs add new families; creators add hand-made rooms |
+| Kudos rewards invite farming          | Stars pay once, the daily bonus pays once per day, and creator payouts need anti-abuse rules  |
+| Colour-blind players                  | Screen readers already read each cell's paint by name. Add a pattern mode before launch       |
 
 ## Roadmap
 
-| Stage | What ships |
-|---|---|
-| Now | Web gallery with Frames, Docker image, CI, desktop and mobile templates |
-| Next | Analytics, pattern mode for colour-blind players, account sync for Kudos and stars, first room pack |
-| Then | Store releases, Frames Pass, creator room editor and review |
-| Later | Classroom edition; the next games in the gallery (Echoes, Loom) |
+| Stage | What ships                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------------- |
+| Now   | Web gallery with Frames, Docker image, CI, desktop and mobile templates                             |
+| Next  | Analytics, pattern mode for colour-blind players, account sync for Kudos and stars, first room pack |
+| Then  | Store releases, Frames Pass, creator room editor and review                                         |
+| Later | Classroom edition; the next games in the gallery (Echoes, Loom)                                     |
 
 ## Open questions
 

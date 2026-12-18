@@ -1,4 +1,11 @@
-import { buildRoom, generateRoom, ROOM_TITLES, type Difficulty, type Room, type RoomDraft } from "./generator";
+import {
+  buildRoom,
+  generateRoom,
+  ROOM_TITLES,
+  type Difficulty,
+  type Room,
+  type RoomDraft,
+} from "./generator";
 import { fromRows } from "./grid";
 import { createRandom } from "./random";
 import { TIERS } from "./rules";
@@ -21,11 +28,46 @@ export interface Wing {
 export const GENERATOR_VERSION = 1;
 
 export const WINGS: readonly Wing[] = [
-  { id: "foyer", name: "The Foyer", blurb: "Six hand-hung rooms to learn how the gallery works.", difficulty: 1, roomCount: 6, handmade: true },
-  { id: "still-lifes", name: "Still Lifes", blurb: "One plain change per room: falls, mirrors, fades.", difficulty: 1, roomCount: 8, handmade: false },
-  { id: "turns", name: "Turns and Trades", blurb: "Pictures turn, fold, wrap and swap their paints.", difficulty: 2, roomCount: 8, handmade: false },
-  { id: "growth", name: "Growth", blurb: "Paint spreads, fills and fades depending on its neighbors.", difficulty: 3, roomCount: 8, handmade: false },
-  { id: "duets", name: "Duets", blurb: "Two rules in a row. Find both.", difficulty: 4, roomCount: 8, handmade: false },
+  {
+    id: "foyer",
+    name: "The Foyer",
+    blurb: "Six hand-hung rooms to learn how the gallery works.",
+    difficulty: 1,
+    roomCount: 6,
+    handmade: true,
+  },
+  {
+    id: "still-lifes",
+    name: "Still Lifes",
+    blurb: "One plain change per room: falls, mirrors, fades.",
+    difficulty: 1,
+    roomCount: 8,
+    handmade: false,
+  },
+  {
+    id: "turns",
+    name: "Turns and Trades",
+    blurb: "Pictures turn, fold, wrap and swap their paints.",
+    difficulty: 2,
+    roomCount: 8,
+    handmade: false,
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    blurb: "Paint spreads, fills and fades depending on its neighbors.",
+    difficulty: 3,
+    roomCount: 8,
+    handmade: false,
+  },
+  {
+    id: "duets",
+    name: "Duets",
+    blurb: "Two rules in a row. Find both.",
+    difficulty: 4,
+    roomCount: 8,
+    handmade: false,
+  },
 ];
 
 /** A wing opens once this many rooms of the wing before it are solved. */
@@ -96,7 +138,11 @@ const FOYER: Omit<RoomDraft, "id">[] = [
 
 /** The hand-hung rooms as drafts, so tests and creators can check them. */
 export function foyerDrafts(): RoomDraft[] {
-  return FOYER.map((draft, i) => ({ ...draft, id: `foyer-${i + 1}`, difficulty: 1 }));
+  return FOYER.map((draft, i) => ({
+    ...draft,
+    id: `foyer-${i + 1}`,
+    difficulty: 1,
+  }));
 }
 
 const cache = new Map<string, Room>();
@@ -115,10 +161,15 @@ export function wingById(id: string): Wing | undefined {
 }
 
 export function roomIdsOf(wing: Wing): string[] {
-  return Array.from({ length: wing.roomCount }, (_, i) => `${wing.id}-${i + 1}`);
+  return Array.from(
+    { length: wing.roomCount },
+    (_, i) => `${wing.id}-${i + 1}`,
+  );
 }
 
-export function wingOfRoom(roomId: string): { wing: Wing; index: number } | undefined {
+export function wingOfRoom(
+  roomId: string,
+): { wing: Wing; index: number } | undefined {
   const match = /^([a-z-]+)-(\d+)$/.exec(roomId);
   if (!match) return undefined;
   const wing = wingById(match[1]!);
@@ -139,7 +190,8 @@ export function getRoom(roomId: string): Room | undefined {
     // Each wing walks through its rule families in a shuffled order, so neighbouring rooms differ.
     const order = createRandom(`frames:v${GENERATOR_VERSION}:${wing.id}:order`);
     const titles = order.shuffle(ROOM_TITLES);
-    const kinds = wing.difficulty === 4 ? [] : order.shuffle(TIERS[wing.difficulty]);
+    const kinds =
+      wing.difficulty === 4 ? [] : order.shuffle(TIERS[wing.difficulty]);
     return generateRoom({
       id: roomId,
       seed: `frames:v${GENERATOR_VERSION}:${wing.id}:${index + 1}`,
@@ -177,7 +229,12 @@ export function dailyRoom(key: string = dateKey()): Room {
   if (!isDateKey(key)) throw new Error(`"${key}" is not a YYYY-MM-DD date.`);
   const id = `daily-${key}`;
   return remember(id, () =>
-    generateRoom({ id, seed: `frames:v${GENERATOR_VERSION}:daily:${key}`, difficulty: dailyDifficulty(key), title: "Today's Room" }),
+    generateRoom({
+      id,
+      seed: `frames:v${GENERATOR_VERSION}:daily:${key}`,
+      difficulty: dailyDifficulty(key),
+      title: "Today's Room",
+    }),
   );
 }
 

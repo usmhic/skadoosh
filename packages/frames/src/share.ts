@@ -17,10 +17,23 @@ export interface ShareInput {
  */
 export function shareText(input: ShareInput, url?: string): string {
   const lines = input.attempts.map((attempt) =>
-    attempt.map((row, r) => (row.every((v, c) => v === input.answer[r]?.[c]) ? "🟪" : "⬜")).join(""),
+    attempt
+      .map((row, r) =>
+        row.every((v, c) => v === input.answer[r]?.[c]) ? "🟪" : "⬜",
+      )
+      .join(""),
   );
-  const stars = input.solved ? "✦".repeat(input.stars) + "·".repeat(3 - input.stars) : "unsolved";
+  const stars = input.solved
+    ? "✦".repeat(input.stars) + "·".repeat(3 - input.stars)
+    : "unsolved";
   const checks = `${input.attempts.length} ${input.attempts.length === 1 ? "check" : "checks"}`;
-  const hints = input.hintsUsed ? `, ${input.hintsUsed} ${input.hintsUsed === 1 ? "hint" : "hints"}` : "";
-  return [`skaddosh Frames · ${input.label}`, `${stars} · ${checks}${hints}`, ...lines, ...(url ? [url] : [])].join("\n");
+  const hints = input.hintsUsed
+    ? `, ${input.hintsUsed} ${input.hintsUsed === 1 ? "hint" : "hints"}`
+    : "";
+  return [
+    `skaddosh Frames · ${input.label}`,
+    `${stars} · ${checks}${hints}`,
+    ...lines,
+    ...(url ? [url] : []),
+  ].join("\n");
 }

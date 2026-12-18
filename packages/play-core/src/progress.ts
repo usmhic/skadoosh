@@ -29,7 +29,13 @@ export const PLAY_KUDOS = {
 
 export type Stars = 0 | 1 | 2 | 3;
 
-export type LedgerReason = "starter" | "stars" | "daily" | "streak" | "supernova" | "hint";
+export type LedgerReason =
+  | "starter"
+  | "stars"
+  | "daily"
+  | "streak"
+  | "supernova"
+  | "hint";
 
 export interface LedgerEntry {
   at: string;
@@ -72,13 +78,24 @@ export function createState(now: Date = new Date()): PlayState {
   return {
     version: 1,
     kudos: PLAY_KUDOS.STARTER_GRANT,
-    ledger: [{ at: now.toISOString(), amount: PLAY_KUDOS.STARTER_GRANT, reason: "starter" }],
+    ledger: [
+      {
+        at: now.toISOString(),
+        amount: PLAY_KUDOS.STARTER_GRANT,
+        reason: "starter",
+      },
+    ],
     games: {},
   };
 }
 
 export function emptyGame(): GameProgress {
-  return { rooms: {}, supernovas: [], daily: {}, streak: { count: 0, lastDate: null, best: 0 } };
+  return {
+    rooms: {},
+    supernovas: [],
+    daily: {},
+    streak: { count: 0, lastDate: null, best: 0 },
+  };
 }
 
 export function gameOf(state: PlayState, gameId: string): GameProgress {
@@ -86,7 +103,13 @@ export function gameOf(state: PlayState, gameId: string): GameProgress {
 }
 
 /** Three stars for a first-try solve with no hints, two for a quick one, one for any solve. */
-export function starsFor({ checks, hints }: { checks: number; hints: number }): Exclude<Stars, 0> {
+export function starsFor({
+  checks,
+  hints,
+}: {
+  checks: number;
+  hints: number;
+}): Exclude<Stars, 0> {
   if (checks <= 1 && hints === 0) return 3;
   if (checks <= 3 && hints <= 1) return 2;
   return 1;
@@ -131,7 +154,11 @@ function write(state: PlayState, entry: LedgerEntry): PlayState {
   return { ...state, kudos: state.kudos + entry.amount, ledger };
 }
 
-export function recordSolve(state: PlayState, input: SolveInput, now: Date = new Date()): { state: PlayState; award: Award } {
+export function recordSolve(
+  state: PlayState,
+  input: SolveInput,
+  now: Date = new Date(),
+): { state: PlayState; award: Award } {
   const at = now.toISOString();
   const stars = starsFor(input);
   let game = gameOf(state, input.gameId);
@@ -162,15 +189,36 @@ export function recordSolve(state: PlayState, input: SolveInput, now: Date = new
   if (input.dailyKey && !game.daily[input.dailyKey]) {
     const continues = game.streak.lastDate === previousDay(input.dailyKey);
     const sameDay = game.streak.lastDate === input.dailyKey;
-    const count = sameDay ? game.streak.count : continues ? game.streak.count + 1 : 1;
+    const count = sameDay
+      ? game.streak.count
+      : continues
+        ? game.streak.count + 1
+        : 1;
     streak = count;
     game = {
       ...game,
-      daily: { ...game.daily, [input.dailyKey]: { stars, checks: input.checks, hints: input.hints, solvedAt: at } },
-      streak: { count, lastDate: input.dailyKey, best: Math.max(game.streak.best, count) },
+      daily: {
+        ...game.daily,
+        [input.dailyKey]: {
+          stars,
+          checks: input.checks,
+          hints: input.hints,
+          solvedAt: at,
+        },
+      },
+      streak: {
+        count,
+        lastDate: input.dailyKey,
+        best: Math.max(game.streak.best, count),
+      },
     };
     pay("daily", PLAY_KUDOS.DAILY_BONUS, input.dailyKey);
-    pay("streak", Math.min(count, PLAY_KUDOS.STREAK_BONUS_MAX) * PLAY_KUDOS.STREAK_BONUS_PER_DAY, input.dailyKey);
+    pay(
+      "streak",
+      Math.min(count, PLAY_KUDOS.STREAK_BONUS_MAX) *
+        PLAY_KUDOS.STREAK_BONUS_PER_DAY,
+      input.dailyKey,
+    );
   }
 
   let supernova: string | null = null;
@@ -184,18 +232,42 @@ export function recordSolve(state: PlayState, input: SolveInput, now: Date = new
   }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
-  return { state: next, award: { stars, newStars, kudos: lines.reduce((s, l) => s + l.amount, 0), lines, supernova, streak } };
+  return {
+    state: next,
+    award: {
+      stars,
+      newStars,
+      kudos: lines.reduce((s, l) => s + l.amount, 0),
+      lines,
+      supernova,
+      streak,
+    },
+  };
 }
 
 /** Spends Kudos on a hint. Returns null when the balance is too low. */
-export function spendOnHint(state: PlayState, gameId: string, ref: string, now: Date = new Date()): PlayState | null {
+export function spendOnHint(
+  state: PlayState,
+  gameId: string,
+  ref: string,
+  now: Date = new Date(),
+): PlayState | null {
   if (state.kudos < PLAY_KUDOS.HINT_COST) return null;
-  return write(state, { at: now.toISOString(), amount: -PLAY_KUDOS.HINT_COST, reason: "hint", gameId, ref });
+  return write(state, {
+    at: now.toISOString(),
+    amount: -PLAY_KUDOS.HINT_COST,
+    reason: "hint",
+    gameId,
+    ref,
+  });
 }
 
 export function totalStars(state: PlayState, gameId?: string): number {
   const games = gameId ? [gameOf(state, gameId)] : Object.values(state.games);
-  return games.reduce((sum, g) => sum + Object.values(g.rooms).reduce((s, r) => s + r.stars, 0), 0);
+  return games.reduce(
+    (sum, g) => sum + Object.values(g.rooms).reduce((s, r) => s + r.stars, 0),
+    0,
+  );
 }
 
 export function supernovaCount(state: PlayState, gameId?: string): number {
@@ -218,11 +290,20 @@ export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
 function isState(value: unknown): value is PlayState {
   if (!value || typeof value !== "object") return false;
   const v = value as Partial<PlayState>;
-  return v.version === 1 && typeof v.kudos === "number" && Array.isArray(v.ledger) && !!v.games && typeof v.games === "object";
+  return (
+    v.version === 1 &&
+    typeof v.kudos === "number" &&
+    Array.isArray(v.ledger) &&
+    !!v.games &&
+    typeof v.games === "object"
+  );
 }
 
 /** Loads saved progress, or starts fresh (with the starter grant) when there's none or it's unreadable. */
-export function loadState(store: KeyValueStore | undefined, now: Date = new Date()): PlayState {
+export function loadState(
+  store: KeyValueStore | undefined,
+  now: Date = new Date(),
+): PlayState {
   try {
     const raw = store?.getItem(STORAGE_KEY);
     if (raw) {
@@ -235,7 +316,10 @@ export function loadState(store: KeyValueStore | undefined, now: Date = new Date
   return createState(now);
 }
 
-export function saveState(store: KeyValueStore | undefined, state: PlayState): void {
+export function saveState(
+  store: KeyValueStore | undefined,
+  state: PlayState,
+): void {
   try {
     store?.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
