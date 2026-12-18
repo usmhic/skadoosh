@@ -164,6 +164,9 @@ importers:
       '@skaddosh/frames':
         specifier: workspace:*
         version: link:../../packages/frames
+      '@skaddosh/moonbase':
+        specifier: workspace:*
+        version: link:../../packages/moonbase
       '@skaddosh/nova':
         specifier: workspace:*
         version: link:../../packages/nova
@@ -476,6 +479,21 @@ importers:
       '@skaddosh/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/moonbase:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3

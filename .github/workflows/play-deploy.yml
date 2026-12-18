@@ -29,6 +29,7 @@ on:
       - "packages/wormhole/**"
       - "packages/sound/**"
       - "packages/brain/**"
+      - "packages/moonbase/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"

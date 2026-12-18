@@ -4,6 +4,7 @@ import { mow } from "./constellation";
 import { cutterGame } from "./cutter";
 import { frames } from "./frames";
 import { glueGame } from "./glue";
+import { moonBase } from "./moonbase";
 import { bigFish } from "./nova";
 import { bumble } from "./orbit";
 import { pantryGame } from "./pantry";
@@ -21,6 +22,7 @@ export const GAME_MODULES: GameModule[] = [
   bigFish,
   croak,
   bumble,
+  moonBase,
   postRoomGame,
   frames,
   seatingGame,

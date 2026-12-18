@@ -187,6 +187,20 @@ export const CUES = {
     { wave: "noise", from: 500, to: 1800, dur: 0.3, gain: 0.1, attack: 0.12 },
   ],
 
+  // ── Moon Base: cranes, clamps and rockets ─────────────────────────────────
+  release: [
+    { wave: "triangle", from: 900, to: 600, dur: 0.06, gain: 0.1 },
+    { wave: "noise", from: 3000, dur: 0.04, gain: 0.04 },
+  ],
+  dock: [
+    { wave: "square", from: 160, dur: 0.08, gain: 0.1, lowpass: 900 },
+    { wave: "triangle", from: 640, to: 600, at: 0.02, dur: 0.18, gain: 0.08 },
+  ],
+  thrust: [
+    { wave: "noise", from: 300, to: 900, dur: 1.2, gain: 0.16, attack: 0.3 },
+    { wave: "sine", from: 70, to: 110, dur: 1.2, gain: 0.14, attack: 0.3 },
+  ],
+
   // ── Puzzles: cards, tiles and pencils ─────────────────────────────────────
   place: [{ wave: "triangle", from: 440, to: 420, dur: 0.07, gain: 0.16 }],
   pick: [{ wave: "triangle", from: 760, dur: 0.05, gain: 0.12 }],
@@ -254,6 +268,15 @@ export const MOODS = {
     density: 0.4,
     gain: 0.07,
     lowpass: 1400,
+  },
+  space: {
+    root: NOTE.A4 / 2,
+    scale: [0, 2, 7, 9, 12, 14, 19],
+    bpm: 60,
+    wave: "sine",
+    density: 0.35,
+    gain: 0.06,
+    lowpass: 1800,
   },
   study: {
     root: NOTE.C4,

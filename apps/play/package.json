@@ -25,6 +25,7 @@
     "@skaddosh/brain": "workspace:*",
     "@skaddosh/constellation": "workspace:*",
     "@skaddosh/frames": "workspace:*",
+    "@skaddosh/moonbase": "workspace:*",
     "@skaddosh/nova": "workspace:*",
     "@skaddosh/orbit": "workspace:*",
     "@skaddosh/play-core": "workspace:*",

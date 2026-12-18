@@ -24,6 +24,7 @@ COPY packages/constellation/package.json       packages/constellation/package.js
 COPY packages/wormhole/package.json            packages/wormhole/package.json
 COPY packages/sound/package.json               packages/sound/package.json
 COPY packages/brain/package.json               packages/brain/package.json
+COPY packages/moonbase/package.json            packages/moonbase/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
