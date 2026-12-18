@@ -1,39 +1,18 @@
-import { dailyRoom, dateKey, getRoom } from "@skaddosh/frames";
+import { useEffect } from "react";
 import { Header } from "./components/header";
-import { LobbyPage } from "./games/frames/lobby-page";
-import { RoomPage } from "./games/frames/room-page";
+import { GAME_MODULES } from "./games/registry";
+import { exitImmersive } from "./lib/immersive";
 import { PlayProvider, usePlay } from "./lib/play-store";
-import { RankPage } from "./pages/rank-page";
 import { href, useRoute } from "./lib/router";
 import { GalleryPage } from "./pages/gallery-page";
-import { NovaPage } from "./games/nova/nova-page";
-import { PulsarPage } from "./games/pulsar/pulsar-page";
-import { OrbitPage } from "./games/orbit/orbit-page";
-import { ConstellationPage } from "./games/constellation/constellation-page";
-import { WormholePage } from "./games/wormhole/wormhole-page";
-import { exitImmersive } from "./lib/immersive";
-import { useEffect } from "react";
-import { GAMES } from "./games";
+import { RankPage } from "./pages/rank-page";
 
 function Route({ path }: { path: string }) {
   if (path === "/") return <GalleryPage />;
   if (path === "/rank") return <RankPage />;
-  if (path === "/nova") return <NovaPage />;
-  if (path === "/pulsar") return <PulsarPage />;
-  if (path === "/orbit") return <OrbitPage />;
-  if (path === "/constellation") return <ConstellationPage />;
-  if (path === "/wormhole") return <WormholePage />;
-  if (path === "/frames") return <LobbyPage />;
-  if (path === "/frames/daily") {
-    const today = dateKey();
-    return <RoomPage room={dailyRoom(today)} dailyKey={today} />;
-  }
-  const match = /^\/frames\/([a-z0-9-]+)$/.exec(path);
-  if (match) {
-    const room = getRoom(match[1]!);
-    // Past daily rooms can be replayed, but only today's pays the daily bonus.
-    const dailyKey = room?.id === `daily-${dateKey()}` ? dateKey() : undefined;
-    if (room) return <RoomPage room={room} dailyKey={dailyKey} />;
+  for (const game of GAME_MODULES) {
+    const page = game.page(path);
+    if (page) return page;
   }
   return <NotFound />;
 }
@@ -42,10 +21,10 @@ function NotFound() {
   return (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
       <h1 className="font-display text-3xl font-bold">
-        This room isn't in the gallery
+        This page isn't in the gallery
       </h1>
       <p className="mt-2 text-muted-foreground">
-        The link may be old, or the room may hang in another wing.
+        The link may be old, or the game may have moved.
       </p>
       <a
         href={href("/")}
@@ -67,22 +46,16 @@ function OpenTracker({ path }: { path: string }) {
   return null;
 }
 
-const GAME_IDS = new Set(GAMES.map((game) => game.id));
+const GAME_IDS = new Set(GAME_MODULES.map((game) => game.info.id));
 
 export function App() {
   const path = useRoute();
-  // Full screen belongs to rooms; going back to a lobby or the gallery leaves it.
-  const inRoom =
-    path === "/nova" ||
-    path === "/pulsar" ||
-    path === "/orbit" ||
-    path === "/constellation" ||
-    path === "/wormhole" ||
-    /^\/frames\/[a-z0-9-]+$/.test(path);
+  // Full screen belongs to rounds; going back to a lobby or the gallery leaves it.
+  const inRound = GAME_MODULES.some((game) => game.isRound(path));
   useEffect(() => {
-    if (!inRoom) exitImmersive();
-    document.documentElement.toggleAttribute("data-in-game", inRoom);
-  }, [inRoom]);
+    if (!inRound) exitImmersive();
+    document.documentElement.toggleAttribute("data-in-game", inRound);
+  }, [inRound]);
   return (
     <PlayProvider>
       <OpenTracker path={path} />

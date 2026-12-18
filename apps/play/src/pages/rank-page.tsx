@@ -1,7 +1,7 @@
 import { RANKS, rankOf, STAR_TYPES } from "@skaddosh/play-core";
 import { ChevronLeftIcon } from "lucide-react";
 import { RankBadge, StarTypeIcon } from "../components/rank";
-import { GAMES } from "../games";
+import { GAMES } from "../games/registry";
 import { cn } from "../lib/cn";
 import { usePlay } from "../lib/play-store";
 import { href } from "../lib/router";
