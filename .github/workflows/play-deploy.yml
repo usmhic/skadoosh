@@ -28,6 +28,7 @@ on:
       - "packages/constellation/**"
       - "packages/wormhole/**"
       - "packages/sound/**"
+      - "packages/brain/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"

@@ -1,5 +1,5 @@
 ####################################################################
-# skadoosh play (apps/play + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/play-core)
+# skadoosh play (apps/play + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/brain + packages/play-core)
 #
 # Every push and pull request that touches the games: type-check, test
 # and build the static web app, then build the Docker image and smoke
@@ -18,6 +18,7 @@ on:
       - "packages/constellation/**"
       - "packages/wormhole/**"
       - "packages/sound/**"
+      - "packages/brain/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
@@ -32,6 +33,7 @@ on:
       - "packages/constellation/**"
       - "packages/wormhole/**"
       - "packages/sound/**"
+      - "packages/brain/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"

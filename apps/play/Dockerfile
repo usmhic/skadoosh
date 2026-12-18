@@ -28,6 +28,7 @@ COPY packages/orbit/package.json               packages/orbit/package.json
 COPY packages/constellation/package.json       packages/constellation/package.json
 COPY packages/wormhole/package.json            packages/wormhole/package.json
 COPY packages/sound/package.json               packages/sound/package.json
+COPY packages/brain/package.json               packages/brain/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
@@ -42,6 +43,7 @@ COPY packages/orbit packages/orbit
 COPY packages/constellation packages/constellation
 COPY packages/wormhole packages/wormhole
 COPY packages/sound packages/sound
+COPY packages/brain packages/brain
 COPY packages/play-core packages/play-core
 COPY apps/play apps/play
 RUN pnpm --filter @skaddosh/frames test \
@@ -51,6 +53,7 @@ RUN pnpm --filter @skaddosh/frames test \
     && pnpm --filter @skaddosh/constellation test \
     && pnpm --filter @skaddosh/wormhole test \
     && pnpm --filter @skaddosh/sound test \
+    && pnpm --filter @skaddosh/brain test \
     && pnpm --filter @skaddosh/play build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner
