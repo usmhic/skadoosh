@@ -251,3 +251,19 @@ export function RunResult({
     </Overlay>
   );
 }
+
+/** One line of a start screen's how-to-play row: a small picture over a few words. */
+export function Legend({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <span className="flex flex-col items-center gap-2">
+      <span className="grid h-6 place-items-center">{children}</span>
+      {label}
+    </span>
+  );
+}

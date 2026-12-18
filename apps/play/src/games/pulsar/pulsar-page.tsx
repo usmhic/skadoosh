@@ -1,10 +1,11 @@
 import { starsForWave, type RunStats } from "@skaddosh/pulsar";
 import { gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buzz } from "../../lib/haptics";
 import { usePlay } from "../../lib/play-store";
 import {
   ArcadeFrame,
+  Legend,
   Overlay,
   PlayButton,
   RunResult,
@@ -161,14 +162,5 @@ export function PulsarPage() {
         />
       ) : null}
     </ArcadeFrame>
-  );
-}
-
-function Legend({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <span className="flex flex-col items-center gap-2">
-      <span className="grid h-6 place-items-center">{children}</span>
-      {label}
-    </span>
   );
 }

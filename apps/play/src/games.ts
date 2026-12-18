@@ -26,6 +26,16 @@ export const GAMES: GameInfo[] = [
     minutes: "1–3 min",
   },
   {
+    id: "orbit",
+    name: "Orbit Hop",
+    tagline: "Leap from orbit to orbit up an endless sky.",
+    description:
+      "Tap to fling your comet off its orbit and into the pull of the next planet, before the orbit decays.",
+    status: "live",
+    category: "action",
+    minutes: "1–3 min",
+  },
+  {
     id: "frames",
     name: "Frames",
     tagline: "Every puzzle is a tiny painting with a hidden rule.",

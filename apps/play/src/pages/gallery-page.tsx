@@ -28,6 +28,13 @@ const NOVA_ORBS: Array<[number, number, number, string]> = [
 ];
 
 /** Meteors falling toward the Pulsar cover's core: [angle°, distance %, size px, colour]. */
+/** [left %, top %, size px, colour] for the planets on the Orbit Hop cover. */
+const ORBIT_PLANETS: Array<[number, number, number, string]> = [
+  [30, 76, 34, "#7c9cff"],
+  [66, 32, 26, "#5ad1c8"],
+  [22, 18, 14, "#ffd36b"],
+];
+
 const PULSAR_METEORS: Array<[number, number, number, string]> = [
   [-30, 38, 9, "#b9a6ff"],
   [200, 34, 14, "#ff9e7a"],
@@ -64,7 +71,7 @@ export function GalleryPage() {
   );
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:p-4">
+    <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:gap-4 sm:p-4">
       <h1 className="sr-only">skaddosh play</h1>
       <nav
         aria-label="Categories"
@@ -87,16 +94,9 @@ export function GalleryPage() {
           </button>
         ))}
       </nav>
-      <ul
-        className={cn(
-          "grid min-h-0 flex-1 gap-3 sm:gap-4",
-          "portrait:auto-rows-fr portrait:grid-cols-1 portrait:sm:grid-cols-2",
-          "landscape:auto-cols-fr landscape:grid-flow-col",
-          live.length === 1 && "portrait:sm:grid-cols-1",
-        )}
-      >
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 landscape:grid-cols-3 landscape:lg:grid-cols-4">
         {live.map((game) => (
-          <li key={game.id} className="min-h-0">
+          <li key={game.id}>
             <GameCard game={game} />
           </li>
         ))}
@@ -113,31 +113,27 @@ function GameCard({ game }: { game: GameInfo }) {
     <a
       href={href(`/${game.id}`)}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-3xl p-2.5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 active:scale-[0.98] sm:p-3",
+        "group flex h-full flex-col overflow-hidden rounded-3xl p-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 active:scale-[0.98] sm:p-2.5",
         dark
           ? "text-white shadow-lift"
           : "border bg-card shadow-soft hover:shadow-lift",
       )}
-      style={
-        dark
-          ? { background: game.id === "pulsar" ? "#06121f" : "#120c2e" }
-          : undefined
-      }
+      style={dark ? { background: CARD_BG[game.id] ?? "#120c2e" } : undefined}
     >
-      <div className="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl">
+      <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-2xl">
         <Cover id={game.id} />
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-3 px-1 pt-2.5">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-0.5 pt-2">
         <div className="min-w-0">
           <p
             className={cn(
-              "text-[11px] font-semibold uppercase tracking-widest",
+              "text-[10px] font-semibold uppercase tracking-widest sm:text-[11px]",
               dark ? "text-white/55" : "text-muted-foreground",
             )}
           >
             {CATEGORIES.find((c) => c.id === game.category)?.name}
           </p>
-          <h2 className="truncate font-display text-2xl font-extrabold leading-tight short:text-xl">
+          <h2 className="truncate font-display text-lg font-extrabold leading-tight sm:text-xl lg:text-2xl">
             {game.name}
           </h2>
           {best ? (
@@ -153,7 +149,7 @@ function GameCard({ game }: { game: GameInfo }) {
         </div>
         <span
           className={cn(
-            "grid size-12 shrink-0 place-items-center rounded-full transition-transform group-hover:scale-110",
+            "grid size-10 shrink-0 place-items-center rounded-full transition-transform group-hover:scale-110 sm:size-12",
             dark
               ? "brand-gradient text-white"
               : "bg-primary text-primary-foreground",
@@ -170,7 +166,47 @@ function GameCard({ game }: { game: GameInfo }) {
   );
 }
 
+/** The card colour behind each action game's cover. */
+const CARD_BG: Record<string, string> = {
+  nova: "#120c2e",
+  pulsar: "#06121f",
+  orbit: "#070b1f",
+};
+
 function Cover({ id }: { id: string }) {
+  if (id === "orbit") {
+    return (
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,#1b2150,#070b1f_75%)]">
+        {ORBIT_PLANETS.map(([left, top, size, color], i) => (
+          <span
+            key={i}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${left}%`, top: `${top}%` }}
+          >
+            <span
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed transition-transform duration-700 group-hover:rotate-90"
+              style={{
+                width: size * 2.2,
+                height: size * 2.2,
+                borderColor: color + "88",
+              }}
+            />
+            <span
+              className="block rounded-full"
+              style={{
+                width: size,
+                height: size,
+                background: `radial-gradient(circle at 35% 35%, #fff, ${color} 30%, #1a1a40)`,
+                boxShadow: `0 0 ${size}px ${color}66`,
+              }}
+            />
+          </span>
+        ))}
+        <span className="absolute left-[38%] top-[58%] h-0.5 w-16 origin-left -rotate-[50deg] bg-gradient-to-r from-transparent to-[#dff6ff] transition-transform duration-500 group-hover:scale-x-125" />
+        <span className="absolute left-[calc(38%+40px)] top-[calc(58%-48px)] size-3 rounded-full bg-[#dff6ff] shadow-[0_0_14px_4px_#8fd8ff]" />
+      </div>
+    );
+  }
   if (id === "nova") {
     return (
       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_30%_25%,#2a1356,#120c2e_70%)]">

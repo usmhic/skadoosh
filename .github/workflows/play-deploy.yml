@@ -24,6 +24,7 @@ on:
       - "packages/frames/**"
       - "packages/nova/**"
       - "packages/pulsar/**"
+      - "packages/orbit/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"

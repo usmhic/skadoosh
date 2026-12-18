@@ -3,14 +3,16 @@
 A gallery of small games, played in the browser with no account, sorted into Action and Puzzle.
 **Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
 bigger ones. **Pulsar** puts you at the heart of a galaxy, sending shockwaves to shatter incoming
-meteors. **Frames** is the puzzle: every room is a tiny painting with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
+meteors. **Orbit Hop** flings a comet from orbit to orbit up an endless sky. **Frames** is the puzzle: every room is a tiny painting with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
 
 ```
 apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
   src/pages               The games gallery
   src/games/nova          Nova Rush: canvas runner (feel, particles, input) and page
   src/games/pulsar        Pulsar: canvas runner and page
-  src/games/shared        The frame every action game shares: top bar, full screen, start and end cards
+  src/games/orbit         Orbit Hop: canvas runner and page
+  src/games/shared        What every canvas game shares: the loop and effects (arcade-runner.ts),
+                          and the frame with top bar, full screen, start and end cards
   src/games/frames        Frames: lobby, rooms, canvas
   src/games.ts            The game registry: add a game here
   src-tauri               Tauri 2 shell: macOS, Windows, Android, iOS (template)
@@ -18,6 +20,7 @@ apps/play                 Vite + React 19 + Tailwind 4 static web app (this fold
   compose.yaml            Run the image on its own
 packages/nova             Nova Rush engine: orbs, eating, near misses, power-ups, supernovas, fixed-step
 packages/pulsar           Pulsar engine: meteors, shockwaves, catch chains, waves, fixed-step
+packages/orbit            Orbit Hop engine: planets, orbits, flight, decay, sectors, fixed-step
 packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
 packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
 ```
@@ -91,7 +94,7 @@ What the games aim for, from puzzle-design writing and how well-loved short game
   cell for a few Kudos.
 - **A real payoff.** A solve ripples the canvas, throws Supernova stars, names the hidden rule
   and puts "Next room" under your thumb (Enter works too) for the one-more-room loop.
-- **Fits any screen.** The home page is just the game cards. Every game fills the screen without
+- **Fits any screen.** The home page is just the game cards, two or more to a row. Every game fills the screen without
   scrolling, on phones upright or on their side, tablets and desktops. Frames is laid out at a
   fixed size, one layout for tall screens and one for wide ones, and scaled as a whole to fit
   (`src/components/fit-stage.tsx`); Nova Rush draws to the whole canvas. On a phone held sideways
@@ -155,6 +158,24 @@ You are a pulsar at the centre of the screen. Meteors fall in from every side.
   reaching the core ends the run. A wave cleared without a hit is a perfect wave for 300 points
   and three Supernova stars.
 
+## How Orbit Hop works
+
+Your comet circles a planet. Tap (or Space) and it leaves the orbit along the line it is moving,
+flying straight; the short dashed line off the comet shows where. Fly into another planet's dotted
+ring and it catches you in a new orbit.
+
+- **Don't wait too long.** After a couple of seconds an orbit starts to decay: the line turns red
+  and shrinks until the comet hits the planet. Missing every planet sends the comet off into space.
+- **Aim well.** A hop straight at a planet's middle is a bullseye for 25 more points. Reaching past
+  a planet to the one beyond is a skip, worth both planets and a bonus. Stardust on the way pays
+  5 each.
+- **Keep moving.** Leaving an orbit within a second and a half of being caught keeps a chain going,
+  and each link adds a quarter to the points of the next hop.
+- **Further up** the comet speeds up, planets shrink, some swing side to side, and rocks drift
+  across the gaps.
+- **Sectors.** Every 10 planets is a sector, worth Supernova stars by how fast you climbed it
+  (3 within 24 seconds).
+
 ## How Frames works
 
 Each room hangs three exhibits: a 5×5 picture before and after one hidden rule. The player paints
@@ -190,6 +211,7 @@ shared by every game in the gallery.
 | Supernova          | When every room in a wing holds three stars, the wing goes supernova for 25 Kudos, once          |
 | Nova Rush run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from galaxies cleared      |
 | Pulsar run         | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from waves cleared         |
+| Orbit Hop run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from sectors climbed       |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must

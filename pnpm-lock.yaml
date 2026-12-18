@@ -161,6 +161,9 @@ importers:
       '@skaddosh/nova':
         specifier: workspace:*
         version: link:../../packages/nova
+      '@skaddosh/orbit':
+        specifier: workspace:*
+        version: link:../../packages/orbit
       '@skaddosh/play-core':
         specifier: workspace:*
         version: link:../../packages/play-core
@@ -436,6 +439,21 @@ importers:
         version: 5.9.3
 
   packages/nova:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/orbit:
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

@@ -24,6 +24,7 @@
     "@fontsource-variable/geist": "5.3.1",
     "@skaddosh/frames": "workspace:*",
     "@skaddosh/nova": "workspace:*",
+    "@skaddosh/orbit": "workspace:*",
     "@skaddosh/play-core": "workspace:*",
     "@skaddosh/pulsar": "workspace:*",
     "lucide-react": "0.563.0",

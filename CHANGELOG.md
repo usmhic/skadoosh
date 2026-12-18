@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Orbit Hop** in skaddosh play: an original one-tap action game. Tap to fling a comet off its
+  orbit and into the pull of the next planet before the orbit decays; bullseyes, skips, stardust
+  and quick-hop chains score more, and every 10 planets is a sector worth Supernova stars. Engine
+  in `packages/orbit` with tests. A shared canvas loop (`src/games/shared/arcade-runner.ts`)
+  carries the effects every action game uses.
+- The gallery shows the games as a grid of cards that scrolls when there are more than fit.
+
 - **Pulsar** in skaddosh play: an original one-tap action game. You are a pulsar at the heart of a
   galaxy; tap to send shockwaves that shatter incoming meteors, hold to reach further, and line
   them up for big chains. Waves of rocks, boulders, streaks and golden meteors; Kudos and
