@@ -37,6 +37,7 @@ import {
   StarRow,
   SupernovaStar,
 } from "../../components/kudos";
+import { FitStage } from "../../components/fit-stage";
 import { cn } from "../../lib/cn";
 import { buzz } from "../../lib/haptics";
 import { useImmersive } from "../../lib/immersive";
@@ -222,162 +223,220 @@ export function RoomPage({
 
   const next = dailyKey ? null : nextRoomId(room.id);
 
+  const exhibits = (layout: "stack" | "row") =>
+    room.exhibits.map((ex, i) => (
+      <ExhibitCard
+        key={`${room.id}-${i}`}
+        exhibit={ex}
+        index={i}
+        layout={layout}
+      />
+    ));
+
+  const work = (wide: boolean) => (
+    <section
+      aria-label="Your picture"
+      className={cn(
+        "flex min-h-0 flex-col justify-center rounded-3xl bg-wall",
+        wide ? "p-5" : "flex-1 p-3",
+      )}
+    >
+      {firstTime && !solved ? (
+        <p className="mb-3 text-center text-sm text-muted-foreground">
+          Tap a picture to watch it change. Then paint what happens to yours.
+        </p>
+      ) : null}
+      <div
+        className={cn(
+          "grid items-center",
+          wide ? "grid-cols-[2fr_auto_3fr] gap-4" : "grid-cols-[2fr_3fr] gap-3",
+        )}
+      >
+        <div className="gallery-frame p-2">
+          <Picture
+            grid={room.test}
+            label={`Your picture before the change. ${describeGrid(room.test)}`}
+          />
+        </div>
+        {wide ? (
+          <ArrowRightIcon
+            className="size-5 text-muted-foreground"
+            aria-hidden="true"
+          />
+        ) : null}
+        <div className="relative">
+          <div
+            key={shakeKey}
+            className={cn(
+              "gallery-frame p-2.5",
+              shakeKey > 0 && !solved && "animate-shake",
+              solved && "animate-glow ring-4 ring-verified/70",
+            )}
+          >
+            <Canvas
+              grid={canvas}
+              selected={selected}
+              onPaint={paint}
+              hinted={hinted}
+              disabled={solved}
+              rows={rows}
+              celebrate={solved}
+            />
+          </div>
+          {award ? <StarBurst big={!!award.supernova} /> : null}
+        </div>
+      </div>
+    </section>
+  );
+
+  const tools = (
+    <>
+      <ToolButton
+        label="Copy your picture"
+        onClick={() => (
+          touched(), setCanvas(cloneGrid(room.test)), setHinted(new Set())
+        )}
+      >
+        <CopyIcon className="size-5" />
+      </ToolButton>
+      <ToolButton
+        label="Clear"
+        onClick={() => (
+          touched(), setCanvas(emptyGrid(size)), setHinted(new Set())
+        )}
+      >
+        <Trash2Icon className="size-5" />
+      </ToolButton>
+      <ToolButton
+        label={`Hint, costs ${PLAY_KUDOS.HINT_COST} Kudos`}
+        onClick={hint}
+      >
+        <LightbulbIcon className="size-5" />
+        <span className="absolute -right-1 -top-1">
+          <KudosMark />
+        </span>
+      </ToolButton>
+    </>
+  );
+
+  const checkButton = (
+    <button
+      type="button"
+      onClick={check}
+      className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-lg font-bold text-primary-foreground shadow-soft transition-transform hover:scale-[1.02] active:scale-95"
+    >
+      <CheckIcon className="size-5" /> Check
+    </button>
+  );
+
+  const controls = (wide: boolean) =>
+    solved ? (
+      <ResultCard
+        room={room}
+        award={award}
+        run={run}
+        next={next}
+        isDaily={!!dailyKey}
+        onShare={share}
+        copied={copied}
+        onReplay={reset}
+        wingName={found?.wing.name}
+      />
+    ) : (
+      <div className="flex w-full flex-col items-center gap-3">
+        <Palette selected={selected} onSelect={setSelected} />
+        {wide ? (
+          <>
+            <div className="flex items-center gap-2">{tools}</div>
+            <div className="flex w-full">{checkButton}</div>
+          </>
+        ) : (
+          <div className="flex w-full items-center gap-2">
+            {tools}
+            <span className="w-1" />
+            {checkButton}
+          </div>
+        )}
+        <p
+          aria-live="polite"
+          className="min-h-5 text-center text-sm font-medium text-muted-foreground"
+        >
+          {feedback}
+        </p>
+      </div>
+    );
+
   return (
     <div
       className={cn(
-        immersive ? "fixed inset-0 z-30 overflow-y-auto bg-background" : "",
+        "flex flex-col overflow-hidden",
+        immersive
+          ? "fixed inset-0 z-30 bg-background"
+          : "h-[calc(100dvh-var(--header-h))]",
       )}
     >
-      <div
-        className={cn(
-          "mx-auto flex max-w-5xl flex-col px-3 sm:px-4",
-          immersive ? "min-h-dvh py-3" : "pb-12 pt-4",
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <a
-            href={href("/frames")}
-            className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted"
-            aria-label="Back to Frames"
-          >
-            <ArrowLeftIcon className="size-5" />
-          </a>
-          <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight sm:text-2xl">
-            {dailyKey ? "Today" : room.title}
-          </h1>
-          {best ? <StarRow stars={best} /> : null}
-          <button
-            type="button"
-            onClick={toggle}
-            className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted"
-            aria-label={immersive ? "Leave full screen" : "Full screen"}
-            title={immersive ? "Leave full screen" : "Full screen"}
-          >
-            {immersive ? (
-              <Minimize2Icon className="size-5" />
-            ) : (
-              <Maximize2Icon className="size-5" />
-            )}
-          </button>
-        </div>
-
-        <section
-          aria-label="Three pictures and how each one changed"
-          className="mt-3 grid grid-cols-3 gap-2 sm:gap-4"
+      <div className="mx-auto flex w-full max-w-5xl shrink-0 items-center gap-2 px-3 pt-2 sm:px-4">
+        <a
+          href={href("/frames")}
+          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted"
+          aria-label="Back to Frames"
         >
-          {room.exhibits.map((ex, i) => (
-            <ExhibitCard key={`${room.id}-${i}`} exhibit={ex} index={i} />
-          ))}
-        </section>
-
-        <section
-          aria-label="Your picture"
-          className={cn(
-            "mt-3 rounded-3xl bg-wall p-3 sm:mt-4 sm:p-5",
-            immersive && "flex-1",
+          <ArrowLeftIcon className="size-5" />
+        </a>
+        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight sm:text-2xl">
+          {dailyKey ? "Today" : room.title}
+        </h1>
+        {best ? <StarRow stars={best} /> : null}
+        <button
+          type="button"
+          onClick={toggle}
+          className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-muted"
+          aria-label={immersive ? "Leave full screen" : "Full screen"}
+          title={immersive ? "Leave full screen" : "Full screen"}
+        >
+          {immersive ? (
+            <Minimize2Icon className="size-5" />
+          ) : (
+            <Maximize2Icon className="size-5" />
           )}
-        >
-          {firstTime && !solved ? (
-            <p className="mb-3 text-center text-sm text-muted-foreground">
-              Tap a picture to watch it change. Then paint what happens to
-              yours.
-            </p>
-          ) : null}
-          <div className="mx-auto grid max-w-2xl grid-cols-[2fr_3fr] items-center gap-3 sm:grid-cols-[2fr_auto_3fr] sm:gap-5">
-            <div className="gallery-frame p-1.5 sm:p-2.5">
-              <Picture
-                grid={room.test}
-                label={`Your picture before the change. ${describeGrid(room.test)}`}
-              />
-            </div>
-            <ArrowRightIcon
-              className="hidden size-5 text-muted-foreground sm:block"
-              aria-hidden="true"
-            />
-            <div className="relative">
-              <div
-                key={shakeKey}
-                className={cn(
-                  "gallery-frame p-2 sm:p-3",
-                  shakeKey > 0 && !solved && "animate-shake",
-                  solved && "animate-glow ring-4 ring-verified/70",
-                )}
-              >
-                <Canvas
-                  grid={canvas}
-                  selected={selected}
-                  onPaint={paint}
-                  hinted={hinted}
-                  disabled={solved}
-                  rows={rows}
-                  celebrate={solved}
-                />
-              </div>
-              {award ? <StarBurst big={!!award.supernova} /> : null}
-            </div>
-          </div>
-        </section>
-
-        {!solved ? (
-          <div className="mx-auto mt-4 flex w-full max-w-xl flex-col items-center gap-4">
-            <Palette selected={selected} onSelect={setSelected} />
-            <div className="flex w-full items-center justify-center gap-2">
-              <ToolButton
-                label="Copy your picture"
-                onClick={() => (
-                  touched(),
-                  setCanvas(cloneGrid(room.test)),
-                  setHinted(new Set())
-                )}
-              >
-                <CopyIcon className="size-5" />
-              </ToolButton>
-              <ToolButton
-                label="Clear"
-                onClick={() => (
-                  touched(), setCanvas(emptyGrid(size)), setHinted(new Set())
-                )}
-              >
-                <Trash2Icon className="size-5" />
-              </ToolButton>
-              <ToolButton
-                label={`Hint, costs ${PLAY_KUDOS.HINT_COST} Kudos`}
-                onClick={hint}
-              >
-                <LightbulbIcon className="size-5" />
-                <span className="absolute -right-1 -top-1">
-                  <KudosMark />
-                </span>
-              </ToolButton>
-              <button
-                type="button"
-                onClick={check}
-                className="ml-1 inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-lg font-bold text-primary-foreground shadow-soft transition-transform hover:scale-[1.02] active:scale-95 sm:max-w-52"
-              >
-                <CheckIcon className="size-5" /> Check
-              </button>
-            </div>
-            <p
-              aria-live="polite"
-              className="min-h-5 text-center text-sm font-medium text-muted-foreground"
-            >
-              {feedback}
-            </p>
-          </div>
-        ) : (
-          <ResultCard
-            room={room}
-            award={award}
-            run={run}
-            next={next}
-            isDaily={!!dailyKey}
-            onShare={share}
-            copied={copied}
-            onReplay={reset}
-            wingName={found?.wing.name}
-          />
-        )}
+        </button>
       </div>
+
+      <FitStage
+        tall={{ w: 420, h: 820 }}
+        wide={{ w: 1040, h: 540 }}
+        className="m-2"
+      >
+        {(mode) =>
+          mode === "wide" ? (
+            <div className="grid h-full grid-cols-[250px_1fr_210px] gap-4">
+              <section
+                aria-label="Three pictures and how each one changed"
+                className="grid grid-rows-3 gap-3"
+              >
+                {exhibits("row")}
+              </section>
+              {work(true)}
+              <div className="flex flex-col justify-center">
+                {controls(true)}
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col gap-3">
+              <section
+                aria-label="Three pictures and how each one changed"
+                className="grid shrink-0 grid-cols-3 gap-2"
+              >
+                {exhibits("stack")}
+              </section>
+              {work(false)}
+              <div className="flex h-[200px] shrink-0 flex-col justify-center">
+                {controls(false)}
+              </div>
+            </div>
+          )
+        }
+      </FitStage>
     </div>
   );
 }
@@ -386,7 +445,16 @@ export function RoomPage({
  * One exhibit: the picture before and after the hidden change. The "after" plays the change as a
  * sweep of colour when the room opens, and again whenever it's tapped.
  */
-function ExhibitCard({ exhibit, index }: { exhibit: Exhibit; index: number }) {
+function ExhibitCard({
+  exhibit,
+  index,
+  layout,
+}: {
+  exhibit: Exhibit;
+  index: number;
+  /** Before above after (tall screens) or beside it (wide screens). */
+  layout: "stack" | "row";
+}) {
   const [rewound, setRewound] = useState(true);
   const timer = useRef<number | undefined>(undefined);
   const play = (delay: number) => {
@@ -407,17 +475,35 @@ function ExhibitCard({ exhibit, index }: { exhibit: Exhibit; index: number }) {
         play(260);
       }}
       aria-label={`Exhibit ${ROMAN[index]}. Before: ${describeGrid(exhibit.before)}. After: ${describeGrid(exhibit.after)}. Tap to watch it change.`}
-      className="group rounded-2xl bg-wall p-2 transition-transform duration-150 active:scale-95 sm:p-3"
+      className="group flex items-center rounded-2xl bg-wall p-2 transition-transform duration-150 active:scale-95"
     >
-      <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
-        <div className="gallery-frame w-full p-1 sm:p-1.5">
+      <div
+        className={cn(
+          "flex w-full items-center gap-1.5",
+          layout === "stack" ? "flex-col" : "flex-row",
+        )}
+      >
+        <div
+          className={cn(
+            "gallery-frame p-1.5",
+            layout === "stack" ? "w-full" : "min-w-0 flex-1",
+          )}
+        >
           <Picture grid={exhibit.before} label="" />
         </div>
         <ArrowRightIcon
-          className="size-3.5 shrink-0 rotate-90 text-muted-foreground sm:size-4 sm:rotate-0"
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground",
+            layout === "stack" && "rotate-90",
+          )}
           aria-hidden="true"
         />
-        <div className="gallery-frame w-full p-1 transition-transform group-hover:scale-[1.03] sm:p-1.5">
+        <div
+          className={cn(
+            "gallery-frame p-1.5 transition-transform group-hover:scale-[1.03]",
+            layout === "stack" ? "w-full" : "min-w-0 flex-1",
+          )}
+        >
           <Picture
             grid={rewound ? exhibit.before : exhibit.after}
             label=""
@@ -518,17 +604,16 @@ function ResultCard({
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
-    ref.current
-      ?.closest("section")
-      ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, []);
   return (
     <section
       aria-live="polite"
-      className="animate-rise mx-auto mt-4 w-full max-w-xl rounded-3xl border bg-card p-5 text-center shadow-lift"
+      className="animate-rise w-full rounded-3xl border bg-card p-4 text-center shadow-lift"
     >
-      <StarRow stars={award.stars} size="size-10" animate className="gap-2" />
-      <h2 className="mt-2 font-display text-2xl font-bold">{room.ruleTitle}</h2>
+      <StarRow stars={award.stars} size="size-8" animate className="gap-2" />
+      <h2 className="mt-1 font-display text-xl font-bold leading-tight">
+        {room.ruleTitle}
+      </h2>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
         {earned > 0 ? (
           <span
@@ -556,7 +641,7 @@ function ResultCard({
         ) : null}
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-2">
+      <div className="mt-3 flex items-center justify-center gap-2">
         {isDaily ? (
           <button
             type="button"
@@ -579,7 +664,7 @@ function ResultCard({
         <a
           ref={ref}
           href={href(next ? `/frames/${next}` : "/frames")}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-display text-lg font-bold text-primary-foreground shadow-soft transition-transform hover:scale-[1.02] active:scale-95 sm:max-w-60"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 font-display text-lg font-bold text-primary-foreground shadow-soft transition-transform hover:scale-[1.02] active:scale-95"
         >
           {next ? "Next room" : "More rooms"}{" "}
           <ArrowRightIcon className="size-5" />

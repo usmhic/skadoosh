@@ -91,7 +91,7 @@ export function NovaPage() {
     <div
       className={cn(
         "relative select-none overflow-hidden bg-[#120c2e] text-white",
-        immersive ? "fixed inset-0 z-30" : "h-[calc(100dvh-57px)]",
+        immersive ? "fixed inset-0 z-30" : "h-[calc(100dvh-var(--header-h))]",
       )}
     >
       <canvas

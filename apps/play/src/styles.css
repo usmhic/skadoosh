@@ -299,3 +299,20 @@ html[data-immersive] body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * The site header is 57px tall (h-14 plus its border). Full-screen games size themselves from
+ * --header-h. A phone on its side has too little height to spare, so in a game the header steps
+ * aside there and the game takes the whole screen.
+ */
+:root {
+  --header-h: 57px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-in-game] {
+    --header-h: 0px;
+  }
+  html[data-in-game] .site-header {
+    display: none;
+  }
+}

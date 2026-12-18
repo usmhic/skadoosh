@@ -52,6 +52,7 @@ export function App() {
   const inRoom = path === "/nova" || /^\/frames\/[a-z0-9-]+$/.test(path);
   useEffect(() => {
     if (!inRoom) exitImmersive();
+    document.documentElement.toggleAttribute("data-in-game", inRoom);
   }, [inRoom]);
   return (
     <PlayProvider>

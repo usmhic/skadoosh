@@ -1,6 +1,6 @@
 # skaddosh play
 
-A gallery of small games. **Nova Rush** comes first: a one-thumb action game where you steer a
+A gallery of small games, played in the browser with no account. **Nova Rush** comes first: a one-thumb action game where you steer a
 star, swallow smaller orbs and dodge bigger ones. **Frames** follows: every puzzle is a tiny painting
 with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
 
@@ -87,8 +87,13 @@ What the games aim for, from puzzle-design writing and how well-loved short game
   cell for a few Kudos.
 - **A real payoff.** A solve ripples the canvas, throws Supernova stars, names the hidden rule
   and puts "Next room" under your thumb (Enter works too) for the one-more-room loop.
-- **Full screen.** The button in a room hides everything but the puzzle and stays on from room
-  to room; Esc or the button leaves it.
+- **Fits any screen.** The home page is just the game cards. Every game fills the screen without
+  scrolling, on phones upright or on their side, tablets and desktops. Frames is laid out at a
+  fixed size, one layout for tall screens and one for wide ones, and scaled as a whole to fit
+  (`src/components/fit-stage.tsx`); Nova Rush draws to the whole canvas. On a phone held sideways
+  the site header steps aside in a game to leave room.
+- **Full screen.** The expand button in a game hides everything but the game and stays on from
+  room to room; Esc or the button leaves it.
 - **Pacing.** Wings teach one kind of rule at a time, then mix them; the daily room is gentle
   early in the week and hardest on Sunday, and everyone gets the same one to share.
 
