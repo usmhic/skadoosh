@@ -1,8 +1,12 @@
 import type { GameInfo } from "@skaddosh/play-core";
+import { balanceGame } from "./balance";
 import { mow } from "./constellation";
+import { cutterGame } from "./cutter";
 import { frames } from "./frames";
+import { glueGame } from "./glue";
 import { bigFish } from "./nova";
 import { bumble } from "./orbit";
+import { pantryGame } from "./pantry";
 import { postRoomGame } from "./postroom";
 import { seatingGame } from "./seating";
 import { croak } from "./pulsar";
@@ -21,6 +25,10 @@ export const GAME_MODULES: GameModule[] = [
   frames,
   seatingGame,
   mow,
+  pantryGame,
+  cutterGame,
+  balanceGame,
+  glueGame,
   magnetGolf,
 ];
 
