@@ -4,5 +4,5 @@
 pub fn run() {
     tauri::Builder::default()
         .run(tauri::generate_context!())
-        .expect("error while running skaddosh play");
+        .expect("error while running skadoosh play");
 }

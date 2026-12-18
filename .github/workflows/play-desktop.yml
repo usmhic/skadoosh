@@ -1,5 +1,5 @@
 ####################################################################
-# skaddosh play → macOS and Windows apps (Tauri 2)   TEMPLATE
+# skadoosh play → macOS and Windows apps (Tauri 2)   TEMPLATE
 #
 # Manual only. Wraps the same web build in a native window and uploads
 # unsigned installers as workflow artifacts. To ship to users, add
@@ -67,7 +67,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: skaddosh-play-${{ matrix.os }}
+          name: skadoosh-play-${{ matrix.os }}
           path: |
             apps/play/src-tauri/target/**/release/bundle/dmg/*.dmg
             apps/play/src-tauri/target/**/release/bundle/macos/*.app

@@ -984,7 +984,7 @@ function galaxyOf(n: number) {
   return GALAXIES[(n - 1) % GALAXIES.length]!;
 }
 
-/** The four-point star from the skaddosh mark, spinning gently. */
+/** The four-point star from the skadoosh mark, spinning gently. */
 function drawStar(
   ctx: CanvasRenderingContext2D,
   x: number,

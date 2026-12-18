@@ -89,7 +89,7 @@ export function GalleryPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:gap-4 sm:p-4">
-      <h1 className="sr-only">skaddosh play</h1>
+      <h1 className="sr-only">skadoosh play</h1>
       <nav
         aria-label="Categories"
         className="flex shrink-0 justify-center gap-2"

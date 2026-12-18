@@ -1,5 +1,5 @@
 ####################################################################
-# skaddosh play: deploy image
+# skadoosh play: deploy image
 #
 # Every push to main that touches the games (and any manual run)
 # builds the play Docker image, smoke tests it, and publishes it to
@@ -63,18 +63,18 @@ jobs:
           file: apps/play/Dockerfile
           load: true
           push: false
-          tags: skaddosh-play:deploy
+          tags: skadoosh-play:deploy
           cache-from: type=gha,scope=play
           cache-to: type=gha,scope=play,mode=max
 
       - name: Smoke test
         run: |
-          docker run -d --name play --read-only --tmpfs /tmp -p 8080:8080 skaddosh-play:deploy
+          docker run -d --name play --read-only --tmpfs /tmp -p 8080:8080 skadoosh-play:deploy
           for i in $(seq 1 20); do
             curl -fsS http://localhost:8080/healthz && break
             sleep 1
           done
-          curl -fsS http://localhost:8080/ | grep -q "skaddosh play"
+          curl -fsS http://localhost:8080/ | grep -q "skadoosh play"
           docker rm -f play
 
       - name: Log in to GHCR
@@ -108,7 +108,7 @@ jobs:
       - name: Summary
         run: |
           {
-            echo "### skaddosh play image published"
+            echo "### skadoosh play image published"
             echo
             echo '```'
             echo "docker pull ${{ steps.image.outputs.name }}:play-${{ github.sha }}"

@@ -1,4 +1,4 @@
-# skaddosh play
+# skadoosh play
 
 A gallery of small games, played in the browser with no account, sorted into Action and Puzzle.
 **Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
@@ -49,8 +49,8 @@ No `.env` is needed: the play app has no backend and reads no secrets.
 ```bash
 docker compose -f apps/play/compose.yaml up --build    # http://localhost:8080
 # or
-docker build -f apps/play/Dockerfile -t skaddosh-play .
-docker run --rm -p 8080:8080 --read-only --tmpfs /tmp skaddosh-play
+docker build -f apps/play/Dockerfile -t skadoosh-play .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp skadoosh-play
 ```
 
 The image serves the static build with a strict Content Security Policy and a `/healthz`
@@ -257,7 +257,7 @@ writes a ledger row, but they never touch the account wallet. Connecting them to
 go through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, as `AGENTS.md` requires.
 
 **Supernova stars** are new with the play app. Nothing in the main app used the name before, so
-the design here is a proposal: the four-point star from the skaddosh mark, filled with the brand
+the design here is a proposal: the four-point star from the skadoosh mark, filled with the brand
 gradient, earned per room and turned into a supernova when a wing is full.
 
 ## Adding a game

@@ -1,7 +1,7 @@
 {
-  "name": "skaddosh play",
-  "short_name": "skaddosh play",
-  "description": "Quick action and puzzle games: Nova Rush, Pulsar and Frames.",
+  "name": "skadoosh play",
+  "short_name": "skadoosh play",
+  "description": "Quick action and puzzle games: Nova Rush, Pulsar, Orbit Hop, Constellation, Wormhole and Frames.",
   "start_url": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

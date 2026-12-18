@@ -2,7 +2,7 @@
   "name": "@skaddosh/play",
   "version": "0.1.0",
   "private": true,
-  "description": "skaddosh Play: a gallery of small action and puzzle games. Static web app, shipped as a Docker image and wrapped by Tauri for desktop and mobile.",
+  "description": "skadoosh Play: a gallery of small action and puzzle games. Static web app, shipped as a Docker image and wrapped by Tauri for desktop and mobile.",
   "type": "module",
   "scripts": {
     "dev": "vite",

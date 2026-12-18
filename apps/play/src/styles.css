@@ -5,7 +5,7 @@
 @custom-variant short (@media (max-height: 480px));
 
 /*
- * skaddosh brand tokens, kept in step with packages/ui/src/styles/globals.css (warm paper, violet
+ * skadoosh brand tokens, kept in step with packages/ui/src/styles/globals.css (warm paper, violet
  * ink, the violet → coral → amber gradient of the mark, and the Hot/Cold Kudos colours). Copied
  * rather than imported so this static app doesn't scan the Next.js app's sources.
  */

@@ -1,7 +1,7 @@
 [package]
-name = "skaddosh-play"
+name = "skadoosh-play"
 version = "0.1.0"
-description = "skaddosh play: native shell for macOS, Windows, Android and iOS around the web build"
+description = "skadoosh play: native shell for macOS, Windows, Android and iOS around the web build"
 authors = ["usmhic"]
 license = "MIT"
 repository = "https://github.com/usmhic/skadoosh"
@@ -10,7 +10,7 @@ rust-version = "1.77.2"
 
 [lib]
 # The _lib suffix avoids a name clash with the binary on Windows.
-name = "skaddosh_play_lib"
+name = "skadoosh_play_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

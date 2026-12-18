@@ -1,7 +1,7 @@
-# skaddosh play on its own: docker compose -f apps/play/compose.yaml up --build
+# skadoosh play on its own: docker compose -f apps/play/compose.yaml up --build
 # On a server with only this file: docker compose -f compose.yaml pull && docker compose up -d --no-build
 # Then open http://localhost:8080 (or PLAY_PORT).
-name: skaddosh-play
+name: skadoosh-play
 
 services:
   play:

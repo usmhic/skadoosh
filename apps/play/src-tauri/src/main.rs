@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    skaddosh_play_lib::run()
+    skadoosh_play_lib::run()
 }

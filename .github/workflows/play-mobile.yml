@@ -1,5 +1,5 @@
 ####################################################################
-# skaddosh play → Android and iOS (Tauri 2 mobile)   TEMPLATE
+# skadoosh play → Android and iOS (Tauri 2 mobile)   TEMPLATE
 #
 # Manual only. The Android job builds a debug APK anyone can sideload.
 # The iOS job needs an Apple team and signing; it runs only when the
@@ -63,7 +63,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: skaddosh-play-android
+          name: skadoosh-play-android
           path: apps/play/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           retention-days: 14
           if-no-files-found: error
@@ -111,7 +111,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: skaddosh-play-ios
+          name: skadoosh-play-ios
           path: apps/play/src-tauri/gen/apple/build/**/*.ipa
           retention-days: 14
           if-no-files-found: error

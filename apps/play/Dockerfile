@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 #
-# skaddosh play: the game gallery as a static site served by unprivileged nginx.
-# Build from the repository root:  docker build -f apps/play/Dockerfile -t skaddosh-play .
+# skadoosh play: the game gallery as a static site served by unprivileged nginx.
+# Build from the repository root:  docker build -f apps/play/Dockerfile -t skadoosh-play .
 
 # The build stage runs on the builder's own platform: its output is static files, so a multi-arch
 # image needs no emulation.
@@ -30,7 +30,7 @@ COPY packages/wormhole/package.json            packages/wormhole/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
-RUN --mount=type=cache,id=skaddosh-play-pnpm,target=/root/.local/share/pnpm/store \
+RUN --mount=type=cache,id=skadoosh-play-pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..."
 
 COPY packages/typescript-config packages/typescript-config
@@ -52,9 +52,9 @@ RUN pnpm --filter @skaddosh/frames test \
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner
 
-LABEL org.opencontainers.image.title="skaddosh-play" \
+LABEL org.opencontainers.image.title="skadoosh-play" \
       org.opencontainers.image.source="https://github.com/usmhic/skadoosh" \
-      org.opencontainers.image.description="skaddosh play: a gallery of small action and puzzle games (static web app)" \
+      org.opencontainers.image.description="skadoosh play: a gallery of small action and puzzle games (static web app)" \
       org.opencontainers.image.authors="usmhic" \
       org.opencontainers.image.licenses="MIT"
 

@@ -7,26 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The games gallery now spells its brand **skadoosh** everywhere players see it (page title, wordmark,
+  PWA manifest, desktop and mobile app names, Docker image tag in the docs). Package names and
+  browser storage keys keep `skaddosh`, so saved progress stays.
+
 ### Added
 
-- **Wormhole** in skaddosh play: an original aiming puzzle. Pull back and let go to fling a comet
+- **Wormhole** in skadoosh play: an original aiming puzzle. Pull back and let go to fling a comet
   past planets whose gravity bends its path into a wormhole. Five comets a run, a hole in one
   gives one back, and every level is checked to be winnable before it is played. Engine in
   `packages/wormhole` with tests.
 
-- **Constellation** in skaddosh play: an original quick puzzle. Draw one line through every star
+- **Constellation** in skadoosh play: an original quick puzzle. Draw one line through every star
   on a small grid, against the clock; each solve adds time and brings a bigger field. Puzzles are
   generated from a random path, so every one has a solution. Engine in `packages/constellation`
   with tests.
 
-- **Orbit Hop** in skaddosh play: an original one-tap action game. Tap to fling a comet off its
+- **Orbit Hop** in skadoosh play: an original one-tap action game. Tap to fling a comet off its
   orbit and into the pull of the next planet before the orbit decays; bullseyes, skips, stardust
   and quick-hop chains score more, and every 10 planets is a sector worth Supernova stars. Engine
   in `packages/orbit` with tests. A shared canvas loop (`src/games/shared/arcade-runner.ts`)
   carries the effects every action game uses.
 - The gallery shows the games as a grid of cards that scrolls when there are more than fit.
 
-- **Pulsar** in skaddosh play: an original one-tap action game. You are a pulsar at the heart of a
+- **Pulsar** in skadoosh play: an original one-tap action game. You are a pulsar at the heart of a
   galaxy; tap to send shockwaves that shatter incoming meteors, hold to reach further, and line
   them up for big chains. Waves of rocks, boulders, streaks and golden meteors; Kudos and
   Supernova stars per wave cleared. Engine in `packages/pulsar` with tests.
@@ -35,12 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full screen on iPhone: the game covers the whole window with safe-area insets, a tip explains
   Add to Home Screen, and the site opens from the Home Screen as a full-screen app.
 
-- **Nova Rush** in skaddosh play, now first in the gallery: a one-thumb action game. Steer a star by
+- **Nova Rush** in skadoosh play, now first in the gallery: a one-thumb action game. Steer a star by
   dragging anywhere, with the mouse or with the keys, swallow smaller orbs, dodge bigger ones, and
   grow until you go supernova and are reborn in a faster galaxy. Near misses, combos and supernovas
   earn points, Kudos and Supernova stars. Engine in `packages/nova` with tests; `play-core` gains
   `recordRun` for score-based Kudos and best scores.
-- **skaddosh play** ([apps/play/README.md](apps/play/README.md)): a gallery of small puzzle games
+- **skadoosh play** ([apps/play/README.md](apps/play/README.md)): a gallery of small puzzle games
   with no sign-in, starting with **Frames**. Each room hangs three before-and-after pictures with a
   hidden rule, and the player paints the fourth. The Frames engine (`packages/frames`) has 14 rule
   families, a fairness check that rejects rooms another rule could explain, a seeded generator, a

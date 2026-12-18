@@ -51,7 +51,7 @@ export function KudosAmount({
 }
 
 /**
- * A Supernova star: the four-point star from the skaddosh mark, filled with the brand gradient
+ * A Supernova star: the four-point star from the skadoosh mark, filled with the brand gradient
  * when earned and drawn as an outline when not.
  */
 export function SupernovaStar({

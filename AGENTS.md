@@ -10,7 +10,7 @@ repository is named `skadoosh`; internal packages intentionally use the
 
 - `apps/web`: Next.js App Router application and deployable API host.
 - `apps/mobile`: Expo client.
-- `apps/play`: skaddosh play, a static games gallery (Vite + React) with Nova Rush, Pulsar and Orbit Hop (action) and Frames, Constellation and Wormhole (puzzle), with its own
+- `apps/play`: skadoosh play, a static games gallery (Vite + React) with Nova Rush, Pulsar and Orbit Hop (action) and Frames, Constellation and Wormhole (puzzle), with its own
   Dockerfile and Tauri 2 shells for desktop and mobile. No auth and no API: progress stays on the device.
   `packages/nova` is the Nova Rush engine, `packages/pulsar` is the Pulsar engine, `packages/orbit` is the Orbit Hop engine, `packages/constellation` is the Constellation engine, `packages/wormhole` is the Wormhole engine, `packages/frames` is the Frames puzzle engine and `packages/play-core` holds play Kudos, Supernova
   stars and streaks. See `apps/play/README.md`.
