@@ -12,6 +12,17 @@ export const GAMES: GameInfo[] = [
     description:
       "Steer a small star through space, grow by swallowing smaller orbs, and burst into a supernova that opens a faster galaxy.",
     status: "live",
+    category: "action",
+    minutes: "1–3 min",
+  },
+  {
+    id: "pulsar",
+    name: "Pulsar",
+    tagline: "Pulse to shatter meteors before they reach your core.",
+    description:
+      "Tap to send a shockwave from the heart of the galaxy, hold to reach further, and catch meteors as they line up for big combos.",
+    status: "live",
+    category: "action",
     minutes: "1–3 min",
   },
   {
@@ -21,6 +32,7 @@ export const GAMES: GameInfo[] = [
     description:
       "Study three framed before-and-after pictures, work out what changed, then paint the fourth yourself.",
     status: "live",
+    category: "puzzle",
     minutes: "1–3 min",
   },
   {
@@ -30,6 +42,7 @@ export const GAMES: GameInfo[] = [
     description:
       "Listen to three short phrases and their echoes, then play the echo of the fourth.",
     status: "soon",
+    category: "puzzle",
     minutes: "2 min",
   },
   {
@@ -39,6 +52,7 @@ export const GAMES: GameInfo[] = [
     description:
       "Cross coloured threads on a small loom so the cloth matches its pattern card.",
     status: "soon",
+    category: "puzzle",
     minutes: "3 min",
   },
 ];

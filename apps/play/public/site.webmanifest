@@ -1,9 +1,11 @@
 {
   "name": "skaddosh play",
   "short_name": "skaddosh play",
-  "description": "A gallery of small puzzle games, starting with Frames.",
+  "description": "Quick action and puzzle games: Nova Rush, Pulsar and Frames.",
   "start_url": "./",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
   "background_color": "#FAF7F2",
   "theme_color": "#FAF7F2",
   "icons": [

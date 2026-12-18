@@ -1,19 +1,23 @@
 # skaddosh play
 
-A gallery of small games, played in the browser with no account. **Nova Rush** comes first: a one-thumb action game where you steer a
-star, swallow smaller orbs and dodge bigger ones. **Frames** follows: every puzzle is a tiny painting
-with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
+A gallery of small games, played in the browser with no account, sorted into Action and Puzzle.
+**Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
+bigger ones. **Pulsar** puts you at the heart of a galaxy, sending shockwaves to shatter incoming
+meteors. **Frames** is the puzzle: every room is a tiny painting with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
 
 ```
 apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
   src/pages               The games gallery
   src/games/nova          Nova Rush: canvas runner (feel, particles, input) and page
+  src/games/pulsar        Pulsar: canvas runner and page
+  src/games/shared        The frame every action game shares: top bar, full screen, start and end cards
   src/games/frames        Frames: lobby, rooms, canvas
   src/games.ts            The game registry: add a game here
   src-tauri               Tauri 2 shell: macOS, Windows, Android, iOS (template)
   Dockerfile, nginx.conf  Static image on unprivileged nginx, port 8080
   compose.yaml            Run the image on its own
-packages/nova             Nova Rush engine: orbs, eating, near misses, supernovas, fixed-step
+packages/nova             Nova Rush engine: orbs, eating, near misses, power-ups, supernovas, fixed-step
+packages/pulsar           Pulsar engine: meteors, shockwaves, catch chains, waves, fixed-step
 packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
 packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
 ```
@@ -93,7 +97,12 @@ What the games aim for, from puzzle-design writing and how well-loved short game
   (`src/components/fit-stage.tsx`); Nova Rush draws to the whole canvas. On a phone held sideways
   the site header steps aside in a game to leave room.
 - **Full screen.** The expand button in a game hides everything but the game and stays on from
-  room to room; Esc or the button leaves it.
+  room to room; Esc or the button leaves it. On a phone, pressing Play goes full screen by itself.
+  Where the browser has the Fullscreen API it is used; iPhone Safari has none for web pages, so
+  there the game covers the whole window, keeps clear of the notch and home bar, and a one-time
+  tip says how to lose the browser bars too: Share, then Add to Home Screen. The site is set up to
+  open from the Home Screen as a full-screen app (`apple-mobile-web-app-capable`, manifest
+  `display: fullscreen`).
 - **Pacing.** Wings teach one kind of rule at a time, then mix them; the daily room is gentle
   early in the week and hardest on Sunday, and everyone gets the same one to share.
 
@@ -109,6 +118,13 @@ it), move the mouse, or use the arrow keys or WASD.
 - **Supernova.** Grow to the size on the bar and you go supernova: the screen clears in a
   shockwave, you are reborn small in a new galaxy with new colours, and everything moves a little
   faster. Each galaxy cleared earns Supernova stars by how fast you cleared it (3 under 40 s).
+- **Power-ups.** A white orb with a symbol holds one of three: a **magnet** pulls food in, a
+  **bubble** lets one bigger orb shatter into snacks instead of ending the run, and **slow** halves
+  the speed of everything else. Each lasts a few seconds and they combine.
+- **Specials.** A **golden** star flees when you get close and pays 150 points and a burst of
+  growth. From galaxy 2 **comets** cross the screen after a warning arrow at the edge. From galaxy
+  3 a spiky **hunter** steers after you for a while. A full x8 combo sets off **fever**: double
+  points for a few seconds.
 - **Runs are short.** Most runs last one to three minutes, and "Again" (or Space or Enter)
   restarts at once. Score pays Kudos too: 1 per 600 points, up to 10 a run.
 
@@ -119,6 +135,25 @@ combos, near misses and supernovas, and a starfield with parallax. Shake and slo
 when the system asks for reduced motion. The engine (`packages/nova`) runs at a fixed 120 steps a
 second with a seeded random source, so it is tested without a browser; the canvas runner draws with
 cached glow sprites at up to 2x pixel density and pauses when the tab is hidden.
+
+## How Pulsar works
+
+You are a pulsar at the centre of the screen. Meteors fall in from every side.
+
+- **Tap to pulse.** A tap sends a ring-shaped shockwave out from the core; any meteor the ring
+  touches shatters. Holding charges a bigger wave that reaches about twice as far and breaks a
+  boulder in one hit; the dashed ring shows how far it will go.
+- **Energy.** The three arcs around the core are energy: a pulse costs one, a full charge costs
+  two, and they refill over time and at the end of each wave. Golden meteors spiral in and refill
+  energy when broken.
+- **Line them up.** Each meteor a wave breaks raises that wave's chain, so one wave through a crowd
+  scores far more than many small ones. Waves that break something build a streak multiplier; a
+  wave that breaks nothing resets it. Breaking a meteor right next to the core is a clutch save.
+- **Meteor kinds.** Rocks break in one hit, boulders take two and split in half, and streaks fly
+  fast after a dashed warning line.
+- **Waves.** Clear a wave to move on; each one is bigger and a little faster. Three meteors
+  reaching the core ends the run. A wave cleared without a hit is a perfect wave for 300 points
+  and three Supernova stars.
 
 ## How Frames works
 
@@ -154,6 +189,7 @@ shared by every game in the gallery.
 | Hint               | Costs 2 Kudos and paints one wrong cell correctly                                                |
 | Supernova          | When every room in a wing holds three stars, the wing goes supernova for 25 Kudos, once          |
 | Nova Rush run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from galaxies cleared      |
+| Pulsar run         | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from waves cleared         |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must

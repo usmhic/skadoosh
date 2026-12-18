@@ -11,12 +11,19 @@ import {
   step,
   type Game,
   type Orb,
+  type OrbKind,
 } from "./index";
 
 function quiet(seed = 1): Game {
   const game = createGame({ width: 1000, height: 800, seed });
   game.orbs = [];
   game.spawnTimer = Infinity;
+  game.timers = {
+    power: Infinity,
+    golden: Infinity,
+    comet: Infinity,
+    hunter: Infinity,
+  };
   game.player.shield = 0;
   return game;
 }
@@ -38,6 +45,9 @@ function orbAt(
     r,
     hue: 0,
     grazed: false,
+    kind: "plain",
+    warn: 0,
+    life: Infinity,
   };
   game.orbs.push(orb);
   return orb;
@@ -186,4 +196,104 @@ test("quicker galaxy clears earn more stars", () => {
   assert.equal(starsForClear(20), 3);
   assert.equal(starsForClear(60), 2);
   assert.equal(starsForClear(200), 1);
+});
+
+function special(game: Game, kind: OrbKind, x: number, y: number, r: number) {
+  const orb = orbAt(game, x, y, r);
+  orb.kind = kind;
+  return orb;
+}
+
+test("power-ups: magnet pulls food in, slow time slows orbs, a bubble takes one hit", () => {
+  const game = quiet();
+  const { player, unit } = game;
+  const magnet = special(game, "power", player.x + player.r, player.y, unit);
+  magnet.power = "magnet";
+  let events = step(game, NOVA.STEP);
+  assert.equal(events[0]?.type, "power");
+  assert.ok(player.magnet > 0);
+  const food = orbAt(game, player.x + 20 * unit, player.y, unit);
+  const before = food.x;
+  step(game, NOVA.STEP * 10);
+  assert.ok(food.x < before, "the magnet pulled the snack closer");
+
+  const slow = special(game, "power", player.x, player.y, unit);
+  slow.power = "slow";
+  step(game, NOVA.STEP);
+  assert.ok(player.slow > 0);
+  const drifter = orbAt(game, 100, 100, unit, 100, 0);
+  step(game, 0.1);
+  assert.ok(drifter.x - 100 < 100 * 0.1 * 0.5, "orbs crawl while time is slow");
+
+  game.orbs = [];
+  const bubble = special(game, "power", player.x, player.y, unit);
+  bubble.power = "bubble";
+  step(game, NOVA.STEP);
+  assert.equal(player.bubble, true);
+  orbAt(game, player.x + player.r, player.y, player.r * 2);
+  events = step(game, NOVA.STEP);
+  assert.equal(game.over, false, "the bubble saved the star");
+  assert.ok(events.some((e) => e.type === "shatter"));
+  assert.equal(player.bubble, false);
+});
+
+test("golden orbs run away, pay big and grow the star fast", () => {
+  const game = quiet();
+  const { player, unit } = game;
+  const gold = special(
+    game,
+    "golden",
+    player.x + 15 * unit,
+    player.y,
+    unit * 1.5,
+  );
+  step(game, 0.2);
+  assert.ok(gold.x > player.x + 15 * unit, "it fled");
+  const r = player.r;
+  gold.x = player.x;
+  gold.y = player.y;
+  const events = step(game, NOVA.STEP);
+  const golden = events.find((e) => e.type === "golden");
+  assert.ok(golden && golden.points >= NOVA.POINTS_GOLDEN);
+  assert.ok(player.r > r);
+});
+
+test("comets are announced before they move and always hurt", () => {
+  const game = quiet();
+  game.galaxy.number = 2;
+  game.timers.comet = 0;
+  const events = step(game, NOVA.STEP);
+  const comet = events.find((e) => e.type === "comet");
+  assert.ok(comet && comet.type === "comet");
+  const { x } = comet.orb;
+  step(game, NOVA.COMET_WARN / 2);
+  assert.equal(comet.orb.x, x, "still waiting at the edge");
+  assert.equal(isDanger(game, comet.orb), true);
+  game.player.r = comet.orb.r * 3;
+  assert.equal(isDanger(game, comet.orb), true, "even for a big star");
+});
+
+test("a full combo starts a fever that doubles points", () => {
+  const game = quiet();
+  const { player, unit } = game;
+  let fever = false;
+  for (let i = 0; i < NOVA.COMBO_MAX; i++) {
+    orbAt(game, player.x, player.y, unit * 0.6);
+    if (step(game, NOVA.STEP).some((e) => e.type === "fever")) fever = true;
+  }
+  assert.ok(fever);
+  assert.ok(player.fever > 0);
+});
+
+test("specials arrive on their own during a long run", () => {
+  const game = createGame({ width: 900, height: 700, seed: 7 });
+  game.player.shield = Infinity;
+  game.galaxy.number = 3;
+  const kinds = new Set<string>();
+  for (let i = 0; i < 120 * 40; i++) {
+    step(game, NOVA.STEP);
+    for (const o of game.orbs) kinds.add(o.kind);
+  }
+  for (const kind of ["power", "golden", "comet", "hunter"])
+    assert.ok(kinds.has(kind), `${kind} appeared`);
 });

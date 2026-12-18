@@ -6,12 +6,14 @@ import { PlayProvider } from "./lib/play-store";
 import { href, useRoute } from "./lib/router";
 import { GalleryPage } from "./pages/gallery-page";
 import { NovaPage } from "./games/nova/nova-page";
+import { PulsarPage } from "./games/pulsar/pulsar-page";
 import { exitImmersive } from "./lib/immersive";
 import { useEffect } from "react";
 
 function Route({ path }: { path: string }) {
   if (path === "/") return <GalleryPage />;
   if (path === "/nova") return <NovaPage />;
+  if (path === "/pulsar") return <PulsarPage />;
   if (path === "/frames") return <LobbyPage />;
   if (path === "/frames/daily") {
     const today = dateKey();
@@ -49,7 +51,10 @@ function NotFound() {
 export function App() {
   const path = useRoute();
   // Full screen belongs to rooms; going back to a lobby or the gallery leaves it.
-  const inRoom = path === "/nova" || /^\/frames\/[a-z0-9-]+$/.test(path);
+  const inRoom =
+    path === "/nova" ||
+    path === "/pulsar" ||
+    /^\/frames\/[a-z0-9-]+$/.test(path);
   useEffect(() => {
     if (!inRoom) exitImmersive();
     document.documentElement.toggleAttribute("data-in-game", inRoom);

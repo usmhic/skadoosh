@@ -8,6 +8,8 @@ import {
   type Game,
   type Input,
   type NovaEvent,
+  type Orb,
+  type PowerKind,
   type RunStats,
 } from "@skaddosh/nova";
 import { buzz } from "../../lib/haptics";
@@ -24,6 +26,11 @@ export interface Hud {
   combo: number;
   galaxy: number;
   progress: number;
+  /** Seconds left on timed powers, and whether the bubble is up. */
+  magnet: number;
+  slow: number;
+  fever: number;
+  bubble: boolean;
 }
 
 export interface RunnerOptions {
@@ -58,6 +65,17 @@ const GALAXIES = [
 const DANGER = "#ff4d6d";
 const DANGER_CORE = "#ff7a8f";
 const PLAYER = "#fff6d8";
+const GOLD = "#ffd36b";
+export const POWER_COLORS: Record<PowerKind, string> = {
+  magnet: "#5ad1ff",
+  bubble: "#7cf5c8",
+  slow: "#c79bff",
+};
+const POWER_NAMES: Record<PowerKind, string> = {
+  magnet: "Magnet",
+  bubble: "Bubble",
+  slow: "Slow-mo",
+};
 
 interface Particle {
   x: number;
@@ -347,6 +365,10 @@ export class NovaRunner {
       combo: this.game.combo,
       galaxy: this.game.galaxy.number,
       progress: novaProgress(this.game),
+      magnet: this.game.player.magnet,
+      slow: this.game.player.slow,
+      fever: this.game.player.fever,
+      bubble: this.game.player.bubble,
     });
   }
 
@@ -384,6 +406,67 @@ export class NovaRunner {
         );
         if (e.combo >= 3) buzz(5);
       }
+    } else if (e.type === "golden") {
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = (25 + Math.random() * 70) * this.game.unit;
+        this.particle(
+          e.x,
+          e.y,
+          Math.cos(a) * s,
+          Math.sin(a) * s,
+          0.5 + Math.random() * 0.4,
+          this.game.unit * (0.4 + Math.random() * 0.6),
+          i % 3 ? GOLD : PLAYER,
+          true,
+        );
+      }
+      this.ring(e.x, e.y, GOLD, 0.6, 1.4);
+      this.floater(e.x, e.y - e.r, `+${e.points}`, GOLD, 3.2, 1.1);
+      this.hitStop = Math.max(this.hitStop, 0.06);
+      this.shake(0.3);
+      buzz([10, 30, 14]);
+    } else if (e.type === "power") {
+      const color = POWER_COLORS[e.power];
+      this.ring(e.x, e.y, color, 0.7, 1.6);
+      this.ring(p.x, p.y, color, 0.5, 0.9);
+      this.floater(
+        e.x,
+        e.y - this.game.unit * 3,
+        POWER_NAMES[e.power],
+        color,
+        3.4,
+        1.2,
+      );
+      this.hitStop = Math.max(this.hitStop, 0.05);
+      buzz(15);
+    } else if (e.type === "shatter") {
+      for (let i = 0; i < 40; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = (30 + Math.random() * 110) * this.game.unit;
+        this.particle(
+          e.x,
+          e.y,
+          Math.cos(a) * s,
+          Math.sin(a) * s,
+          0.6 + Math.random() * 0.6,
+          this.game.unit * (0.4 + Math.random() * 0.8),
+          i % 2 ? DANGER : POWER_COLORS.bubble,
+          false,
+        );
+      }
+      this.ring(e.x, e.y, POWER_COLORS.bubble, 0.8, 1.8);
+      this.floater(e.x, e.y, "pop!", "#ffffff", 3.6, 1);
+      this.hitStop = Math.max(this.hitStop, 0.09);
+      this.shake(0.55);
+      buzz([20, 30, 40]);
+    } else if (e.type === "fever") {
+      this.floater(this.width / 2, this.height * 0.3, "FEVER x2", GOLD, 6, 1.4);
+      this.ring(p.x, p.y, GOLD, 0.9, 2);
+      this.flash = Math.max(this.flash, 0.25);
+      buzz([12, 20, 12, 20, 30]);
+    } else if (e.type === "comet") {
+      buzz(6);
     } else if (e.type === "nearMiss") {
       this.floater(e.x, e.y, "close!", "#ffffff", 2.2);
       this.ring(e.x, e.y, "#ffffff", 0.35, 0.6);
@@ -648,36 +731,15 @@ export class NovaRunner {
       );
 
     const pulse = 0.5 + 0.5 * Math.sin(game.time * 7);
-    for (const o of game.orbs) {
-      const danger = isDanger(game, o);
-      const color = danger ? DANGER : palette.food[o.hue]!;
-      ctx.drawImage(
-        this.sprite(color),
-        o.x - o.r * 2.2,
-        o.y - o.r * 2.2,
-        o.r * 4.4,
-        o.r * 4.4,
-      );
-      ctx.beginPath();
-      ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-      ctx.fillStyle = danger ? DANGER_CORE : color;
-      ctx.fill();
-      if (danger) {
-        ctx.lineWidth = Math.max(1.5, unit * 0.35);
-        ctx.strokeStyle = `rgba(255,255,255,${0.35 + pulse * 0.4})`;
-        ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r + unit * (0.5 + pulse * 0.5), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
+    for (const o of game.orbs) this.drawOrb(o, palette.food, pulse);
 
     // The star's trail.
     for (let i = 0; i < this.trail.length; i++) {
       const t = this.trail[i]!;
       const a = (i + 1) / this.trail.length;
-      ctx.globalAlpha = a * 0.25;
+      ctx.globalAlpha = a * (p.fever > 0 ? 0.5 : 0.25);
       ctx.drawImage(
-        this.sprite(PLAYER),
+        this.sprite(p.fever > 0 ? galaxyOf(i + 1).food[i % 5]! : PLAYER),
         t.x - t.r * 1.6 * a,
         t.y - t.r * 1.6 * a,
         t.r * 3.2 * a,
@@ -701,6 +763,30 @@ export class NovaRunner {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r * 0.55, 0, Math.PI * 2);
       ctx.fill();
+      if (p.bubble) {
+        ctx.globalAlpha = 0.25 + 0.15 * pulse;
+        ctx.fillStyle = POWER_COLORS.bubble;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 1.9 + unit, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(1.5, unit * 0.3);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      if (p.magnet > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.magnet) * 0.5;
+        ctx.strokeStyle = POWER_COLORS.magnet;
+        ctx.lineWidth = Math.max(1, unit * 0.25);
+        ctx.setLineDash([unit * 1.5, unit * 2]);
+        ctx.lineDashOffset = -game.time * unit * 12;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, NOVA.MAGNET_RANGE * unit, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (p.shield > 0 && this.mode === "play" && Number.isFinite(p.shield)) {
         ctx.strokeStyle = `rgba(255,255,255,${0.3 + 0.5 * pulse})`;
         ctx.lineWidth = Math.max(1.5, unit * 0.3);
@@ -741,11 +827,155 @@ export class NovaRunner {
     ctx.globalAlpha = 1;
     ctx.restore();
 
+    if (p.slow > 0 && this.mode === "play") {
+      ctx.globalAlpha = Math.min(1, p.slow) * 0.16;
+      ctx.fillStyle = POWER_COLORS.slow;
+      ctx.fillRect(0, 0, this.width, this.height);
+      ctx.globalAlpha = 1;
+    }
+
     if (this.flash > 0) {
       ctx.globalAlpha = this.flash * 0.85;
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, this.width, this.height);
       ctx.globalAlpha = 1;
+    }
+  }
+
+  private drawOrb(o: Orb, food: readonly string[], pulse: number): void {
+    const { ctx, game } = this;
+    const { unit } = game;
+    if (o.kind === "comet") {
+      if (o.warn > 0) {
+        // The warning: a blinking chevron on the edge where the comet will enter.
+        const m = unit * 3.5;
+        const x = Math.max(m, Math.min(this.width - m, o.x));
+        const y = Math.max(m, Math.min(this.height - m, o.y));
+        const angle = Math.atan2(o.vy, o.vx);
+        const blink = Math.sin(o.warn * 28) > 0 ? 1 : 0.35;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.globalAlpha = blink;
+        ctx.fillStyle = DANGER;
+        ctx.beginPath();
+        ctx.moveTo(unit * 2.4, 0);
+        ctx.lineTo(-unit * 1.4, -unit * 1.8);
+        ctx.lineTo(-unit * 0.6, 0);
+        ctx.lineTo(-unit * 1.4, unit * 1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.18 * blink;
+        ctx.strokeStyle = DANGER;
+        ctx.lineWidth = o.r * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.hypot(this.width, this.height), 0);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      const speed = Math.hypot(o.vx, o.vy) || 1;
+      const tail = unit * 16;
+      const tx = o.x - (o.vx / speed) * tail;
+      const ty = o.y - (o.vy / speed) * tail;
+      const grad = ctx.createLinearGradient(o.x, o.y, tx, ty);
+      grad.addColorStop(0, "rgba(255,122,143,0.85)");
+      grad.addColorStop(1, "rgba(255,77,109,0)");
+      ctx.strokeStyle = grad;
+      ctx.lineCap = "round";
+      ctx.lineWidth = o.r * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.drawImage(
+        this.sprite(DANGER),
+        o.x - o.r * 2.4,
+        o.y - o.r * 2.4,
+        o.r * 4.8,
+        o.r * 4.8,
+      );
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    if (o.kind === "power") {
+      const color = POWER_COLORS[o.power!];
+      const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
+      const bob = 1 + 0.12 * pulse;
+      ctx.globalAlpha = fade;
+      ctx.drawImage(
+        this.sprite(color),
+        o.x - o.r * 3,
+        o.y - o.r * 3,
+        o.r * 6,
+        o.r * 6,
+      );
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * bob, 0, Math.PI * 2);
+      ctx.fill();
+      drawPowerGlyph(ctx, o.power!, o.x, o.y, o.r * 0.62, color);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (o.kind === "golden") {
+      const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
+      ctx.globalAlpha = fade;
+      ctx.drawImage(
+        this.sprite(GOLD),
+        o.x - o.r * 3,
+        o.y - o.r * 3,
+        o.r * 6,
+        o.r * 6,
+      );
+      drawStar(ctx, o.x, o.y, o.r * 1.4, game.time * 3, GOLD);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const danger = isDanger(game, o);
+    const color = danger ? DANGER : food[o.hue]!;
+    ctx.drawImage(
+      this.sprite(color),
+      o.x - o.r * 2.2,
+      o.y - o.r * 2.2,
+      o.r * 4.4,
+      o.r * 4.4,
+    );
+    if (o.kind === "hunter") {
+      // Spikes, slowly turning, so a hunter reads as different from a plain orb.
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(game.time * 1.5);
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const d = i % 2 === 0 ? o.r * 1.3 : o.r * 0.95;
+        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+      }
+      ctx.closePath();
+      ctx.fillStyle = danger ? DANGER_CORE : color;
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#1a0c22";
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    ctx.fillStyle = danger ? DANGER_CORE : color;
+    ctx.fill();
+    if (danger) {
+      ctx.lineWidth = Math.max(1.5, unit * 0.35);
+      ctx.strokeStyle = `rgba(255,255,255,${0.35 + pulse * 0.4})`;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r + unit * (0.5 + pulse * 0.5), 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
 }
@@ -761,6 +991,7 @@ function drawStar(
   y: number,
   r: number,
   spin: number,
+  color = PLAYER,
 ): void {
   ctx.save();
   ctx.translate(x, y);
@@ -772,8 +1003,48 @@ function drawStar(
     ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
   }
   ctx.closePath();
-  ctx.fillStyle = PLAYER;
+  ctx.fillStyle = color;
   ctx.fill();
+  ctx.restore();
+}
+
+/** A small picture of each power, drawn on its pickup. */
+function drawPowerGlyph(
+  ctx: CanvasRenderingContext2D,
+  power: PowerKind,
+  x: number,
+  y: number,
+  r: number,
+  color: string,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = r * 0.42;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  if (power === "magnet") {
+    ctx.arc(0, -r * 0.05, r * 0.62, Math.PI, 0, true);
+    ctx.moveTo(-r * 0.62, -r * 0.05);
+    ctx.lineTo(-r * 0.62, -r * 0.7);
+    ctx.moveTo(r * 0.62, -r * 0.05);
+    ctx.lineTo(r * 0.62, -r * 0.7);
+    ctx.stroke();
+  } else if (power === "bubble") {
+    ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-r * 0.22, -r * 0.22, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r * 0.45);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(r * 0.35, r * 0.15);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 

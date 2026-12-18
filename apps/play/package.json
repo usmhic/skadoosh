@@ -2,7 +2,7 @@
   "name": "@skaddosh/play",
   "version": "0.1.0",
   "private": true,
-  "description": "skaddosh Play: a gallery of small puzzle games, starting with Frames. Static web app, shipped as a Docker image and wrapped by Tauri for desktop and mobile.",
+  "description": "skaddosh Play: a gallery of small action and puzzle games. Static web app, shipped as a Docker image and wrapped by Tauri for desktop and mobile.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -25,6 +25,7 @@
     "@skaddosh/frames": "workspace:*",
     "@skaddosh/nova": "workspace:*",
     "@skaddosh/play-core": "workspace:*",
+    "@skaddosh/pulsar": "workspace:*",
     "lucide-react": "0.563.0",
     "react": "19.2.0",
     "react-dom": "19.2.0"

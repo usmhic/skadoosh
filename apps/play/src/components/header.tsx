@@ -9,7 +9,7 @@ export function Header() {
   const { state } = usePlay();
   const { theme, toggle } = useTheme();
   return (
-    <header className="site-header sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
+    <header className="site-header sticky top-0 z-20 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Brand />
         <div className="flex items-center gap-2 text-sm">

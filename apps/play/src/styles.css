@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* Phones on their side: little height, so game cards tighten up. */
+@custom-variant short (@media (max-height: 480px));
 
 /*
  * skaddosh brand tokens, kept in step with packages/ui/src/styles/globals.css (warm paper, violet
@@ -306,7 +308,7 @@ html[data-immersive] body {
  * aside there and the game takes the whole screen.
  */
 :root {
-  --header-h: 57px;
+  --header-h: calc(57px + env(safe-area-inset-top));
 }
 @media (orientation: landscape) and (max-height: 500px) {
   html[data-in-game] {
@@ -315,4 +317,16 @@ html[data-immersive] body {
   html[data-in-game] .site-header {
     display: none;
   }
+}
+
+/* Game controls keep clear of the notch, the rounded corners and the home bar. */
+@utility safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+@utility safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@utility safe-x {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
 }

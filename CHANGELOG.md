@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Pulsar** in skaddosh play: an original one-tap action game. You are a pulsar at the heart of a
+  galaxy; tap to send shockwaves that shatter incoming meteors, hold to reach further, and line
+  them up for big chains. Waves of rocks, boulders, streaks and golden meteors; Kudos and
+  Supernova stars per wave cleared. Engine in `packages/pulsar` with tests.
+- Gallery categories: All, Action and Puzzle.
+- Nova Rush power-ups (magnet, bubble, slow), golden stars, comets, hunters and fever.
+- Full screen on iPhone: the game covers the whole window with safe-area insets, a tip explains
+  Add to Home Screen, and the site opens from the Home Screen as a full-screen app.
+
 - **Nova Rush** in skaddosh play, now first in the gallery: a one-thumb action game. Steer a star by
   dragging anywhere, with the mouse or with the keys, swallow smaller orbs, dodge bigger ones, and
   grow until you go supernova and are reborn in a faster galaxy. Near misses, combos and supernovas

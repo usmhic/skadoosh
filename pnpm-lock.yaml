@@ -164,6 +164,9 @@ importers:
       '@skaddosh/play-core':
         specifier: workspace:*
         version: link:../../packages/play-core
+      '@skaddosh/pulsar':
+        specifier: workspace:*
+        version: link:../../packages/pulsar
       lucide-react:
         specifier: 0.563.0
         version: 0.563.0(react@19.2.0)
@@ -448,6 +451,21 @@ importers:
         version: 5.9.3
 
   packages/play-core:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/pulsar:
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

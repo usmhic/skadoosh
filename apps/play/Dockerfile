@@ -23,6 +23,7 @@ COPY packages/db/package.json                  packages/db/package.json
 COPY packages/frames/package.json              packages/frames/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
 COPY packages/nova/package.json                packages/nova/package.json
+COPY packages/pulsar/package.json              packages/pulsar/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
@@ -32,10 +33,12 @@ RUN --mount=type=cache,id=skaddosh-play-pnpm,target=/root/.local/share/pnpm/stor
 COPY packages/typescript-config packages/typescript-config
 COPY packages/frames packages/frames
 COPY packages/nova packages/nova
+COPY packages/pulsar packages/pulsar
 COPY packages/play-core packages/play-core
 COPY apps/play apps/play
 RUN pnpm --filter @skaddosh/frames test \
     && pnpm --filter @skaddosh/nova test \
+    && pnpm --filter @skaddosh/pulsar test \
     && pnpm --filter @skaddosh/play build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner

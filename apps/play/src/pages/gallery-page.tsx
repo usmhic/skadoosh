@@ -1,10 +1,17 @@
 import { fromRows } from "@skaddosh/frames";
-import { gameOf } from "@skaddosh/play-core";
+import {
+  CATEGORIES,
+  gameOf,
+  type GameCategory,
+  type GameInfo,
+} from "@skaddosh/play-core";
 import { PlayIcon } from "lucide-react";
+import { useState } from "react";
 import { SupernovaStar } from "../components/kudos";
-import { GAMES } from "../games";
-import { usePlay } from "../lib/play-store";
 import { Picture } from "../games/frames/grid";
+import { GAMES } from "../games";
+import { cn } from "../lib/cn";
+import { usePlay } from "../lib/play-store";
 import { href } from "../lib/router";
 
 /** A little still life for the Frames card. */
@@ -20,96 +27,208 @@ const NOVA_ORBS: Array<[number, number, number, string]> = [
   [34, 58, 6, "#7cf5c8"],
 ];
 
+/** Meteors falling toward the Pulsar cover's core: [angle°, distance %, size px, colour]. */
+const PULSAR_METEORS: Array<[number, number, number, string]> = [
+  [-30, 38, 9, "#b9a6ff"],
+  [200, 34, 14, "#ff9e7a"],
+  [120, 42, 8, "#b9a6ff"],
+  [60, 30, 7, "#ffd36b"],
+  [280, 44, 8, "#b9a6ff"],
+];
+
+/**
+ * The home page: the games, one card each, filling the screen. A row of category chips on top
+ * picks a shelf; the choice lasts for the visit.
+ */
 export function GalleryPage() {
-  const { state } = usePlay();
-  const live = GAMES.filter((game) => game.status === "live");
-  const best = gameOf(state, "nova").best;
+  const [category, setCategory] = useState<GameCategory | "all">(() => {
+    try {
+      const saved = sessionStorage.getItem("skaddosh.play.shelf");
+      return saved === "action" || saved === "puzzle" ? saved : "all";
+    } catch {
+      return "all";
+    }
+  });
+  const pick = (next: GameCategory | "all") => {
+    setCategory(next);
+    try {
+      sessionStorage.setItem("skaddosh.play.shelf", next);
+    } catch {
+      // Private mode: the choice lasts until the page closes.
+    }
+  };
+  const live = GAMES.filter(
+    (game) =>
+      game.status === "live" &&
+      (category === "all" || game.category === category),
+  );
+
   return (
-    <div className="flex h-[calc(100dvh-var(--header-h))] items-center justify-center p-4">
+    <div className="mx-auto flex h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:p-4">
       <h1 className="sr-only">skaddosh play</h1>
-      <ul className="grid size-full max-h-[640px] max-w-5xl gap-4 portrait:auto-rows-fr landscape:auto-cols-fr landscape:grid-flow-col">
-        {live.map((game) =>
-          game.id === "nova" ? (
-            <li key={game.id} className="min-h-0">
-              <a
-                href={href("/nova")}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl bg-[#120c2e] p-3 text-white shadow-lift transition-[transform,box-shadow] duration-200 hover:-translate-y-1 active:scale-[0.98]"
-              >
-                <div className="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_30%_25%,#2a1356,#120c2e_70%)]">
-                  {NOVA_ORBS.map(([left, top, size, color], i) => (
-                    <span
-                      key={i}
-                      className="absolute rounded-full transition-transform duration-700 group-hover:scale-125"
-                      style={{
-                        left: `${left}%`,
-                        top: `${top}%`,
-                        width: size,
-                        height: size,
-                        background: color,
-                        boxShadow: `0 0 ${size * 1.5}px ${color}`,
-                      }}
-                    />
-                  ))}
-                  <span className="absolute size-28 rounded-full bg-[#fff6d8]/20 blur-2xl transition-transform duration-500 group-hover:scale-150" />
-                  <SupernovaStar className="relative size-16 drop-shadow-[0_0_18px_#fff6d8] transition-transform duration-500 group-hover:rotate-45 group-hover:scale-125" />
-                </div>
-                <CardFoot name={game.name} best={best?.score} dark />
-              </a>
-            </li>
-          ) : (
-            <li key={game.id} className="min-h-0">
-              <a
-                href={href(`/${game.id}`)}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border bg-card p-3 shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift active:scale-[0.98]"
-              >
-                <div className="grid min-h-0 flex-1 place-items-center rounded-2xl bg-wall">
-                  <div className="gallery-frame aspect-square h-3/5 p-2 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
-                    <Picture grid={FRAMES_COVER} label="" />
-                  </div>
-                </div>
-                <CardFoot name={game.name} />
-              </a>
-            </li>
-          ),
+      <nav
+        aria-label="Categories"
+        className="flex shrink-0 justify-center gap-2"
+      >
+        {[{ id: "all" as const, name: "All" }, ...CATEGORIES].map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => pick(c.id)}
+            aria-pressed={category === c.id}
+            className={cn(
+              "h-9 rounded-full px-4 text-sm font-semibold transition-colors",
+              category === c.id
+                ? "bg-foreground text-background"
+                : "bg-muted text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {c.name}
+          </button>
+        ))}
+      </nav>
+      <ul
+        className={cn(
+          "grid min-h-0 flex-1 gap-3 sm:gap-4",
+          "portrait:auto-rows-fr portrait:grid-cols-1 portrait:sm:grid-cols-2",
+          "landscape:auto-cols-fr landscape:grid-flow-col",
+          live.length === 1 && "portrait:sm:grid-cols-1",
         )}
+      >
+        {live.map((game) => (
+          <li key={game.id} className="min-h-0">
+            <GameCard game={game} />
+          </li>
+        ))}
       </ul>
     </div>
   );
 }
 
-/** A game's name and its play button, under the cover. */
-function CardFoot({
-  name,
-  best,
-  dark,
-}: {
-  name: string;
-  best?: number;
-  dark?: boolean;
-}) {
+function GameCard({ game }: { game: GameInfo }) {
+  const { state } = usePlay();
+  const best = gameOf(state, game.id).best?.score;
+  const dark = game.category === "action";
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 px-1 pt-3">
-      <div className="min-w-0">
-        <h2 className="truncate font-display text-2xl font-extrabold">
-          {name}
-        </h2>
-        {best ? (
-          <p className="text-sm text-white/70">Best {best.toLocaleString()}</p>
-        ) : null}
+    <a
+      href={href(`/${game.id}`)}
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-3xl p-2.5 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 active:scale-[0.98] sm:p-3",
+        dark
+          ? "text-white shadow-lift"
+          : "border bg-card shadow-soft hover:shadow-lift",
+      )}
+      style={
+        dark
+          ? { background: game.id === "pulsar" ? "#06121f" : "#120c2e" }
+          : undefined
+      }
+    >
+      <div className="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl">
+        <Cover id={game.id} />
       </div>
-      <span
-        className={
-          dark
-            ? "brand-gradient grid size-12 shrink-0 place-items-center rounded-full transition-transform group-hover:scale-110"
-            : "grid size-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-110"
-        }
-      >
-        <PlayIcon
-          className="size-5 translate-x-px fill-current"
-          aria-hidden="true"
-        />
-        <span className="sr-only">Play</span>
-      </span>
+      <div className="flex shrink-0 items-center justify-between gap-3 px-1 pt-2.5">
+        <div className="min-w-0">
+          <p
+            className={cn(
+              "text-[11px] font-semibold uppercase tracking-widest",
+              dark ? "text-white/55" : "text-muted-foreground",
+            )}
+          >
+            {CATEGORIES.find((c) => c.id === game.category)?.name}
+          </p>
+          <h2 className="truncate font-display text-2xl font-extrabold leading-tight short:text-xl">
+            {game.name}
+          </h2>
+          {best ? (
+            <p
+              className={cn(
+                "text-xs",
+                dark ? "text-white/70" : "text-muted-foreground",
+              )}
+            >
+              Best {best.toLocaleString()}
+            </p>
+          ) : null}
+        </div>
+        <span
+          className={cn(
+            "grid size-12 shrink-0 place-items-center rounded-full transition-transform group-hover:scale-110",
+            dark
+              ? "brand-gradient text-white"
+              : "bg-primary text-primary-foreground",
+          )}
+        >
+          <PlayIcon
+            className="size-5 translate-x-px fill-current"
+            aria-hidden="true"
+          />
+          <span className="sr-only">Play {game.name}</span>
+        </span>
+      </div>
+    </a>
+  );
+}
+
+function Cover({ id }: { id: string }) {
+  if (id === "nova") {
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_30%_25%,#2a1356,#120c2e_70%)]">
+        {NOVA_ORBS.map(([left, top, size, color], i) => (
+          <span
+            key={i}
+            className="absolute rounded-full transition-transform duration-700 group-hover:scale-125"
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              width: size,
+              height: size,
+              background: color,
+              boxShadow: `0 0 ${size * 1.5}px ${color}`,
+            }}
+          />
+        ))}
+        <span className="absolute size-28 rounded-full bg-[#fff6d8]/20 blur-2xl transition-transform duration-500 group-hover:scale-150" />
+        <SupernovaStar className="relative size-14 drop-shadow-[0_0_18px_#fff6d8] transition-transform duration-500 group-hover:rotate-45 group-hover:scale-125" />
+      </div>
+    );
+  }
+  if (id === "pulsar") {
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_50%,#122a4a,#06121f_75%)]">
+        {[0, 1].map((i) => (
+          <span
+            key={i}
+            className="absolute aspect-square rounded-full border-2 border-[#8fd8ff] transition-transform duration-700 group-hover:scale-125"
+            style={{
+              height: `${38 + i * 26}%`,
+              opacity: 0.8 - i * 0.4,
+            }}
+          />
+        ))}
+        {PULSAR_METEORS.map(([angle, dist, size, color], i) => (
+          <span
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              left: `calc(50% + ${Math.cos((angle * Math.PI) / 180) * dist}% - ${size / 2}px)`,
+              top: `calc(50% + ${Math.sin((angle * Math.PI) / 180) * dist}% - ${size / 2}px)`,
+              width: size,
+              height: size,
+              background: color,
+              boxShadow: `0 0 ${size}px ${color}`,
+            }}
+          />
+        ))}
+        <span className="size-10 rounded-full bg-white shadow-[0_0_30px_12px_#bfe8ff] transition-transform duration-500 group-hover:scale-110" />
+      </div>
+    );
+  }
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-wall">
+      <div className="gallery-frame aspect-square h-3/5 p-2 transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
+        <Picture grid={FRAMES_COVER} label="" />
+      </div>
     </div>
   );
 }

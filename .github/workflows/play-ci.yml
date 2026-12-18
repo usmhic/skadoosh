@@ -1,5 +1,5 @@
 ####################################################################
-# skaddosh play (apps/play + packages/frames + packages/nova + packages/play-core)
+# skaddosh play (apps/play + packages/frames + packages/nova + packages/pulsar + packages/play-core)
 #
 # Every push and pull request that touches the games: type-check, test
 # and build the static web app, then build the Docker image and smoke
@@ -13,6 +13,7 @@ on:
       - "apps/play/**"
       - "packages/frames/**"
       - "packages/nova/**"
+      - "packages/pulsar/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
@@ -22,6 +23,7 @@ on:
       - "apps/play/**"
       - "packages/frames/**"
       - "packages/nova/**"
+      - "packages/pulsar/**"
       - "packages/play-core/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
