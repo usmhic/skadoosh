@@ -107,6 +107,6 @@ jobs:
             curl -fsS http://localhost:8080/healthz && break
             sleep 1
           done
-          curl -fsS http://localhost:8080/ | grep -q "skadoosh play"
+          curl -fsS http://localhost:8080/ | grep -q "<title>skadoosh"
           curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
           docker rm -f play
