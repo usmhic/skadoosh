@@ -44,6 +44,7 @@ export function ConstellationPage() {
           gameId: CONSTELLATION_ID,
           score: stats.score,
           galaxy: stats.solved + 1,
+          stageName: "Lawns",
           clears: stats.cleared.map((c) => ({
             id: `puzzle-${c.level}`,
             stars: starsFor(c.seconds, c.level),
@@ -75,16 +76,17 @@ export function ConstellationPage() {
   return (
     <ArcadeFrame
       ref={canvasRef}
-      label="Constellation"
-      background="#060a1c"
+      label="Mow"
+      background="#e4e8c8"
+      tone="light"
       center={
         phase === "play" ? (
           <>
-            <span className="font-display text-4xl font-extrabold tabular-nums drop-shadow short:text-3xl">
+            <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
             </span>
-            <span className="mt-0.5 text-sm font-semibold text-white/70">
-              Constellation {hud.level}
+            <span className="mt-0.5 text-sm font-semibold opacity-70">
+              Lawn {hud.level}
             </span>
           </>
         ) : null
@@ -94,17 +96,17 @@ export function ConstellationPage() {
           <div className="mx-auto flex max-w-md items-center gap-3">
             <span
               className={cn(
-                "w-12 shrink-0 text-right font-display text-xl font-extrabold tabular-nums",
-                low && "animate-pulse text-[#ff4d6d]",
+                "w-12 shrink-0 text-right font-display text-xl font-bold tabular-nums",
+                low && "animate-pulse text-[#e2583e]",
               )}
             >
               {timeLabel(hud.time)}
             </span>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/15">
+            <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
               <div
                 className={cn(
-                  "h-full rounded-full transition-[width] duration-150",
-                  low ? "bg-[#ff4d6d]" : "bg-[#9fd4ff]",
+                  "h-full transition-[width] duration-150",
+                  low ? "bg-[#e2583e]" : "bg-[#6f9e4c]",
                 )}
                 style={{
                   width: `${Math.min(100, (hud.time / START_TIME) * 100)}%`,
@@ -117,31 +119,29 @@ export function ConstellationPage() {
     >
       {phase === "ready" ? (
         <Overlay>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl short:text-4xl">
-            Constellation
+          <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
+            Mow
           </h1>
-          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold text-white/85 sm:text-sm short:mt-3">
-            <Legend label="Join every star">
-              <span className="flex items-center">
-                <span className="size-2 rounded-full bg-white" />
-                <span className="h-0.5 w-3 bg-[#9fd4ff]" />
-                <span className="size-2 rounded-full bg-white" />
-                <span className="h-0.5 w-3 bg-[#9fd4ff]" />
-                <span className="size-2 rounded-full bg-white" />
+          <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold sm:text-sm short:mt-3">
+            <Legend label="Cut every patch">
+              <span className="flex gap-0.5">
+                <span className="size-4 rounded-[4px] border-2 border-[var(--ink)] bg-[#b6d27e]" />
+                <span className="size-4 rounded-[4px] border-2 border-[var(--ink)] bg-[#b6d27e]" />
+                <span className="size-4 rounded-[4px] border-2 border-[var(--ink)] bg-[#6f9e4c]" />
               </span>
             </Legend>
-            <Legend label="In one line">
-              <span className="size-5 rounded-sm border-2 border-[#9fd4ff] border-l-transparent" />
+            <Legend label="In one go">
+              <span className="size-5 rounded-sm border-2 border-dashed border-[var(--ink)] border-l-transparent" />
             </Legend>
             <Legend label="Beat the clock">
-              <span className="font-display text-base font-extrabold text-[#ffd36b]">
+              <span className="font-display text-base font-bold text-[#e2583e]">
                 {START_TIME}s
               </span>
             </Legend>
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm text-white/70 short:mt-2">
+            <p className="mt-4 text-sm opacity-70 short:mt-2">
               Best {best.toLocaleString()}
             </p>
           ) : null}
@@ -155,7 +155,7 @@ export function ConstellationPage() {
           award={result.award}
           stars={stars}
           starLabel={`${result.stats.solved} ${
-            result.stats.solved === 1 ? "constellation" : "constellations"
+            result.stats.solved === 1 ? "lawn" : "lawns"
           }`}
           onAgain={start}
         />

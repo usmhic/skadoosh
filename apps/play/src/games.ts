@@ -47,10 +47,10 @@ export const GAMES: GameInfo[] = [
   },
   {
     id: "constellation",
-    name: "Constellation",
-    tagline: "Join every star in one line, against the clock.",
+    name: "Mow",
+    tagline: "Cut the whole lawn in one go, round the flower beds.",
     description:
-      "Draw one line through every star without crossing one twice. Each constellation adds time and brings a bigger sky.",
+      "Swipe one path through every patch of long grass without crossing your own stripes. Each lawn you finish adds time and brings a bigger garden.",
     status: "live",
     category: "puzzle",
     minutes: "1–2 min",

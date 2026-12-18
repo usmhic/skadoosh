@@ -12,10 +12,10 @@ import { buzz } from "../../lib/haptics";
 import { ArcadeRunner } from "../shared/arcade-runner";
 
 /**
- * Draws Constellation and runs its loop. The engine owns the rules; this file turns a finger
- * into a line of light: it follows fast swipes cell by cell, lights each star as the line
- * reaches it, rises in pitch of vibration as the line grows, and names each finished
- * constellation before the next one fades in.
+ * Draws Mow and runs its loop. The engine (packages/constellation) asks for one path through
+ * every open cell of a grid; here each cell is a patch of long grass and the path is the
+ * mower's track. It follows fast swipes cell by cell, cuts each patch as the mower reaches it,
+ * walls off flower beds the mower must go round, and names each finished lawn.
  */
 
 export interface Hud {
@@ -31,38 +31,30 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-const LINE = "#9fd4ff";
-const GOLD = "#ffd36b";
-const STAR = "#e9f3ff";
+const INK = "#2b2620";
+const GOLD = "#e8a21a";
+const LONG = "#6f9e4c";
+const LONG_DARK = "#5a8a3c";
+const MOWN = "#b6d27e";
+const MOWN_STRIPE = "#a7c66f";
+const SURROUND = "#e4e8c8";
+const CORAL = "#e2583e";
 
 const ADJECTIVES = [
-  "Little",
-  "Sleepy",
-  "Great",
-  "Wandering",
-  "Quiet",
-  "Bright",
-  "Lost",
-  "Dancing",
-  "Hidden",
-  "Brave",
-  "Northern",
-  "Golden",
+  "Vicarage",
+  "Sunday",
+  "Orchard",
+  "Village",
+  "Bowling",
+  "Croquet",
+  "Back",
+  "Front",
+  "Rectory",
+  "Allotment",
+  "Riverside",
+  "Cricket",
 ];
-const NOUNS = [
-  "Kettle",
-  "Heron",
-  "Lantern",
-  "Fox",
-  "Teacup",
-  "Anchor",
-  "Comet",
-  "Whale",
-  "Kite",
-  "Crown",
-  "Bicycle",
-  "Owl",
-];
+const NOUNS = ["Lawn", "Green", "Garden", "Patch", "Common", "Paddock"];
 
 export class ConstellationRunner extends ArcadeRunner {
   private game: Game;
@@ -77,7 +69,7 @@ export class ConstellationRunner extends ArcadeRunner {
     canvas: HTMLCanvasElement,
     private options: RunnerOptions,
   ) {
-    super(canvas, options.reducedMotion, ["#060a1c", "#15183d"]);
+    super(canvas, options.reducedMotion, [SURROUND, SURROUND]);
     this.game = this.attractGame();
     this.boot();
   }
@@ -216,8 +208,7 @@ export class ConstellationRunner extends ArcadeRunner {
         case "start":
         case "link": {
           const [x, y] = this.centre(e.cell);
-          this.ring(x, y, LINE, this.layout().cell * 0.1, 0.35, 0.5, 2);
-          this.shards(x, y, LINE, 4, 0.25);
+          this.shards(x, y, LONG_DARK, 6, 0.3);
           if (playing)
             buzz(e.type === "link" ? Math.min(14, 3 + e.length / 2) : 4);
           break;
@@ -237,7 +228,7 @@ export class ConstellationRunner extends ArcadeRunner {
               this.width / 2,
               this.height - 90,
               "10 seconds!",
-              "#ff4d6d",
+              CORAL,
               3.6,
               1,
             );
@@ -246,7 +237,7 @@ export class ConstellationRunner extends ArcadeRunner {
           break;
         case "over":
           if (playing) {
-            this.flashWith("#ff4d6d", 0.35);
+            this.flashWith(CORAL, 0.35);
             buzz([30, 40, 60]);
             this.die(0.8);
           }
@@ -263,32 +254,25 @@ export class ConstellationRunner extends ArcadeRunner {
     const { cell } = this.layout();
     for (const c of this.game.path) {
       const [x, y] = this.centre(c);
-      this.shards(x, y, GOLD, playing ? 10 : 4, 0.5);
+      this.shards(x, y, LONG, playing ? 10 : 4, 0.5);
     }
     if (!playing) return;
-    const name = `The ${pick(ADJECTIVES)} ${pick(NOUNS)}`;
+    const name = `${pick(ADJECTIVES)} ${pick(NOUNS)}`;
     const { y } = this.layout();
     this.floater(
       this.width / 2,
       Math.max(90, y - cell * 0.1),
       name,
-      GOLD,
+      INK,
       4.2,
       1.3,
     );
-    this.floater(
-      this.width / 2,
-      this.height / 2,
-      `+${e.points}`,
-      "#ffffff",
-      6,
-      1,
-    );
+    this.floater(this.width / 2, this.height / 2, `+${e.points}`, INK, 6, 1);
     this.floater(
       this.width / 2,
       this.height / 2 + this.unit * 7,
       `${e.clean ? "clean! " : ""}+${e.bonusTime.toFixed(1)}s`,
-      e.clean ? "#7cf5c8" : "#ffffffcc",
+      e.clean ? "#3f7f4f" : "#2b2620cc",
       3.4,
       1,
     );
@@ -299,81 +283,219 @@ export class ConstellationRunner extends ArcadeRunner {
 
   // ── Drawing ────────────────────────────────────────────────────────────
 
+  protected drawBackdrop(): void {
+    const { ctx } = this;
+    ctx.fillStyle = SURROUND;
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.fillStyle = "#d7ddb6";
+    for (const s of this.stars) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 1 + s.z * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   protected drawWorld(clock: number): void {
     const { ctx, game } = this;
     const { puzzle, path } = game;
-    const { cell } = this.layout();
-    const appear = Math.min(1, (this.clock - this.appearAt) / 0.35);
+    const { cell, x: ox, y: oy } = this.layout();
+    const appear = easeOut(Math.min(1, (this.clock - this.appearAt) / 0.35));
     const shine = Math.max(0, 1 - (this.clock - this.solvedAt) / 0.9);
     const done = game.breakLeft > 0;
-    const lineColor = done ? GOLD : LINE;
+    const cols = puzzle.cols;
+    const rows = puzzle.rows;
+    const line = Math.max(1.5, cell * 0.035);
+    const onPath = new Set(path);
 
-    // The line, glow first, then a bright core.
-    if (path.length > 1) {
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (const [width, alpha] of [
-        [cell * 0.22, 0.18],
-        [cell * 0.1, 0.5],
-        [cell * 0.04, 1],
-      ] as const) {
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = width < cell * 0.05 ? "#ffffff" : lineColor;
-        ctx.lineWidth = Math.max(1.5, width);
-        ctx.beginPath();
-        path.forEach((c, i) => {
-          const [x, y] = this.centre(c);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+    // The lawn's edge: a printed outline round the whole grid.
+    ctx.save();
+    ctx.globalAlpha = appear;
+    roundRect(
+      ctx,
+      ox - cell * 0.08,
+      oy - cell * 0.08,
+      cols * cell + cell * 0.16,
+      rows * cell + cell * 0.16,
+      cell * 0.2,
+    );
+    ctx.fillStyle = "#cfdca6";
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = line * 1.2;
+    ctx.stroke();
 
     for (let c = 0; c < puzzle.holes.length; c++) {
       const [x, y] = this.centre(c);
+      const s = cell * 0.92;
       if (puzzle.holes[c]) {
-        ctx.fillStyle = "rgba(255,255,255,0.07)";
-        ctx.beginPath();
-        ctx.arc(x, y, cell * 0.03, 0, Math.PI * 2);
-        ctx.fill();
+        this.drawBed(x, y, cell, c, line);
         continue;
       }
-      const on = path.includes(c);
-      const end = c === path[path.length - 1];
-      const twinkle = 0.85 + 0.15 * Math.sin(clock * 3 + c * 1.7);
-      const size =
-        cell *
-        (on ? 0.16 : 0.12) *
-        twinkle *
-        easeOut(appear) *
-        (end && !done ? 1 + 0.15 * Math.sin(clock * 8) : 1) *
-        (1 + shine * 0.4);
-      this.glow(x, y, size * 3.2, on ? lineColor : "#8aa4ff");
-      drawSparkle(ctx, x, y, size, on ? "#ffffff" : STAR);
+      const cut = onPath.has(c);
+      roundRect(ctx, x - s / 2, y - s / 2, s, s, cell * 0.14);
+      ctx.fillStyle = cut ? (done && shine > 0 ? "#c7e08f" : MOWN) : LONG;
+      ctx.fill();
+      if (cut) {
+        // Stripes in the direction the mower crossed this patch.
+        const i = path.indexOf(c);
+        const prev = path[i - 1] ?? path[i + 1];
+        const across = prev !== undefined && Math.abs(prev - c) === 1;
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = MOWN_STRIPE;
+        for (let k = 0; k < 2; k++) {
+          if (across)
+            ctx.fillRect(
+              x - s / 2,
+              y - s / 2 + (k * 2 + 0.5) * (s / 4),
+              s,
+              s / 4,
+            );
+          else
+            ctx.fillRect(
+              x - s / 2 + (k * 2 + 0.5) * (s / 4),
+              y - s / 2,
+              s / 4,
+              s,
+            );
+        }
+        ctx.restore();
+      } else {
+        // Long grass: a few tufts that sway.
+        ctx.strokeStyle = LONG_DARK;
+        ctx.lineWidth = Math.max(1, cell * 0.03);
+        ctx.lineCap = "round";
+        const sway = Math.sin(clock * 2 + c) * cell * 0.03;
+        for (let k = 0; k < 4; k++) {
+          const tx =
+            x + ((k % 2) - 0.5) * s * 0.42 + (k > 1 ? s * 0.08 : -s * 0.06);
+          const ty = y + (k > 1 ? 0.25 : -0.12) * s;
+          ctx.beginPath();
+          ctx.moveTo(tx - s * 0.07 + sway, ty - s * 0.16);
+          ctx.lineTo(tx, ty);
+          ctx.lineTo(tx + s * 0.06 + sway, ty - s * 0.18);
+          ctx.stroke();
+        }
+      }
+      roundRect(ctx, x - s / 2, y - s / 2, s, s, cell * 0.14);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = line;
+      ctx.stroke();
     }
+
+    // The mower's track and the mower itself.
+    if (path.length > 1) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(43,38,32,0.35)";
+      ctx.lineWidth = Math.max(1.5, cell * 0.05);
+      ctx.setLineDash([cell * 0.06, cell * 0.1]);
+      ctx.beginPath();
+      path.forEach((c, i) => {
+        const [x, y] = this.centre(c);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (path.length) {
+      const last = path[path.length - 1]!;
+      const before = path[path.length - 2];
+      const [x, y] = this.centre(last);
+      let heading = -Math.PI / 2;
+      if (before !== undefined) {
+        const [bx, by] = this.centre(before);
+        heading = Math.atan2(y - by, x - bx);
+      }
+      this.drawMower(x, y, cell * (done ? 0.36 : 0.32), heading, line, clock);
+    }
+    ctx.restore();
+  }
+
+  /** A flower bed the mower has to go round. */
+  private drawBed(
+    x: number,
+    y: number,
+    cell: number,
+    c: number,
+    line: number,
+  ): void {
+    const { ctx } = this;
+    const s = cell * 0.86;
+    roundRect(ctx, x - s / 2, y - s / 2, s, s, cell * 0.3);
+    ctx.fillStyle = "#8a6142";
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = line;
+    ctx.stroke();
+    const colours = ["#f4a3ad", "#fbf6ea", "#f2c14e", "#c9a3d8"];
+    for (let k = 0; k < 3; k++) {
+      const a = c * 1.3 + k * 2.1;
+      const fx = x + Math.cos(a) * s * 0.22;
+      const fy = y + Math.sin(a) * s * 0.22;
+      ctx.fillStyle = colours[(c + k) % colours.length]!;
+      ctx.beginPath();
+      ctx.arc(fx, fy, cell * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = line * 0.7;
+      ctx.stroke();
+    }
+  }
+
+  /** A little push mower, pointing the way it last moved. */
+  private drawMower(
+    x: number,
+    y: number,
+    r: number,
+    heading: number,
+    line: number,
+    clock: number,
+  ): void {
+    const { ctx } = this;
+    const bounce = Math.sin(clock * 20) * r * 0.03;
+    ctx.save();
+    ctx.translate(x, y + bounce);
+    ctx.rotate(heading);
+    ctx.lineWidth = line;
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.fillRect(-r * 0.75, -r * 0.82, r * 0.5, r * 0.32);
+    ctx.fillRect(-r * 0.75, r * 0.5, r * 0.5, r * 0.32);
+    ctx.fillRect(r * 0.25, -r * 0.82, r * 0.5, r * 0.32);
+    ctx.fillRect(r * 0.25, r * 0.5, r * 0.5, r * 0.32);
+    roundRect(ctx, -r * 0.8, -r * 0.6, r * 1.6, r * 1.2, r * 0.3);
+    ctx.fillStyle = CORAL;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.8, 0);
+    ctx.lineTo(-r * 1.6, 0);
+    ctx.moveTo(-r * 1.6, -r * 0.45);
+    ctx.lineTo(-r * 1.6, r * 0.45);
+    ctx.lineWidth = line * 1.4;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.fillStyle = "#fbf6ea";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = line;
+    ctx.stroke();
+    ctx.restore();
   }
 }
 
-function drawSparkle(
+function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
+  w: number,
+  h: number,
   r: number,
-  color: string,
 ): void {
-  ctx.fillStyle = color;
   ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    const rr = i % 2 === 0 ? r : r * 0.38;
-    if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-    else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  ctx.fill();
+  ctx.roundRect(x, y, w, h, r);
 }
 
 function easeOut(t: number): number {
