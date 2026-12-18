@@ -41,6 +41,7 @@
     "@skaddosh/orbit": "workspace:*",
     "@skaddosh/play-core": "workspace:*",
     "@skaddosh/pulsar": "workspace:*",
+    "@skaddosh/rally": "workspace:*",
     "@skaddosh/sound": "workspace:*",
     "@skaddosh/wormhole": "workspace:*",
     "lucide-react": "0.563.0",

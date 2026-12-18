@@ -41,6 +41,7 @@ on:
       - "packages/design/**"
       - "packages/bloom/**"
       - "packages/fizz/**"
+      - "packages/rally/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/play-deploy.yml"

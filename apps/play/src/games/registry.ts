@@ -16,6 +16,7 @@ import { pantryGame } from "./pantry";
 import { postRoomGame } from "./postroom";
 import { seatingGame } from "./seating";
 import { croak } from "./pulsar";
+import { rallyGame } from "./rally";
 import type { GameModule } from "./types";
 import { magnetGolf } from "./wormhole";
 
@@ -32,6 +33,7 @@ export const GAME_MODULES: GameModule[] = [
   moonBase,
   conveyorGame,
   lastDropGame,
+  rallyGame,
   bluffGame,
   postRoomGame,
   frames,

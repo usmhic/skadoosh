@@ -265,6 +265,31 @@ export const CUES = {
     { wave: "sine", from: 180, to: 120, dur: 0.06, gain: 0.1 },
   ],
 
+  // ── Crab Rally: a beach ball off a shell, a gull put out ─────────────────
+  boing: [
+    { wave: "sine", from: 300, to: 520, dur: 0.12, gain: 0.2 },
+    { wave: "noise", from: 1800, dur: 0.03, gain: 0.06 },
+  ],
+  squawk: [
+    {
+      wave: "sawtooth",
+      from: 900,
+      to: 1300,
+      dur: 0.08,
+      gain: 0.07,
+      lowpass: 2400,
+    },
+    {
+      wave: "sawtooth",
+      from: 1200,
+      to: 800,
+      at: 0.09,
+      dur: 0.12,
+      gain: 0.06,
+      lowpass: 2200,
+    },
+  ],
+
   // ── Bluff Club: dice in a leather cup ─────────────────────────────────────
   rattle: [
     { wave: "noise", from: 2400, dur: 0.04, gain: 0.08 },

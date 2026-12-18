@@ -215,6 +215,44 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ["web", "ios", "android"],
   },
   {
+    id: "rally",
+    name: "Crab Rally",
+    tagline: "Scuttle sideways, return the beach ball, and swipe to curve it.",
+    description:
+      "Two crabs volley a beach ball over the sand. Where the ball meets your shell sets its angle, and moving as you hit puts spin on it, so a swipe bends a return round the other crab. Each beach adds rock pools, gusts or wandering gulls, and the crab across the net gets sharper. First to five takes a beach.",
+    status: "live",
+    category: "action",
+    minutes: "2–6 min",
+    badges: [
+      {
+        id: "sandy",
+        name: "Sandy paws",
+        hint: "Score 3,000 in one run",
+        score: 3000,
+      },
+      {
+        id: "beach-king",
+        name: "King of the beach",
+        hint: "Score 15,000 in one run",
+        score: 15000,
+      },
+      {
+        id: "long-rally",
+        name: "Long rally",
+        hint: "Keep a rally going for 20 hits",
+      },
+      {
+        id: "curveball",
+        name: "Curveball",
+        hint: "Win 5 points straight off a curving shot",
+      },
+      { id: "flawless", name: "Clean sweep", hint: "Win a beach 5–0" },
+      { id: "crab-cup", name: "Crab Cup", hint: "Win the eighth beach" },
+    ],
+    plate: "#f3dfae",
+    platforms: ["web"],
+  },
+  {
     id: "bluff",
     name: "Bluff Club",
     tagline: "Bid on dice nobody can see, and call out the liars.",

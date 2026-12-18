@@ -1,0 +1,20 @@
+{
+  "name": "@skaddosh/rally",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Crab Rally game engine: two crabs volley a beach ball across the sand, with spin, rocks, wind and gulls. Pure TypeScript, no DOM.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

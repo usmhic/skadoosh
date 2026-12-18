@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one flavour to pour them. Pour six at once for a cork that blasts its row and column, nine for a
   fountain that pours its whole flavour, and set two off side by side for a bigger blast. Melt ice,
   break crates and fill each flavour's order within the moves across 40 levels.
+- **Crab Rally**, a new action game on the web: two crabs volley a beach ball over the sand. Where
+  the ball meets your shell sets its angle, and moving as you hit curves it. Work up a ladder of
+  beaches with rock pools, wind and gulls against a sharper crab each time, or play a friend on one
+  keyboard or one tablet.
 - **Native phone app screens**: a welcome with guest name and country, a home of games made for the
   phone, a level map, and a rank page with the leaderboard and sign-in. Web games open inside the
   app and share the same progress.

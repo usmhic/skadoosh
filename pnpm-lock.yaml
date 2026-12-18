@@ -209,6 +209,9 @@ importers:
       '@skaddosh/pulsar':
         specifier: workspace:*
         version: link:../../packages/pulsar
+      '@skaddosh/rally':
+        specifier: workspace:*
+        version: link:../../packages/rally
       '@skaddosh/sound':
         specifier: workspace:*
         version: link:../../packages/sound
@@ -830,6 +833,21 @@ importers:
         version: 5.9.3
 
   packages/pulsar:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/rally:
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*
