@@ -5,7 +5,8 @@
   "description": "Shared progress for skadoosh play games: local Hot Kudos, Supernova stars, ranks, streaks and the game registry types. Pure TypeScript, no DOM.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./countries.json": "./src/countries.json"
   },
   "scripts": {
     "lint": "tsc --noEmit",

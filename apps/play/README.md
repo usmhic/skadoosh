@@ -1,9 +1,10 @@
 # skadoosh play
 
-A gallery of small games sorted into Action, Puzzle and Brain, played in the browser with no
-account. On the first visit the player picks a guest name and a country; their Kudos, stars and
-bests stay on their device, and finished runs also go to a shared world leaderboard kept in
-SQLite by a tiny Node server in the same image.
+A gallery of small games sorted into Action, Puzzle and Brain. Anyone can play at once as a
+guest: on the first visit they pick a name and a country, and their Kudos, stars and bests stay on
+their device. Signing in with Google or Apple keeps the same name and runs and saves progress on
+the server, so it follows them to another device and to the phone app. Finished runs go to a
+world leaderboard in Postgres, served with the games by `apps/play-server` in one image.
 
 ```
 apps/play
@@ -12,66 +13,91 @@ apps/play
   src/games/shared        What games share: canvas loop and effects (arcade-runner.ts), the frame
                           with top bar, full screen, start and end cards, and the brain-game shell
   src/games/registry.ts   The game list: add a game here
-  src/lib/guest.ts        Guest name, country and the leaderboard API
-  server/server.mjs       The server: static files, /healthz and /api (guests, runs, leaderboard)
-  src-tauri               Tauri 2 shell: macOS, Windows, Android, iOS (template)
-  Dockerfile              node:24-alpine image, port 8080, data in /data
-  compose.yaml            Run the image on its own, with its volume
+  src/lib/guest.ts        The player: guest, sign-in, progress sync and the leaderboard API
+  src/lib/app-shell.ts    How the page talks to the phone app around it
+  src-tauri               Tauri 2 shell: macOS, Windows (template)
+  Dockerfile              node:24-alpine image, port 8080, settings from the environment
+  compose.yaml            The image with its own Postgres
+  .env.example            Every setting, explained
+apps/play-server          The server: static files, /healthz, /api, sign-in (Better Auth),
+                          Postgres schema and migrations (Drizzle)
+apps/play-mobile          The Android and iOS app (Expo): native sign-in around the web games
 packages/<game>           Each game's engine, tested without a browser
 packages/play-core        Shared progress: Kudos, star types, ranks, storage
 ```
 
 ## Run it
 
-From the repository root:
+From the repository root, with a Postgres to point at:
 
 ```bash
 pnpm install
-pnpm play:dev          # http://localhost:5180
-pnpm play:test         # engine, progress, app and server tests
+cp apps/play/.env.example apps/play-server/.env   # set DATABASE_URL
+pnpm play:serve        # the server on http://localhost:8080
+pnpm play:dev          # the games on http://localhost:5180, /api sent to the server
+pnpm play:test         # engines, progress, app and server (needs TEST_DATABASE_URL or a
+                       # Postgres on localhost:5433)
 pnpm play:build        # static build in apps/play/dist
 ```
 
-The dev server sends `/api` to `pnpm --filter @skaddosh/play serve`, which runs the real server
-on port 5181 with its database in `apps/play/.data`. Without it the games still play, and the
-leaderboard says it can't be reached. No `.env` is needed.
+Without the server the games still play, and the leaderboard says it can't be reached.
 
-### Leaderboard
+### Players and the leaderboard
 
 - **Guests:** a name (2 to 20 letters or digits) and a country, guessed from the browser's
-  language and changeable. No sign-up: the browser keeps a random token, and the server stores
-  only its hash. "New guest" on the rank page removes the guest and their runs.
+  language and changeable. No sign-up: the server makes an anonymous user and keeps it in a
+  cookie. "New guest" on the rank page removes the guest and their runs.
+- **Google and Apple:** each button shows only when its keys are set. Signing in from a guest
+  moves the guest's runs, name and rank to the account. Progress is saved on the server for
+  signed-in players; when a device and the server disagree, the copy with more rank points wins.
+  The leaderboard only ever shows the chosen name, never the name or email from Google or Apple.
+  "Delete account" removes the account, its runs and its saved progress.
 - **Boards:** all games by rank points, or one game by best score; the whole world or one
   country; today, this week or all time.
 - **Limits:** scores, levels and rank points have ceilings, rank points can only grow by a set
-  step per run, a guest can post one run every 2 seconds, and one address can make 30 guests an
+  step per run, a player can post one run every 2 seconds, and one address can make 30 guests an
   hour.
-- **Data:** one SQLite file, `/data/skadoosh.db`. Keep `/data` on a volume so the board
-  survives updates. Without a writable `/data` the server keeps the board in memory and says so.
+- **Data:** Postgres. The server creates and updates its tables when it starts
+  (`apps/play-server/drizzle`); after changing `src/schema.ts`, run
+  `pnpm --filter @skaddosh/play-server db:generate` and commit the new migration.
+
+### Settings
+
+Everything is read from the environment; `apps/play/.env.example` lists and explains each one.
+Only `DATABASE_URL` is needed to start; production also needs `AUTH_SECRET` and `PUBLIC_URL`.
+
+| Variable                                   | What it is                                                 |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| `DATABASE_URL`                             | Postgres connection string                                 |
+| `AUTH_SECRET`                              | 32+ random characters that sign sessions                   |
+| `PUBLIC_URL`                               | The address players open, like `https://games.example.com` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (optional)                                  |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`   | Apple sign-in (optional)                                   |
+| `APPLE_APP_BUNDLE_IDENTIFIER`              | The iOS app's bundle id, for sign-in from the iPhone app   |
+| `APP_SCHEME`, `TRUSTED_ORIGINS`, `PORT`    | Optional; see the example file                             |
 
 ### Docker
 
 ```bash
-docker compose -f apps/play/compose.yaml up --build    # http://localhost:8080
-# or
-docker build -f apps/play/Dockerfile -t skadoosh-play .
-docker run --rm -p 8080:8080 -v skadoosh-data:/data --read-only --tmpfs /tmp skadoosh-play
+cp apps/play/.env.example apps/play/.env               # fill in AUTH_SECRET and PUBLIC_URL
+docker compose -f apps/play/compose.yaml up -d --build  # http://localhost:8080, with Postgres
 ```
 
-The server sends the same strict Content Security Policy as before and answers `/healthz`.
-CI (`.github/workflows/play-ci.yml`) builds the image and smoke-tests the pages and the API
-on every change. Every push to `main` that touches the games runs
-`.github/workflows/play-deploy.yml`, which publishes `ghcr.io/usmhic/skadoosh` on the `play`
-tags: `play`, `play-<full SHA>` and `play-sha-<short>`. The image needs no env vars. To deploy:
+The server sends a strict Content Security Policy and answers `/healthz` (which checks the
+database). CI (`.github/workflows/play-ci.yml`) runs the server tests against Postgres, builds
+the image and smoke-tests it beside a throwaway Postgres on every change. Every push to `main`
+that touches the games runs `.github/workflows/play-deploy.yml`, which publishes
+`ghcr.io/usmhic/skadoosh` on the `play` tags: `play`, `play-<full SHA>` and `play-sha-<short>`.
+No secrets are baked in. To deploy against a Postgres you already run:
 
 ```sh
 docker pull ghcr.io/usmhic/skadoosh:play
-docker run -d --name skadoosh -p 8080:8080 -v skadoosh-data:/data \
+docker run -d --name skadoosh -p 8080:8080 --env-file .env \
   --read-only --tmpfs /tmp --restart unless-stopped ghcr.io/usmhic/skadoosh:play
 ```
 
-To update, pull again, then `docker rm -f skadoosh` and run the same line: the volume keeps the
-leaderboard. Routes use the URL hash (`#/frames/foyer-1`), so links work without rewrites.
+To update, pull again, then `docker rm -f skadoosh` and run the same line; the database keeps
+everything. Routes use the URL hash (`#/frames/foyer-1`), so links work without rewrites.
 
 ### Desktop and mobile (templates)
 

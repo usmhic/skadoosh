@@ -78,10 +78,10 @@ importers:
         version: 5.100.9(react@19.2.0)
       '@trpc/client':
         specifier: 11.35.2
-        version: 11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)
+        version: 11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)
       '@trpc/react-query':
         specifier: 11.35.2
-        version: 11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)
+        version: 11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)
       better-auth:
         specifier: 1.7.29
         version: 1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -226,6 +226,43 @@ importers:
         specifier: 7.3.8
         version: 7.3.8(@types/node@22.19.0)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.19.0)(yaml@2.9.0)
 
+  apps/play-server:
+    dependencies:
+      '@better-auth/expo':
+        specifier: 1.7.29
+        version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(better-auth@1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(better-call@1.4.6(zod@4.6.7))(expo-constants@56.0.18(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0)))(expo-linking@56.0.14(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))(react@19.2.0))(expo-network@8.0.8(expo@55.0.31)(react@19.2.0))(expo-secure-store@55.0.18(expo@55.0.31))(expo-web-browser@56.0.5(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0)))
+      '@skaddosh/play-core':
+        specifier: workspace:*
+        version: link:../../packages/play-core
+      better-auth:
+        specifier: 1.7.29
+        version: 1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      drizzle-orm:
+        specifier: 0.45.2
+        version: 0.45.2(kysely@0.28.17)(postgres@3.4.5)
+      postgres:
+        specifier: 3.4.5
+        version: 3.4.5
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 22.19.0
+        version: 22.19.0
+      drizzle-kit:
+        specifier: 0.31.9
+        version: 0.31.9
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   apps/web:
     dependencies:
       '@aws-sdk/client-s3':
@@ -251,13 +288,13 @@ importers:
         version: 5.100.9(react@19.2.0)
       '@trpc/client':
         specifier: 11.35.2
-        version: 11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)
+        version: 11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)
       '@trpc/react-query':
         specifier: 11.35.2
-        version: 11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)
+        version: 11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)
       '@trpc/server':
         specifier: 11.35.2
-        version: 11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)
+        version: 11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)
       better-auth:
         specifier: 1.7.29
         version: 1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -6648,6 +6685,13 @@ snapshots:
     optionalDependencies:
       drizzle-orm: 0.45.2(kysely@0.28.17)(postgres@3.4.5)
 
+  '@better-auth/drizzle-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+    optionalDependencies:
+      drizzle-orm: 0.45.2(kysely@0.28.17)(postgres@3.4.5)
+
   '@better-auth/drizzle-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.2)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
@@ -6683,9 +6727,30 @@ snapshots:
       expo-secure-store: 55.0.18(expo@55.0.31)
       expo-web-browser: 56.0.5(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))
 
+  '@better-auth/expo@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(better-auth@1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(better-call@1.4.6(zod@4.6.7))(expo-constants@56.0.18(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0)))(expo-linking@56.0.14(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))(react@19.2.0))(expo-network@8.0.8(expo@55.0.31)(react@19.2.0))(expo-secure-store@55.0.18(expo@55.0.31))(expo-web-browser@56.0.5(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0)))':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-fetch/fetch': 1.3.3
+      better-auth: 1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      better-call: 1.4.6(zod@4.6.7)
+      zod: 4.6.7
+    optionalDependencies:
+      expo-constants: 56.0.18(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))
+      expo-linking: 56.0.14(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))(react@19.2.0)
+      expo-network: 8.0.8(expo@55.0.31)(react@19.2.0)
+      expo-secure-store: 55.0.18(expo@55.0.31)
+      expo-web-browser: 56.0.5(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))
+
   '@better-auth/kysely-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.28.17)':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+    optionalDependencies:
+      kysely: 0.28.17
+
+  '@better-auth/kysely-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.28.17)':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
       kysely: 0.28.17
@@ -6695,9 +6760,19 @@ snapshots:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
 
+  '@better-auth/memory-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+
   '@better-auth/mongo-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+
+  '@better-auth/mongo-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
 
   '@better-auth/prisma-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)':
@@ -6705,9 +6780,20 @@ snapshots:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
 
+  '@better-auth/prisma-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+
   '@better-auth/telemetry@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/utils': 0.5.1
+      '@better-fetch/fetch': 1.3.3
+
+  '@better-auth/telemetry@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)':
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
 
@@ -8390,9 +8476,22 @@ snapshots:
       '@tanstack/query-core': 5.100.9
       react: 19.2.0
 
+  '@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)':
+    dependencies:
+      '@trpc/server': 11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)
+      typescript: 5.9.3
+
   '@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@trpc/server': 11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)
+      typescript: 5.9.3
+
+  '@trpc/react-query@11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)':
+    dependencies:
+      '@tanstack/react-query': 5.100.9(react@19.2.0)
+      '@trpc/client': 11.35.2(@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3)
+      '@trpc/server': 11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)
+      react: 19.2.0
       typescript: 5.9.3
 
   '@trpc/react-query@11.35.2(@tanstack/react-query@5.100.9(react@19.2.0))(@trpc/client@11.35.2(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(typescript@5.9.3))(@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3))(react@19.2.0)(typescript@5.9.3)':
@@ -8403,11 +8502,17 @@ snapshots:
       react: 19.2.0
       typescript: 5.9.3
 
-  '@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)':
+  '@trpc/server@11.35.2(next@16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
     optionalDependencies:
       next: 16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+
+  '@trpc/server@11.35.2(next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(typescript@5.9.3)':
+    dependencies:
+      typescript: 5.9.3
+    optionalDependencies:
+      next: 16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -8725,6 +8830,34 @@ snapshots:
       drizzle-kit: 0.31.9
       drizzle-orm: 0.45.2(kysely@0.28.17)(postgres@3.4.5)
       next: 16.5.0(@babel/core@7.29.7)(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+
+  better-auth@1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+    dependencies:
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0)
+      '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(kysely@0.28.17)(postgres@3.4.5))
+      '@better-auth/kysely-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.28.17)
+      '@better-auth/memory-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
+      '@better-auth/mongo-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
+      '@better-auth/prisma-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
+      '@better-auth/telemetry': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.28.17)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)
+      '@better-auth/utils': 0.5.1
+      '@better-fetch/fetch': 1.3.3
+      '@noble/ciphers': 2.2.0
+      '@noble/hashes': 2.2.0
+      better-call: 1.4.6(zod@4.6.7)
+      defu: 6.1.7
+      jose: 6.2.3
+      kysely: 0.28.17
+      nanostores: 1.3.0
+      zod: 4.6.7
+    optionalDependencies:
+      drizzle-kit: 0.31.9
+      drizzle-orm: 0.45.2(kysely@0.28.17)(postgres@3.4.5)
+      next: 16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
     transitivePeerDependencies:
@@ -10071,6 +10204,64 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
+  next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+    dependencies:
+      '@next/env': 16.5.0
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
+      baseline-browser-mapping: 2.11.41
+      caniuse-lite: 1.0.30001799
+      postcss: 8.5.23
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      styled-jsx: 5.1.6(@babel/core@7.29.7)(react@19.2.0)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.5.0
+      '@next/swc-darwin-x64': 16.5.0
+      '@next/swc-linux-arm64-gnu': 16.5.0
+      '@next/swc-linux-arm64-musl': 16.5.0
+      '@next/swc-linux-x64-gnu': 16.5.0
+      '@next/swc-linux-x64-musl': 16.5.0
+      '@next/swc-win32-arm64-msvc': 16.5.0
+      '@next/swc-win32-x64-msvc': 16.5.0
+      babel-plugin-react-compiler: 1.0.0
+      sharp: 0.35.6(@types/node@22.19.0)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
+      - '@types/node'
+      - babel-plugin-macros
+    optional: true
+
+  next@16.5.0(@types/node@22.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+    dependencies:
+      '@next/env': 16.5.0
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
+      baseline-browser-mapping: 2.11.41
+      caniuse-lite: 1.0.30001799
+      postcss: 8.5.23
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      styled-jsx: 5.1.6(@babel/core@7.29.7)(react@19.2.0)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.5.0
+      '@next/swc-darwin-x64': 16.5.0
+      '@next/swc-linux-arm64-gnu': 16.5.0
+      '@next/swc-linux-arm64-musl': 16.5.0
+      '@next/swc-linux-x64-gnu': 16.5.0
+      '@next/swc-linux-x64-musl': 16.5.0
+      '@next/swc-win32-arm64-msvc': 16.5.0
+      '@next/swc-win32-x64-msvc': 16.5.0
+      babel-plugin-react-compiler: 1.0.0
+      sharp: 0.35.6(@types/node@22.0.0)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
+      - '@types/node'
+      - babel-plugin-macros
+    optional: true
+
   node-forge@1.4.4: {}
 
   node-int64@0.4.0: {}
@@ -10532,6 +10723,40 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
       '@types/node': 22.0.0
+    optional: true
+
+  sharp@0.35.6(@types/node@22.19.0):
+    dependencies:
+      '@img/colour': 1.1.0
+      detect-libc: 2.1.2
+      semver: 7.8.6
+    optionalDependencies:
+      '@img/sharp-darwin-arm64': 0.35.6
+      '@img/sharp-darwin-x64': 0.35.6
+      '@img/sharp-freebsd-wasm32': 0.35.6
+      '@img/sharp-libvips-darwin-arm64': 1.3.5
+      '@img/sharp-libvips-darwin-x64': 1.3.5
+      '@img/sharp-libvips-linux-arm': 1.3.5
+      '@img/sharp-libvips-linux-arm64': 1.3.5
+      '@img/sharp-libvips-linux-ppc64': 1.3.5
+      '@img/sharp-libvips-linux-riscv64': 1.3.5
+      '@img/sharp-libvips-linux-s390x': 1.3.5
+      '@img/sharp-libvips-linux-x64': 1.3.5
+      '@img/sharp-libvips-linuxmusl-arm64': 1.3.5
+      '@img/sharp-libvips-linuxmusl-x64': 1.3.5
+      '@img/sharp-linux-arm': 0.35.6
+      '@img/sharp-linux-arm64': 0.35.6
+      '@img/sharp-linux-ppc64': 0.35.6
+      '@img/sharp-linux-riscv64': 0.35.6
+      '@img/sharp-linux-s390x': 0.35.6
+      '@img/sharp-linux-x64': 0.35.6
+      '@img/sharp-linuxmusl-arm64': 0.35.6
+      '@img/sharp-linuxmusl-x64': 0.35.6
+      '@img/sharp-webcontainers-wasm32': 0.35.6
+      '@img/sharp-win32-arm64': 0.35.6
+      '@img/sharp-win32-ia32': 0.35.6
+      '@img/sharp-win32-x64': 0.35.6
+      '@types/node': 22.19.0
     optional: true
 
   shebang-command@2.0.0:

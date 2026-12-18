@@ -1,9 +1,10 @@
 ####################################################################
-# skadoosh play (apps/play + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/brain + packages/moonbase + packages/play-core)
+# skadoosh play (apps/play + apps/play-server + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/brain + packages/moonbase + packages/play-core)
 #
 # Every push and pull request that touches the games: type-check, test
-# and build the static web app, then build the Docker image and smoke
-# test it. Publishing the image is done by play-deploy.yml on main.
+# and build the web app and its server (tests run against a Postgres
+# service), then build the Docker image and smoke test it beside a
+# throwaway Postgres. Publishing the image is done by play-deploy.yml.
 ####################################################################
 name: CI - Play
 
@@ -11,6 +12,7 @@ on:
   push:
     paths:
       - "apps/play/**"
+      - "apps/play-server/**"
       - "packages/frames/**"
       - "packages/nova/**"
       - "packages/pulsar/**"
@@ -27,6 +29,7 @@ on:
   pull_request:
     paths:
       - "apps/play/**"
+      - "apps/play-server/**"
       - "packages/frames/**"
       - "packages/nova/**"
       - "packages/pulsar/**"
@@ -53,6 +56,20 @@ jobs:
   checks:
     name: Type-check, test and build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
 
@@ -63,16 +80,16 @@ jobs:
           node-version: "24.18.0"
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..."
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..." --filter "@skaddosh/play-server..."
 
       - name: Type-check
-        run: pnpm --filter "@skaddosh/play..." lint
+        run: pnpm --filter "@skaddosh/play..." --filter "@skaddosh/play-server" lint
 
       - name: Test
-        run: pnpm --filter "@skaddosh/play..." test
+        run: pnpm --filter "@skaddosh/play..." --filter "@skaddosh/play-server" test
 
       - name: Build
-        run: pnpm --filter @skaddosh/play build
+        run: pnpm --filter @skaddosh/play --filter @skaddosh/play-server build
 
       - uses: actions/upload-artifact@v4
         with:
@@ -101,19 +118,4 @@ jobs:
           cache-to: type=gha,scope=play,mode=max
 
       - name: Smoke test
-        run: |
-          docker volume create play-data
-          docker run -d --name play --read-only --tmpfs /tmp -v play-data:/data -p 8080:8080 skadoosh-play:ci
-          for i in $(seq 1 20); do
-            curl -fsS http://localhost:8080/healthz && break
-            sleep 1
-          done
-          curl -fsS http://localhost:8080/ | grep -q "<title>skadoosh"
-          curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
-          # The leaderboard: a guest, a run, and the run on the board, kept in the volume.
-          token=$(curl -fsS -X POST -H "Content-Type: application/json" -d '{"name":"Smoke","country":"GB"}' http://localhost:8080/api/guests | sed -E 's/.*"token":"([a-f0-9]+)".*/\1/')
-          curl -fsS -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"game":"nova","score":42,"level":1,"points":5}' http://localhost:8080/api/runs
-          curl -fsS "http://localhost:8080/api/leaderboard?game=nova" | grep -q '"name":"Smoke"'
-          docker exec play ls /data/skadoosh.db
-          docker rm -f play
-          docker volume rm play-data
+        run: apps/play-server/scripts/smoke.sh skadoosh-play:ci

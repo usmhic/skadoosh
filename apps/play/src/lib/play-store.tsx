@@ -29,6 +29,8 @@ interface PlayStore {
   spendHint(gameId: string, ref: string): boolean;
   /** Notes that a game was opened, for the gallery's recently-opened order. */
   open(gameId: string): void;
+  /** Swaps in progress saved elsewhere, such as a signed-in player's from the server. */
+  replace(state: PlayState): void;
 }
 
 const Context = createContext<PlayStore | null>(null);
@@ -98,8 +100,8 @@ export function PlayProvider({
   );
 
   const value = useMemo(
-    () => ({ state, solve, spendHint, finishRun, open }),
-    [state, solve, spendHint, finishRun, open],
+    () => ({ state, solve, spendHint, finishRun, open, replace: commit }),
+    [state, solve, spendHint, finishRun, open, commit],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

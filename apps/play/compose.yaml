@@ -1,7 +1,10 @@
-# skadoosh play on its own: docker compose -f apps/play/compose.yaml up --build
-# On a server with only this file: docker compose -f compose.yaml pull && docker compose up -d --no-build
-# Then open http://localhost:8080 (or PLAY_PORT). The leaderboard lives in the skadoosh-data volume.
-name: skadoosh-play
+# skadoosh with its own Postgres.
+#   cp apps/play/.env.example apps/play/.env   # then fill it in
+#   docker compose -f apps/play/compose.yaml up -d --build
+# On a server with only this file and .env:  docker compose pull && docker compose up -d --no-build
+# Then open http://localhost:8080 (or PLAY_PORT). Players and runs live in the skadoosh-db volume.
+# Already have a Postgres? Drop the db service and point DATABASE_URL at yours.
+name: skadoosh
 
 services:
   play:
@@ -9,10 +12,14 @@ services:
       context: ../..
       dockerfile: apps/play/Dockerfile
     image: ghcr.io/usmhic/skadoosh:play
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://skadoosh:${POSTGRES_PASSWORD:-skadoosh}@db:5432/skadoosh}
     ports:
       - "${PLAY_PORT:-8080}:8080"
-    volumes:
-      - skadoosh-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
     read_only: true
     tmpfs:
       - /tmp
@@ -20,5 +27,20 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: skadoosh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skadoosh}
+      POSTGRES_DB: skadoosh
+    volumes:
+      - skadoosh-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skadoosh -d skadoosh"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
 volumes:
-  skadoosh-data:
+  skadoosh-db:

@@ -50,7 +50,7 @@ export function LeadersPage() {
     return () => {
       live = false;
     };
-  }, [game, country, range, guest?.token]);
+  }, [game, country, range, guest?.id]);
 
   const unit = game === "all" ? "pts" : "best";
   const mine = guest?.country;

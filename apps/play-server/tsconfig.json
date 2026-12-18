@@ -1,0 +1,14 @@
+{
+  "extends": "@skaddosh/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["es2023"],
+    "types": ["node"]
+  },
+  "include": ["src", "build.mjs", "drizzle.config.ts"]
+}

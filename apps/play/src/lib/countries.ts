@@ -1,4 +1,4 @@
-import CODES from "../../server/countries.json";
+import CODES from "@skaddosh/play-core/countries.json";
 
 /** Two-letter country codes the leaderboard accepts; the server checks the same list. */
 export const COUNTRY_CODES: readonly string[] = CODES;

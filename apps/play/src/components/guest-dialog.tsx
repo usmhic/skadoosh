@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { guessCountry } from "../lib/countries";
-import { suggestName, welcome } from "../lib/guest";
+import { suggestName, useAccount, welcome } from "../lib/guest";
 import { GuestForm } from "./guest-form";
+import { SignInButtons } from "./sign-in-buttons";
 
 /** Asked once, on the first visit: who's playing, for the shared leaderboard. */
 export function GuestDialog() {
@@ -9,6 +10,7 @@ export function GuestDialog() {
     name: suggestName(),
     country: guessCountry(),
   }));
+  const { account, providers } = useAccount();
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-[var(--ink)]/45 p-4"
@@ -24,8 +26,9 @@ export function GuestDialog() {
           Who's playing?
         </h1>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
-          Pick a name for the world leaderboard. No sign-up, and you can change
-          it later.
+          {account
+            ? "You're signed in. Pick the name others see on the leaderboard."
+            : "Pick a name for the world leaderboard. No sign-up, and you can change it later."}
         </p>
         <GuestForm
           name={start.name}
@@ -33,6 +36,14 @@ export function GuestDialog() {
           submitLabel="Let's play"
           onSubmit={welcome}
         />
+        {!account && providers.length > 0 && (
+          <>
+            <p className="my-3 text-xs font-semibold text-muted-foreground uppercase">
+              or keep your progress everywhere
+            </p>
+            <SignInButtons />
+          </>
+        )}
       </div>
     </div>
   );

@@ -11,8 +11,11 @@
 #   ghcr.io/<owner>/skadoosh:play-<full commit sha>
 #   ghcr.io/<owner>/skadoosh:play-sha-<short sha>
 #
-# Uses only GITHUB_TOKEN. The image needs no env vars. Deploy by
-# pulling :play (or a play-<sha> tag) and running it on port 8080.
+# Uses only GITHUB_TOKEN. The image reads its settings from the
+# environment at run time (DATABASE_URL, AUTH_SECRET, PUBLIC_URL, and
+# optionally Google and Apple keys; see apps/play/.env.example), so
+# no secrets are baked in. Deploy by pulling :play (or a play-<sha>
+# tag) and running it on port 8080 with those settings.
 ####################################################################
 name: Deploy - Play image
 
@@ -21,6 +24,7 @@ on:
     branches: [main]
     paths:
       - "apps/play/**"
+      - "apps/play-server/**"
       - "packages/frames/**"
       - "packages/nova/**"
       - "packages/pulsar/**"
@@ -71,19 +75,7 @@ jobs:
           cache-to: type=gha,scope=play,mode=max
 
       - name: Smoke test
-        run: |
-          docker volume create play-data
-          docker run -d --name play --read-only --tmpfs /tmp -v play-data:/data -p 8080:8080 skadoosh-play:deploy
-          for i in $(seq 1 20); do
-            curl -fsS http://localhost:8080/healthz && break
-            sleep 1
-          done
-          curl -fsS http://localhost:8080/ | grep -q "<title>skadoosh"
-          token=$(curl -fsS -X POST -H "Content-Type: application/json" -d '{"name":"Smoke","country":"GB"}' http://localhost:8080/api/guests | sed -E 's/.*"token":"([a-f0-9]+)".*/\1/')
-          curl -fsS -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"game":"nova","score":42,"level":1,"points":5}' http://localhost:8080/api/runs
-          curl -fsS "http://localhost:8080/api/leaderboard?game=nova" | grep -q '"name":"Smoke"'
-          docker rm -f play
-          docker volume rm play-data
+        run: apps/play-server/scripts/smoke.sh skadoosh-play:deploy
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -120,7 +112,7 @@ jobs:
             echo
             echo '```'
             echo "docker pull ${{ steps.image.outputs.name }}:play-${{ github.sha }}"
-            echo "docker run -d -p 8080:8080 ${{ steps.image.outputs.name }}:play-${{ github.sha }}"
+            echo "docker run -d -p 8080:8080 --env-file .env ${{ steps.image.outputs.name }}:play-${{ github.sha }}"
             echo '```'
             echo
             echo "Also tagged \`play\`."

@@ -1,0 +1,29 @@
+{
+  "name": "@skaddosh/play-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "skadoosh play server: serves the games, sign-in (guest, Google, Apple) and the world leaderboard on Postgres.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx src/main.ts --dist ../play/dist",
+    "build": "node build.mjs",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test src/*.test.ts",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@better-auth/expo": "1.7.29",
+    "@skaddosh/play-core": "workspace:*",
+    "better-auth": "1.7.29",
+    "drizzle-orm": "0.45.2",
+    "postgres": "3.4.5"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.19.0",
+    "drizzle-kit": "0.31.9",
+    "esbuild": "0.25.12",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

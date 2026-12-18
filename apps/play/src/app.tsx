@@ -1,9 +1,16 @@
 import { useEffect } from "react";
-import type { PlayState, RunInput } from "@skaddosh/play-core";
+import { rankOf, type PlayState, type RunInput } from "@skaddosh/play-core";
 import { GuestDialog } from "./components/guest-dialog";
 import { Header } from "./components/header";
 import { GAME_MODULES } from "./games/registry";
-import { reportRun, useGuest } from "./lib/guest";
+import {
+  connect,
+  pullProgress,
+  pushProgress,
+  reportRun,
+  useAccount,
+  useGuest,
+} from "./lib/guest";
 import { exitImmersive } from "./lib/immersive";
 import { PlayProvider, usePlay } from "./lib/play-store";
 import { href, useRoute } from "./lib/router";
@@ -51,6 +58,34 @@ function OpenTracker({ path }: { path: string }) {
   return null;
 }
 
+/**
+ * Once a player is signed in, their progress lives on the server too. Whichever copy has more
+ * rank points wins: a new device takes the saved progress, and a guest who just signed in keeps
+ * what they earned here.
+ */
+function ProgressSync() {
+  const { account } = useAccount();
+  const { state, replace } = usePlay();
+  const signedIn = account !== null;
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    pullProgress()
+      .then((saved) => {
+        if (!live) return;
+        if (saved && rankOf(saved).points > rankOf(state).points)
+          replace(saved);
+        else pushProgress(state);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+    // Only when signing in; later changes are sent with each run.
+  }, [signedIn]);
+  return null;
+}
+
 const GAME_IDS = new Set(GAME_MODULES.map((game) => game.info.id));
 
 const ON_THE_BOARD = new Set(
@@ -67,6 +102,9 @@ function shareRun(input: RunInput, state: PlayState) {
 export function App() {
   const path = useRoute();
   const guest = useGuest();
+  useEffect(() => {
+    void connect();
+  }, []);
   // Full screen belongs to rounds; going back to a lobby or the gallery leaves it.
   const inRound = GAME_MODULES.some((game) => game.isRound(path));
   useEffect(() => {
@@ -76,6 +114,7 @@ export function App() {
   return (
     <PlayProvider onRun={shareRun}>
       <OpenTracker path={path} />
+      <ProgressSync />
       <Header />
       <main>
         <Route path={path} />

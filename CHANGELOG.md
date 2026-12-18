@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Sign in with Google or Apple** in skadoosh play, with guest play kept as the default. A guest
+  who signs in keeps their name, runs and rank; signed-in progress is saved on the server and
+  follows the player to other devices. Each button shows only when its keys are set.
+- `apps/play-server`: the games' server in TypeScript, with Better Auth for guests and sign-in,
+  Postgres through Drizzle, and migrations applied when it starts. `apps/play/.env.example`
+  explains every setting, and `compose.yaml` now brings its own Postgres.
+
 - **World leaderboard** in skadoosh play: the first visit asks for a guest name and a country (guessed
   from the browser's language, no lookup). Finished runs go to a small Node server with SQLite in the
   same image, and a new leaderboard page filters by game, country and today, this week or all time.
@@ -24,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Action games now go supernova too: three-star five stages in a row for a 25 Kudos bonus.
 
 ### Changed
+
+- **The leaderboard moved from SQLite to Postgres.** The image reads `DATABASE_URL`, `AUTH_SECRET`
+  and `PUBLIC_URL` from the environment and no longer uses a `/data` volume. Runs from the SQLite
+  leaderboard aren't carried over; guests keep their name and country on their device.
 
 - The gallery shows the most recently opened games first, and every visit starts on All.
 

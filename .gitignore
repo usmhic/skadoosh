@@ -20,6 +20,8 @@ node_modules/
 .flaskenv.*
 .streamlit/secrets.toml
 !/.env.example
+!/apps/play/.env.example
+!/apps/play-mobile/.env.example
 *.pem
 *.key
 *.p8
