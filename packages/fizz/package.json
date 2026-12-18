@@ -1,0 +1,23 @@
+{
+  "name": "@skaddosh/fizz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fizz game engine: tap groups of touching bottles to pour them, with corks, fountains, ice and crates. Pure TypeScript, no DOM, shared by the web and the phone app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@skaddosh/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

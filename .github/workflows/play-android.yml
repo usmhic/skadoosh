@@ -35,6 +35,7 @@ on:
       - "packages/play-core/**"
       - "packages/design/**"
       - "packages/bloom/**"
+      - "packages/fizz/**"
       - ".github/workflows/play-android.yml"
   pull_request:
     paths:
@@ -42,6 +43,7 @@ on:
       - "packages/play-core/**"
       - "packages/design/**"
       - "packages/bloom/**"
+      - "packages/fizz/**"
       - ".github/workflows/play-android.yml"
   workflow_dispatch:
     inputs:

@@ -8,6 +8,7 @@ import {
   goalOf,
   goneIn,
   greenShare,
+  LEVEL_COUNT,
   levelSpec,
   seeded,
   starsFor,
@@ -17,24 +18,14 @@ import {
   type Soil,
   type Tile,
 } from "@skaddosh/bloom";
-import { badgeKey, gameInfo, type RunAward } from "@skaddosh/play-core";
+import { badgeKey, type RunAward } from "@skaddosh/play-core";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
-  FadeIn,
-  FadeOut,
-  ZoomIn,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withRepeat,
   withSequence,
   withSpring,
@@ -42,12 +33,33 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { nav } from "../../nav";
-import { finishRun, HELP_COST, playState, spendKudos } from "../../store";
-import { buzz, IconButton, KudosMark, PrintButton, Star, tick } from "../../ui";
+import { finishRun, spendKudos } from "../../store";
+import { buzz, IconButton, tick } from "../../ui";
+import {
+  Burst,
+  Cheer,
+  EndSheet,
+  EXTRA_MOVES,
+  Ghost,
+  Moves,
+  Note,
+  noSelect,
+  wait,
+  type LevelEnd,
+  type LevelLook,
+} from "../../ui/level-kit";
 import { BLOOM_LOOK as L, SoilArt, TileArt } from "./art";
 
 const ID = "bloom";
-const EXTRA_MOVES = 5;
+
+const KIT: LevelLook = {
+  ink: L.ink,
+  font: L.font,
+  fontBody: L.fontBody,
+  paper: L.sky,
+  go: L.green,
+  goInk: L.ink,
+};
 
 interface Snap {
   tiles: Array<Tile | null>;
@@ -65,13 +77,13 @@ function snapOf(s: BloomState | Frame): Snap {
   };
 }
 
-interface Burst {
+interface BurstFx {
   key: string;
   cell: number;
   kind: "water" | "root" | "weed";
 }
 
-interface Ghost {
+interface GhostTile {
   key: string;
   tile: Tile;
   cell: number;
@@ -98,19 +110,15 @@ export function BloomLevel({ level }: { level: number }) {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [hint, setHint] = useState<[number, number] | null>(null);
-  const [bursts, setBursts] = useState<Burst[]>([]);
-  const [ghosts, setGhosts] = useState<Ghost[]>([]);
+  const [bursts, setBursts] = useState<BurstFx[]>([]);
+  const [ghosts, setGhosts] = useState<GhostTile[]>([]);
   const [cheer, setCheer] = useState<{
     key: number;
     text: string;
     points: number;
   } | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [end, setEnd] = useState<
-    | { won: true; stars: 1 | 2 | 3; award: RunAward }
-    | { won: false; helped: boolean }
-    | null
-  >(null);
+  const [end, setEnd] = useState<LevelEnd | null>(null);
   const helped = useRef(false);
   const alive = useRef(true);
   const reported = useRef(false);
@@ -181,7 +189,7 @@ export function BloomLevel({ level }: { level: number }) {
           );
         }
         if (step.type === "fall") setDrops(step.drops);
-        const fx: Burst[] = [];
+        const fx: BurstFx[] = [];
         if (step.type === "clear") {
           for (const cell of step.cells)
             fx.push({ key: `${k}-${cell}`, cell, kind: "water" });
@@ -359,7 +367,7 @@ export function BloomLevel({ level }: { level: number }) {
     <View
       style={[
         styles.fill,
-        styles.noSelect,
+        noSelect,
         {
           backgroundColor: L.lawn,
           paddingTop: insets.top + 6,
@@ -384,7 +392,7 @@ export function BloomLevel({ level }: { level: number }) {
             {view.score.toLocaleString()}
           </Text>
         </View>
-        <Moves left={view.movesLeft} low={lowMoves} />
+        <Moves left={view.movesLeft} low={lowMoves} look={KIT} />
       </View>
       <View
         style={styles.meter}
@@ -423,7 +431,20 @@ export function BloomLevel({ level }: { level: number }) {
                 ),
               )}
               {bursts.map((b) => (
-                <BurstView key={b.key} burst={b} size={size} cols={spec.cols} />
+                <Burst
+                  key={b.key}
+                  cell={b.cell}
+                  cols={spec.cols}
+                  size={size}
+                  ring={b.kind === "water"}
+                  colour={
+                    b.kind === "water"
+                      ? L.water
+                      : b.kind === "root"
+                        ? "#e9f7a8"
+                        : "#2c4419"
+                  }
+                />
               ))}
               {view.tiles.map((t, cell) =>
                 t ? (
@@ -442,30 +463,26 @@ export function BloomLevel({ level }: { level: number }) {
               {ghosts
                 .filter((g) => !tileIds.has(g.tile.id))
                 .map((g) => (
-                  <GhostView
-                    key={g.key}
-                    ghost={g}
-                    cols={spec.cols}
-                    size={size}
-                  />
+                  <Ghost key={g.key} cell={g.cell} cols={spec.cols} size={size}>
+                    <TileArt
+                      kind={g.tile.kind}
+                      power={g.tile.power}
+                      size={size * 0.88}
+                    />
+                  </Ghost>
                 ))}
             </View>
           </GestureDetector>
         </View>
         {cheer ? (
-          <Cheer key={cheer.key} text={cheer.text} points={cheer.points} />
+          <Cheer
+            key={cheer.key}
+            text={cheer.text}
+            points={cheer.points}
+            look={KIT}
+          />
         ) : null}
-        {note ? (
-          <Animated.View
-            entering={FadeIn}
-            exiting={FadeOut}
-            style={styles.note}
-          >
-            <Text style={[styles.noteText, { fontFamily: L.fontBody }]}>
-              {note}
-            </Text>
-          </Animated.View>
-        ) : null}
+        {note ? <Note text={note} look={KIT} /> : null}
       </View>
 
       <Text style={[styles.goal, { fontFamily: L.fontBody }]}>
@@ -474,15 +491,23 @@ export function BloomLevel({ level }: { level: number }) {
 
       {end ? (
         <EndSheet
+          gameId={ID}
+          look={KIT}
           end={end}
-          level={level}
+          wonTitle="The bed's in bloom!"
+          lostLine={(() => {
+            const left = view.soil.filter(
+              (s) => s === "dry" || s === "weed",
+            ).length;
+            return `${left === 1 ? "One patch is" : `${left} patches are`} still dry.`;
+          })()}
           score={game.current.score}
-          left={view.soil.filter((s) => s === "dry" || s === "weed").length}
+          last={level >= LEVEL_COUNT}
           onNext={() =>
             nav.replace({
               name: "level",
               id: ID,
-              level: Math.min(level + 1, 40),
+              level: Math.min(level + 1, LEVEL_COUNT),
             })
           }
           onAgain={() =>
@@ -494,10 +519,6 @@ export function BloomLevel({ level }: { level: number }) {
       ) : null}
     </View>
   );
-}
-
-function wait(ms: number) {
-  return new Promise((r) => setTimeout(r, ms));
 }
 
 /** Grass stripes behind everything, like a mown lawn. */
@@ -515,34 +536,6 @@ function Lawn() {
         />
       ))}
     </View>
-  );
-}
-
-function Moves({ left, low }: { left: number; low: boolean }) {
-  const s = useSharedValue(1);
-  useEffect(() => {
-    s.value = withSequence(withTiming(1.18, { duration: 90 }), withSpring(1));
-  }, [left, s]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  return (
-    <Animated.View
-      style={[
-        styles.moves,
-        { backgroundColor: low ? "#f6d3c5" : "#ffffff" },
-        style,
-      ]}
-      accessibilityLabel={`${left} moves left`}
-    >
-      <Text
-        style={[
-          styles.movesNum,
-          { fontFamily: L.font, color: low ? "#b2381f" : L.ink },
-        ]}
-      >
-        {left}
-      </Text>
-      <Text style={[styles.movesLabel, { fontFamily: L.fontBody }]}>moves</Text>
-    </Animated.View>
   );
 }
 
@@ -636,274 +629,8 @@ const TileView = memo(function TileView({
   );
 });
 
-/** A flower that was just cleared, shrinking and spinning away where it stood. */
-function GhostView({
-  ghost,
-  cols,
-  size,
-}: {
-  ghost: Ghost;
-  cols: number;
-  size: number;
-}) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withTiming(1, { duration: 220, easing: Easing.in(Easing.quad) });
-  }, [t]);
-  const style = useAnimatedStyle(() => ({
-    opacity: 1 - t.value,
-    transform: [
-      { scale: 1 + t.value * 0.25 - t.value * t.value * 1.1 },
-      { rotate: `${t.value * 50}deg` },
-    ],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        styles.tile,
-        {
-          width: size,
-          height: size,
-          left: (ghost.cell % cols) * size,
-          top: Math.floor(ghost.cell / cols) * size,
-        },
-        style,
-      ]}
-    >
-      <TileArt
-        kind={ghost.tile.kind}
-        power={ghost.tile.power}
-        size={size * 0.88}
-      />
-    </Animated.View>
-  );
-}
-
-/** Water soaking in, roots greening, or a weed creeping. */
-function BurstView({
-  burst,
-  size,
-  cols,
-}: {
-  burst: Burst;
-  size: number;
-  cols: number;
-}) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.quad) });
-  }, [t]);
-  const colour =
-    burst.kind === "water"
-      ? L.water
-      : burst.kind === "root"
-        ? "#e9f7a8"
-        : "#2c4419";
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.9 * (1 - t.value),
-    transform: [{ scale: 0.3 + t.value * 1.1 }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        {
-          position: "absolute",
-          left: (burst.cell % cols) * size,
-          top: Math.floor(burst.cell / cols) * size,
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: burst.kind === "water" ? 4 : 0,
-          borderColor: colour,
-          backgroundColor: burst.kind === "water" ? "transparent" : colour,
-        },
-        style,
-      ]}
-    />
-  );
-}
-
-function Cheer({ text, points }: { text: string; points: number }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withSequence(
-      withTiming(1, { duration: 200 }),
-      withDelay(500, withTiming(2, { duration: 300 })),
-    );
-  }, [t]);
-  const style = useAnimatedStyle(() => ({
-    opacity: t.value <= 1 ? t.value : 2 - t.value,
-    transform: [
-      { translateY: -t.value * 14 },
-      { scale: 0.8 + Math.min(t.value, 1) * 0.2 },
-    ],
-  }));
-  return (
-    <Animated.View pointerEvents="none" style={[styles.cheer, style]}>
-      <Text style={[styles.cheerText, { fontFamily: L.font }]}>{text}</Text>
-      <Text style={[styles.cheerPoints, { fontFamily: L.font }]}>
-        +{points}
-      </Text>
-    </Animated.View>
-  );
-}
-
-function EndSheet({
-  end,
-  level,
-  score,
-  left,
-  onNext,
-  onAgain,
-  onMap,
-  onMore,
-}: {
-  end:
-    | { won: true; stars: 1 | 2 | 3; award: RunAward }
-    | { won: false; helped: boolean };
-  level: number;
-  score: number;
-  left: number;
-  onNext: () => void;
-  onAgain: () => void;
-  onMap: () => void;
-  onMore: () => void;
-}) {
-  const kudos = playState().kudos;
-  const badges = end.won
-    ? (gameInfo(ID).badges ?? []).filter((b) =>
-        end.award.badges.includes(badgeKey(b.id, ID)),
-      )
-    : [];
-  return (
-    <Animated.View entering={FadeIn.duration(200)} style={styles.scrim}>
-      <Animated.View
-        entering={ZoomIn.springify().damping(14)}
-        style={styles.sheet}
-      >
-        <Text style={[styles.sheetTitle, { fontFamily: L.font }]}>
-          {end.won ? "The bed's in bloom!" : "Out of moves"}
-        </Text>
-        {end.won ? (
-          <>
-            <View style={styles.bigStars}>
-              {[0, 1, 2].map((i) => (
-                <Animated.View
-                  key={i}
-                  entering={ZoomIn.delay(250 + i * 220).springify()}
-                >
-                  <Star
-                    lit={i < end.stars}
-                    size={i === 1 ? 64 : 50}
-                    ink={L.ink}
-                  />
-                </Animated.View>
-              ))}
-            </View>
-            <Text style={[styles.sheetScore, { fontFamily: L.font }]}>
-              {score.toLocaleString()}
-            </Text>
-            <View style={styles.award}>
-              <KudosMark size={18} />
-              <Text style={[styles.awardText, { fontFamily: L.font }]}>
-                +{end.award.kudos} Kudos
-              </Text>
-            </View>
-            {end.award.rankUp ? (
-              <Text style={[styles.line, { fontFamily: L.fontBody }]}>
-                You're now {end.award.rankUp.name}
-              </Text>
-            ) : null}
-            {badges.map((b) => (
-              <Text
-                key={b.id}
-                style={[styles.line, { fontFamily: L.fontBody }]}
-              >
-                New badge: {b.name}
-              </Text>
-            ))}
-            <View style={styles.buttons}>
-              {level < 40 ? (
-                <PrintButton
-                  onPress={onNext}
-                  fill={L.green}
-                  ink={L.ink}
-                  label="Next level"
-                >
-                  <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                    Next level
-                  </Text>
-                </PrintButton>
-              ) : null}
-              <PrintButton
-                onPress={onMap}
-                fill="#ffffff"
-                ink={L.ink}
-                label="Back to the map"
-              >
-                <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                  Map
-                </Text>
-              </PrintButton>
-            </View>
-          </>
-        ) : (
-          <>
-            <Text style={[styles.line, { fontFamily: L.fontBody }]}>
-              {left === 1 ? "One patch is" : `${left} patches are`} still dry.
-            </Text>
-            <View style={styles.buttons}>
-              {!end.helped ? (
-                <PrintButton
-                  onPress={onMore}
-                  disabled={kudos < HELP_COST}
-                  fill={L.green}
-                  ink={L.ink}
-                  label={`${EXTRA_MOVES} more moves for ${HELP_COST} Kudos`}
-                >
-                  <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                    +{EXTRA_MOVES} moves
-                  </Text>
-                  <KudosMark size={16} />
-                  <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                    {HELP_COST}
-                  </Text>
-                </PrintButton>
-              ) : null}
-              <PrintButton
-                onPress={onAgain}
-                fill="#ffffff"
-                ink={L.ink}
-                label="Try again"
-              >
-                <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                  Try again
-                </Text>
-              </PrintButton>
-              <PrintButton
-                onPress={onMap}
-                fill="#ffffff"
-                ink={L.ink}
-                label="Back to the map"
-              >
-                <Text style={[styles.buttonText, { fontFamily: L.font }]}>
-                  Map
-                </Text>
-              </PrintButton>
-            </View>
-          </>
-        )}
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // Dragging flowers with a mouse shouldn't select the text around them.
-  noSelect: Platform.OS === "web" ? ({ userSelect: "none" } as object) : {},
   hud: {
     flexDirection: "row",
     alignItems: "center",
@@ -913,17 +640,6 @@ const styles = StyleSheet.create({
   hudMid: { alignItems: "center" },
   level: { fontSize: 15, color: L.ink, opacity: 0.75 },
   score: { fontSize: 28, lineHeight: 32, color: L.ink },
-  moves: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 3,
-    borderColor: L.ink,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  movesNum: { fontSize: 26, lineHeight: 28 },
-  movesLabel: { fontSize: 11, lineHeight: 12, color: L.ink },
   meter: {
     marginTop: 10,
     marginHorizontal: 18,
@@ -971,58 +687,4 @@ const styles = StyleSheet.create({
     borderColor: "#ffffff",
     backgroundColor: "rgba(255,255,255,0.35)",
   },
-  cheer: { position: "absolute", top: "38%", alignItems: "center" },
-  cheerText: {
-    fontSize: 40,
-    color: "#ffffff",
-    textShadowColor: L.ink,
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 0,
-  },
-  cheerPoints: { fontSize: 22, color: L.ink },
-  note: {
-    position: "absolute",
-    bottom: 4,
-    backgroundColor: "rgba(255,255,255,0.92)",
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  noteText: { fontSize: 15, color: L.ink },
-  scrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(40,30,20,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  sheet: {
-    width: "100%",
-    maxWidth: 360,
-    backgroundColor: L.sky,
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: L.ink,
-    padding: 22,
-    alignItems: "center",
-    gap: 10,
-  },
-  sheetTitle: {
-    fontSize: 28,
-    lineHeight: 32,
-    color: L.ink,
-    textAlign: "center",
-  },
-  bigStars: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 6,
-    height: 70,
-  },
-  sheetScore: { fontSize: 34, color: L.ink },
-  award: { flexDirection: "row", alignItems: "center", gap: 6 },
-  awardText: { fontSize: 18, color: L.ink },
-  line: { fontSize: 16, color: L.ink, textAlign: "center" },
-  buttons: { alignSelf: "stretch", gap: 10, marginTop: 8 },
-  buttonText: { fontSize: 20, color: L.ink, paddingVertical: 10 },
 });

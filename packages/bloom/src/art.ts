@@ -1,3 +1,4 @@
+import type { Shape } from "@skaddosh/design";
 import type { Power, Soil } from "./game";
 
 /**
@@ -8,54 +9,7 @@ import type { Power, Soil } from "./game";
  * cornflower, a tulip cup, a three-petal violet, a many-petalled daisy) so they can be told apart
  * without colour.
  */
-export type Shape =
-  | {
-      t: "circle";
-      cx: number;
-      cy: number;
-      r: number;
-      fill?: string;
-      stroke?: string;
-      sw?: number;
-      transform?: string;
-      opacity?: number;
-    }
-  | {
-      t: "ellipse";
-      cx: number;
-      cy: number;
-      rx: number;
-      ry: number;
-      fill?: string;
-      stroke?: string;
-      sw?: number;
-      transform?: string;
-      opacity?: number;
-    }
-  | {
-      t: "rect";
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      rx?: number;
-      fill?: string;
-      stroke?: string;
-      sw?: number;
-      transform?: string;
-      opacity?: number;
-    }
-  | {
-      t: "path";
-      d: string;
-      fill?: string;
-      stroke?: string;
-      sw?: number;
-      transform?: string;
-      opacity?: number;
-      cap?: "round";
-      join?: "round";
-    };
+export type { Shape };
 
 export const LOOK = {
   fence: "#7a5536",

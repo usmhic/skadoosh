@@ -33,6 +33,7 @@
     "@skaddosh/constellation": "workspace:*",
     "@skaddosh/conveyor": "workspace:*",
     "@skaddosh/design": "workspace:*",
+    "@skaddosh/fizz": "workspace:*",
     "@skaddosh/frames": "workspace:*",
     "@skaddosh/lastdrop": "workspace:*",
     "@skaddosh/moonbase": "workspace:*",

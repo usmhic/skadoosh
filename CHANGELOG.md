@@ -13,12 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every flower you clear waters the soil under it. Green the whole bed within the moves across 40
   levels on a winding garden map, with powers from lines of four and five, roots and weeds to beat,
   three stars a level and haptics on the phone.
+- **Fizz**, a new puzzle game on the web and in the phone app: tap two or more touching bottles of
+  one flavour to pour them. Pour six at once for a cork that blasts its row and column, nine for a
+  fountain that pours its whole flavour, and set two off side by side for a bigger blast. Melt ice,
+  break crates and fill each flavour's order within the moves across 40 levels.
 - **Native phone app screens**: a welcome with guest name and country, a home of games made for the
   phone, a level map, and a rank page with the leaderboard and sign-in. Web games open inside the
   app and share the same progress.
 - `packages/design`: one set of colours, type and spacing for the web and the phone app, with the
   web's CSS generated from it. `packages/play-core` now holds the one list of games, with where
-  each is available.
+  each is available. The level map, end sheet and other level parts are shared by both puzzles.
 
 - **Achievements** in skadoosh play: badges for milestones across the gallery and for each game,
   worth 10 Kudos each, on a shelf on the rank page and shown at the end of the round that earns them.

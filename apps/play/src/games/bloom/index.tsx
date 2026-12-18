@@ -5,7 +5,7 @@ import "@fontsource/sniglet/800.css";
 import type { GameModule } from "../types";
 import { BloomLevelPage } from "./level-page";
 import { BloomMapPage } from "./map-page";
-import { Shapes } from "./shapes";
+import { Shapes } from "../shared/shapes";
 
 const LEVEL = /^\/bloom\/(\d{1,2})$/;
 

@@ -1,6 +1,6 @@
-import type { Shape } from "@skaddosh/bloom";
+import type { Shape } from "@skaddosh/design";
 
-/** Draws Bloom's shared shapes (see @skaddosh/bloom art.ts) as SVG elements. */
+/** Draws a game's shared shapes (see @skaddosh/design shape.ts) as SVG elements. */
 export function Shapes({ shapes }: { shapes: Shape[] }) {
   return (
     <>

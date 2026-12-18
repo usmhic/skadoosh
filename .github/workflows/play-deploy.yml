@@ -40,6 +40,7 @@ on:
       - "packages/play-core/**"
       - "packages/design/**"
       - "packages/bloom/**"
+      - "packages/fizz/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/play-deploy.yml"

@@ -1,7 +1,8 @@
 import { decorShapes, LEVEL_COUNT } from "@skaddosh/bloom";
 import Svg from "react-native-svg";
 import { LevelMap, type MapLook } from "../../ui/level-map";
-import { BLOOM_LOOK as L, BloomCover, Shapes } from "./art";
+import { Shapes } from "../../ui/shapes";
+import { BLOOM_LOOK as L, BloomCover } from "./art";
 import { BloomLevel } from "./level";
 
 /** Scenery beside the garden path, from the shared art. */

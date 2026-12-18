@@ -39,7 +39,7 @@ import { usePlay } from "../../lib/play-store";
 import { href, navigate } from "../../lib/router";
 import { sound } from "../../lib/sound";
 import { BoardFrame, Overlay } from "../shared/arcade-shell";
-import { Shapes } from "./shapes";
+import { Shapes } from "../shared/shapes";
 
 const ID = "bloom";
 const EXTRA_MOVES = 5;
@@ -455,7 +455,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             {fx.map((b) => (
               <span
                 key={b.key}
-                className="pointer-events-none absolute animate-[bloom-ripple_480ms_ease-out_forwards] rounded-full"
+                className="pointer-events-none absolute animate-[tile-ripple_480ms_ease-out_forwards] rounded-full"
                 style={{
                   left: (b.cell % spec.cols) * size,
                   top: Math.floor(b.cell / spec.cols) * size,
@@ -491,7 +491,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
               .map((x) => (
                 <span
                   key={x.key}
-                  className="pointer-events-none absolute grid animate-[bloom-gone_220ms_ease-in_forwards] place-items-center"
+                  className="pointer-events-none absolute grid animate-[tile-gone_220ms_ease-in_forwards] place-items-center"
                   style={{
                     left: (x.cell % spec.cols) * size,
                     top: Math.floor(x.cell / spec.cols) * size,
@@ -507,7 +507,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
         {cheer ? (
           <p
             key={cheer.key}
-            className="pointer-events-none absolute top-[38%] animate-[bloom-cheer_1s_ease-out_forwards] text-center leading-none"
+            className="pointer-events-none absolute top-[38%] animate-[tile-cheer_1s_ease-out_forwards] text-center leading-none"
             style={{ ...FONT, color: LOOK.ink }}
           >
             <span
@@ -716,7 +716,7 @@ const TileView = memo(function TileView({
       <div
         className={
           hinted
-            ? "relative animate-[bloom-wiggle_440ms_ease-in-out_3]"
+            ? "relative animate-[tile-wiggle_440ms_ease-in-out_3]"
             : "relative"
         }
         style={{

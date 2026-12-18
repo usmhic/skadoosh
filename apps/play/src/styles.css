@@ -357,13 +357,14 @@ html[data-embedded] .site-header {
   }
 }
 
-/* Bloom: the next level's stone breathes, water rings spread, cleared flowers shrink away. */
-@keyframes bloom-pulse {
+/* Tile games (Bloom, Fizz): the next level on the map breathes, rings spread, cleared tiles
+   shrink away, a cheer floats up, a hinted tile wiggles. */
+@keyframes tile-pulse {
   50% {
     transform: scale(1.12);
   }
 }
-@keyframes bloom-ripple {
+@keyframes tile-ripple {
   from {
     opacity: 0.9;
     transform: scale(0.3);
@@ -373,7 +374,7 @@ html[data-embedded] .site-header {
     transform: scale(1.4);
   }
 }
-@keyframes bloom-gone {
+@keyframes tile-gone {
   40% {
     transform: scale(1.15) rotate(20deg);
   }
@@ -382,7 +383,7 @@ html[data-embedded] .site-header {
     transform: scale(0) rotate(50deg);
   }
 }
-@keyframes bloom-cheer {
+@keyframes tile-cheer {
   from {
     opacity: 0;
     transform: translateY(0) scale(0.8);
@@ -399,7 +400,7 @@ html[data-embedded] .site-header {
     transform: translateY(-28px) scale(1);
   }
 }
-@keyframes bloom-wiggle {
+@keyframes tile-wiggle {
   25% {
     transform: rotate(-10deg);
   }

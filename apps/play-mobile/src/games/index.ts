@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { bloom } from "./bloom";
+import { fizz } from "./fizz";
 
 /** A game built for phones: its level map, one level, and its card's art. */
 export interface NativeGame {
@@ -15,4 +16,5 @@ export interface NativeGame {
 /** Every native game, by catalogue id. Their names and badges come from the catalogue. */
 export const NATIVE_GAMES: Record<string, NativeGame> = {
   bloom,
+  fizz,
 };

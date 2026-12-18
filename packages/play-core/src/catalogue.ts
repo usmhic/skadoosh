@@ -51,6 +51,48 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ["web", "ios", "android"],
   },
   {
+    id: "fizz",
+    name: "Fizz",
+    tagline: "Tap touching bottles to pour them. Pour big for corks that pop.",
+    description:
+      "Tap two or more touching bottles of one flavour to pour them, and fresh ones drop in. Pour six at once for a cork that pops its row and column, nine for a fountain that pours a whole flavour, and set two off together for a bigger blast. Melt the ice and break the crates within the moves.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    badges: [
+      {
+        id: "fizzy",
+        name: "Fizzy",
+        hint: "Score 5,000 on one level",
+        score: 5000,
+      },
+      {
+        id: "soda-fountain",
+        name: "Soda fountain",
+        hint: "Score 10,000 on one level",
+        score: 10000,
+      },
+      { id: "glug", name: "Glug", hint: "Pour 15 bottles in one tap" },
+      {
+        id: "double-fizz",
+        name: "Double fizz",
+        hint: "Set off two powers together",
+      },
+      {
+        id: "pop-star",
+        name: "Pop star",
+        hint: "Set off 6 powers in one level",
+      },
+      {
+        id: "spare-moves",
+        name: "Last orders",
+        hint: "Win a level with half its moves left",
+      },
+    ],
+    plate: "#8fd0c9",
+    platforms: ["web", "ios", "android"],
+  },
+  {
     id: "nova",
     name: "Big Fish",
     tagline: "Eat the little fish, dodge the big ones, grow up.",

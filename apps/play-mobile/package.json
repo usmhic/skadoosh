@@ -19,6 +19,7 @@
     "@expo-google-fonts/sniglet": "0.4.1",
     "@expo/metro-runtime": "~55.0.12",
     "@skaddosh/bloom": "workspace:*",
+    "@skaddosh/fizz": "workspace:*",
     "@skaddosh/design": "workspace:*",
     "@skaddosh/play-core": "workspace:*",
     "better-auth": "1.7.29",

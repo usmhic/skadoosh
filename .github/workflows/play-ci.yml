@@ -1,5 +1,5 @@
 ####################################################################
-# skadoosh play (apps/play + apps/play-server + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/brain + packages/moonbase + packages/conveyor + packages/lastdrop + packages/bluff + packages/play-core + packages/design + packages/bloom)
+# skadoosh play (apps/play + apps/play-server + packages/frames + packages/nova + packages/pulsar + packages/orbit + packages/constellation + packages/wormhole + packages/sound + packages/brain + packages/moonbase + packages/conveyor + packages/lastdrop + packages/bluff + packages/play-core + packages/design + packages/bloom + packages/fizz)
 #
 # Every push and pull request that touches the games: type-check, test
 # and build the web app and its server (tests run against a Postgres
@@ -28,6 +28,7 @@ on:
       - "packages/play-core/**"
       - "packages/design/**"
       - "packages/bloom/**"
+      - "packages/fizz/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/play-ci.yml"
@@ -50,6 +51,7 @@ on:
       - "packages/play-core/**"
       - "packages/design/**"
       - "packages/bloom/**"
+      - "packages/fizz/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/play-ci.yml"

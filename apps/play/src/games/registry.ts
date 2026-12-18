@@ -5,6 +5,7 @@ import { mow } from "./constellation";
 import { bluffGame } from "./bluff";
 import { conveyorGame } from "./conveyor";
 import { cutterGame } from "./cutter";
+import { fizzGame } from "./fizz";
 import { frames } from "./frames";
 import { glueGame } from "./glue";
 import { lastDropGame } from "./lastdrop";
@@ -24,6 +25,7 @@ import { magnetGolf } from "./wormhole";
  */
 export const GAME_MODULES: GameModule[] = [
   bloomGame,
+  fizzGame,
   bigFish,
   croak,
   bumble,

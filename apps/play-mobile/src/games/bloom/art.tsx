@@ -1,6 +1,7 @@
-import { LOOK, soilShapes, tileShapes, type Shape } from "@skaddosh/bloom";
+import { LOOK, soilShapes, tileShapes } from "@skaddosh/bloom";
 import { memo } from "react";
-import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import { Shapes } from "../../ui/shapes";
+import Svg, { G, Rect } from "react-native-svg";
 
 /** Bloom's look on the phone: the shared colours plus the app's fonts for it. */
 export const BLOOM_LOOK = {
@@ -8,60 +9,6 @@ export const BLOOM_LOOK = {
   font: "Sniglet_800ExtraBold",
   fontBody: "Sniglet_400Regular",
 } as const;
-
-/** Draws the shared shapes (see @skaddosh/bloom art.ts) with react-native-svg. */
-export function Shapes({ shapes }: { shapes: Shape[] }) {
-  return (
-    <>
-      {shapes.map((s, i) => {
-        const common = {
-          fill: s.fill ?? "none",
-          stroke: s.stroke,
-          strokeWidth: s.sw,
-          opacity: s.opacity,
-          transform: s.transform,
-        };
-        switch (s.t) {
-          case "circle":
-            return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...common} />;
-          case "ellipse":
-            return (
-              <Ellipse
-                key={i}
-                cx={s.cx}
-                cy={s.cy}
-                rx={s.rx}
-                ry={s.ry}
-                {...common}
-              />
-            );
-          case "rect":
-            return (
-              <Rect
-                key={i}
-                x={s.x}
-                y={s.y}
-                width={s.w}
-                height={s.h}
-                rx={s.rx}
-                {...common}
-              />
-            );
-          case "path":
-            return (
-              <Path
-                key={i}
-                d={s.d}
-                strokeLinecap={s.cap}
-                strokeLinejoin={s.join}
-                {...common}
-              />
-            );
-        }
-      })}
-    </>
-  );
-}
 
 export const TileArt = memo(function TileArt({
   kind,

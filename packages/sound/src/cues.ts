@@ -247,6 +247,24 @@ export const CUES = {
     { wave: "noise", from: 6000, to: 4000, dur: 0.5, gain: 0.04, attack: 0.1 },
   ],
 
+  // ── Fizz: a cork out of a bottle, a crate splitting ──────────────────────
+  cork: [
+    { wave: "sine", from: 1100, to: 380, dur: 0.07, gain: 0.2 },
+    {
+      wave: "noise",
+      from: 5000,
+      to: 3000,
+      at: 0.03,
+      dur: 0.3,
+      gain: 0.05,
+      attack: 0.04,
+    },
+  ],
+  crack: [
+    { wave: "noise", from: 1400, to: 700, dur: 0.07, gain: 0.12 },
+    { wave: "sine", from: 180, to: 120, dur: 0.06, gain: 0.1 },
+  ],
+
   // ── Bluff Club: dice in a leather cup ─────────────────────────────────────
   rattle: [
     { wave: "noise", from: 2400, dur: 0.04, gain: 0.08 },
@@ -363,6 +381,14 @@ export const MOODS = {
     density: 0.4,
     gain: 0.045,
     lowpass: 1300,
+  },
+  soda: {
+    root: NOTE.E4 / 2,
+    scale: [0, 2, 4, 7, 9, 12, 16],
+    bpm: 104,
+    wave: "triangle",
+    density: 0.42,
+    gain: 0.045,
   },
   study: {
     root: NOTE.C4,
