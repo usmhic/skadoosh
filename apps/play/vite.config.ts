@@ -7,7 +7,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
-  server: { port: Number(process.env.PLAY_PORT ?? 5180), strictPort: true },
+  server: {
+    port: Number(process.env.PLAY_PORT ?? 5180),
+    strictPort: true,
+    // The leaderboard API, from `pnpm serve` running beside the dev server.
+    proxy: { "/api": "http://localhost:5181" },
+  },
   preview: { port: Number(process.env.PLAY_PORT ?? 5180) },
   build: { target: "es2022" },
 });

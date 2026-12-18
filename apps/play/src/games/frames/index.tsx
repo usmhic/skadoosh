@@ -17,6 +17,7 @@ export const frames: GameModule = {
     status: "live",
     category: "puzzle",
     minutes: "1–3 min",
+    leaderboard: false,
   },
   card: { background: "var(--muted)", Cover: FramesCover },
   page(path) {

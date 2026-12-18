@@ -41,7 +41,14 @@ function storage(): Storage | undefined {
   }
 }
 
-export function PlayProvider({ children }: { children: ReactNode }) {
+export function PlayProvider({
+  children,
+  onRun,
+}: {
+  children: ReactNode;
+  /** Told about every finished run, after it is saved here. */
+  onRun?: (input: RunInput, state: PlayState) => void;
+}) {
   const [state, setState] = useState<PlayState>(() => {
     const loaded = loadState(storage());
     saveState(storage(), loaded);
@@ -77,9 +84,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     (input: RunInput) => {
       const { state: next, award } = recordRun(loadState(storage()), input);
       commit(next);
+      onRun?.(input, next);
       return award;
     },
-    [commit],
+    [commit, onRun],
   );
 
   const open = useCallback(

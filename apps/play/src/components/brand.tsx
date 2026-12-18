@@ -15,7 +15,7 @@ export function Brand() {
         height={32}
         className="size-8"
       />
-      <span className="whitespace-nowrap font-display text-base font-semibold tracking-tight min-[360px]:text-lg sm:text-xl">
+      <span className="hidden whitespace-nowrap font-display text-base min-[350px]:inline font-semibold tracking-tight min-[360px]:text-lg sm:text-xl">
         skadoosh
       </span>
     </a>

@@ -1,6 +1,6 @@
 # skadoosh play on its own: docker compose -f apps/play/compose.yaml up --build
 # On a server with only this file: docker compose -f compose.yaml pull && docker compose up -d --no-build
-# Then open http://localhost:8080 (or PLAY_PORT).
+# Then open http://localhost:8080 (or PLAY_PORT). The leaderboard lives in the skadoosh-data volume.
 name: skadoosh-play
 
 services:
@@ -11,9 +11,14 @@ services:
     image: ghcr.io/usmhic/skadoosh:play
     ports:
       - "${PLAY_PORT:-8080}:8080"
+    volumes:
+      - skadoosh-data:/data
     read_only: true
     tmpfs:
       - /tmp
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+
+volumes:
+  skadoosh-data:

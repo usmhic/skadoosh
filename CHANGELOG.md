@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **World leaderboard** in skadoosh play: the first visit asks for a guest name and a country (guessed
+  from the browser's language, no lookup). Finished runs go to a small Node server with SQLite in the
+  same image, and a new leaderboard page filters by game, country and today, this week or all time.
+  The rank page can change the name or start over as a new guest. The image now keeps its data in
+  `/data`, so run it with a volume (`-v skadoosh-data:/data`).
+- Small platform icons on each game card: web is live, iOS, Android, macOS and Windows come later.
+
 - **Ranks** in skadoosh play: cleared stages become red dwarfs, yellow suns and blue giants by their
   stars, three-starred groups go supernova, and rank points from star types and best scores climb a
   ladder from Stardust to Black hole. The higher ranks also ask for stars of a type. Shown in the

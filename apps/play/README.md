@@ -1,34 +1,24 @@
 # skadoosh play
 
-A gallery of small games, played in the browser with no account, sorted into Action and Puzzle.
-**Nova Rush** is a one-thumb action game where you steer a star, swallow smaller orbs and dodge
-bigger ones. **Pulsar** puts you at the heart of a galaxy, sending shockwaves to shatter incoming
-meteors. **Orbit Hop** flings a comet from orbit to orbit up an endless sky. **Frames** is a calm puzzle: every room is a tiny painting with a hidden rule. **Constellation**
-is a quick one: join every star in one line before the clock runs out. **Wormhole** is an aiming
-puzzle: fling a comet so the planets' gravity bends it into a wormhole. No account, no server. Progress, Kudos and stars stay on the player's device.
+A gallery of small games sorted into Action, Puzzle and Brain, played in the browser with no
+account. On the first visit the player picks a guest name and a country; their Kudos, stars and
+bests stay on their device, and finished runs also go to a shared world leaderboard kept in
+SQLite by a tiny Node server in the same image.
 
 ```
-apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
-  src/pages               The games gallery
-  src/games/nova          Nova Rush: canvas runner (feel, particles, input) and page
-  src/games/pulsar        Pulsar: canvas runner and page
-  src/games/orbit         Orbit Hop: canvas runner and page
-  src/games/constellation Constellation: canvas runner and page
-  src/games/wormhole      Wormhole: canvas runner and page
-  src/games/shared        What every canvas game shares: the loop and effects (arcade-runner.ts),
-                          and the frame with top bar, full screen, start and end cards
-  src/games/frames        Frames: lobby, rooms, canvas
-  src/games.ts            The game registry: add a game here
+apps/play
+  src/pages               Gallery, rank page and world leaderboard
+  src/games/<game>        One folder per game: its page, runner or levels, and cover
+  src/games/shared        What games share: canvas loop and effects (arcade-runner.ts), the frame
+                          with top bar, full screen, start and end cards, and the brain-game shell
+  src/games/registry.ts   The game list: add a game here
+  src/lib/guest.ts        Guest name, country and the leaderboard API
+  server/server.mjs       The server: static files, /healthz and /api (guests, runs, leaderboard)
   src-tauri               Tauri 2 shell: macOS, Windows, Android, iOS (template)
-  Dockerfile, nginx.conf  Static image on unprivileged nginx, port 8080
-  compose.yaml            Run the image on its own
-packages/nova             Nova Rush engine: orbs, eating, near misses, power-ups, supernovas, fixed-step
-packages/pulsar           Pulsar engine: meteors, shockwaves, catch chains, waves, fixed-step
-packages/orbit            Orbit Hop engine: planets, orbits, flight, decay, sectors, fixed-step
-packages/constellation    Constellation engine: one-stroke puzzles that always have a solution, clock
-packages/wormhole         Wormhole engine: gravity, slingshot shots, levels checked to be winnable
-packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
-packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
+  Dockerfile              node:24-alpine image, port 8080, data in /data
+  compose.yaml            Run the image on its own, with its volume
+packages/<game>           Each game's engine, tested without a browser
+packages/play-core        Shared progress: Kudos, star types, ranks, storage
 ```
 
 ## Run it
@@ -38,11 +28,26 @@ From the repository root:
 ```bash
 pnpm install
 pnpm play:dev          # http://localhost:5180
-pnpm play:test         # engine, progress and app tests
+pnpm play:test         # engine, progress, app and server tests
 pnpm play:build        # static build in apps/play/dist
 ```
 
-No `.env` is needed: the play app has no backend and reads no secrets.
+The dev server sends `/api` to `pnpm --filter @skaddosh/play serve`, which runs the real server
+on port 5181 with its database in `apps/play/.data`. Without it the games still play, and the
+leaderboard says it can't be reached. No `.env` is needed.
+
+### Leaderboard
+
+- **Guests:** a name (2 to 20 letters or digits) and a country, guessed from the browser's
+  language and changeable. No sign-up: the browser keeps a random token, and the server stores
+  only its hash. "New guest" on the rank page removes the guest and their runs.
+- **Boards:** all games by rank points, or one game by best score; the whole world or one
+  country; today, this week or all time.
+- **Limits:** scores, levels and rank points have ceilings, rank points can only grow by a set
+  step per run, a guest can post one run every 2 seconds, and one address can make 30 guests an
+  hour.
+- **Data:** one SQLite file, `/data/skadoosh.db`. Keep `/data` on a volume so the board
+  survives updates. Without a writable `/data` the server keeps the board in memory and says so.
 
 ### Docker
 
@@ -50,24 +55,23 @@ No `.env` is needed: the play app has no backend and reads no secrets.
 docker compose -f apps/play/compose.yaml up --build    # http://localhost:8080
 # or
 docker build -f apps/play/Dockerfile -t skadoosh-play .
-docker run --rm -p 8080:8080 --read-only --tmpfs /tmp skadoosh-play
+docker run --rm -p 8080:8080 -v skadoosh-data:/data --read-only --tmpfs /tmp skadoosh-play
 ```
 
-The image serves the static build with a strict Content Security Policy and a `/healthz`
-endpoint. CI (`.github/workflows/play-ci.yml`) builds and smoke-tests it on every change.
-Every push to `main` that touches the games runs `.github/workflows/play-deploy.yml`, which
-publishes the image as `ghcr.io/usmhic/skadoosh` on the `play` tags: `play`, `play-<full SHA>`
-and `play-sha-<short>` (it can also be run by hand from the Actions tab). The web app uses
-the same image name with its own `sha-*`, `dev`, `ci`, `staging` and `production` tags, so
-the two never overwrite each other. The image needs no env vars. To deploy:
+The server sends the same strict Content Security Policy as before and answers `/healthz`.
+CI (`.github/workflows/play-ci.yml`) builds the image and smoke-tests the pages and the API
+on every change. Every push to `main` that touches the games runs
+`.github/workflows/play-deploy.yml`, which publishes `ghcr.io/usmhic/skadoosh` on the `play`
+tags: `play`, `play-<full SHA>` and `play-sha-<short>`. The image needs no env vars. To deploy:
 
 ```sh
 docker pull ghcr.io/usmhic/skadoosh:play
-docker run -d -p 8080:8080 --read-only --tmpfs /tmp ghcr.io/usmhic/skadoosh:play
+docker run -d --name skadoosh -p 8080:8080 -v skadoosh-data:/data \
+  --read-only --tmpfs /tmp --restart unless-stopped ghcr.io/usmhic/skadoosh:play
 ```
 
-Routes use the URL hash
-(`#/frames/foyer-1`), so any static host works without rewrites.
+To update, pull again, then `docker rm -f skadoosh` and run the same line: the volume keeps the
+leaderboard. Routes use the URL hash (`#/frames/foyer-1`), so links work without rewrites.
 
 ### Desktop and mobile (templates)
 

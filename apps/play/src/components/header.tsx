@@ -1,5 +1,11 @@
 import { rankOf, totalStars } from "@skaddosh/play-core";
-import { MoonIcon, SunIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
+import {
+  MoonIcon,
+  SunIcon,
+  TrophyIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "lucide-react";
 import { usePlay } from "../lib/play-store";
 import { sound, useSoundSettings } from "../lib/sound";
 import { useTheme } from "../lib/theme";
@@ -36,6 +42,14 @@ export function Header() {
             <StarCount value={totalStars(state)} />
             <span className="sr-only">, see your rank</span>
           </a>
+          <a
+            href={href("/leaders")}
+            className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Leaderboard"
+            title="Leaderboard"
+          >
+            <TrophyIcon className="size-4" />
+          </a>
           <button
             type="button"
             onClick={() => sound.set({ sound: !soundOn })}
@@ -52,7 +66,7 @@ export function Header() {
           <button
             type="button"
             onClick={toggle}
-            className="hidden size-8 min-[380px]:grid place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="hidden size-8 min-[440px]:grid place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
           >
             {theme === "dark" ? (

@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "test": "tsx --test 'src/**/*.test.ts'",
+    "test": "tsx --test 'src/**/*.test.ts' && node --test server/*.test.mjs",
     "tauri": "pnpm dlx @tauri-apps/cli@2.13.1",
     "tauri:icons": "pnpm dlx @tauri-apps/cli@2.13.1 icon public/brand/icon-512.png",
     "desktop:dev": "pnpm tauri:icons && pnpm tauri dev",
@@ -17,7 +17,8 @@
     "android:init": "pnpm tauri:icons && pnpm tauri android init",
     "android:build": "pnpm tauri android build --apk",
     "ios:init": "pnpm tauri:icons && pnpm tauri ios init",
-    "ios:build": "pnpm tauri ios build"
+    "ios:build": "pnpm tauri ios build",
+    "serve": "node server/server.mjs --port 5181 --data .data"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.2",

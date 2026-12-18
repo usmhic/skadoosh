@@ -1,15 +1,20 @@
 import { useEffect } from "react";
+import type { PlayState, RunInput } from "@skaddosh/play-core";
+import { GuestDialog } from "./components/guest-dialog";
 import { Header } from "./components/header";
 import { GAME_MODULES } from "./games/registry";
+import { reportRun, useGuest } from "./lib/guest";
 import { exitImmersive } from "./lib/immersive";
 import { PlayProvider, usePlay } from "./lib/play-store";
 import { href, useRoute } from "./lib/router";
 import { GalleryPage } from "./pages/gallery-page";
+import { LeadersPage } from "./pages/leaders-page";
 import { RankPage } from "./pages/rank-page";
 
 function Route({ path }: { path: string }) {
   if (path === "/") return <GalleryPage />;
   if (path === "/rank") return <RankPage />;
+  if (path === "/leaders") return <LeadersPage />;
   for (const game of GAME_MODULES) {
     const page = game.page(path);
     if (page) return page;
@@ -48,8 +53,20 @@ function OpenTracker({ path }: { path: string }) {
 
 const GAME_IDS = new Set(GAME_MODULES.map((game) => game.info.id));
 
+const ON_THE_BOARD = new Set(
+  GAME_MODULES.filter((game) => game.info.leaderboard !== false).map(
+    (game) => game.info.id,
+  ),
+);
+
+/** Finished runs go to the world leaderboard too, for games that have one. */
+function shareRun(input: RunInput, state: PlayState) {
+  if (ON_THE_BOARD.has(input.gameId)) reportRun(input, state);
+}
+
 export function App() {
   const path = useRoute();
+  const guest = useGuest();
   // Full screen belongs to rounds; going back to a lobby or the gallery leaves it.
   const inRound = GAME_MODULES.some((game) => game.isRound(path));
   useEffect(() => {
@@ -57,12 +74,13 @@ export function App() {
     document.documentElement.toggleAttribute("data-in-game", inRound);
   }, [inRound]);
   return (
-    <PlayProvider>
+    <PlayProvider onRun={shareRun}>
       <OpenTracker path={path} />
       <Header />
       <main>
         <Route path={path} />
       </main>
+      {guest ? null : <GuestDialog />}
     </PlayProvider>
   );
 }

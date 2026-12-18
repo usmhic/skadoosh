@@ -1,6 +1,7 @@
 import { RANKS, rankOf, STAR_TYPES } from "@skaddosh/play-core";
 import { ChevronLeftIcon } from "lucide-react";
 import { RankBadge, StarTypeIcon } from "../components/rank";
+import { YouCard } from "../components/you-card";
 import { GAMES } from "../games/registry";
 import { cn } from "../lib/cn";
 import { usePlay } from "../lib/play-store";
@@ -75,6 +76,8 @@ export function RankPage() {
           </p>
         )}
       </section>
+
+      <YouCard />
 
       <section aria-labelledby="stars-title">
         <h2

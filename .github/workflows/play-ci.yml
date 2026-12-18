@@ -102,11 +102,18 @@ jobs:
 
       - name: Smoke test
         run: |
-          docker run -d --name play --read-only --tmpfs /tmp -p 8080:8080 skadoosh-play:ci
+          docker volume create play-data
+          docker run -d --name play --read-only --tmpfs /tmp -v play-data:/data -p 8080:8080 skadoosh-play:ci
           for i in $(seq 1 20); do
             curl -fsS http://localhost:8080/healthz && break
             sleep 1
           done
           curl -fsS http://localhost:8080/ | grep -q "<title>skadoosh"
           curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
+          # The leaderboard: a guest, a run, and the run on the board, kept in the volume.
+          token=$(curl -fsS -X POST -H "Content-Type: application/json" -d '{"name":"Smoke","country":"GB"}' http://localhost:8080/api/guests | sed -E 's/.*"token":"([a-f0-9]+)".*/\1/')
+          curl -fsS -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"game":"nova","score":42,"level":1,"points":5}' http://localhost:8080/api/runs
+          curl -fsS "http://localhost:8080/api/leaderboard?game=nova" | grep -q '"name":"Smoke"'
+          docker exec play ls /data/skadoosh.db
           docker rm -f play
+          docker volume rm play-data

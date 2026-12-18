@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
 #
-# skadoosh play: the game gallery as a static site served by unprivileged nginx.
+# skadoosh play: the game gallery and its leaderboard, served by a small Node server (no
+# dependencies) with SQLite. Keep the leaderboard by mounting a volume at /data.
 # Build from the repository root:  docker build -f apps/play/Dockerfile -t skadoosh-play .
 
 # The build stage runs on the builder's own platform: its output is static files, so a multi-arch
@@ -57,19 +58,28 @@ RUN pnpm --filter @skaddosh/frames test \
     && pnpm --filter @skaddosh/sound test \
     && pnpm --filter @skaddosh/brain test \
     && pnpm --filter @skaddosh/moonbase test \
+    && cd apps/play && node --test server/*.test.mjs && cd ../.. \
     && pnpm --filter @skaddosh/play build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner
+FROM node:24-alpine AS runner
 
 LABEL org.opencontainers.image.title="skadoosh-play" \
       org.opencontainers.image.source="https://github.com/usmhic/skadoosh" \
-      org.opencontainers.image.description="skadoosh play: a gallery of small action and puzzle games (static web app)" \
+      org.opencontainers.image.description="skadoosh play: small games with a guest leaderboard" \
       org.opencontainers.image.authors="usmhic" \
       org.opencontainers.image.licenses="MIT"
 
-COPY apps/play/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/apps/play/dist /usr/share/nginx/html
+WORKDIR /app
+# The server is plain JavaScript with no packages to install: just it and the built app.
+COPY apps/play/server/server.mjs apps/play/server/countries.json server/
+COPY --from=build /app/apps/play/dist dist
+# /data holds the SQLite file. A named volume mounted here starts owned by the node user.
+RUN mkdir -p /data && chown node:node /data
+VOLUME /data
+USER node
+ENV NODE_ENV=production NODE_NO_WARNINGS=1
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+CMD ["node", "server/server.mjs"]

@@ -2,12 +2,14 @@ import {
   byRecent,
   CATEGORIES,
   gameOf,
+  platformsOf,
   type GameCategory,
   type GameInfo,
 } from "@skaddosh/play-core";
 import { PlayIcon } from "lucide-react";
 import { useState } from "react";
 import { GAMES, moduleOf } from "../games/registry";
+import { PlatformIcons } from "../components/platform-icons";
 import { cn } from "../lib/cn";
 import { usePlay } from "../lib/play-store";
 import { href } from "../lib/router";
@@ -80,8 +82,9 @@ function GameCard({ game }: { game: GameInfo }) {
       </div>
       <div className="flex shrink-0 items-center justify-between gap-2 px-1.5 pb-1 pt-2.5">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px]">
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px]">
             {CATEGORIES.find((c) => c.id === game.category)?.name}
+            <PlatformIcons live={platformsOf(game)} />
           </p>
           <h2
             className={cn(

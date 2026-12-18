@@ -72,13 +72,18 @@ jobs:
 
       - name: Smoke test
         run: |
-          docker run -d --name play --read-only --tmpfs /tmp -p 8080:8080 skadoosh-play:deploy
+          docker volume create play-data
+          docker run -d --name play --read-only --tmpfs /tmp -v play-data:/data -p 8080:8080 skadoosh-play:deploy
           for i in $(seq 1 20); do
             curl -fsS http://localhost:8080/healthz && break
             sleep 1
           done
           curl -fsS http://localhost:8080/ | grep -q "<title>skadoosh"
+          token=$(curl -fsS -X POST -H "Content-Type: application/json" -d '{"name":"Smoke","country":"GB"}' http://localhost:8080/api/guests | sed -E 's/.*"token":"([a-f0-9]+)".*/\1/')
+          curl -fsS -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"game":"nova","score":42,"level":1,"points":5}' http://localhost:8080/api/runs
+          curl -fsS "http://localhost:8080/api/leaderboard?game=nova" | grep -q '"name":"Smoke"'
           docker rm -f play
+          docker volume rm play-data
 
       - name: Log in to GHCR
         uses: docker/login-action@v3

@@ -7,6 +7,17 @@ export const CATEGORIES: Array<{ id: GameCategory; name: string }> = [
   { id: "brain", name: "Brain" },
 ];
 
+/** Where a game can be played. Only the web is live for now; the apps come later. */
+export type Platform = "web" | "ios" | "android" | "macos" | "windows";
+
+export const PLATFORMS: Array<{ id: Platform; name: string }> = [
+  { id: "web", name: "Web" },
+  { id: "ios", name: "iOS" },
+  { id: "android", name: "Android" },
+  { id: "macos", name: "macOS" },
+  { id: "windows", name: "Windows" },
+];
+
 /** What the gallery needs to know to hang a game on its wall. */
 export interface GameInfo {
   /** Stable id: used in URLs and saved progress. */
@@ -20,4 +31,12 @@ export interface GameInfo {
   category: GameCategory;
   /** Typical length of one round, for the card. */
   minutes: string;
+  /** Where it plays today. Leave out for the web only. */
+  platforms?: Platform[];
+  /** False for games with no score to rank, like Frames. */
+  leaderboard?: boolean;
+}
+
+export function platformsOf(game: GameInfo): Platform[] {
+  return game.platforms ?? ["web"];
 }
