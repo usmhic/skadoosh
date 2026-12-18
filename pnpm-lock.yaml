@@ -288,6 +288,9 @@ importers:
       '@skaddosh/play-core':
         specifier: workspace:*
         version: link:../../packages/play-core
+      '@skaddosh/sushi':
+        specifier: workspace:*
+        version: link:../../packages/sushi
       better-auth:
         specifier: 1.7.29
         version: 1.7.29(drizzle-kit@0.31.9)(drizzle-orm@0.45.2(expo-sqlite@55.0.20(expo@55.0.31)(react-native@0.83.10(@babel/core@7.29.7)(@types/react@19.2.10)(react@19.2.0))(react@19.2.0))(kysely@0.28.17)(postgres@3.4.5))(next@16.5.0(@babel/core@7.29.7)(@types/node@22.19.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -863,6 +866,25 @@ importers:
         version: 5.9.3
 
   packages/sound:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/sushi:
+    dependencies:
+      '@skaddosh/design':
+        specifier: workspace:*
+        version: link:../design
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

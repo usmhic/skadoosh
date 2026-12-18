@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the ball meets your shell sets its angle, and moving as you hit curves it. Work up a ladder of
   beaches with rock pools, wind and gulls against a sharper crab each time, or play a friend on one
   keyboard or one tablet.
+- **Sushi Slide**, a new puzzle game for phones only: plates ride a looping belt, so drag a whole
+  row or column and the plate pushed off one end comes back on the other. Line up three of a kind
+  to serve them; four leaves wasabi that serves the plates around it, five a gold plate that serves
+  its whole kind. Wipe soy spills and free plates pinned by chopsticks, which lock their row and
+  column, across 40 levels, with a tick under the finger for every cell the line moves.
 - **Native phone app screens**: a welcome with guest name and country, a home of games made for the
   phone, a level map, and a rank page with the leaderboard and sign-in. Web games open inside the
   app and share the same progress.

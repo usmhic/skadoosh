@@ -1,0 +1,23 @@
+{
+  "name": "@skaddosh/sushi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sushi Slide game engine: slide rows and columns of a looping belt to line up plates. Pure TypeScript, no DOM, used by the phone app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@skaddosh/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

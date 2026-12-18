@@ -93,6 +93,45 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ["web", "ios", "android"],
   },
   {
+    id: "sushi",
+    name: "Sushi Slide",
+    tagline:
+      "Drag a row of the belt round. Line up three plates to serve them.",
+    description:
+      "Plates ride a looping belt: drag a whole row or column and the plate pushed off one end comes back on the other. Line up three of a kind to serve them. Four leaves a dab of wasabi that serves the plates round it, five a gold plate that serves its whole kind. Wipe up soy spills and free plates held by chopsticks within the moves.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    badges: [
+      {
+        id: "full-belly",
+        name: "Full belly",
+        hint: "Score 5,000 on one level",
+        score: 5000,
+      },
+      {
+        id: "head-chef",
+        name: "Head chef",
+        hint: "Score 10,000 on one level",
+        score: 10000,
+      },
+      { id: "gold-plate", name: "Gold plate", hint: "Line up five plates" },
+      { id: "conveyor", name: "Conveyor", hint: "Set off a chain of four" },
+      {
+        id: "chopsticks",
+        name: "Chopsticks down",
+        hint: "Free 3 pinned plates in one level",
+      },
+      {
+        id: "quick-service",
+        name: "Quick service",
+        hint: "Win a level with half its moves left",
+      },
+    ],
+    plate: "#f3c9a6",
+    platforms: ["ios", "android"],
+  },
+  {
     id: "nova",
     name: "Big Fish",
     tagline: "Eat the little fish, dodge the big ones, grow up.",
