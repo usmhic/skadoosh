@@ -1,0 +1,27 @@
+[package]
+name = "skaddosh-play"
+version = "0.1.0"
+description = "skaddosh play: native shell for macOS, Windows, Android and iOS around the web build"
+authors = ["usmhic"]
+license = "MIT"
+repository = "https://github.com/usmhic/skadoosh"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+# The _lib suffix avoids a name clash with the binary on Windows.
+name = "skaddosh_play_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

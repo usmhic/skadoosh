@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **skaddosh play** ([apps/play/README.md](apps/play/README.md)): a gallery of small puzzle games
+  with no sign-in, starting with **Frames**. Each room hangs three before-and-after pictures with a
+  hidden rule, and the player paints the fourth. The Frames engine (`packages/frames`) has 14 rule
+  families, a fairness check that rejects rooms another rule could explain, a seeded generator, a
+  hand-hung Foyer, four generated wings and a daily room. `packages/play-core` adds play Kudos
+  (local to the device, with a ledger), Supernova stars, wing supernovas and daily streaks. Ships as
+  a static Docker image (`apps/play/Dockerfile`, `pnpm play:docker`) with CI in `play-ci.yml`, and
+  Tauri 2 templates for macOS, Windows, Android and iOS (`play-desktop.yml`, `play-mobile.yml`).
+  Business plan in [docs/frames-business-plan.md](docs/frames-business-plan.md).
 - **Travel collections** ([docs/TRAVEL.md](docs/TRAVEL.md)): gallery collections of places in the
   order they happened, each with up to 12 photos, captions, and a story. They're shown on a Leaflet
   map with photo pins, the journey drawn between places, and a photo lightbox. Place search and

@@ -24,3 +24,9 @@ packages/contracts/lib
 packages/contracts/out
 packages/contracts/cache
 packages/contracts/broadcast
+# Nested installs and build output (skaddosh play and the workspace packages).
+**/node_modules
+apps/play/dist
+apps/play/src-tauri/target
+apps/play/src-tauri/gen
+apps/play/src-tauri/icons

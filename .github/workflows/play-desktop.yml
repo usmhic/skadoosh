@@ -1,0 +1,77 @@
+####################################################################
+# skaddosh play → macOS and Windows apps (Tauri 2)   TEMPLATE
+#
+# Manual only. Wraps the same web build in a native window and uploads
+# unsigned installers as workflow artifacts. To ship to users, add
+# signing (see apps/play/README.md):
+#   macOS:   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#            APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID (notarization)
+#   Windows: a code-signing certificate (certificateThumbprint in tauri.conf.json)
+####################################################################
+name: Play - Desktop (macOS, Windows)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon + Intel)
+            os: macos-latest
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - name: Windows
+            os: windows-latest
+            args: ""
+            rust-targets: ""
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/play
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/play/src-tauri -> target
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..."
+
+      - name: Icons from the brand mark
+        run: pnpm tauri:icons
+
+      - name: Build
+        run: pnpm tauri build ${{ matrix.args }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skaddosh-play-${{ matrix.os }}
+          path: |
+            apps/play/src-tauri/target/**/release/bundle/dmg/*.dmg
+            apps/play/src-tauri/target/**/release/bundle/macos/*.app
+            apps/play/src-tauri/target/**/release/bundle/msi/*.msi
+            apps/play/src-tauri/target/**/release/bundle/nsis/*.exe
+          retention-days: 14
+          if-no-files-found: error

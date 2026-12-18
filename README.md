@@ -77,6 +77,7 @@ intentional; just be aware which one a given URL needs. See
 | 📱 | **Mobile** | Expo app with Explore, Travel, project pages (give Kudos, licence, see contributors), Kudos, Verify, read, and studio |
 | 🔎 | **AI translation** | OpenRouter-backed translation of published works into the four reading languages |
 | 🌍 | **i18n** | Shared i18next localization across web and mobile |
+| 🎲 | **skaddosh play** | A gallery of small puzzle games, starting with Frames: spot the hidden rule, paint the answer, earn play Kudos and Supernova stars. Static Docker image, no sign-in. See [apps/play](apps/play/README.md) |
 
 ## 🧱 Tech stack
 

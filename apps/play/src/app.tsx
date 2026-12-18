@@ -1,0 +1,48 @@
+import { dailyRoom, dateKey, getRoom } from "@skaddosh/frames";
+import { Header } from "./components/header";
+import { LobbyPage } from "./games/frames/lobby-page";
+import { RoomPage } from "./games/frames/room-page";
+import { PlayProvider } from "./lib/play-store";
+import { href, useRoute } from "./lib/router";
+import { GalleryPage } from "./pages/gallery-page";
+
+function Route({ path }: { path: string }) {
+  if (path === "/") return <GalleryPage />;
+  if (path === "/frames") return <LobbyPage />;
+  if (path === "/frames/daily") {
+    const today = dateKey();
+    return <RoomPage room={dailyRoom(today)} dailyKey={today} />;
+  }
+  const match = /^\/frames\/([a-z0-9-]+)$/.exec(path);
+  if (match) {
+    const room = getRoom(match[1]!);
+    // Past daily rooms can be replayed, but only today's pays the daily bonus.
+    const dailyKey = room?.id === `daily-${dateKey()}` ? dateKey() : undefined;
+    if (room) return <RoomPage room={room} dailyKey={dailyKey} />;
+  }
+  return <NotFound />;
+}
+
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-md px-4 py-20 text-center">
+      <h1 className="font-display text-3xl font-bold">This room isn't in the gallery</h1>
+      <p className="mt-2 text-muted-foreground">The link may be old, or the room may hang in another wing.</p>
+      <a href={href("/")} className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
+        Back to the games
+      </a>
+    </div>
+  );
+}
+
+export function App() {
+  const path = useRoute();
+  return (
+    <PlayProvider>
+      <Header />
+      <main>
+        <Route path={path} />
+      </main>
+    </PlayProvider>
+  );
+}

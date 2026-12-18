@@ -11,11 +11,14 @@ ENV CI=1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web/package.json                     apps/web/package.json
 COPY apps/mobile/package.json                  apps/mobile/package.json
+COPY apps/play/package.json                    apps/play/package.json
 COPY packages/api/package.json                 packages/api/package.json
 COPY packages/auth/package.json                packages/auth/package.json
 COPY packages/contracts/package.json           packages/contracts/package.json
 COPY packages/db/package.json                  packages/db/package.json
+COPY packages/frames/package.json              packages/frames/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
+COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
 RUN --mount=type=cache,id=skaddosh-pnpm,target=/root/.local/share/pnpm/store \

@@ -10,6 +10,10 @@ repository is named `skadoosh`; internal packages intentionally use the
 
 - `apps/web`: Next.js App Router application and deployable API host.
 - `apps/mobile`: Expo client.
+- `apps/play`: skaddosh play, a static games gallery (Vite + React) starting with Frames, with its own
+  Dockerfile and Tauri 2 shells for desktop and mobile. No auth and no API: progress stays on the device.
+  `packages/frames` is the Frames puzzle engine and `packages/play-core` holds play Kudos, Supernova
+  stars and streaks. See `apps/play/README.md`.
 - `packages/api`: tRPC routers and shared API types.
 - `packages/auth`: Better Auth integration.
 - `packages/db`: Drizzle schema, migration, and seed data.
@@ -56,5 +60,8 @@ Copy `.env.example` to `.env` before commands that require services.
 - Hosted environments are managed through Osas Cloud. Change their layout in
   `deploy/osascloud/skaddosh.json` and keep `docs/OSASCLOUD.md` and `scripts/osascloud.test.mjs`
   in sync. Never promote images between environments, because `APP_URL` is baked in at build time.
+- Play Kudos (`packages/play-core`) are local to the device and never touch the account wallet. Any bridge
+  to real Kudos goes through `kudos-ledger.ts`. Frames rooms must pass `validateRoom`; bump
+  `GENERATOR_VERSION` in `packages/frames/src/rooms.ts` whenever generation changes.
 - skaddosh is a gallery, not a travel planner: travel collections are photos and stories on a map, with
   no itineraries, schedules, or route optimisation.

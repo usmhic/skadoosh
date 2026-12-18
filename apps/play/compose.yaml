@@ -1,0 +1,18 @@
+# skaddosh play on its own: docker compose -f apps/play/compose.yaml up --build
+# Then open http://localhost:8080 (or PLAY_PORT).
+name: skaddosh-play
+
+services:
+  play:
+    build:
+      context: ../..
+      dockerfile: apps/play/Dockerfile
+    image: skaddosh-play:local
+    ports:
+      - "${PLAY_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
