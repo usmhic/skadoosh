@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and native Google and Apple sign-in, and a workflow that builds a signed App Bundle and uploads
   it to Google Play's internal testing track.
 - `apps/play-server`: the games' server in TypeScript, with Better Auth for guests and sign-in,
-  Postgres through Drizzle, and migrations applied when it starts. `apps/play/.env.example`
+  Postgres through Drizzle. On start it creates the database if it's missing and applies new
+  migrations in order under a lock, and CI checks that the schema and migrations match. `apps/play/.env.example`
   explains every setting, and `compose.yaml` now brings its own Postgres.
 
 - **World leaderboard** in skadoosh play: the first visit asks for a guest name and a country (guessed

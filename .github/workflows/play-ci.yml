@@ -85,6 +85,10 @@ jobs:
       - name: Type-check
         run: pnpm --filter "@skaddosh/play..." --filter "@skaddosh/play-server" lint
 
+      - name: Migrations match the schema
+        working-directory: apps/play-server
+        run: pnpm db:check
+
       - name: Test
         run: pnpm --filter "@skaddosh/play..." --filter "@skaddosh/play-server" test
 

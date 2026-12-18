@@ -57,9 +57,13 @@ Without the server the games still play, and the leaderboard says it can't be re
 - **Limits:** scores, levels and rank points have ceilings, rank points can only grow by a set
   step per run, a player can post one run every 2 seconds, and one address can make 30 guests an
   hour.
-- **Data:** Postgres. The server creates and updates its tables when it starts
-  (`apps/play-server/drizzle`); after changing `src/schema.ts`, run
-  `pnpm --filter @skaddosh/play-server db:generate` and commit the new migration.
+- **Data:** Postgres. On every start the server creates the database if it's missing (the
+  `DATABASE_URL` role needs permission to create databases for that), then applies any new
+  migration files from `apps/play-server/drizzle` in order. Applied files are recorded in
+  `drizzle.__drizzle_migrations`, each runs in a transaction, and a lock makes servers that start
+  together take turns. After changing `src/schema.ts`, run
+  `pnpm --filter @skaddosh/play-server db:generate` and commit the new file; CI fails if the
+  schema and the migrations disagree.
 
 ### Settings
 
