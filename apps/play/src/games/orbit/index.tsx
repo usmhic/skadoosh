@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK, Flower } from "../shared/cover-kit";
 import { OrbitPage } from "./orbit-page";
 
 export const bumble = onePageGame(
-  {
-    id: "orbit",
-    name: "Bumble",
-    tagline: "Loop each flower, then dart to the next.",
-    description:
-      "Your bee circles a flower until you tap; it darts off in a straight line and the next flower it reaches catches it. Climb the meadow before the bee tires.",
-    status: "live",
-    category: "action",
-    minutes: "1–3 min",
-  },
+  gameInfo("orbit"),
   { background: "#dfe6bf", Cover: BumbleCover },
   OrbitPage,
 );

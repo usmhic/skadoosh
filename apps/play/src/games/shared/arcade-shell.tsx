@@ -33,6 +33,8 @@ interface FrameProps {
   center?: ReactNode;
   /** A strip along the bottom edge: level, progress, lives. */
   bottom?: ReactNode;
+  /** Where the back button goes, if not the gallery (a level goes back to its map). */
+  back?: { path: string; label: string };
   children?: ReactNode;
 }
 
@@ -49,6 +51,7 @@ function GameFrame({
   mood,
   center,
   bottom,
+  back = { path: "/", label: "All games" },
   children,
   canvas,
 }: FrameProps & { canvas?: ReactNode }) {
@@ -82,9 +85,9 @@ function GameFrame({
       {children}
       <div className="safe-top safe-x pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 pb-3">
         <a
-          href={href("/")}
+          href={href(back.path)}
           className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
-          aria-label="All games"
+          aria-label={back.label}
         >
           <ArrowLeftIcon className="size-5" />
         </a>

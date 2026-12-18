@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, test } from "node:test";
 import {
   createState,
   currentStreak,
@@ -8,6 +8,8 @@ import {
   loadState,
   PLAY_KUDOS,
   recordRun,
+  levelStars,
+  unlockedLevel,
   recordSolve,
   saveState,
   spendOnHint,
@@ -229,4 +231,24 @@ it("a run pays capped Kudos, stars once per clear, and keeps the best score", ()
   assert.equal(weak.award.best, false);
   assert.equal(weak.award.kudos, 0);
   assert.equal(weak.award.bestScore, 999999);
+});
+
+test("level maps read their stars and the next open level", () => {
+  let state = createState(new Date("2026-01-01"));
+  assert.equal(unlockedLevel(state, "bloom"), 1);
+  state = recordRun(state, {
+    gameId: "bloom",
+    score: 100,
+    galaxy: 1,
+    clears: [{ id: "level-1", stars: 2 }],
+  }).state;
+  state = recordRun(state, {
+    gameId: "bloom",
+    score: 100,
+    galaxy: 2,
+    clears: [{ id: "level-2", stars: 3 }],
+  }).state;
+  assert.equal(levelStars(state, "bloom", 1), 2);
+  assert.equal(levelStars(state, "bloom", 3), 0);
+  assert.equal(unlockedLevel(state, "bloom"), 3);
 });

@@ -1,19 +1,11 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK, PAPER } from "../shared/cover-kit";
 import { STAMP } from "./envelope";
 import { KRAFT, PostRoomPage } from "./post-room-page";
 
 export const postRoomGame = onePageGame(
-  {
-    id: "postroom",
-    name: "Post Room",
-    tagline: "Sort the post by the rule on the sign, which keeps changing.",
-    description:
-      "Letters come one at a time: send each left or right by its stamp, its house number or its town, whichever the sign says right now. A quick game of switching how you look.",
-    status: "live",
-    category: "brain",
-    minutes: "1–2 min",
-  },
+  gameInfo("postroom"),
   { background: KRAFT, Cover: PostRoomCover },
   PostRoomPage,
 );

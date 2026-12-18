@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { BalancePage, BRASS, GREEN } from "./balance-page";
 
 export const balanceGame = onePageGame(
-  {
-    id: "balance",
-    name: "Balance",
-    tagline: "Weigh the parcel with as few brass weights as you can.",
-    description:
-      "Load the scales in your head before you trust them: the beam only moves when you weigh. Later parcels let weights sit beside the parcel too, and the sums start running backwards.",
-    status: "live",
-    category: "brain",
-    minutes: "1–3 min",
-  },
+  gameInfo("balance"),
   { background: GREEN, Cover: BalanceCover },
   BalancePage,
 );

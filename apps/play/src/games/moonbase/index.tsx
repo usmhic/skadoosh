@@ -1,19 +1,11 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK, PAPER } from "../shared/cover-kit";
 import { MoonBasePage } from "./moonbase-page";
 import { NIGHT } from "./runner";
 
 export const moonBase = onePageGame(
-  {
-    id: "moonbase",
-    name: "Moon Base",
-    tagline: "Drop modules from a swinging crane and build a base that stands.",
-    description:
-      "Time each tap so the module lands on the stack, dead centre if you can. Lean the base too far and the top topples. Build it high enough and it launches, then the next pad waits.",
-    status: "live",
-    category: "action",
-    minutes: "1–3 min",
-  },
+  gameInfo("moonbase"),
   { background: NIGHT, Cover: MoonBaseCover },
   MoonBasePage,
 );

@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { ConstellationPage } from "./constellation-page";
 
 export const mow = onePageGame(
-  {
-    id: "constellation",
-    name: "Mow",
-    tagline: "Cut the whole lawn in one go, round the flower beds.",
-    description:
-      "Swipe one path through every patch of long grass without crossing your own stripes. Each lawn you finish adds time and brings a bigger garden.",
-    status: "live",
-    category: "puzzle",
-    minutes: "1–2 min",
-  },
+  gameInfo("constellation"),
   { background: "#e4e8c8", Cover: MowCover },
   ConstellationPage,
 );

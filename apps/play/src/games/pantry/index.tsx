@@ -1,19 +1,11 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { Jar } from "./jar";
 import { PantryPage, WALL } from "./pantry-page";
 
 export const pantryGame = onePageGame(
-  {
-    id: "pantry",
-    name: "Pantry",
-    tagline: "Look hard at the shelves. When the doors open again, what moved?",
-    description:
-      "Study the jars, the cupboard shuts, and something has been swapped, taken or added. Tap every spot that changed. More shelves and more changes as you go.",
-    status: "live",
-    category: "brain",
-    minutes: "1–2 min",
-  },
+  gameInfo("pantry"),
   { background: WALL, Cover: PantryCover },
   PantryPage,
 );

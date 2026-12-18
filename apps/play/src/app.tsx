@@ -11,6 +11,7 @@ import {
   useAccount,
   useGuest,
 } from "./lib/guest";
+import { appShell } from "./lib/app-shell";
 import { exitImmersive } from "./lib/immersive";
 import { PlayProvider, usePlay } from "./lib/play-store";
 import { href, useRoute } from "./lib/router";
@@ -46,6 +47,20 @@ function NotFound() {
       </a>
     </div>
   );
+}
+
+/**
+ * Inside the phone app's home screen, one game is open at a time: the app shows its own header,
+ * and leaving the game for the gallery closes it and goes back to the app.
+ */
+const EMBEDDED = appShell()?.embedded ?? false;
+if (EMBEDDED) document.documentElement.toggleAttribute("data-embedded", true);
+
+function EmbeddedExit({ path }: { path: string }) {
+  useEffect(() => {
+    if (EMBEDDED && path === "/") appShell()?.send({ type: "close" });
+  }, [path]);
+  return null;
 }
 
 /** Remembers which game the player opened last, so the gallery can show it first. */
@@ -117,11 +132,10 @@ export function App() {
   return (
     <PlayProvider onRun={shareRun} badgesOf={badgesOf}>
       <OpenTracker path={path} />
+      <EmbeddedExit path={path} />
       <ProgressSync />
       <Header />
-      <main>
-        <Route path={path} />
-      </main>
+      <main>{EMBEDDED && path === "/" ? null : <Route path={path} />}</main>
       {guest ? null : <GuestDialog />}
     </PlayProvider>
   );

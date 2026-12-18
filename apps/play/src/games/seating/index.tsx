@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK, PAPER } from "../shared/cover-kit";
 import { CLOTH, GUEST_COLOURS, SeatingPage } from "./seating-page";
 
 export const seatingGame = onePageGame(
-  {
-    id: "seating",
-    name: "Seating Plan",
-    tagline: "Seat the dinner guests so every one of the host's notes is true.",
-    description:
-      "A row of chairs, a handful of guests and the host's notes: who sits by whom, who can't, who takes an end. Every plan has exactly one answer you can reason your way to.",
-    status: "live",
-    category: "brain",
-    minutes: "1–3 min",
-  },
+  gameInfo("seating"),
   { background: CLOTH, Cover: SeatingCover },
   SeatingPage,
 );

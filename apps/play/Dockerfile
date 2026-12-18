@@ -37,6 +37,8 @@ COPY packages/conveyor/package.json            packages/conveyor/package.json
 COPY packages/lastdrop/package.json            packages/lastdrop/package.json
 COPY packages/bluff/package.json               packages/bluff/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
+COPY packages/design/package.json              packages/design/package.json
+COPY packages/bloom/package.json               packages/bloom/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
 RUN --mount=type=cache,id=skadoosh-play-pnpm,target=/root/.local/share/pnpm/store \
@@ -56,6 +58,8 @@ COPY packages/conveyor packages/conveyor
 COPY packages/lastdrop packages/lastdrop
 COPY packages/bluff packages/bluff
 COPY packages/play-core packages/play-core
+COPY packages/design packages/design
+COPY packages/bloom packages/bloom
 COPY apps/play apps/play
 COPY apps/play-server apps/play-server
 RUN pnpm --filter @skaddosh/frames test \
@@ -70,6 +74,8 @@ RUN pnpm --filter @skaddosh/frames test \
     && pnpm --filter @skaddosh/conveyor test \
     && pnpm --filter @skaddosh/lastdrop test \
     && pnpm --filter @skaddosh/bluff test \
+    && pnpm --filter @skaddosh/design test \
+    && pnpm --filter @skaddosh/bloom test \
     && pnpm --filter @skaddosh/play test \
     && pnpm --filter @skaddosh/play build \
     && pnpm --filter @skaddosh/play-server build

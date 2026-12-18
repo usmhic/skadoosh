@@ -38,6 +38,8 @@ on:
       - "packages/lastdrop/**"
       - "packages/bluff/**"
       - "packages/play-core/**"
+      - "packages/design/**"
+      - "packages/bloom/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/play-deploy.yml"

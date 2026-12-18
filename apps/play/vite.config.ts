@@ -16,5 +16,9 @@ export default defineConfig({
     proxy: { "/api": API },
   },
   preview: { port: Number(process.env.PLAY_PORT ?? 5180), proxy: { "/api": API } },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    // Fonts stay files: the server's content policy allows fonts from this site only, not data: URLs.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
 });

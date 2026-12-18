@@ -8,7 +8,7 @@ export const CATEGORIES: Array<{ id: GameCategory; name: string }> = [
   { id: "brain", name: "Brain" },
 ];
 
-/** Where a game can be played. Only the web is live for now; the apps come later. */
+/** Where a game can be played. */
 export type Platform = "web" | "ios" | "android" | "macos" | "windows";
 
 export const PLATFORMS: Array<{ id: Platform; name: string }> = [
@@ -34,6 +34,8 @@ export interface GameInfo {
   minutes: string;
   /** Where it plays today. Leave out for the web only. */
   platforms?: Platform[];
+  /** The card's plate colour, as hex, for apps that draw the card themselves. */
+  plate?: string;
   /** False for games with no score to rank, like Frames. */
   leaderboard?: boolean;
   /** The game's own achievement badges. */

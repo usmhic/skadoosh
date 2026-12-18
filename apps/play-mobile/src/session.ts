@@ -7,13 +7,11 @@ import type { Provider } from "./bridge";
 
 WebBrowser.maybeCompleteAuthSession();
 
-const TOKEN_KEY = "skadoosh.token";
-
 /**
- * Sign-in for the app. Everyone starts as a guest, made by the web page and kept here as a bearer
- * token. Google and Apple open in the system browser (Google doesn't allow sign-in inside an app's
- * web view), come back through the app's link scheme, and the guest's runs are then claimed by
- * the new account.
+ * Google and Apple sign-in for the app. Everyone starts as a guest (see player.ts), kept as a
+ * bearer token. Google and Apple open in the system browser (Google doesn't allow sign-in inside
+ * an app's web view), come back through the app's link scheme, and the guest's runs are then
+ * claimed by the new account.
  */
 export function createSession(base: URL) {
   const origin = base.origin;
@@ -41,10 +39,8 @@ export function createSession(base: URL) {
     });
 
   return {
-    load: () => SecureStore.getItemAsync(TOKEN_KEY),
-    save: (token: string) => SecureStore.setItemAsync(TOKEN_KEY, token),
+    /** Forgets Better Auth's own copy of the session. */
     async forget() {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
       await auth.signOut().catch(() => undefined);
     },
 
@@ -61,7 +57,6 @@ export function createSession(base: URL) {
       if (!token) throw new Error("Sign-in didn't finish");
       if (guestToken)
         await call("me/claim", token, { guestToken }).catch(() => undefined);
-      await SecureStore.setItemAsync(TOKEN_KEY, token);
       return token;
     },
 

@@ -1,17 +1,9 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { Block, GluePage, NEWSPRINT } from "./glue-page";
 
 export const glueGame = onePageGame(
-  {
-    id: "glue",
-    name: "Word Glue",
-    tagline: "Every block is half a word. Glue them into pairs.",
-    description:
-      "Sun and flower, rail and way: tap two blocks of wood type to glue them into one word. Every block belongs to exactly one word, so a wrong pair leaves you stuck.",
-    status: "live",
-    category: "brain",
-    minutes: "1–2 min",
-  },
+  gameInfo("glue"),
   { background: NEWSPRINT, Cover: GlueCover },
   GluePage,
 );

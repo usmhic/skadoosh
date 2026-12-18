@@ -9,7 +9,11 @@ export type PageMessage =
   | { type: "token"; token: string }
   | { type: "sign-in"; provider: Provider }
   | { type: "sign-out" }
-  | { type: "signed-out" };
+  | { type: "signed-out" }
+  /** The page's progress changed; the app keeps it as its own. */
+  | { type: "progress"; state: unknown }
+  /** The page's back button: close the game. */
+  | { type: "close" };
 
 /** Reads a message from the page, or null for anything else. */
 export function readMessage(data: string): PageMessage | null {
@@ -32,17 +36,44 @@ export function readMessage(data: string): PageMessage | null {
         : null;
     case "sign-out":
     case "signed-out":
+    case "close":
       return { type: m.type };
+    case "progress":
+      return m.state && typeof m.state === "object"
+        ? { type: "progress", state: m.state }
+        : null;
     default:
       return null;
   }
 }
 
-/** The script run before the page loads, which tells it that it is inside the app. */
-export function shellScript(token: string | null, platform: string): string {
-  const app = JSON.stringify({ token, platform });
-  return `window.__SKADOOSH_APP__ = ${app}; true;`;
+/**
+ * The script run before the page loads, which tells it that it is inside the app. With `seed`,
+ * it also hands the page the app's player and progress, so a web game opened from the app's
+ * home screen picks up the same name, Kudos and stars.
+ */
+export function shellScript(
+  token: string | null,
+  platform: string,
+  seed?: { player: unknown; progress: unknown },
+): string {
+  const app = JSON.stringify({
+    token,
+    platform,
+    ...(seed ? { embedded: true } : {}),
+  });
+  let script = `window.__SKADOOSH_APP__ = ${app};`;
+  if (seed) {
+    // JSON is valid JavaScript; escaping "<" keeps it from closing a script tag.
+    const data = JSON.stringify(seed).replace(/</g, "\\u003c");
+    script += ` try { var s = ${data}; if (s.player) localStorage.setItem(${JSON.stringify(PLAYER_KEY)}, JSON.stringify(s.player)); if (s.progress) localStorage.setItem(${JSON.stringify(PROGRESS_KEY)}, JSON.stringify(s.progress)); } catch (e) {}`;
+  }
+  return `${script} true;`;
 }
+
+/** Where the web keeps its player and progress (apps/play lib/guest.ts and play-core). */
+export const PLAYER_KEY = "skaddosh.play.player";
+export const PROGRESS_KEY = "skaddosh.play.v1";
 
 /** The address the app shows, checked so that a typo can't point it somewhere unsafe. */
 export function playUrl(raw: string | undefined): URL {

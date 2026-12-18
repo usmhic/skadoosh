@@ -19,7 +19,7 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   orientation: "default",
   userInterfaceStyle: "automatic",
-  platforms: ["android", "ios"],
+  platforms: ["android", "ios", "web"],
   splash: {
     image: "./assets/splash.png",
     resizeMode: "contain",

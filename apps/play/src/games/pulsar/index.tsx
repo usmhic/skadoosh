@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { PulsarPage } from "./pulsar-page";
 
 export const croak = onePageGame(
-  {
-    id: "pulsar",
-    name: "Croak",
-    tagline: "Croak ripples across the pond to knock the bugs away.",
-    description:
-      "A frog on a lily pad. Tap to croak a ripple, hold to croak louder and further, and wait for bugs to line up so one ripple sends several flying.",
-    status: "live",
-    category: "action",
-    minutes: "1–3 min",
-  },
+  gameInfo("pulsar"),
   { background: "#8fc3b8", Cover: CroakCover },
   PulsarPage,
 );

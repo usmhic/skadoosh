@@ -1,5 +1,6 @@
 import type { GameInfo } from "@skaddosh/play-core";
 import { balanceGame } from "./balance";
+import { bloomGame } from "./bloom";
 import { mow } from "./constellation";
 import { bluffGame } from "./bluff";
 import { conveyorGame } from "./conveyor";
@@ -22,6 +23,7 @@ import { magnetGolf } from "./wormhole";
  * folder with an index.tsx that exports a GameModule, and list it here.
  */
 export const GAME_MODULES: GameModule[] = [
+  bloomGame,
   bigFish,
   croak,
   bumble,

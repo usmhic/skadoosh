@@ -1,3 +1,4 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { dailyRoom, dateKey, fromRows, getRoom } from "@skaddosh/frames";
 import type { GameModule } from "../types";
 import { Picture } from "./grid";
@@ -8,17 +9,7 @@ import { RoomPage } from "./room-page";
 const FRAMES_COVER = fromRows(["..A..", ".AAA.", "..M..", "V.M.C", "VVMCC"]);
 
 export const frames: GameModule = {
-  info: {
-    id: "frames",
-    name: "Frames",
-    tagline: "Every puzzle is a tiny painting with a hidden rule.",
-    description:
-      "Study three framed before-and-after pictures, work out what changed, then paint the fourth yourself.",
-    status: "live",
-    category: "puzzle",
-    minutes: "1–3 min",
-    leaderboard: false,
-  },
+  info: gameInfo("frames"),
   card: { background: "var(--muted)", Cover: FramesCover },
   page(path) {
     if (path === "/frames") return <LobbyPage />;

@@ -1,3 +1,4 @@
+import { gameInfo } from "@skaddosh/play-core";
 import type { cutter } from "@skaddosh/brain";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
@@ -5,16 +6,7 @@ import { COUNTER, CutterPage, DOUGH } from "./cutter-page";
 import { ShapeArt } from "./shape";
 
 export const cutterGame = onePageGame(
-  {
-    id: "cutter",
-    name: "Cookie Cutter",
-    tagline: "A shape is cut from the dough. Which cutter made it?",
-    description:
-      "Turn each cutter in your head to find the one that matches the hole. Mirror images are there to fool you, and the shapes grow as the batches go on.",
-    status: "live",
-    category: "brain",
-    minutes: "1–2 min",
-  },
+  gameInfo("cutter"),
   { background: COUNTER, Cover: CutterCover },
   CutterPage,
 );

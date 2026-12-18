@@ -32,10 +32,16 @@ on:
     branches: [main]
     paths:
       - "apps/play-mobile/**"
+      - "packages/play-core/**"
+      - "packages/design/**"
+      - "packages/bloom/**"
       - ".github/workflows/play-android.yml"
   pull_request:
     paths:
       - "apps/play-mobile/**"
+      - "packages/play-core/**"
+      - "packages/design/**"
+      - "packages/bloom/**"
       - ".github/workflows/play-android.yml"
   workflow_dispatch:
     inputs:

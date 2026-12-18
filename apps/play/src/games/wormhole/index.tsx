@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { WormholePage } from "./wormhole-page";
 
 export const magnetGolf = onePageGame(
-  {
-    id: "wormhole",
-    name: "Magnet Golf",
-    tagline: "Putt past magnets that bend the ball into the cup.",
-    description:
-      "Pull back and let go. Every magnet on the table pulls the steel ball off its line; sink it in as few putts as you can, five balls a round.",
-    status: "live",
-    category: "puzzle",
-    minutes: "2–4 min",
-  },
+  gameInfo("wormhole"),
   { background: "#2f6b68", Cover: GolfCover },
   WormholePage,
 );

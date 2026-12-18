@@ -8,15 +8,24 @@ export type ShellMessage =
   | { type: "token"; token: string }
   | { type: "sign-in"; provider: "google" | "apple" }
   | { type: "sign-out" }
-  | { type: "signed-out" };
+  | { type: "signed-out" }
+  /** Inside the app's own home screen: the progress changed, keep it. */
+  | { type: "progress"; state: unknown }
+  /** Inside the app's own home screen: leave this game. */
+  | { type: "close" };
 
 export interface AppShell {
   token: string | null;
+  /**
+   * True when the app opened one game from its own home screen: the page then has no header,
+   * its back buttons close the game, and its progress is sent back to the app.
+   */
+  embedded: boolean;
   send(message: ShellMessage): void;
 }
 
 interface ShellWindow {
-  __SKADOOSH_APP__?: { token?: string | null };
+  __SKADOOSH_APP__?: { token?: string | null; embedded?: boolean };
   ReactNativeWebView?: { postMessage(data: string): void };
 }
 
@@ -28,6 +37,7 @@ export function appShell(): AppShell | null {
   if (!app || !bridge) return null;
   return {
     token: typeof app.token === "string" && app.token ? app.token : null,
+    embedded: app.embedded === true,
     send(message) {
       if (message.type === "token") app.token = message.token;
       bridge.postMessage(JSON.stringify(message));

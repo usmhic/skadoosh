@@ -1,18 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import { onePageGame } from "../types";
 import { INK } from "../shared/cover-kit";
 import { NovaPage } from "./nova-page";
 
 export const bigFish = onePageGame(
-  {
-    id: "nova",
-    name: "Big Fish",
-    tagline: "Eat the little fish, dodge the big ones, grow up.",
-    description:
-      "Steer a small fish round the reef, grow by eating anything smaller than you, keep clear of anything bigger, and once you're big enough swim down to a busier sea.",
-    status: "live",
-    category: "action",
-    minutes: "1–3 min",
-  },
+  gameInfo("nova"),
   { background: "#8ccbc8", Cover: FishCover },
   NovaPage,
 );

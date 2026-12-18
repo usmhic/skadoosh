@@ -1,0 +1,330 @@
+import type { GameInfo } from "./games";
+
+/**
+ * Every game in skadoosh, on every platform: the one list the web gallery, the phone app, the
+ * rank page and the leaderboard all read. A game's look and rules live in its own package and
+ * in each app; what's here is what any app needs to show it on a shelf.
+ *
+ * `platforms` says where it plays. On the phone app, a game marked "ios" and "android" that
+ * also says "web" plays in the app's web view; one without "web" is built natively for phones.
+ */
+export const CATALOGUE: GameInfo[] = [
+  {
+    id: "bloom",
+    name: "Bloom",
+    tagline: "Match flowers to water the bed until every patch is green.",
+    description:
+      "Swap two flowers to line up three of a kind. Every flower you clear waters the soil under it, and a level is won when the whole bed is green. Four in a row makes a sprinkler, an L makes a bee, five makes a rain cloud. Pull the weeds before they spread.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    badges: [
+      {
+        id: "green-fingers",
+        name: "Green fingers",
+        hint: "Score 3,000 on one level",
+        score: 3000,
+      },
+      {
+        id: "monsoon",
+        name: "Monsoon",
+        hint: "Score 8,000 on one level",
+        score: 8000,
+      },
+      {
+        id: "chain",
+        name: "Chain reaction",
+        hint: "Clear 4 times from one swap",
+      },
+      {
+        id: "rainmaker",
+        name: "Rainmaker",
+        hint: "Set off 5 powers in one level",
+      },
+      {
+        id: "spare-moves",
+        name: "Early bloomer",
+        hint: "Win a level with half its moves left",
+      },
+    ],
+    plate: "#a9cf7f",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "nova",
+    name: "Big Fish",
+    tagline: "Eat the little fish, dodge the big ones, grow up.",
+    description:
+      "Steer a small fish round the reef, grow by eating anything smaller than you, keep clear of anything bigger, and once you're big enough swim down to a busier sea.",
+    status: "live",
+    category: "action",
+    minutes: "1–3 min",
+    plate: "#8ccbc8",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "pulsar",
+    name: "Croak",
+    tagline: "Croak ripples across the pond to knock the bugs away.",
+    description:
+      "A frog on a lily pad. Tap to croak a ripple, hold to croak louder and further, and wait for bugs to line up so one ripple sends several flying.",
+    status: "live",
+    category: "action",
+    minutes: "1–3 min",
+    plate: "#8fc3b8",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "orbit",
+    name: "Bumble",
+    tagline: "Loop each flower, then dart to the next.",
+    description:
+      "Your bee circles a flower until you tap; it darts off in a straight line and the next flower it reaches catches it. Climb the meadow before the bee tires.",
+    status: "live",
+    category: "action",
+    minutes: "1–3 min",
+    plate: "#dfe6bf",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "moonbase",
+    name: "Moon Base",
+    tagline: "Drop modules from a swinging crane and build a base that stands.",
+    description:
+      "Time each tap so the module lands on the stack, dead centre if you can. Lean the base too far and the top topples. Build it high enough and it launches, then the next pad waits.",
+    status: "live",
+    category: "action",
+    minutes: "1–3 min",
+    plate: "#202b45",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "conveyor",
+    name: "Conveyor Panic",
+    tagline: "Swing the points and send every crate down the right chute.",
+    description:
+      "Crates roll down a tree of belts. Tap a yellow point to swing it, so each crate drops into the chute of its own colour. Every shift adds chutes and speed, and later some points swing by themselves.",
+    status: "live",
+    category: "action",
+    minutes: "2–4 min",
+    badges: [
+      {
+        id: "line-worker",
+        name: "Line worker",
+        hint: "Score 600 in one run",
+        score: 600,
+      },
+      {
+        id: "foreman",
+        name: "Foreman",
+        hint: "Score 2,500 in one run",
+        score: 2500,
+      },
+      {
+        id: "clean-shift",
+        name: "Clean shift",
+        hint: "Finish shift 3 or later with no wrong chutes",
+      },
+      {
+        id: "streak-50",
+        name: "Fifty straight",
+        hint: "Send 50 crates in a row to the right chute",
+      },
+      { id: "night-shift", name: "Night shift", hint: "Finish shift 8" },
+    ],
+    plate: "#d8d2c4",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "lastdrop",
+    name: "Last Drop",
+    tagline: "Hold to pour, let go, and the drink settles right on the line.",
+    description:
+      "The stream in the air still lands after you let go, and fizzy drinks foam up before they settle. Every glass fills at its own pace, and later orders come in layers from a tap that surges.",
+    status: "live",
+    category: "action",
+    minutes: "2–4 min",
+    badges: [
+      {
+        id: "regular-pour",
+        name: "Barback",
+        hint: "Score 1,000 in one run",
+        score: 1000,
+      },
+      {
+        id: "head-pourer",
+        name: "Head pourer",
+        hint: "Score 4,000 in one run",
+        score: 4000,
+      },
+      {
+        id: "steady-hand",
+        name: "Steady hand",
+        hint: "Pour 5 perfect drinks in a row",
+      },
+      {
+        id: "clean-round",
+        name: "Clean round",
+        hint: "Serve round 3 or later with no misses",
+      },
+      { id: "closing-time", name: "Closing time", hint: "Serve round 6" },
+    ],
+    plate: "#15112b",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "bluff",
+    name: "Bluff Club",
+    tagline: "Bid on dice nobody can see, and call out the liars.",
+    description:
+      "Three regulars, three dice each, all under cups. Bid how many of a face are on the whole table, ones wild, or call the last bid a lie. Each regular plays their own way, and every table gets sharper.",
+    status: "live",
+    category: "brain",
+    minutes: "3–6 min",
+    badges: [
+      {
+        id: "house-money",
+        name: "House money",
+        hint: "Score 300 in one run",
+        score: 300,
+      },
+      {
+        id: "high-stakes",
+        name: "Card sharp",
+        hint: "Score 1,000 in one run",
+        score: 1000,
+      },
+      { id: "sharp-eye", name: "Sharp eye", hint: "Catch 3 liars in one run" },
+      {
+        id: "poker-face",
+        name: "Poker face",
+        hint: "Win a table without losing a die",
+      },
+      {
+        id: "high-roller",
+        name: "High roller",
+        hint: "Win 3 tables in one run",
+      },
+    ],
+    plate: "#1d4536",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "postroom",
+    name: "Post Room",
+    tagline: "Sort the post by the rule on the sign, which keeps changing.",
+    description:
+      "Letters come one at a time: send each left or right by its stamp, its house number or its town, whichever the sign says right now. A quick game of switching how you look.",
+    status: "live",
+    category: "brain",
+    minutes: "1–2 min",
+    plate: "#d8c09a",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "frames",
+    name: "Frames",
+    tagline: "Every puzzle is a tiny painting with a hidden rule.",
+    description:
+      "Study three framed before-and-after pictures, work out what changed, then paint the fourth yourself.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    leaderboard: false,
+    plate: "#e9e1d2",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "seating",
+    name: "Seating Plan",
+    tagline: "Seat the dinner guests so every one of the host's notes is true.",
+    description:
+      "A row of chairs, a handful of guests and the host's notes: who sits by whom, who can't, who takes an end. Every plan has exactly one answer you can reason your way to.",
+    status: "live",
+    category: "brain",
+    minutes: "1–3 min",
+    plate: "#c5d3bd",
+    platforms: ["web"],
+  },
+  {
+    id: "constellation",
+    name: "Mow",
+    tagline: "Cut the whole lawn in one go, round the flower beds.",
+    description:
+      "Swipe one path through every patch of long grass without crossing your own stripes. Each lawn you finish adds time and brings a bigger garden.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–2 min",
+    plate: "#e4e8c8",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "pantry",
+    name: "Pantry",
+    tagline: "Look hard at the shelves. When the doors open again, what moved?",
+    description:
+      "Study the jars, the cupboard shuts, and something has been swapped, taken or added. Tap every spot that changed. More shelves and more changes as you go.",
+    status: "live",
+    category: "brain",
+    minutes: "1–2 min",
+    plate: "#b9cdd3",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "cutter",
+    name: "Cookie Cutter",
+    tagline: "A shape is cut from the dough. Which cutter made it?",
+    description:
+      "Turn each cutter in your head to find the one that matches the hole. Mirror images are there to fool you, and the shapes grow as the batches go on.",
+    status: "live",
+    category: "brain",
+    minutes: "1–2 min",
+    plate: "#e5ad97",
+    platforms: ["web", "ios", "android"],
+  },
+  {
+    id: "balance",
+    name: "Balance",
+    tagline: "Weigh the parcel with as few brass weights as you can.",
+    description:
+      "Load the scales in your head before you trust them: the beam only moves when you weigh. Later parcels let weights sit beside the parcel too, and the sums start running backwards.",
+    status: "live",
+    category: "brain",
+    minutes: "1–3 min",
+    plate: "#35554a",
+    platforms: ["web"],
+  },
+  {
+    id: "glue",
+    name: "Word Glue",
+    tagline: "Every block is half a word. Glue them into pairs.",
+    description:
+      "Sun and flower, rail and way: tap two blocks of wood type to glue them into one word. Every block belongs to exactly one word, so a wrong pair leaves you stuck.",
+    status: "live",
+    category: "brain",
+    minutes: "1–2 min",
+    plate: "#dcd5c5",
+    platforms: ["web"],
+  },
+  {
+    id: "wormhole",
+    name: "Magnet Golf",
+    tagline: "Putt past magnets that bend the ball into the cup.",
+    description:
+      "Pull back and let go. Every magnet on the table pulls the steel ball off its line; sink it in as few putts as you can, five balls a round.",
+    status: "live",
+    category: "puzzle",
+    minutes: "2–4 min",
+    plate: "#2f6b68",
+    platforms: ["web", "ios", "android"],
+  },
+];
+
+const byId = new Map(CATALOGUE.map((game) => [game.id, game]));
+
+/** One game's details; throws for an id that isn't in the catalogue, so a typo fails early. */
+export function gameInfo(id: string): GameInfo {
+  const game = byId.get(id);
+  if (!game) throw new Error(`No game with id "${id}" in the catalogue`);
+  return game;
+}

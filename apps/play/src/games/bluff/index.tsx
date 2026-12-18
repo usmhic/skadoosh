@@ -1,43 +1,10 @@
+import { gameInfo } from "@skaddosh/play-core";
 import "@fontsource/limelight";
 import { onePageGame } from "../types";
 import { BluffPage, FELT } from "./bluff-page";
 
 export const bluffGame = onePageGame(
-  {
-    id: "bluff",
-    name: "Bluff Club",
-    tagline: "Bid on dice nobody can see, and call out the liars.",
-    description:
-      "Three regulars, three dice each, all under cups. Bid how many of a face are on the whole table, ones wild, or call the last bid a lie. Each regular plays their own way, and every table gets sharper.",
-    status: "live",
-    category: "brain",
-    minutes: "3–6 min",
-    badges: [
-      {
-        id: "house-money",
-        name: "House money",
-        hint: "Score 300 in one run",
-        score: 300,
-      },
-      {
-        id: "high-stakes",
-        name: "Card sharp",
-        hint: "Score 1,000 in one run",
-        score: 1000,
-      },
-      { id: "sharp-eye", name: "Sharp eye", hint: "Catch 3 liars in one run" },
-      {
-        id: "poker-face",
-        name: "Poker face",
-        hint: "Win a table without losing a die",
-      },
-      {
-        id: "high-roller",
-        name: "High roller",
-        hint: "Win 3 tables in one run",
-      },
-    ],
-  },
+  gameInfo("bluff"),
   { background: FELT, Cover: BluffCover },
   BluffPage,
 );

@@ -1,0 +1,22 @@
+{
+  "name": "@skaddosh/design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "skadoosh's design tokens (colour, type, spacing, radius, motion) shared by the web games and the phone app. Pure TypeScript; tokens.css is generated from it.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts",
+    "css": "tsx src/write-css.ts"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

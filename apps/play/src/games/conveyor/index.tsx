@@ -1,44 +1,11 @@
+import { gameInfo } from "@skaddosh/play-core";
 import "@fontsource/saira-stencil-one";
 import { onePageGame } from "../types";
 import { ConveyorPage } from "./conveyor-page";
 import { BLACK, FLOOR, HAZARD } from "./runner";
 
 export const conveyorGame = onePageGame(
-  {
-    id: "conveyor",
-    name: "Conveyor Panic",
-    tagline: "Swing the points and send every crate down the right chute.",
-    description:
-      "Crates roll down a tree of belts. Tap a yellow point to swing it, so each crate drops into the chute of its own colour. Every shift adds chutes and speed, and later some points swing by themselves.",
-    status: "live",
-    category: "action",
-    minutes: "2–4 min",
-    badges: [
-      {
-        id: "line-worker",
-        name: "Line worker",
-        hint: "Score 600 in one run",
-        score: 600,
-      },
-      {
-        id: "foreman",
-        name: "Foreman",
-        hint: "Score 2,500 in one run",
-        score: 2500,
-      },
-      {
-        id: "clean-shift",
-        name: "Clean shift",
-        hint: "Finish shift 3 or later with no wrong chutes",
-      },
-      {
-        id: "streak-50",
-        name: "Fifty straight",
-        hint: "Send 50 crates in a row to the right chute",
-      },
-      { id: "night-shift", name: "Night shift", hint: "Finish shift 8" },
-    ],
-  },
+  gameInfo("conveyor"),
   { background: FLOOR, Cover: ConveyorCover },
   ConveyorPage,
 );

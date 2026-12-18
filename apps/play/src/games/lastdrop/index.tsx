@@ -1,44 +1,11 @@
+import { gameInfo } from "@skaddosh/play-core";
 import "@fontsource/monoton";
 import { onePageGame } from "../types";
 import { LastDropPage } from "./lastdrop-page";
 import { CYAN, NIGHT, PINK } from "./runner";
 
 export const lastDropGame = onePageGame(
-  {
-    id: "lastdrop",
-    name: "Last Drop",
-    tagline: "Hold to pour, let go, and the drink settles right on the line.",
-    description:
-      "The stream in the air still lands after you let go, and fizzy drinks foam up before they settle. Every glass fills at its own pace, and later orders come in layers from a tap that surges.",
-    status: "live",
-    category: "action",
-    minutes: "2–4 min",
-    badges: [
-      {
-        id: "regular-pour",
-        name: "Barback",
-        hint: "Score 1,000 in one run",
-        score: 1000,
-      },
-      {
-        id: "head-pourer",
-        name: "Head pourer",
-        hint: "Score 4,000 in one run",
-        score: 4000,
-      },
-      {
-        id: "steady-hand",
-        name: "Steady hand",
-        hint: "Pour 5 perfect drinks in a row",
-      },
-      {
-        id: "clean-round",
-        name: "Clean round",
-        hint: "Serve round 3 or later with no misses",
-      },
-      { id: "closing-time", name: "Closing time", hint: "Serve round 6" },
-    ],
-  },
+  gameInfo("lastdrop"),
   { background: NIGHT, Cover: LastDropCover },
   LastDropPage,
 );

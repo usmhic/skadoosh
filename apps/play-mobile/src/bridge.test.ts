@@ -18,6 +18,12 @@ test("reads only the messages the page sends", () => {
   assert.equal(readMessage('{"type":"token","token":"<script>"}'), null);
   assert.equal(readMessage("not json"), null);
   assert.equal(readMessage('{"type":"pay"}'), null);
+  assert.deepEqual(readMessage('{"type":"close"}'), { type: "close" });
+  assert.deepEqual(readMessage('{"type":"progress","state":{"kudos":3}}'), {
+    type: "progress",
+    state: { kudos: 3 },
+  });
+  assert.equal(readMessage('{"type":"progress","state":5}'), null);
 });
 
 test("the shell script carries the token as data", () => {
@@ -26,6 +32,30 @@ test("the shell script carries the token as data", () => {
     script,
     'window.__SKADOOSH_APP__ = {"token":"a\\"b","platform":"android"}; true;',
   );
+});
+
+test("a seeded shell hands the page the player and progress", () => {
+  const script = shellScript(null, "ios", {
+    player: { name: "Ada </script>", country: "GB" },
+    progress: { kudos: 7 },
+  });
+  assert.ok(script.includes('"embedded":true'));
+  assert.ok(!script.includes("</script>"));
+  const store = new Map<string, string>();
+  const w: Record<string, unknown> = {};
+  new Function("window", "localStorage", script)(w, {
+    setItem: (k: string, v: string) => store.set(k, v),
+  });
+  assert.deepEqual(JSON.parse(store.get("skaddosh.play.player")!), {
+    name: "Ada </script>",
+    country: "GB",
+  });
+  assert.deepEqual(JSON.parse(store.get("skaddosh.play.v1")!), { kudos: 7 });
+  assert.deepEqual(w.__SKADOOSH_APP__, {
+    token: null,
+    platform: "ios",
+    embedded: true,
+  });
 });
 
 test("the play address must be https, except on a local machine", () => {

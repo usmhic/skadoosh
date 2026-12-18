@@ -21,6 +21,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { appShell } from "./app-shell";
 
 interface PlayStore {
   state: PlayState;
@@ -65,6 +66,9 @@ export function PlayProvider({
   const commit = useCallback((next: PlayState) => {
     saveState(storage(), next);
     setState(next);
+    // Inside the phone app, the app keeps the progress too.
+    const shell = appShell();
+    if (shell?.embedded) shell.send({ type: "progress", state: next });
   }, []);
 
   const solve = useCallback(

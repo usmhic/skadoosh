@@ -537,3 +537,25 @@ export function saveState(
     // Private mode or a full disk: progress lives for this visit only.
   }
 }
+
+/**
+ * Games with a level map (Bloom and the other phone games) keep each level as a stage called
+ * `level-<n>`. These read it back.
+ */
+export function levelStars(
+  state: PlayState,
+  gameId: string,
+  level: number,
+): Stars {
+  return state.games[gameId]?.rooms[`level-${level}`]?.stars ?? 0;
+}
+
+/** The highest level open to play: one past the furthest level won. */
+export function unlockedLevel(state: PlayState, gameId: string): number {
+  let top = 0;
+  for (const [id, room] of Object.entries(state.games[gameId]?.rooms ?? {})) {
+    const m = /^level-(\d+)$/.exec(id);
+    if (m && room.stars > 0) top = Math.max(top, Number(m[1]));
+  }
+  return top + 1;
+}
