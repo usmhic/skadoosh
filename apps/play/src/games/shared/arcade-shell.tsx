@@ -149,7 +149,7 @@ export function PlayButton({
         if (isPhone()) enterImmersive();
         onClick();
       }}
-      className="brand-gradient mt-6 inline-flex h-16 items-center gap-3 rounded-full px-10 font-display text-2xl font-extrabold text-white shadow-[0_10px_40px_-10px_rgba(255,120,160,0.8)] transition-transform hover:scale-105 active:scale-95 short:mt-3 short:h-12"
+      className="mt-6 inline-flex h-16 items-center gap-3 rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] px-10 font-display text-2xl font-bold text-[var(--ink)] shadow-[0_5px_0_var(--ink)] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] short:mt-3 short:h-12"
     >
       {again ? (
         <RotateCcwIcon className="size-6" />
@@ -267,13 +267,13 @@ export function RankUp({ rank, delay = 0 }: { rank: Rank; delay?: number }) {
   return (
     <a
       href={href("/rank")}
-      className="animate-pop inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-bold text-black"
+      className="animate-pop inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] px-3 py-1 font-bold text-[var(--ink)]"
       style={{ animationDelay: `${delay}ms` }}
     >
       <span
         aria-hidden="true"
         className="size-3 rounded-full"
-        style={{ background: rank.colour, boxShadow: `0 0 8px ${rank.colour}` }}
+        style={{ background: rank.colour, border: "1.5px solid var(--ink)" }}
       />
       New rank: {rank.name}
     </a>

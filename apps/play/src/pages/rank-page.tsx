@@ -24,7 +24,10 @@ export function RankPage() {
         <ChevronLeftIcon className="size-4" /> Games
       </a>
 
-      <section className="rounded-3xl bg-[#0b0820] p-5 text-center text-white shadow-lift">
+      <section
+        className="print rounded-3xl p-5 text-center text-[var(--ink)]"
+        style={{ background: info.rank.colour }}
+      >
         <RankBadge
           rank={info.rank}
           level={info.level}
@@ -34,13 +37,13 @@ export function RankPage() {
         <h1 className="mt-3 font-display text-3xl font-extrabold">
           {info.rank.name}
         </h1>
-        <p className="text-sm text-white/70">
+        <p className="text-sm text-[var(--ink)]/70">
           {info.points.toLocaleString()} rank points
         </p>
         {info.next ? (
           <>
             <div
-              className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"
+              className="mt-4 h-2.5 overflow-hidden rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--paper)]"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -48,11 +51,11 @@ export function RankPage() {
               aria-label={`Progress to ${info.next.name}`}
             >
               <div
-                className="brand-gradient h-full rounded-full transition-[width] duration-700"
+                className="h-full bg-[var(--ink)] transition-[width] duration-700"
                 style={{ width: `${Math.max(3, info.progress * 100)}%` }}
               />
             </div>
-            <p className="mt-2 text-sm text-white/80">
+            <p className="mt-2 text-sm text-[var(--ink)]/80">
               {info.next.name} needs{" "}
               {[
                 info.missing.points > 0
@@ -67,7 +70,9 @@ export function RankPage() {
             </p>
           </>
         ) : (
-          <p className="mt-3 text-sm text-white/80">Top of the ladder.</p>
+          <p className="mt-3 text-sm text-[var(--ink)]/80">
+            Top of the ladder.
+          </p>
         )}
       </section>
 
@@ -82,7 +87,7 @@ export function RankPage() {
           {STAR_TYPES.map((type) => (
             <li
               key={type.id}
-              className="flex items-center gap-3 rounded-2xl border bg-card p-3"
+              className="flex items-center gap-3 rounded-2xl border-2 border-foreground/80 bg-card p-3"
             >
               <StarTypeIcon type={type.id} className="size-7" />
               <span className="min-w-0">
@@ -110,7 +115,7 @@ export function RankPage() {
           >
             Your bests
           </h2>
-          <ul className="divide-y rounded-2xl border bg-card">
+          <ul className="divide-y-2 divide-foreground/10 rounded-2xl border-2 border-foreground/80 bg-card">
             {bests.map((game) => (
               <li key={game.id}>
                 <a

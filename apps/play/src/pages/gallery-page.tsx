@@ -91,10 +91,10 @@ export function GalleryPage() {
             onClick={() => setCategory(c.id)}
             aria-pressed={category === c.id}
             className={cn(
-              "h-9 rounded-full px-4 text-sm font-semibold transition-colors",
+              "h-9 rounded-full border-2 px-4 text-sm font-semibold transition-colors",
               category === c.id
-                ? "bg-foreground text-background"
-                : "bg-muted text-muted-foreground hover:text-foreground",
+                ? "border-foreground bg-foreground text-background"
+                : "border-foreground/15 text-muted-foreground hover:border-foreground/40 hover:text-foreground",
             )}
           >
             {c.name}
@@ -115,60 +115,39 @@ export function GalleryPage() {
 function GameCard({ game }: { game: GameInfo }) {
   const { state } = usePlay();
   const best = gameOf(state, game.id).best?.score;
-  const dark = game.id in CARD_BG;
   return (
     <a
       href={href(`/${game.id}`)}
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-3xl p-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 active:scale-[0.98] sm:p-2.5",
-        dark
-          ? "text-white shadow-lift"
-          : "border bg-card shadow-soft hover:shadow-lift",
-      )}
-      style={dark ? { background: CARD_BG[game.id] ?? "#120c2e" } : undefined}
+      className="print print-press group flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-card p-1.5 sm:p-2"
     >
-      <div className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-2xl">
+      <div
+        className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[1rem] border-2 border-foreground"
+        style={{ background: CARD_BG[game.id] ?? "var(--muted)" }}
+      >
         <Cover id={game.id} />
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-0.5 pt-2">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-1.5 pb-1 pt-2.5">
         <div className="min-w-0">
-          <p
-            className={cn(
-              "text-[10px] font-semibold uppercase tracking-widest sm:text-[11px]",
-              dark ? "text-white/55" : "text-muted-foreground",
-            )}
-          >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-[11px]">
             {CATEGORIES.find((c) => c.id === game.category)?.name}
           </p>
           <h2
             className={cn(
-              "truncate font-display font-extrabold leading-tight sm:text-xl lg:text-2xl",
+              "truncate font-display font-semibold leading-tight sm:text-xl lg:text-2xl",
               game.name.length > 10 ? "text-base" : "text-lg",
             )}
           >
             {game.name}
           </h2>
           {best ? (
-            <p
-              className={cn(
-                "text-xs",
-                dark ? "text-white/70" : "text-muted-foreground",
-              )}
-            >
+            <p className="text-xs text-muted-foreground">
               Best {best.toLocaleString()}
             </p>
           ) : null}
         </div>
-        <span
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full transition-transform group-hover:scale-110 sm:size-12",
-            dark
-              ? "brand-gradient text-white"
-              : "bg-primary text-primary-foreground",
-          )}
-        >
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform group-hover:rotate-[-8deg] sm:size-11">
           <PlayIcon
-            className="size-5 translate-x-px fill-current"
+            className="size-4 translate-x-px fill-current sm:size-5"
             aria-hidden="true"
           />
           <span className="sr-only">Play {game.name}</span>

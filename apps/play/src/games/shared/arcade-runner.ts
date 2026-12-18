@@ -503,7 +503,7 @@ export abstract class ArcadeRunner {
       const t = f.life / f.max;
       const pop = t > 0.8 ? 1 + (t - 0.8) * 2 : 1;
       ctx.globalAlpha = Math.min(1, t * 2);
-      ctx.font = `800 ${Math.round(f.size * pop)}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
+      ctx.font = `800 ${Math.round(f.size * pop)}px "Fraunces Variable", system-ui, sans-serif`;
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, f.y);
     }

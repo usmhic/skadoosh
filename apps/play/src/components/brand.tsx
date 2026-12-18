@@ -15,8 +15,8 @@ export function Brand() {
         height={32}
         className="size-8"
       />
-      <span className="font-display text-lg font-bold tracking-tight">
-        skadoosh <span className="brand-text">play</span>
+      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-tight sm:text-xl">
+        skadoosh <span className="brand-text italic">play</span>
       </span>
     </a>
   );

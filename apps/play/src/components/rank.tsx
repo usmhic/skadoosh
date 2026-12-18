@@ -18,9 +18,14 @@ export function StarTypeIcon({
       viewBox="0 0 24 24"
       aria-hidden="true"
       className={cn("size-4 shrink-0", className)}
-      style={{ filter: `drop-shadow(0 0 4px ${colour}88)` }}
     >
-      <path d={STAR_PATH} fill={colour} />
+      <path
+        d={STAR_PATH}
+        fill={colour}
+        stroke="var(--ink)"
+        strokeWidth={1.3}
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -41,16 +46,14 @@ export function RankBadge({
     <span
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center rounded-full font-extrabold leading-none text-black/80",
+        "grid shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--ink)] font-display font-bold leading-none text-[var(--ink)]",
         size === "xs" && "size-4 text-[0.55rem]",
         size === "sm" && "size-5 text-[0.65rem]",
-        size === "lg" && "size-16 text-2xl",
+        size === "lg" &&
+          "size-16 border-2 text-2xl shadow-[0_3px_0_var(--ink)]",
         className,
       )}
-      style={{
-        background: `radial-gradient(circle at 35% 30%, #fff, ${rank.colour} 55%)`,
-        boxShadow: `0 0 10px ${rank.colour}99`,
-      }}
+      style={{ background: rank.colour }}
     >
       {level}
     </span>

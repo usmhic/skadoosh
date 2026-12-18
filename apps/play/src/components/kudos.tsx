@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
 
 /** The Kudos glyph from the main app: an italic K in an ember coin (Hot Kudos). */
@@ -51,8 +51,8 @@ export function KudosAmount({
 }
 
 /**
- * A Supernova star: the four-point star from the skadoosh mark, filled with the brand gradient
- * when earned and drawn as an outline when not.
+ * A Supernova star: the four-point star from the skadoosh mark, printed in amber with an ink
+ * outline when earned and drawn as an outline when not.
  */
 export function SupernovaStar({
   lit = true,
@@ -65,7 +65,6 @@ export function SupernovaStar({
   animate?: boolean;
   style?: CSSProperties;
 }) {
-  const id = useId();
   return (
     <svg
       viewBox="0 0 24 24"
@@ -73,18 +72,12 @@ export function SupernovaStar({
       style={style}
       className={cn("size-4", animate && lit && "animate-supernova", className)}
     >
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--brand-3)" />
-          <stop offset="55%" stopColor="var(--brand-2)" />
-          <stop offset="100%" stopColor="var(--brand-1)" />
-        </linearGradient>
-      </defs>
       <path
         d="M12 1.5c.6 4.9 2.2 8.4 10.5 10.5-8.3 2.1-9.9 5.6-10.5 10.5C11.4 17.6 9.8 14.1 1.5 12 9.8 9.9 11.4 6.4 12 1.5Z"
-        fill={lit ? `url(#${id})` : "none"}
-        stroke={lit ? "none" : "currentColor"}
+        fill={lit ? "var(--brand-3)" : "none"}
+        stroke={lit ? "var(--ink)" : "currentColor"}
         strokeWidth={1.4}
+        strokeLinejoin="round"
         className={lit ? undefined : "text-muted-foreground/50"}
       />
     </svg>
