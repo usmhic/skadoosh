@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { bloom } from "./bloom";
 import { fizz } from "./fizz";
+import { stitch } from "./stitch";
 import { sushi } from "./sushi";
 
 /** A game built for phones: its level map, one level, and its card's art. */
@@ -19,4 +20,5 @@ export const NATIVE_GAMES: Record<string, NativeGame> = {
   bloom,
   fizz,
   sushi,
+  stitch,
 };

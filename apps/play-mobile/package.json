@@ -20,6 +20,7 @@
     "@expo/metro-runtime": "~55.0.12",
     "@skaddosh/bloom": "workspace:*",
     "@skaddosh/fizz": "workspace:*",
+    "@skaddosh/stitch": "workspace:*",
     "@skaddosh/sushi": "workspace:*",
     "@skaddosh/design": "workspace:*",
     "@skaddosh/play-core": "workspace:*",

@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to serve them; four leaves wasabi that serves the plates around it, five a gold plate that serves
   its whole kind. Wipe soy spills and free plates pinned by chopsticks, which lock their row and
   column, across 40 levels, with a tick under the finger for every cell the line moves.
+- **Stitch**, a new puzzle game for phones only: drag a thread through touching beads of one
+  colour and let go to sew them off. Bring the thread back round to a bead already on it to close
+  a loop and every bead of that colour comes off; six or more leave a needle that takes its whole
+  row. Mend tears and loosen sewn-on buttons across 40 levels, with a tick for every bead threaded.
 - **Native phone app screens**: a welcome with guest name and country, a home of games made for the
   phone, a level map, and a rank page with the leaderboard and sign-in. Web games open inside the
   app and share the same progress.

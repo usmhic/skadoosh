@@ -132,6 +132,49 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ["ios", "android"],
   },
   {
+    id: "stitch",
+    name: "Stitch",
+    tagline:
+      "Thread touching beads of one colour. Close a loop to clear them all.",
+    description:
+      "Drag a thread through touching beads of one colour, up, down or sideways, and let go to sew them off. Bring the thread back round to a bead already on it to close a loop and every bead of that colour comes off. Six or more leave a needle that takes its whole row. Mend tears and loosen buttons within the moves.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    badges: [
+      {
+        id: "seamstress",
+        name: "Seamstress",
+        hint: "Score 4,000 on one level",
+        score: 4000,
+      },
+      {
+        id: "tailor",
+        name: "Master tailor",
+        hint: "Score 8,000 on one level",
+        score: 8000,
+      },
+      {
+        id: "long-thread",
+        name: "Long thread",
+        hint: "Thread 10 beads at once",
+      },
+      {
+        id: "loop-de-loop",
+        name: "Loop the loop",
+        hint: "Close 3 loops in one level",
+      },
+      { id: "sharp", name: "Sharp", hint: "Use 3 needles in one level" },
+      {
+        id: "quick-fingers",
+        name: "Quick fingers",
+        hint: "Win a level with half its moves left",
+      },
+    ],
+    plate: "#b7d3c2",
+    platforms: ["ios", "android"],
+  },
+  {
     id: "nova",
     name: "Big Fish",
     tagline: "Eat the little fish, dodge the big ones, grow up.",

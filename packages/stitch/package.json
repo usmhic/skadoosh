@@ -1,0 +1,23 @@
+{
+  "name": "@skaddosh/stitch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stitch game engine: thread a needle through touching beads of one colour, close a loop to clear the colour. Pure TypeScript, no DOM, used by the phone app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@skaddosh/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -288,6 +288,9 @@ importers:
       '@skaddosh/play-core':
         specifier: workspace:*
         version: link:../../packages/play-core
+      '@skaddosh/stitch':
+        specifier: workspace:*
+        version: link:../../packages/stitch
       '@skaddosh/sushi':
         specifier: workspace:*
         version: link:../../packages/sushi
@@ -866,6 +869,25 @@ importers:
         version: 5.9.3
 
   packages/sound:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/stitch:
+    dependencies:
+      '@skaddosh/design':
+        specifier: workspace:*
+        version: link:../design
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

@@ -37,6 +37,7 @@ on:
       - "packages/bloom/**"
       - "packages/fizz/**"
       - "packages/sushi/**"
+      - "packages/stitch/**"
       - ".github/workflows/play-android.yml"
   pull_request:
     paths:
@@ -46,6 +47,7 @@ on:
       - "packages/bloom/**"
       - "packages/fizz/**"
       - "packages/sushi/**"
+      - "packages/stitch/**"
       - ".github/workflows/play-android.yml"
   workflow_dispatch:
     inputs:
@@ -93,7 +95,7 @@ jobs:
 
       - name: Test the phone-only games
         working-directory: .
-        run: pnpm --filter "@skaddosh/sushi" test
+        run: pnpm --filter "@skaddosh/sushi" --filter "@skaddosh/stitch" test
 
       - name: Check settings
         run: |
