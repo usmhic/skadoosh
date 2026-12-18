@@ -26,7 +26,7 @@ export const NOVA = {
   COMBO_WINDOW: 1.4,
   COMBO_MAX: 8,
   /** Seconds of shield after a rebirth. */
-  SHIELD: 1.6,
+  SHIELD: 2.2,
   MAX_SPEED: 95,
   /** How briskly the star closes on where you point (per second). */
   FOLLOW: 11,
@@ -192,7 +192,7 @@ export function createGame({
   height: number;
   seed?: number;
 }): Game {
-  const unit = Math.min(width, height) / 100;
+  const unit = unitFor(width, height);
   const game: Game = {
     width,
     height,
@@ -238,7 +238,7 @@ export function createGame({
 
 /** Keeps the game on screen after a resize or rotation, scaling everything with the arena. */
 export function resize(game: Game, width: number, height: number): void {
-  const unit = Math.min(width, height) / 100;
+  const unit = unitFor(width, height);
   const k = unit / game.unit;
   const sx = width / game.width;
   const sy = height / game.height;
@@ -281,7 +281,7 @@ function speedFactor(game: Game): number {
 }
 
 function targetOrbCount(game: Game): number {
-  return Math.min(30, 13 + game.galaxy.number * 2);
+  return Math.min(30, 16 + game.galaxy.number * 2);
 }
 
 type Kind = "snack" | "meal" | "danger";
@@ -325,7 +325,11 @@ function spawnOrb(
       Math.min(width, height);
     x = width / 2 + Math.cos(angle) * dist * (width / Math.min(width, height));
     y = height / 2 + Math.sin(angle) * dist;
-    heading = rng.range(0, Math.PI * 2);
+    // Big fish start out swimming away, so the first seconds are for eating, not dodging.
+    heading =
+      kind === "danger"
+        ? angle + rng.range(-0.6, 0.6)
+        : rng.range(0, Math.PI * 2);
   } else {
     // From just off an edge, heading roughly across the screen.
     const edge = Math.floor(rng.next() * 4);
@@ -710,4 +714,12 @@ export function starsForClear(seconds: number): 1 | 2 | 3 {
   if (seconds <= 40) return 3;
   if (seconds <= 70) return 2;
   return 1;
+}
+
+/**
+ * Pixels in one unit: a hundredth of the short side, but no less than a 160th of the long side,
+ * so a tall phone gets creatures big enough to read instead of specks in a long empty column.
+ */
+export function unitFor(width: number, height: number): number {
+  return Math.max(Math.min(width, height) / 100, Math.max(width, height) / 160);
 }

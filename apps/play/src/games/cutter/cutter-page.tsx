@@ -69,7 +69,7 @@ function Batch({ level, rnd, right, wrong, done }: LevelProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 text-[var(--ink)] short:gap-2">
-      <p className="text-sm font-semibold">
+      <p className="text-base font-semibold">
         {round.fits.length > 1
           ? `Which two cutters cut this hole?`
           : `Which cutter cut this hole?`}

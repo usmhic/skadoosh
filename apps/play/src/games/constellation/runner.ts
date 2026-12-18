@@ -76,7 +76,9 @@ export class ConstellationRunner extends ArcadeRunner {
   }
 
   start(): void {
-    this.game = createGame();
+    // Space between the top and bottom bars decides whether lawns run tall.
+    const tall = this.height - 140 > this.width * 1.25;
+    this.game = createGame({ tall });
     this.mode = "play";
     this.resetEffects();
     this.appearAt = this.clock;
@@ -96,8 +98,8 @@ export class ConstellationRunner extends ArcadeRunner {
     const top = 76;
     const bottom = 64;
     const cell = Math.min(
-      (this.width - 32) / cols,
-      (this.height - top - bottom) / rows,
+      (this.width - 24) / cols,
+      (this.height - top - bottom - 16) / rows,
       110,
     );
     return {

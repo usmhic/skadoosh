@@ -80,7 +80,7 @@ function Cupboard({ level, rnd, right, wrong, done }: LevelProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 text-[var(--ink)] short:gap-2">
-      <p className="h-6 text-sm font-semibold">
+      <p className="h-7 text-base font-semibold">
         {step === "study"
           ? "Remember where everything is"
           : step === "closing"

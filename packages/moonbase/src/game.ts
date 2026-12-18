@@ -11,13 +11,13 @@
 
 export const MOON = {
   WIDTH: 100,
-  PAD_WIDTH: 36,
+  PAD_WIDTH: 44,
   MODULE_HEIGHT: 9,
   /** How far above the top of the stack the crane carries the next module. */
   CRANE_GAP: 24,
   GRAVITY: 70,
   /** Landing this close to centre is a perfect dock, and snaps into line. */
-  PERFECT: 1.6,
+  PERFECT: 2.2,
   LIVES: 3,
   POINTS_MODULE: 10,
   POINTS_PERFECT: 5,

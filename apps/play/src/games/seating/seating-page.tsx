@@ -86,12 +86,12 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 text-[var(--ink)] short:gap-2">
-      <ul className="w-full max-w-sm -rotate-1 rounded-sm border-2 border-[var(--ink)] bg-[var(--paper)] px-4 py-3 text-sm shadow-[0_4px_0_var(--ink)] sm:text-base short:py-2">
+      <ul className="w-full max-w-sm -rotate-1 rounded-sm border-2 border-[var(--ink)] bg-[var(--paper)] px-4 py-3 text-base shadow-[0_4px_0_var(--ink)] sm:text-lg short:py-2">
         {puzzle.clues.map((clue, i) => (
           <li
             key={i}
             className={cn(
-              "flex gap-2 py-0.5 font-display italic",
+              "flex gap-2 py-0.5 font-display",
               failed.includes(clue) &&
                 "animate-shake text-[#c2412b] line-through decoration-2",
             )}

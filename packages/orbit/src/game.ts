@@ -277,7 +277,7 @@ export function aimedAt(game: Game): Planet | null {
     const along = dx * t.x + dy * t.y;
     if (along <= 0) continue;
     const across = Math.abs(dx * t.y - dy * t.x);
-    if (across < q.orbit + ORBIT.CAPTURE_PAD && along < bestAlong) {
+    if (across < q.orbit + capturePad(q) && along < bestAlong) {
       best = q;
       bestAlong = along;
     }
@@ -367,7 +367,7 @@ function flyStep(game: Game, dt: number, events: OrbitEvent[]): void {
     !p.clearOfFrom &&
     (!from ||
       Math.hypot(from.x - p.x, from.y - p.y) >
-        from.orbit + ORBIT.CAPTURE_PAD + 0.5)
+        from.orbit + capturePad(from) + 0.5)
   )
     p.clearOfFrom = true;
 
@@ -376,7 +376,7 @@ function flyStep(game: Game, dt: number, events: OrbitEvent[]): void {
     const dx = p.x - q.x;
     const dy = p.y - q.y;
     const d = Math.hypot(dx, dy);
-    if (d >= q.orbit + ORBIT.CAPTURE_PAD) continue;
+    if (d >= q.orbit + capturePad(q)) continue;
     capture(game, q, events);
     return;
   }
@@ -496,12 +496,19 @@ function fillSky(game: Game): void {
   game.rocks = game.rocks.filter((r) => r.y < floor);
 }
 
+/** How far outside its orbit a planet still catches you: generous for the first few. */
+export function capturePad(q: Planet): number {
+  return ORBIT.CAPTURE_PAD + Math.max(0, 4 - q.index) * 1.2;
+}
+
 function addPlanet(game: Game, prev: Planet): Planet {
   const { rng, w } = game;
   const n = prev.index + 1;
   const r = rng.range(4.2, 7.2) - Math.min(1.4, n * 0.025);
   const orbit = r + rng.range(5.5, 8.5) - Math.min(1.8, n * 0.03);
-  const gap = rng.range(6, 12) + Math.min(10, n * 0.18);
+  // The first hops are short, so a new player lands a few before the sky opens up.
+  const gap =
+    n < 4 ? rng.range(4, 7) : rng.range(6, 12) + Math.min(10, n * 0.18);
   const y = prev.y - (prev.orbit + orbit + gap);
 
   const margin = 3;

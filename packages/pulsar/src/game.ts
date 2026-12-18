@@ -152,7 +152,7 @@ export function createGame({
   height: number;
   seed?: number;
 }): Game {
-  const unit = Math.min(width, height) / 100;
+  const unit = unitFor(width, height);
   return {
     width,
     height,
@@ -167,7 +167,7 @@ export function createGame({
     streak: 0,
     meteors: [],
     waves: [],
-    wave: newWave(1, 0, 1.2),
+    wave: newWave(1, 0, 0.5),
     over: false,
     stats: {
       score: 0,
@@ -204,7 +204,7 @@ function speedFactor(game: Game): number {
 
 /** Keeps the game centred and in proportion after a resize or rotation. */
 export function resize(game: Game, width: number, height: number): void {
-  const unit = Math.min(width, height) / 100;
+  const unit = unitFor(width, height);
   const k = unit / game.unit;
   const cx = width / 2;
   const cy = height / 2;
@@ -260,8 +260,15 @@ export function previewReach(game: Game): number {
   );
 }
 
-function spawnRadius(game: Game): number {
-  return Math.hypot(game.width, game.height) / 2 + 4 * game.unit;
+/** Just outside the screen's edge in that direction, so a bug is in view almost at once. */
+function spawnRadius(game: Game, angle: number): number {
+  const c = Math.abs(Math.cos(angle));
+  const s = Math.abs(Math.sin(angle));
+  const toEdge = Math.min(
+    c > 1e-6 ? game.width / 2 / c : Infinity,
+    s > 1e-6 ? game.height / 2 / s : Infinity,
+  );
+  return toEdge + 4 * game.unit;
 }
 
 function pickKind(game: Game): MeteorKind {
@@ -277,7 +284,7 @@ export function spawnMeteor(
   game: Game,
   kind: MeteorKind = pickKind(game),
   angle = game.rng.range(0, Math.PI * 2),
-  distance = spawnRadius(game),
+  distance = spawnRadius(game, angle),
 ): Meteor {
   const sf = speedFactor(game);
   const meteor: Meteor = {
@@ -296,12 +303,12 @@ export function spawnMeteor(
     spin: kind === "gold" ? (game.rng.next() < 0.5 ? -1 : 1) * 0.5 : 0,
     r:
       (kind === "boulder"
-        ? 4.2
+        ? 5.4
         : kind === "streak"
-          ? 1.8
+          ? 2.4
           : kind === "gold"
-            ? 2.4
-            : game.rng.range(2, 2.8)) * game.unit,
+            ? 3.2
+            : game.rng.range(2.9, 3.7)) * game.unit,
     hp: kind === "boulder" ? 2 : 1,
     warn: kind === "streak" ? 0.9 : 0,
     struck: [],
@@ -477,4 +484,12 @@ export function starsForWave(lost: number): 1 | 2 | 3 {
   if (lost === 0) return 3;
   if (lost === 1) return 2;
   return 1;
+}
+
+/**
+ * Pixels in one unit: a hundredth of the short side, but no less than a 160th of the long side,
+ * so a tall phone gets creatures big enough to read instead of specks in a long empty column.
+ */
+export function unitFor(width: number, height: number): number {
+  return Math.max(Math.min(width, height) / 100, Math.max(width, height) / 160);
 }

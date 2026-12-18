@@ -175,3 +175,15 @@ test("stars by speed, with more time for bigger puzzles", () => {
   assert.equal(starsFor(20, 1), 1);
   assert.equal(starsFor(10, 5), 3);
 });
+
+test("a tall screen gets taller lawns that can still be mown in one go", () => {
+  const rng = createRandom(7);
+  for (let level = 1; level <= 12; level++) {
+    const p = generate(level, rng, true);
+    const { cols, rows } = sizeFor(level, true);
+    assert.equal(p.cols, cols);
+    assert.ok(rows > cols, "taller than wide");
+    const stars = p.holes.filter((h) => !h).length;
+    assert.equal(p.solution.length, stars, "the solution visits every patch");
+  }
+});

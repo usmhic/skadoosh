@@ -67,6 +67,8 @@ export type ConstellationEvent =
 
 export interface Game {
   rng: Random;
+  /** Lawns are taller than wide, for a phone held upright. */
+  tall: boolean;
   level: number;
   puzzle: Puzzle;
   path: number[];
@@ -84,7 +86,18 @@ export interface Game {
 }
 
 /** Grid size for each puzzle in a run: they grow quickly, then slowly. */
-export function sizeFor(level: number): { cols: number; rows: number } {
+export function sizeFor(
+  level: number,
+  tall = false,
+): { cols: number; rows: number } {
+  const size = squareSizeFor(level);
+  // A tall phone gets taller lawns, so the board fills the screen instead of a band in the middle.
+  if (!tall) return size;
+  const rows = Math.max(size.rows, Math.round(size.cols * 1.4));
+  return { cols: size.cols, rows };
+}
+
+function squareSizeFor(level: number): { cols: number; rows: number } {
   const sizes: Array<[number, number]> = [
     [3, 3],
     [3, 4],
@@ -130,8 +143,8 @@ export function starCount(puzzle: Puzzle): number {
  * with fewer free neighbours (so it rarely strands a corner) with a little randomness, which
  * gives winding, varied shapes.
  */
-export function generate(level: number, rng: Random): Puzzle {
-  const { cols, rows } = sizeFor(level);
+export function generate(level: number, rng: Random, tall = false): Puzzle {
+  const { cols, rows } = sizeFor(level, tall);
   const cells = cols * rows;
   const maxHoles = level <= 1 ? 0 : Math.max(1, Math.round(cells * 0.15));
   let best: number[] = [];
@@ -175,12 +188,16 @@ export function generate(level: number, rng: Random): Puzzle {
   return { cols, rows, holes, solution: best };
 }
 
-export function createGame(options: { seed?: number } = {}): Game {
+export function createGame(
+  options: { seed?: number; tall?: boolean } = {},
+): Game {
   const rng = createRandom(options.seed ?? Date.now());
+  const tall = options.tall ?? false;
   return {
     rng,
+    tall,
     level: 1,
-    puzzle: generate(1, rng),
+    puzzle: generate(1, rng, tall),
     path: [],
     time: CONSTELLATION.START_TIME,
     elapsed: 0,
@@ -281,7 +298,7 @@ export function step(game: Game, dt: number): ConstellationEvent[] {
     if (game.breakLeft <= 0) {
       game.breakLeft = 0;
       game.level++;
-      game.puzzle = generate(game.level, game.rng);
+      game.puzzle = generate(game.level, game.rng, game.tall);
       game.path = [];
       game.fumbles = 0;
       game.levelStart = game.elapsed;

@@ -80,18 +80,23 @@ export class WormholeRunner extends ArcadeRunner {
 
   // ── Layout: the square world, as large as fits between the bars ──────
 
-  private get view(): { x: number; y: number; s: number } {
+  private get view(): { x: number; y: number; s: number; ext: number } {
     const top = 64;
     const bottom = 52;
     const side = 12;
+    const room = this.height - top - bottom;
     const s = Math.min(
       (this.width - side * 2) / WORMHOLE.SIZE,
-      (this.height - top - bottom) / WORMHOLE.SIZE,
+      room / WORMHOLE.SIZE,
     );
+    // On a tall phone the felt runs on above and below the course, up to where a shot counts
+    // as lost, so the table fills the screen instead of floating in a band.
+    const ext = Math.max(0, Math.min(24, (room / s - WORMHOLE.SIZE) / 2 - 4));
     return {
       x: (this.width - s * WORMHOLE.SIZE) / 2,
-      y: top + (this.height - top - bottom - s * WORMHOLE.SIZE) / 2,
+      y: top + (room - s * WORMHOLE.SIZE) / 2,
       s,
+      ext,
     };
   }
 
@@ -290,35 +295,37 @@ export class WormholeRunner extends ArcadeRunner {
     const line = Math.max(1.5, s * 0.35);
 
     // The table: a wooden rail round green felt.
-    const [fx, fy] = this.px(0, 0);
+    const ext = this.view.ext;
+    const [fx, fy] = this.px(0, -ext);
     const size = WORMHOLE.SIZE * s;
+    const tall = (WORMHOLE.SIZE + ext * 2) * s;
     const rail = Math.max(8, s * 3);
     ctx.beginPath();
-    ctx.roundRect(fx - rail, fy - rail, size + rail * 2, size + rail * 2, rail);
+    ctx.roundRect(fx - rail, fy - rail, size + rail * 2, tall + rail * 2, rail);
     ctx.fillStyle = WOOD;
     ctx.fill();
     ctx.strokeStyle = INK;
     ctx.lineWidth = line;
     ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(fx, fy, size, size, rail * 0.4);
+    ctx.roundRect(fx, fy, size, tall, rail * 0.4);
     ctx.fillStyle = FELT;
     ctx.fill();
     ctx.save();
     ctx.clip();
     ctx.strokeStyle = FELT_LIGHT;
     ctx.lineWidth = Math.max(1, s * 2.5);
-    for (let k = -size; k < size * 2; k += s * 10) {
+    for (let k = -tall; k < size + tall; k += s * 10) {
       ctx.beginPath();
       ctx.moveTo(fx + k, fy);
-      ctx.lineTo(fx + k - size, fy + size);
+      ctx.lineTo(fx + k - tall, fy + tall);
       ctx.stroke();
     }
     ctx.restore();
     ctx.strokeStyle = INK;
     ctx.lineWidth = line;
     ctx.beginPath();
-    ctx.roundRect(fx, fy, size, size, rail * 0.4);
+    ctx.roundRect(fx, fy, size, tall, rail * 0.4);
     ctx.stroke();
 
     // Magnets, with their pull drawn as rings in the felt.
