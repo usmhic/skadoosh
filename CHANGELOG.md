@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Nova Rush** in skaddosh play, now first in the gallery: a one-thumb action game. Steer a star by
+  dragging anywhere, with the mouse or with the keys, swallow smaller orbs, dodge bigger ones, and
+  grow until you go supernova and are reborn in a faster galaxy. Near misses, combos and supernovas
+  earn points, Kudos and Supernova stars. Engine in `packages/nova` with tests; `play-core` gains
+  `recordRun` for score-based Kudos and best scores.
 - **skaddosh play** ([apps/play/README.md](apps/play/README.md)): a gallery of small puzzle games
   with no sign-in, starting with **Frames**. Each room hangs three before-and-after pictures with a
   hidden rule, and the player paints the fourth. The Frames engine (`packages/frames`) has 14 rule
@@ -27,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Studio, and in the app's Travel tab. Migrations `0003_trips`, `0004_travel_collections`, and
   `0005_drop_itinerary_fields`.
 - A complete redesign:
+
   - A new identity built from the brand mark: paper with violet ink, the violet → coral → amber
     gradient, Bricolage Grotesque for display, pill buttons, and soft depth.
   - A landing page for visitors, with the gallery at `/explore`.

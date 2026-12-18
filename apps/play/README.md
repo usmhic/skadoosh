@@ -1,16 +1,19 @@
 # skaddosh play
 
-A gallery of small puzzle games, starting with **Frames**: every puzzle is a tiny painting with a
-hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
+A gallery of small games. **Nova Rush** comes first: a one-thumb action game where you steer a
+star, swallow smaller orbs and dodge bigger ones. **Frames** follows: every puzzle is a tiny painting
+with a hidden rule. No account, no server. Progress, Kudos and stars stay on the player's device.
 
 ```
 apps/play                 Vite + React 19 + Tailwind 4 static web app (this folder)
   src/pages               The games gallery
+  src/games/nova          Nova Rush: canvas runner (feel, particles, input) and page
   src/games/frames        Frames: lobby, rooms, canvas
   src/games.ts            The game registry: add a game here
   src-tauri               Tauri 2 shell: macOS, Windows, Android, iOS (template)
   Dockerfile, nginx.conf  Static image on unprivileged nginx, port 8080
   compose.yaml            Run the image on its own
+packages/nova             Nova Rush engine: orbs, eating, near misses, supernovas, fixed-step
 packages/frames           Frames engine: rules, fair-room checker, generator, rooms, daily room
 packages/play-core        Shared progress: play Kudos, Supernova stars, streaks, storage
 ```
@@ -89,6 +92,29 @@ What the games aim for, from puzzle-design writing and how well-loved short game
 - **Pacing.** Wings teach one kind of rule at a time, then mix them; the daily room is gentle
   early in the week and hardest on Sunday, and everyone gets the same one to share.
 
+## How Nova Rush works
+
+You are a small star. Slide a finger anywhere (the star follows the drag, so your thumb never hides
+it), move the mouse, or use the arrow keys or WASD.
+
+- **Eat smaller, dodge bigger.** Orbs smaller than you are food; red-ringed orbs are bigger and end
+  the run. The hitbox is forgiving, so a graze that looks like a miss is a miss.
+- **Combos and near misses.** Eating quickly builds a combo up to x8. Passing close to a bigger orb
+  is a near miss worth 40 points and a flash of "close!".
+- **Supernova.** Grow to the size on the bar and you go supernova: the screen clears in a
+  shockwave, you are reborn small in a new galaxy with new colours, and everything moves a little
+  faster. Each galaxy cleared earns Supernova stars by how fast you cleared it (3 under 40 s).
+- **Runs are short.** Most runs last one to three minutes, and "Again" (or Space or Enter)
+  restarts at once. Score pays Kudos too: 1 per 600 points, up to 10 a run.
+
+**Feel**, from game-feel writing (hit-stop, screen shake, collection juice) and touch-control
+research: a few frames of hit-stop on a supernova and on death, shake that grows with the impact,
+eaten orbs burst into sparks that fly into the star, slow motion on death, light phone vibration on
+combos, near misses and supernovas, and a starfield with parallax. Shake and slow motion are off
+when the system asks for reduced motion. The engine (`packages/nova`) runs at a fixed 120 steps a
+second with a seeded random source, so it is tested without a browser; the canvas runner draws with
+cached glow sprites at up to 2x pixel density and pauses when the tab is hidden.
+
 ## How Frames works
 
 Each room hangs three exhibits: a 5×5 picture before and after one hidden rule. The player paints
@@ -122,6 +148,7 @@ shared by every game in the gallery.
 | Daily room         | 5 Kudos, plus a streak bonus of 1 per day of streak (up to 7)                                    |
 | Hint               | Costs 2 Kudos and paints one wrong cell correctly                                                |
 | Supernova          | When every room in a wing holds three stars, the wing goes supernova for 25 Kudos, once          |
+| Nova Rush run      | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from galaxies cleared      |
 
 **Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must
@@ -137,4 +164,5 @@ gradient, earned per room and turned into a supernova when a wing is full.
 2. Add a `GameInfo` entry in `src/games.ts` with `status: "live"`.
 3. Add its routes in `src/app.tsx` and its pages under `src/games/<game>`.
 4. Record solves with `usePlay().solve({ gameId, roomId, checks, hints, group })` so Kudos,
-   stars, streaks and supernovas work the same as in Frames.
+   stars, streaks and supernovas work the same as in Frames. A score game records each run with
+   `usePlay().finishRun({ gameId, score, galaxy, clears })`, as Nova Rush does.

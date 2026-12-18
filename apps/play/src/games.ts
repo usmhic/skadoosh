@@ -6,6 +6,15 @@ import type { GameInfo } from "@skaddosh/play-core";
  */
 export const GAMES: GameInfo[] = [
   {
+    id: "nova",
+    name: "Nova Rush",
+    tagline: "Eat smaller stars, dodge bigger ones, go supernova.",
+    description:
+      "Steer a small star through space, grow by swallowing smaller orbs, and burst into a supernova that opens a faster galaxy.",
+    status: "live",
+    minutes: "1–3 min",
+  },
+  {
     id: "frames",
     name: "Frames",
     tagline: "Every puzzle is a tiny painting with a hidden rule.",

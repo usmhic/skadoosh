@@ -17,6 +17,7 @@ COPY packages/auth/package.json                packages/auth/package.json
 COPY packages/contracts/package.json           packages/contracts/package.json
 COPY packages/db/package.json                  packages/db/package.json
 COPY packages/frames/package.json              packages/frames/package.json
+COPY packages/nova/package.json                packages/nova/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json

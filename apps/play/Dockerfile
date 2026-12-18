@@ -22,6 +22,7 @@ COPY packages/contracts/package.json           packages/contracts/package.json
 COPY packages/db/package.json                  packages/db/package.json
 COPY packages/frames/package.json              packages/frames/package.json
 COPY packages/i18n/package.json                packages/i18n/package.json
+COPY packages/nova/package.json                packages/nova/package.json
 COPY packages/play-core/package.json           packages/play-core/package.json
 COPY packages/typescript-config/package.json   packages/typescript-config/package.json
 COPY packages/ui/package.json                  packages/ui/package.json
@@ -30,16 +31,18 @@ RUN --mount=type=cache,id=skaddosh-play-pnpm,target=/root/.local/share/pnpm/stor
 
 COPY packages/typescript-config packages/typescript-config
 COPY packages/frames packages/frames
+COPY packages/nova packages/nova
 COPY packages/play-core packages/play-core
 COPY apps/play apps/play
 RUN pnpm --filter @skaddosh/frames test \
+    && pnpm --filter @skaddosh/nova test \
     && pnpm --filter @skaddosh/play build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner
 
 LABEL org.opencontainers.image.title="skaddosh-play" \
       org.opencontainers.image.source="https://github.com/usmhic/skadoosh" \
-      org.opencontainers.image.description="skaddosh play: a gallery of small puzzle games (static web app)" \
+      org.opencontainers.image.description="skaddosh play: a gallery of small action and puzzle games (static web app)" \
       org.opencontainers.image.authors="usmhic" \
       org.opencontainers.image.licenses="MIT"
 

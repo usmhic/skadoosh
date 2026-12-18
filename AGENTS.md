@@ -10,9 +10,9 @@ repository is named `skadoosh`; internal packages intentionally use the
 
 - `apps/web`: Next.js App Router application and deployable API host.
 - `apps/mobile`: Expo client.
-- `apps/play`: skaddosh play, a static games gallery (Vite + React) starting with Frames, with its own
+- `apps/play`: skaddosh play, a static games gallery (Vite + React) with Nova Rush (action) and Frames (puzzle), with its own
   Dockerfile and Tauri 2 shells for desktop and mobile. No auth and no API: progress stays on the device.
-  `packages/frames` is the Frames puzzle engine and `packages/play-core` holds play Kudos, Supernova
+  `packages/nova` is the Nova Rush engine, `packages/frames` is the Frames puzzle engine and `packages/play-core` holds play Kudos, Supernova
   stars and streaks. See `apps/play/README.md`.
 - `packages/api`: tRPC routers and shared API types.
 - `packages/auth`: Better Auth integration.

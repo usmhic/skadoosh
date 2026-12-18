@@ -7,6 +7,7 @@ import {
   ledgerBalances,
   loadState,
   PLAY_KUDOS,
+  recordRun,
   recordSolve,
   saveState,
   spendOnHint,
@@ -176,4 +177,46 @@ describe("storage", () => {
     assert.equal(loadState(store, now).kudos, PLAY_KUDOS.STARTER_GRANT);
     assert.equal(loadState(undefined, now).kudos, PLAY_KUDOS.STARTER_GRANT);
   });
+});
+
+it("a run pays capped Kudos, stars once per clear, and keeps the best score", () => {
+  let state = createState(new Date("2026-01-01T00:00:00Z"));
+  const first = recordRun(state, {
+    gameId: "nova",
+    score: 2500,
+    galaxy: 3,
+    clears: [
+      { id: "galaxy-1", stars: 3 },
+      { id: "galaxy-2", stars: 1 },
+    ],
+  });
+  state = first.state;
+  assert.equal(first.award.best, true);
+  assert.equal(first.award.newStars, 4);
+  assert.equal(first.award.kudos, 4 + 4 * PLAY_KUDOS.PER_STAR);
+  assert.equal(gameOf(state, "nova").best?.score, 2500);
+  assert.ok(ledgerBalances(state));
+
+  const second = recordRun(state, {
+    gameId: "nova",
+    score: 999999,
+    galaxy: 2,
+    clears: [{ id: "galaxy-2", stars: 2 }],
+  });
+  assert.equal(second.award.newStars, 1);
+  assert.equal(
+    second.award.lines.find((l) => l.reason === "run")?.amount,
+    PLAY_KUDOS.RUN_KUDOS_MAX,
+  );
+  assert.equal(second.award.bestScore, 999999);
+
+  const weak = recordRun(second.state, {
+    gameId: "nova",
+    score: 10,
+    galaxy: 1,
+    clears: [],
+  });
+  assert.equal(weak.award.best, false);
+  assert.equal(weak.award.kudos, 0);
+  assert.equal(weak.award.bestScore, 999999);
 });

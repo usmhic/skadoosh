@@ -23,6 +23,9 @@ export const PLAY_KUDOS = {
   STREAK_BONUS_MAX: 7,
   HINT_COST: 2,
   SUPERNOVA_BONUS: 25,
+  /** Action games: one Kudos per this many points in a run, capped per run. */
+  RUN_POINTS_PER_KUDOS: 600,
+  RUN_KUDOS_MAX: 10,
   /** The ledger keeps this many recent rows. */
   LEDGER_LIMIT: 200,
 } as const;
@@ -35,7 +38,8 @@ export type LedgerReason =
   | "daily"
   | "streak"
   | "supernova"
-  | "hint";
+  | "hint"
+  | "run";
 
 export interface LedgerEntry {
   at: string;
@@ -65,6 +69,8 @@ export interface GameProgress {
   supernovas: string[];
   daily: Record<string, DailyRecord>;
   streak: { count: number; lastDate: string | null; best: number };
+  /** Action games: the best run so far. Missing in older saves. */
+  best?: { score: number; galaxy: number; at: string };
 }
 
 export interface PlayState {
@@ -241,6 +247,84 @@ export function recordSolve(
       lines,
       supernova,
       streak,
+    },
+  };
+}
+
+export interface RunInput {
+  gameId: string;
+  score: number;
+  /** The furthest stage reached (a galaxy in Nova Rush). */
+  galaxy: number;
+  /** Stages cleared this run, each with the stars it earned. */
+  clears: Array<{ id: string; stars: Exclude<Stars, 0> }>;
+}
+
+export interface RunAward {
+  kudos: number;
+  lines: Array<{ reason: LedgerReason; amount: number }>;
+  newStars: number;
+  /** True when this run beat the saved best score. */
+  best: boolean;
+  bestScore: number;
+}
+
+/**
+ * Records a finished run of an action game. Kudos for the run's score (capped, so a long run
+ * can't flood the balance), and stars for each stage the first time it's cleared at that level.
+ */
+export function recordRun(
+  state: PlayState,
+  input: RunInput,
+  now: Date = new Date(),
+): { state: PlayState; award: RunAward } {
+  const at = now.toISOString();
+  let game = gameOf(state, input.gameId);
+  let next = state;
+  const lines: RunAward["lines"] = [];
+  const pay = (reason: LedgerReason, amount: number, ref?: string) => {
+    if (amount <= 0) return;
+    next = write(next, { at, amount, reason, gameId: input.gameId, ref });
+    lines.push({ reason, amount });
+  };
+
+  let newStars = 0;
+  const rooms = { ...game.rooms };
+  for (const clear of input.clears) {
+    const before = rooms[clear.id];
+    const gained = Math.max(0, clear.stars - (before?.stars ?? 0));
+    newStars += gained;
+    rooms[clear.id] = {
+      stars: Math.max(clear.stars, before?.stars ?? 0) as Stars,
+      bestChecks: 1,
+      solvedAt: before?.solvedAt ?? at,
+    };
+  }
+  const previous = game.best?.score ?? 0;
+  const isBest = input.score > previous;
+  game = {
+    ...game,
+    rooms,
+    best: isBest ? { score: input.score, galaxy: input.galaxy, at } : game.best,
+  };
+  pay(
+    "run",
+    Math.min(
+      PLAY_KUDOS.RUN_KUDOS_MAX,
+      Math.floor(input.score / PLAY_KUDOS.RUN_POINTS_PER_KUDOS),
+    ),
+  );
+  pay("stars", newStars * PLAY_KUDOS.PER_STAR);
+
+  next = { ...next, games: { ...next.games, [input.gameId]: game } };
+  return {
+    state: next,
+    award: {
+      kudos: lines.reduce((s, l) => s + l.amount, 0),
+      lines,
+      newStars,
+      best: isBest,
+      bestScore: Math.max(previous, input.score),
     },
   };
 }

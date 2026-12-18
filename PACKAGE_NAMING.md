@@ -12,7 +12,7 @@ Names below are public identifiers and should be treated as compatibility surfac
 | Workspace packages | `@skaddosh/<name>` | Product-owned npm scope |
 | Web application | `@skaddosh/web` | Workspace package name |
 | Mobile application | `@skaddosh/mobile` | Workspace package name |
-| Games gallery | `@skaddosh/play`, `@skaddosh/frames`, `@skaddosh/play-core` | Workspace package names |
+| Games gallery | `@skaddosh/play`, `@skaddosh/nova`, `@skaddosh/frames`, `@skaddosh/play-core` | Workspace package names |
 | Games app identifier | `com.osascloud.skadoosh.play` | Tauri bundle identifier for desktop and mobile |
 | API/auth/data packages | `@skaddosh/api`, `@skaddosh/auth`, `@skaddosh/db` | Product-owned workspace packages |
 | Android package | `com.osascloud.skadoosh` | Reverse-domain, lowercase identifier |

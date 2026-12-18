@@ -1,10 +1,13 @@
 import {
   loadState,
+  recordRun,
   recordSolve,
   saveState,
   spendOnHint,
   type Award,
   type PlayState,
+  type RunAward,
+  type RunInput,
   type SolveInput,
 } from "@skaddosh/play-core";
 import {
@@ -19,6 +22,8 @@ import {
 interface PlayStore {
   state: PlayState;
   solve(input: SolveInput): Award;
+  /** Records a finished run of an action game. */
+  finishRun(input: RunInput): RunAward;
   /** False when there aren't enough Kudos. */
   spendHint(gameId: string, ref: string): boolean;
 }
@@ -65,9 +70,18 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const finishRun = useCallback(
+    (input: RunInput) => {
+      const { state: next, award } = recordRun(loadState(storage()), input);
+      commit(next);
+      return award;
+    },
+    [commit],
+  );
+
   const value = useMemo(
-    () => ({ state, solve, spendHint }),
-    [state, solve, spendHint],
+    () => ({ state, solve, spendHint, finishRun }),
+    [state, solve, spendHint, finishRun],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
