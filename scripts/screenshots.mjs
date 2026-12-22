@@ -20,14 +20,16 @@ const feed = await fetch(`${web}/api/trpc/discover.feed?input=${input}`).then((r
 const project = feed.result.data.json.items.find((item) => item.kind === 'project');
 
 const shots = [
-  { name: 'web-home', url: `${web}/` },
   { name: 'web-explore', url: `${web}/explore` },
   { name: 'web-travel', url: `${web}/travel` },
   ...(project ? [{ name: 'web-project', url: `${web}/projects/${project.id}` }] : []),
+  // A seeded creator's portfolio (packages/db/src/seed.ts).
+  { name: 'web-portfolio', url: `${web}/nora-vale` },
   { name: 'web-explore-phone', url: `${web}/explore`, phone: true },
   { name: 'play-gallery', url: `${play}/` },
   { name: 'play-gallery-phone', url: `${play}/`, phone: true },
   { name: 'play-frames', url: `${play}/#/frames` },
+  { name: 'play-parrot', url: `${play}/#/parrot` },
 ];
 
 const browser = await chromium.launch();

@@ -19,13 +19,13 @@ pnpm dev
 ```
 
 [docs/development.md](docs/development.md) has the details: commands, tests, ports, phones and
-contracts. To try everything without setting anything up, run `docker compose up --build`.
+contracts. To try everything without setting anything up, run `docker compose up --build`. New
+here? The [tutorial](docs/tutorial/README.md) walks through the system in five short quests.
 
 ## Branches and commits
 
-- `main` is the released branch and is always green. `dev` is where changes come together
-  before a release, and is brought level with `main` after each one.
-- Work on a branch from `dev` named `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`,
+- `main` is the only long-lived branch, and is always green.
+- Work on a branch from `main` named `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`,
   `refactor/…` or `test/…`.
 - Write commits as [Conventional Commits](https://www.conventionalcommits.org/), imperative and
   scoped where it helps: `feat(play): add Stitch`, `fix(mobile): send the session cookie`,
@@ -54,15 +54,15 @@ Then:
 - Don't break public routes, API procedures, environment variable names or data without a
   migration path and a CHANGELOG entry under "Breaking".
 
-Open the pull request against `dev` and fill in the template. CI must pass before it merges.
-Maintainers merge with a merge commit and delete the branch, then release `dev` to `main` with a
-pull request of its own.
+Open the pull request against `main` and fill in the template. CI must pass before it merges.
+Maintainers merge with a merge commit and delete the branch.
 
 ## Using AI coding tools
 
 AI assistants are welcome here, and the repository is set up for them: [AGENTS.md](AGENTS.md) is
-the guide they read (Claude Code reads it through [CLAUDE.md](CLAUDE.md); Codex, Cursor, Copilot and
-others read `AGENTS.md` directly). The same rules apply to their work as to yours:
+the guide they read (Claude Code through [CLAUDE.md](CLAUDE.md), GitHub Copilot through
+[.github/copilot-instructions.md](.github/copilot-instructions.md); Codex, Cursor and others read
+`AGENTS.md` directly). The same rules apply to their work as to yours:
 
 - You are the author. Read and understand every line before you open the pull request.
 - Run the checks above yourself; don't rely on the tool saying they pass.

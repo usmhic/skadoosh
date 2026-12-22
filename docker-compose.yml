@@ -104,6 +104,54 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # Optional services, off unless you name their profile (docs/scaling.md).
+
+  # `docker compose --profile cache up`: Valkey, which web replicas share for rate limits. Set
+  # REDIS_URL=redis://cache:6379 in .env so the web app uses it.
+  cache:
+    image: valkey/valkey:8-alpine
+    profiles: [cache]
+    restart: unless-stopped
+    command: ['valkey-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # `docker compose --profile backup up -d`: dumps both databases once a day into the `backups`
+  # volume, one file per weekday, so each is replaced a week later. Copy them off the machine too.
+  backup:
+    image: postgres:16-alpine
+    profiles: [backup]
+    restart: unless-stopped
+    # Both apps create and migrate their databases on start, so wait for them.
+    depends_on:
+      web:
+        condition: service_healthy
+      play:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: skaddosh
+      PGPASSWORD: *postgres-password
+    # Custom-format dumps are compressed; restore one with pg_restore (docs/deployment.md).
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while :; do
+          day=$$(date +%a)
+          for name in skaddosh skadoosh_play; do
+            if pg_dump --format=custom --dbname="$$name" --file=/backups/partial.dump; then
+              mv /backups/partial.dump "/backups/$$name-$$day.dump" && echo "backed up $$name"
+            fi
+          done
+          sleep 86400
+        done
+    volumes:
+      - backups:/backups
+
 configs:
   s3-identities:
     content: |
@@ -126,3 +174,4 @@ configs:
 volumes:
   postgres_data:
   s3_data:
+  backups:

@@ -1,7 +1,7 @@
 {
   "name": "skaddosh",
   "version": "0.1.0",
-  "description": "A multilingual publishing, reading, and creator-portfolio platform.",
+  "description": "Gaming platform for players and communities: skadoosh play (games and a world leaderboard) and skaddosh (a gallery for original work). Open source, MIT.",
   "private": true,
   "license": "MIT",
   "author": {

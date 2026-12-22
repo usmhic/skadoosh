@@ -6,15 +6,9 @@
 # Open http://localhost:3000 as usual; Caddy sends each request to one of the replicas.
 # See docs/scaling.md for what this shows and docs/tutorial/ for a guided tour.
 services:
+  # docker-compose.yml's `cache` profile, always on here.
   cache:
-    image: valkey/valkey:8-alpine
-    restart: unless-stopped
-    command: ['valkey-server', '--save', '', '--appendonly', 'no']
-    healthcheck:
-      test: ['CMD', 'valkey-cli', 'ping']
-      interval: 5s
-      timeout: 3s
-      retries: 20
+    profiles: !reset []
 
   web:
     deploy:

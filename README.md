@@ -1,30 +1,34 @@
 <div align="center">
 
-# skaddosh
+# skadoosh
 
-**A gallery for original, human-made work, and the people who help it happen.**
-Plus **skadoosh play**, a gallery of small games with a world leaderboard.
+**Gaming platform for players and communities.**
+
+Small games with a world leaderboard for players, and a gallery where communities share and
+back original work. Open source under the MIT licence; contributions are welcome.
 
 [![CI](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml)
 [![Contracts](https://github.com/usmhic/skadoosh/actions/workflows/contracts-ci.yml/badge.svg)](https://github.com/usmhic/skadoosh/actions/workflows/contracts-ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Open source](https://img.shields.io/badge/open%20source-yes-brightgreen.svg)](./CONTRIBUTING.md)
 
-[Live demo](https://skadoosh.osas.cloud) · [Creator studio](https://skadoosh.osas.cloud/studio)
+[Live demo](https://skadoosh.osas.cloud) · [Contributing](CONTRIBUTING.md) · [Tutorial](docs/tutorial/README.md)
 
-<sub>Next.js 16 · React 19 · tRPC · Drizzle · PostgreSQL · Expo · Vite · Turborepo · TypeScript end to end</sub>
+<sub>TypeScript end to end · React 19 · Vite · Tauri · Expo · Next.js 16 · tRPC · Drizzle · PostgreSQL · Turborepo</sub>
 
 </div>
 
-![The skaddosh home page](docs/images/web-home.png)
+![The skadoosh play gallery](docs/images/play-gallery.png)
 
-Verified creators show art, design, software, music, writing and more. Supporters appreciate
-work with **Hot Kudos**, back projects early with **Cold Kudos**, buy clear **licences**, or
-**contribute** under agreements that share credit and income. Kudos never quietly turn into
-ownership: every right is spelled out, hashed, and optionally recorded on Base. **Travel
-collections** pin photos and stories to the places the work was made.
+skadoosh has two parts, built in this one repository:
 
-The same repository holds **skadoosh play**, small action, puzzle and brain games for the web,
-desktop and phones, with guest play, Google or Apple sign-in and a leaderboard.
+- **skadoosh play, for players:** small action, puzzle, brain and learning games for the web,
+  desktop and phones. Play as a guest straight away, sign in with Google or Apple to keep your
+  progress, and climb a world leaderboard. Some games quietly teach a field while you play.
+- **skaddosh, the creator platform, for communities:** a gallery where verified creators show original work, and their
+  communities appreciate it with **Hot Kudos**, back projects early with **Cold Kudos**, buy clear
+  **licences** or **contribute** under agreements that share credit and income. Kudos never turn
+  into ownership: every right is spelled out, hashed and optionally recorded on Base.
 
 > The repository is `usmhic/skadoosh`; the creator platform and its packages are spelled
 > `skaddosh` (`@skaddosh/*`). Both spellings are intentional: see
@@ -32,15 +36,17 @@ desktop and phones, with guest play, Google or Apple sign-in and a leaderboard.
 
 ## Screenshots
 
-| Explore                                             | A project                                                  |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| ![The Explore gallery](docs/images/web-explore.png) | ![A project page](docs/images/web-project.png)             |
-| **Travel collections**                              | **skadoosh play**                                          |
-| ![Travel collections](docs/images/web-travel.png)   | ![The skadoosh play gallery](docs/images/play-gallery.png) |
+| Parrot School, a game that teaches how language models write | Frames, a puzzle with hidden rules                      |
+| ------------------------------------------------------------ | ------------------------------------------------------- |
+| ![The Parrot School map](docs/images/play-parrot.png)        | ![The Frames rooms](docs/images/play-frames.png)        |
+| **Explore the gallery**                                      | **A creator's portfolio**                               |
+| ![The Explore gallery](docs/images/web-explore.png)          | ![A creator's portfolio](docs/images/web-portfolio.png) |
+| **A project**                                                | **Travel collections**                                  |
+| ![A project page](docs/images/web-project.png)               | ![Travel collections](docs/images/web-travel.png)       |
 
 <p align="center">
-  <img src="docs/images/web-explore-phone.png" alt="Explore on a phone" width="260" />
   <img src="docs/images/play-gallery-phone.png" alt="skadoosh play on a phone" width="260" />
+  <img src="docs/images/web-explore-phone.png" alt="Explore on a phone" width="260" />
 </p>
 
 The screenshots show fictional demo data. The
@@ -48,19 +54,30 @@ The screenshots show fictional demo data. The
 
 ## Features
 
-| Area                    | What it does                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Explore**             | A gallery by medium, with modes: For you, Following, Rising, Seeking backers, Open to collaborators, New voices                       |
-| **Projects**            | Stages, milestones, a process log, open roles, backers, contributors, licences and an AI-use disclosure                               |
-| **Kudos**               | Hot Kudos to give, Cold Kudos to back projects, milestone releases, capped returns, a full wallet history                             |
-| **Licensing**           | Personal, Commercial and Exclusive licences with plain terms and verifiable certificates                                              |
-| **Contributors**        | Two-sided agreements with credit, optional income splits and co-ownership, hashed and attested                                        |
-| **Verification**        | Veriff identity checks for creators; only the result and country are kept, never documents                                            |
-| **On-chain (optional)** | Kudos as a closed-loop ERC-20 on Base, and a hash-only `CreativeRegistry` for works, credits and licences                             |
-| **Travel collections**  | Places with photos and a story on a map, with the journey drawn between them (OpenRouteService)                                       |
-| **Reader and studio**   | Reading in four languages with AI translation (OpenRouter), drafts, publishing controls, portfolios, analytics                        |
-| **Mobile**              | Expo app for iOS and Android: Explore, Travel, projects, Kudos, verification, reading and the studio                                  |
-| **skadoosh play**       | Over twenty games, guest play, Google and Apple sign-in, achievements and a world leaderboard; web, desktop (Tauri) and phones (Expo) |
+### For players: skadoosh play
+
+| Area               | What it does                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| **Games**          | Over twenty action, puzzle and brain games, each with its rules in its own tested package               |
+| **Learning games** | Games that quietly teach a field: decision trees, thinking in odds, how language models write and learn |
+| **Progress**       | Guest play at once; Google or Apple sign-in keeps runs, ranks, streaks and achievements                 |
+| **Leaderboard**    | One world leaderboard by game, country and period, with server-side limits that keep it fair            |
+| **Everywhere**     | The web, a desktop app (Tauri) and a phone app (Expo) from the same games                               |
+
+### For communities: skaddosh
+
+| Area                    | What it does                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Explore**             | A gallery by medium, with modes: For you, Following, Rising, Seeking backers, Open to collaborators, New voices |
+| **Projects**            | Stages, milestones, a process log, open roles, backers, contributors, licences and an AI-use disclosure         |
+| **Kudos**               | Hot Kudos to give, Cold Kudos to back projects, milestone releases, capped returns, a full wallet history       |
+| **Licensing**           | Personal, Commercial and Exclusive licences with plain terms and verifiable certificates                        |
+| **Contributors**        | Two-sided agreements with credit, optional income splits and co-ownership, hashed and attested                  |
+| **Verification**        | Veriff identity checks for creators; only the result and country are kept, never documents                      |
+| **On-chain (optional)** | Kudos as a closed-loop ERC-20 on Base, and a hash-only `CreativeRegistry` for works, credits and licences       |
+| **Travel collections**  | Places with photos and a story on a map, with the journey drawn between them (OpenRouteService)                 |
+| **Reader and studio**   | Reading in four languages with AI translation (OpenRouter), drafts, publishing controls, portfolios, analytics  |
+| **Mobile**              | Expo app for iOS and Android: Explore, Travel, projects, Kudos, verification, reading and the studio            |
 
 ## Quick start with Docker
 
@@ -82,8 +99,10 @@ starts with fictional demo content.
 `docker compose down -v` stops the stack and deletes its data. The defaults are for local use
 only; [docs/deployment.md](docs/deployment.md) covers running it for real.
 
-To see how it scales out, add `-f compose.scale.yml`: two web servers behind a load balancer,
-sharing a Valkey cache ([docs/scaling.md](docs/scaling.md#try-it-locally)).
+Optional services start with a profile: `--profile cache` (Valkey for rate limits shared across
+web servers) and `--profile backup` (a daily dump of both databases). To see how it scales out, add
+`-f compose.scale.yml`: two web servers behind a load balancer, sharing that cache
+([docs/deployment.md](docs/deployment.md#optional-services), [docs/scaling.md](docs/scaling.md#try-it-locally)).
 
 ## Local development
 

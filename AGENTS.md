@@ -2,8 +2,9 @@
 
 ## Product
 
-skaddosh is a multilingual publishing and creator-portfolio product; skadoosh play is a set of
-small games in the same repository. The GitHub repository is named `skadoosh`; internal packages
+skadoosh is a gaming platform for players and communities, and open source (MIT). It has two
+products in one repository: skadoosh play, small games with a world leaderboard, and skaddosh, a
+multilingual gallery and creator-portfolio platform. The GitHub repository is named `skadoosh`; internal packages
 intentionally use the `@skaddosh/*` scope.
 
 ## Map
@@ -53,8 +54,8 @@ engine, `play-core`, `design`, `sound`, the pure parts of `api`) test without a 
 
 ## Workflow
 
-- Branch from `dev` (`feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, `refactor/…`, `test/…`) and
-  open the pull request into `dev`. `main` only receives release pull requests from `dev`.
+- `main` is the only long-lived branch. Branch from it (`feat/…`, `fix/…`, `docs/…`, `chore/…`,
+  `ci/…`, `refactor/…`, `test/…`) and open the pull request into `main`.
 - Conventional Commits, imperative, subject under about 72 characters: `fix(api): …`.
 - One logical change per pull request; fill in `.github/PULL_REQUEST_TEMPLATE.md`.
 - Done means: format, lint, typecheck, tests and build pass; docs, `.env.example`,
