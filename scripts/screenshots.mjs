@@ -44,6 +44,12 @@ for (const shot of shots) {
   );
   const page = await context.newPage();
   await page.goto(shot.url, { waitUntil: 'networkidle' });
+  // The games ask a first-time player for a name; accept the suggested one.
+  const start = page.getByRole('button', { name: "Let's play" });
+  if (await start.isVisible().catch(() => false)) {
+    await start.click();
+    await page.waitForLoadState('networkidle');
+  }
   // Let fonts, images and entrance animations settle.
   await page.waitForTimeout(1500);
   await page.screenshot({ path: join(out, `${shot.name}.png`) });

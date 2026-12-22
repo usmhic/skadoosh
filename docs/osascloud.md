@@ -22,12 +22,12 @@ you no longer need in the dashboard.
 
 ## How a change reaches users
 
-| Event                               | What happens                                                                                                                                                    |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Push to `dev`                       | `CI - Web` checks and builds. `Deploy - Osas Cloud` then builds a staging image with the staging `APP_URL`, records it in the staging registry, and deploys it. |
-| Tag `vX.Y.Z` on `dev`               | `Release` creates the GitHub release. `Deploy - Osas Cloud` builds the production image, records it in the production registry, and deploys it.                 |
-| Manual run of `Deploy - Osas Cloud` | Deploys any image to either environment.                                                                                                                        |
-| Issue labelled for deploy           | Optional. See [Issue tracker](#issue-tracker).                                                                                                                  |
+| Event                               | What happens                                                                                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Push to `main`                      | `CI` checks and builds. `Deploy - Osas Cloud` then builds a staging image with the staging `APP_URL`, records it in the staging registry, and deploys it. |
+| Tag `vX.Y.Z` on `main`              | `Release` creates the GitHub release. `Deploy - Osas Cloud` builds the production image, records it in the production registry, and deploys it.           |
+| Manual run of `Deploy - Osas Cloud` | Deploys any image to either environment.                                                                                                                  |
+| Issue labelled for deploy           | Optional. See [Issue tracker](#issue-tracker).                                                                                                            |
 
 Deployments replace the running container only after `/api/health` returns 200. That route answers
 once the server can reach Postgres. Migrations run in `docker-entrypoint.sh` before the server
@@ -99,7 +99,7 @@ production, so each environment gets its own build. Workflows only redeploy.
 | Task                                                      | Dashboard / mobile app                                  | CLI (`pnpm osascloud …`)                                    |
 | --------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
 | See what is running                                       | Project page                                            | `status [env]`                                              |
-| Ship to production                                        | Tag `vX.Y.Z` on `dev`                                   | `release production --image ghcr.io/usmhic/skadoosh:vX.Y.Z` |
+| Ship to production                                        | Tag `vX.Y.Z` on `main`                                  | `release production --image ghcr.io/usmhic/skadoosh:vX.Y.Z` |
 | Redeploy after changing secrets                           | Workflows → _Redeploy staging_ / _Redeploy production_  | `run redeploy-staging`                                      |
 | Roll back                                                 | Service → Deployments → Roll back                       | `rollback <env> web <deployment id>`                        |
 | Read logs                                                 | Service → Logs                                          | `logs <env> [service]`                                      |
@@ -138,7 +138,7 @@ five minutes it calls `POST http://web:3000/api/chain/reconcile` with `CRON_SECR
 - **Domains and TLS.** Managed compute publishes services under its own HTTPS domain. To serve
   `skadoosh.osas.cloud` and creator subdomains (`<user>.skadoosh.osas.cloud`, `apps/web/src/proxy.ts`),
   put a reverse proxy with a wildcard certificate in front of the production `web` service.
-- **Object storage.** Uploads go to the external MinIO named by `MINIO_ENDPOINT`. The Osas Cloud
+- **Object storage.** Uploads go to the external S3-compatible storage named by `MINIO_ENDPOINT`. The Osas Cloud
   marketplace MinIO template is not used: the runner wraps a service's start command in `sh -c`,
   which the MinIO image's entrypoint does not accept.
 - **Mobile builds and contracts.** These stay in their GitHub Actions workflows (`mobile-*.yml`,

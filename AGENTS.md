@@ -2,18 +2,21 @@
 
 ## Product
 
-skaddosh is a multilingual publishing and creator-portfolio product. The GitHub
-repository is named `skadoosh`; internal packages intentionally use the
-`@skaddosh/*` scope.
+skaddosh is a multilingual publishing and creator-portfolio product; skadoosh play is a set of
+small games in the same repository. The GitHub repository is named `skadoosh`; internal packages
+intentionally use the `@skaddosh/*` scope.
 
 ## Map
 
 - `apps/web`: Next.js App Router application and deployable API host.
 - `apps/mobile`: Expo client.
-- `apps/play`: skadoosh play, a static games gallery (Vite + React) with Nova Rush, Pulsar and Orbit Hop (action) and Frames, Constellation and Wormhole (puzzle), with its own
-  Dockerfile and Tauri 2 shells for desktop and mobile. No auth and no API: progress stays on the device.
-  `packages/nova` is the Nova Rush engine, `packages/pulsar` is the Pulsar engine, `packages/orbit` is the Orbit Hop engine, `packages/constellation` is the Constellation engine, `packages/wormhole` is the Wormhole engine, `packages/frames` is the Frames puzzle engine and `packages/play-core` holds play Kudos, Supernova
-  stars and streaks. See `apps/play/README.md`.
+- `apps/play`: skadoosh play, the games gallery (Vite + React) with a Tauri 2 desktop shell.
+  `apps/play-server` serves it with the leaderboard API, guest/Google/Apple sign-in (Better Auth)
+  and its own Postgres schema; `apps/play-mobile` is its Expo app. Each game's engine is its own
+  package (`packages/frames`, `packages/nova`, `packages/bloom`, ...); `packages/play-core` holds the
+  game list, progress, ranks and achievements, `packages/design` the shared tokens. The games never
+  import the creator platform's packages. See `apps/play/README.md`.
+- `examples/`: runnable clients for both products; CI runs them against the Docker images.
 - `packages/api`: tRPC routers and shared API types.
 - `packages/auth`: Better Auth integration.
 - `packages/db`: Drizzle schema, migration, and seed data.
@@ -33,13 +36,15 @@ changing travel collections or OpenRouteService calls.
 Use the pinned Node and pnpm versions from `mise.toml`.
 
 - Install: `pnpm install --frozen-lockfile`
-- Develop: `pnpm dev`
-- Check: `pnpm lint`
-- Test: `pnpm test`
+- Develop: `pnpm dev` (creator platform), `pnpm play:dev` and `pnpm play:serve` (games)
+- Check: `pnpm format:check`, `pnpm lint` (ESLint), `pnpm typecheck` (tsc)
+- Test: `pnpm test` (the play server's tests need `TEST_DATABASE_URL`)
 - Build: `pnpm build`
 - Database: `pnpm db:prepare`
+- Whole stack: `docker compose up --build`
 
-Copy `.env.example` to `.env` before commands that require services.
+Copy `.env.example` to `.env` before commands that require services. Work on a branch from
+`main` and open a pull request into `main`; CI (`ci.yml`) must pass.
 
 ## Guardrails
 
@@ -48,7 +53,8 @@ Copy `.env.example` to `.env` before commands that require services.
 - Keep database changes in the schema, migration, seed, and docs together.
 - Never expose server secrets through `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*`.
 - Keep the `skadoosh` repository / `skaddosh` product spelling distinction.
-- Update `.env.example`, documentation, and tests with public behavior.
+- Update `.env.example`, `docs/configuration.md`, documentation, and tests with public behavior.
+- Add every new workspace `package.json` to both Dockerfiles (`scripts/check-docker-manifests.mjs`).
 - Move Kudos only through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, so every
   balance change has a ledger row. Keep `kudos-economy.ts`, its tests, and `docs/kudos.md` in sync.
 - Chain writes go through the `chain_operation` queue (`lib/chain-ops.ts`), never directly. After

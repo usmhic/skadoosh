@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A single `CI` workflow for every pull request and push to `main`: Prettier, ESLint, type checks,
+  tests against Postgres, builds, both Expo bundles, both Docker images with smoke tests, and the
+  compose stack. ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) are new, with
+  `pnpm lint`, `pnpm format:check` and `pnpm typecheck`.
+- `examples/trpc-client` and `examples/play-api`, run by CI against the Docker images.
+- `docker.yml` publishes the web image (`main`, `sha-<short>`) on pushes to `main`;
+  `screenshots.yml` refreshes the README screenshots.
+- `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.
+- `docs/configuration.md`, `docs/deployment.md` and a rewritten `docs/development.md`.
+- `@skaddosh/api` exports `RouterInputs` and `RouterOutputs`.
 - **Bloom**, a new puzzle game on the web and in the phone app: swap flowers to line up three, and
   every flower you clear waters the soil under it. Green the whole bed within the moves across 40
   levels on a winding garden map, with powers from lines of four and five, roots and weeds to beat,
@@ -69,21 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   header and on a small rank page; stored on the device, with a `LeaderboardSource` interface ready
   for a shared board later.
 - Action games now go supernova too: three-star five stages in a row for a 25 Kudos bonus.
-
-### Changed
-
-- **The leaderboard moved from SQLite to Postgres.** The image reads `DATABASE_URL`, `AUTH_SECRET`
-  and `PUBLIC_URL` from the environment and no longer uses a `/data` volume. Runs from the SQLite
-  leaderboard aren't carried over; guests keep their name and country on their device.
-
-- The gallery shows the most recently opened games first, and every visit starts on All.
-
-- The games gallery now spells its brand **skadoosh** everywhere players see it (page title, wordmark,
-  PWA manifest, desktop and mobile app names, Docker image tag in the docs). Package names and
-  browser storage keys keep `skaddosh`, so saved progress stays.
-
-### Added
-
 - **Wormhole** in skadoosh play: an original aiming puzzle. Pull back and let go to fling a comet
   past planets whose gravity bends its path into a wormhole. Five comets a run, a hole in one
   gives one back, and every level is checked to be winnable before it is played. Engine in
@@ -172,6 +167,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Branches:** `main` is the only long-lived branch. Every workflow that followed `dev` (Osas
+  Cloud staging, releases, contracts, mobile builds, Dependabot) now follows `main`, and release
+  tags must be on `main`.
+- `pnpm lint` now runs ESLint; the TypeScript check is `pnpm typecheck` (each package's `lint`
+  script is now `typecheck`).
+- `docker compose up --build` works on a clean clone with no `.env`, starts the games too, and
+  uses SeaweedFS for S3 storage because the `minio/minio` image is no longer published on Docker
+  Hub. The `MINIO_*` variables keep their names and work with any S3-compatible service.
+- The repository is formatted with Prettier (single quotes, width 100); `.git-blame-ignore-revs`
+  hides that commit from blame.
+- Long-form docs live in `docs/` with lowercase names (`ARCHITECTURE.md` is now
+  `docs/architecture.md`, and so on).
+- **The leaderboard moved from SQLite to Postgres.** The image reads `DATABASE_URL`, `AUTH_SECRET`
+  and `PUBLIC_URL` from the environment and no longer uses a `/data` volume. Runs from the SQLite
+  leaderboard aren't carried over; guests keep their name and country on their device.
+
+- The gallery shows the most recently opened games first, and every visit starts on All.
+
+- The games gallery now spells its brand **skadoosh** everywhere players see it (page title, wordmark,
+  PWA manifest, desktop and mobile app names, Docker image tag in the docs). Package names and
+  browser storage keys keep `skaddosh`, so saved progress stays.
 - Trips became travel collections: skaddosh is a gallery, not an itinerary planner. Days, stay
   times, place types, best-order optimisation, and GPX export were removed, and `/trips` redirects
   to `/travel`.
@@ -201,21 +217,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial public documentation pass: `LICENSE`, `CODE_OF_CONDUCT.md`, issue/PR
   templates, `docs/architecture.md`, `docs/standards.md`, restored root `.env.example`, and a
   root `docker-compose.yml` for local development.
-
-### Fixed
-
-- Replaced POSIX-only install and database lifecycle scripts with
-  cross-platform Node helpers; a fresh install now waits for `.env` before
-  preparing the database.
-- Restored `.env.example` (previously deleted, but still referenced by README
-  and CONTRIBUTING).
-- Corrected CONTRIBUTING.md's description of `pnpm lint` — it runs `tsc --noEmit`
-  type checking, not ESLint (no ESLint dependency exists in this repo).
-- Renamed `.github/workflows/ci.yml` → `web-ci.yml` and `mobile.yml` →
-  `mobile-ci.yml` for naming consistency with the other project workflows.
-
-### Changed
-
 - Redesigned the web experience around Kudos: new home, header wallet chip (Hot · Cold),
   navigation (Discover, Circles, Kudos, Studio), shared cards, and Hot/Cold design tokens.
 - "Cold Kudos" now means Kudos committed to projects. Kudos a piece has received are labelled
@@ -231,6 +232,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with matching Drizzle journal and snapshot metadata for clean deployments.
 - Aligned package, web, container, Compose, and workflow metadata with the
   usmhic open-source ecosystem.
+
+### Fixed
+
+- The creator phone app sent `[object Promise]` as its session cookie, so signed-in requests from
+  the phone (tRPC and Kudos checkout) were anonymous. It now awaits the cookie.
+- The web Dockerfile was missing eleven workspace manifests; both Dockerfiles now list them all and
+  CI checks it. The web image has a `HEALTHCHECK` on `/api/health`.
+- Android tester builds skip with a notice instead of failing while their secrets are missing.
+- Replaced POSIX-only install and database lifecycle scripts with
+  cross-platform Node helpers; a fresh install now waits for `.env` before
+  preparing the database.
+- Restored `.env.example` (previously deleted, but still referenced by README
+  and CONTRIBUTING).
+- Corrected CONTRIBUTING.md's description of `pnpm lint` — it runs `tsc --noEmit`
+  type checking, not ESLint (no ESLint dependency exists in this repo).
+- Renamed `.github/workflows/ci.yml` → `web-ci.yml` and `mobile.yml` →
+  `mobile-ci.yml` for naming consistency with the other project workflows.
+
+### Removed
+
+- `web-ci.yml` and `play-ci.yml` (replaced by `ci.yml`) and `docs/REVIEW_LOG.md`.
 
 ## [0.1.0] - 2026-07-18
 

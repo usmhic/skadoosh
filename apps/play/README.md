@@ -88,7 +88,7 @@ docker compose -f apps/play/compose.yaml up -d --build  # http://localhost:8080,
 ```
 
 The server sends a strict Content Security Policy and answers `/healthz` (which checks the
-database). CI (`.github/workflows/play-ci.yml`) runs the server tests against Postgres, builds
+database). CI (`.github/workflows/ci.yml`) runs the server tests against Postgres, builds
 the image and smoke-tests it beside a throwaway Postgres on every change. Every push to `main`
 that touches the games runs `.github/workflows/play-deploy.yml`, which publishes
 `ghcr.io/usmhic/skadoosh` on the `play` tags: `play`, `play-<full SHA>` and `play-sha-<short>`.

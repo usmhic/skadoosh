@@ -153,7 +153,7 @@ with `CHAIN_ID=31337`.
    `KUDOS_ADMIN_ADDRESS`, `CHAIN_OPERATOR_ADDRESS`, and optionally `KUDOS_VAULT_ADDRESS` and
    `KUDOS_SUPPLY_CAP`.
 3. Run **Deploy contracts** with `network` and `broadcast`. Without `broadcast` it only simulates.
-   Pushes to `dev` that touch contract sources re-run the Base Sepolia deployment, which does nothing
+   Pushes to `main` that touch contract sources re-run the Base Sepolia deployment, which does nothing
    when the contracts already exist. Until the secrets exist, the job skips with a notice.
 4. Download the `deployments-<network>` artifact, commit the JSON, and set the addresses in the app
    environment.

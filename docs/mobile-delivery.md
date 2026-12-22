@@ -1,14 +1,14 @@
 # Mobile delivery — Skadoosh
 
 How the skaddosh app gets from a branch to a device. Four independent pipelines,
-one per delivery target and platform; all work happens on `dev`.
+one per delivery target and platform, all run from `main`.
 
-| Branch         | Platform | Workflow                     | Destination                                                                             |
-| -------------- | -------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| `dev`          | Android  | `mobile-android-dev.yml`     | **Firebase App Distribution** (testers' _App Tester_ app)                               |
-| `dev`          | iOS      | `mobile-ios-dev.yml`         | Firebase App Distribution — **configured, manual-only** (see [iOS on dev](#ios-on-dev)) |
-| `dev` (manual) | Android  | `mobile-android-release.yml` | **Google Play Console**                                                                 |
-| `dev` (manual) | iOS      | `mobile-ios-release.yml`     | **App Store Connect**                                                                   |
+| Branch          | Platform | Workflow                     | Destination                                                                               |
+| --------------- | -------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `main`          | Android  | `mobile-android-dev.yml`     | **Firebase App Distribution** (testers' _App Tester_ app)                                 |
+| `main`          | iOS      | `mobile-ios-dev.yml`         | Firebase App Distribution — **configured, manual-only** (see [iOS testers](#ios-testers)) |
+| `main` (manual) | Android  | `mobile-android-release.yml` | **Google Play Console**                                                                   |
+| `main` (manual) | iOS      | `mobile-ios-release.yml`     | **App Store Connect**                                                                     |
 
 Android and iOS are **separate workflow files** on purpose. A failing iOS build
 cannot block an Android release, and vice versa — they share no job, no runner,
@@ -24,11 +24,13 @@ and no concurrency group.
 
 ## What runs when
 
-### `dev` → testers
+### `main` → testers
 
-Pushing to `dev` with changes under `apps/mobile/` runs `mobile-android-dev.yml`:
+Pushing to `main` with changes under `apps/mobile/` runs `mobile-android-dev.yml`
+(the type-check and JS bundle already ran in `ci.yml` on the pull request). Until the
+`development` environment has its signing and Firebase secrets, it skips with a notice.
 
-1. **Type-check** — fails fast before anything expensive.
+1. **Check secrets** — skips the build, without failing, when they're missing.
 2. **Prebuild** — `expo prebuild --platform android` generates the native project.
 3. **Build** — fastlane `android_dev` assembles a signed **release APK**
    (App Distribution takes an APK, not an AAB).
@@ -36,9 +38,9 @@ Pushing to `dev` with changes under `apps/mobile/` runs `mobile-android-dev.yml`
    message as release notes; testers in `FIREBASE_TESTER_GROUPS` are notified.
 5. The APK is also kept as a workflow artifact for 30 days.
 
-### Manual release from `dev` → stores
+### Manual release from `main` → stores
 
-Run each store workflow manually from `dev` using **Actions → Run workflow**:
+Run each store workflow manually from `main` using **Actions → Run workflow**:
 
 - **Android** builds a signed **AAB** and uploads it to Play Console.
 - **iOS** builds a signed **App Store IPA** and uploads it to App Store Connect.
@@ -51,18 +53,18 @@ public.
 To roll out automatically instead, set the `GOOGLE_PLAY_RELEASE_STATUS`
 repository variable to `completed`.
 
-### iOS on dev
+### iOS testers
 
 `mobile-ios-dev.yml` is fully configured — the fastlane `ios_dev` lane, the
 Ad Hoc signing steps, and the App Distribution upload are all in place — but it
-runs only via **Run workflow** (`workflow_dispatch`), because dev pushes are
+runs only via **Run workflow** (`workflow_dispatch`), because pushes to `main` are
 specified to distribute Android only.
 
 To make it automatic, uncomment the `push:` trigger at the top of the file:
 
 ```yaml
 # push:
-#   branches: [dev]
+#   branches: [main]
 #   paths:
 #     - "apps/mobile/**"
 #     - ".github/workflows/mobile-ios-dev.yml"
@@ -219,7 +221,7 @@ bump that by hand when you want a new user-visible version.
 ## Running by hand
 
 Every workflow has `workflow_dispatch` — **Actions → pick the workflow → Run
-workflow**. The two dev workflows also accept custom `release_notes` to show
+workflow**. The two tester workflows also accept custom `release_notes` to show
 testers.
 
 Locally, from `apps/mobile/`:
@@ -253,8 +255,8 @@ This is a pnpm workspace, so CI installs from the **repository root**
 .github/workflows/
   mobile-android-dev.yml       dev  -> App Distribution
   mobile-ios-dev.yml           manual -> App Distribution
-  mobile-android-release.yml   manual from dev -> Play Console
-  mobile-ios-release.yml       manual from dev -> App Store Connect
+  mobile-android-release.yml   manual from main -> Play Console
+  mobile-ios-release.yml       manual from main -> App Store Connect
 
 apps/mobile/
   Gemfile                      fastlane + plugins

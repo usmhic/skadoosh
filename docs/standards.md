@@ -37,15 +37,15 @@ ceremonial layers.
 
 ## Naming
 
-| Surface               | Convention                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------------- |
-| Repositories          | lowercase; product name; avoid separators unless readability needs one                       |
-| Branches              | `dev` (default and release base), `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
-| Commits               | imperative, focused, preferably Conventional Commit style                                    |
-| Workflows             | `ci.yml` for one app; `<surface>-ci.yml` for multi-app repos; `release.yml` for tags         |
-| Containers            | `ghcr.io/usmhic/<repo>` or `ghcr.io/usmhic/<repo>-<surface>`                                 |
-| Environment variables | uppercase snake case; public browser variables use the framework prefix                      |
-| Packages/modules      | follow the language and framework convention already used by the project                     |
+| Surface               | Convention                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| Repositories          | lowercase; product name; avoid separators unless readability needs one                        |
+| Branches              | `main` (default and release base), `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
+| Commits               | imperative, focused, preferably Conventional Commit style                                     |
+| Workflows             | `ci.yml` for the checks every PR runs; `<surface>-*.yml` for deploys; `release.yml` for tags  |
+| Containers            | `ghcr.io/usmhic/<repo>` or `ghcr.io/usmhic/<repo>-<surface>`                                  |
+| Environment variables | uppercase snake case; public browser variables use the framework prefix                       |
+| Packages/modules      | follow the language and framework convention already used by the project                      |
 
 See [docs/package-naming.md](./package-naming.md) for this repository's concrete package identifiers and compatibility rules.
 
@@ -94,7 +94,7 @@ and license.
 Compose is the local integration contract. Give the project a stable `name:`,
 use named volumes, health-check dependencies, keep service names predictable,
 and make destructive volume removal an explicit command in documentation.
-Images published from `dev` receive `dev` and immutable SHA tags for
+Images published from `main` receive `main` and immutable SHA tags for
 traceability. There is no automatic `latest` promotion.
 
 ## CI/CD
@@ -116,12 +116,12 @@ tests, and a production build appropriate to the framework. Containerized apps
 also build the production image; smoke tests are preferred when they are stable
 and reasonably fast.
 
-Dependency updates are maintained manually on `dev`. Scheduled Dependabot
+Dependency updates are maintained manually on `main`. Scheduled Dependabot
 version PRs are paused with `open-pull-requests-limit: 0` in each ecosystem;
 security alerts and security updates are separate GitHub settings and are not
 disabled by this configuration. Review dependency/security alerts regularly.
 To resume scheduled version PRs, raise the limit deliberately; all targets stay
-on `dev`. Group compatible patch/minor updates when appropriate.
+on the default branch. Group compatible patch/minor updates when appropriate.
 
 ## Security and dependencies
 
@@ -139,10 +139,10 @@ belong on private networks behind TLS-terminating infrastructure.
 
 Keep the description to one plain sentence aligned with the README, use useful
 technology and domain topics, enable private vulnerability reporting, and
-enable secret scanning/push protection where GitHub supports them. Use `dev` as the default branch and release base. Run passing checks before
-merging or pushing maintainer changes. Contributors open focused PRs to `dev`;
+enable secret scanning/push protection where GitHub supports them. Use `main` as the default branch and release base. Run passing checks before
+merging or pushing maintainer changes. Contributors open focused PRs to `main`;
 squash merge and delete merged branches automatically. Do not create persistent
-bot branches. Maintainers may prepare changes directly on `dev`. Do not change repository visibility until the full git
+bot branches. Maintainers merge through pull requests with passing checks. Do not change repository visibility until the full git
 history has been checked for secrets.
 
 ## Releases
