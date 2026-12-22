@@ -1,0 +1,23 @@
+{
+  "name": "@skaddosh/flock",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Night Flock game engine: fence the flock by day, and the fence is judged on a new flock at night. Pure TypeScript, no DOM.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": {
+    "@skaddosh/design": "workspace:*"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "22.0.0",
+    "tsx": "4.19.0",
+    "typescript": "5.9.3"
+  }
+}

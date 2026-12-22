@@ -10,6 +10,53 @@ import type { GameInfo } from "./games";
  */
 export const CATALOGUE: GameInfo[] = [
   {
+    id: "flock",
+    name: "Night Flock",
+    tagline:
+      "Fence the flock by day. Will your fence hold the new flock at night?",
+    description:
+      "Plant fence posts so the white sheep stand on one side and the dark ones on the other. When the gate closes, a new flock wanders in from the same meadow and your fence is judged on them. More posts bend the fence further, but some sheep wander, and the night flock never wanders the same way twice. Every chapter ends with a field report on what you were really doing.",
+    status: "live",
+    category: "puzzle",
+    minutes: "1–3 min",
+    badges: [
+      {
+        id: "good-dog",
+        name: "Good dog",
+        hint: "Score 800 on one meadow",
+        score: 800,
+      },
+      {
+        id: "top-dog",
+        name: "Top dog",
+        hint: "Score 880 on one meadow",
+        score: 880,
+      },
+      {
+        id: "simple-wins",
+        name: "Simple wins",
+        hint: "Three stars among wanderers with three posts or fewer",
+      },
+      {
+        id: "night-vision",
+        name: "Night vision",
+        hint: "Three stars in the fog without a lantern",
+      },
+      {
+        id: "not-one-lost",
+        name: "Not one lost",
+        hint: "Hold every sheep of a night flock",
+      },
+      {
+        id: "field-notes",
+        name: "Field notes",
+        hint: "Finish all four chapters",
+      },
+    ],
+    plate: "#9fcf6e",
+    platforms: ["web", "ios", "android"],
+  },
+  {
     id: "bloom",
     name: "Bloom",
     tagline: "Match flowers to water the bed until every patch is green.",

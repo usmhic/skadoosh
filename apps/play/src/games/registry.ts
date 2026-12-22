@@ -6,6 +6,7 @@ import { bluffGame } from "./bluff";
 import { conveyorGame } from "./conveyor";
 import { cutterGame } from "./cutter";
 import { fizzGame } from "./fizz";
+import { flockGame } from "./flock";
 import { frames } from "./frames";
 import { glueGame } from "./glue";
 import { lastDropGame } from "./lastdrop";
@@ -25,6 +26,7 @@ import { magnetGolf } from "./wormhole";
  * folder with an index.tsx that exports a GameModule, and list it here.
  */
 export const GAME_MODULES: GameModule[] = [
+  flockGame,
   bloomGame,
   fizzGame,
   bigFish,

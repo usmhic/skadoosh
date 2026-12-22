@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Night Flock**, a new puzzle game on the web and in the phone app, and the first game that
+  secretly teaches a field: statistics and statistical machine learning. Plant fence posts so the
+  white sheep stand on one side and the dark ones on the other, then close the gate: a new flock
+  comes in at night and the fence is judged on them. Four chapters of five meadows bring straight
+  fences, sheep that wander, curved meadows and fog. Each chapter ends in a Field Report that names
+  what the player was doing (training a classifier, overfitting, bias and variance, sample size),
+  replays their night as data points, and asks one question that comes back days later.
+- `packages/fields`: what each game teaches, chapter by chapter, with every report line's sources,
+  and when a recall question comes back (after 1, 3, 7 and 21 days).
 - **Bloom**, a new puzzle game on the web and in the phone app: swap flowers to line up three, and
   every flower you clear waters the soil under it. Green the whole bed within the moves across 40
   levels on a winding garden map, with powers from lines of four and five, roots and weeds to beat,

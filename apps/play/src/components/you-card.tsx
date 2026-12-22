@@ -1,3 +1,4 @@
+import { FIELDS_KEY } from "@skaddosh/fields";
 import { STORAGE_KEY } from "@skaddosh/play-core";
 import {
   LogOutIcon,
@@ -89,7 +90,7 @@ export function YouCard() {
                   type="button"
                   onClick={async () => {
                     try {
-                      await startOver([STORAGE_KEY]);
+                      await startOver([STORAGE_KEY, FIELDS_KEY]);
                     } catch (error) {
                       setProblem(
                         error instanceof Error

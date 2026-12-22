@@ -41,6 +41,8 @@ on:
       - "packages/design/**"
       - "packages/bloom/**"
       - "packages/fizz/**"
+      - "packages/flock/**"
+      - "packages/fields/**"
       - "packages/rally/**"
       - "packages/typescript-config/**"
       - "pnpm-lock.yaml"
