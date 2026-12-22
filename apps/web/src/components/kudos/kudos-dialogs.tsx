@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
+import { useState } from 'react';
+import Link from 'next/link';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -11,11 +11,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@skaddosh/ui/components/ui/dialog";
-import { cn } from "@skaddosh/ui/lib/utils";
-import { Loader2Icon } from "lucide-react";
-import { KUDOS } from "@skaddosh/api/kudos";
-import { KudosMark } from "./kudos-ui";
+} from '@skaddosh/ui/components/ui/dialog';
+import { cn } from '@skaddosh/ui/lib/utils';
+import { Loader2Icon } from 'lucide-react';
+import { KUDOS } from '@skaddosh/api/kudos';
+import { KudosMark } from './kudos-ui';
 
 const GIVE_AMOUNTS = [1, 2, 3, 5];
 const BACK_PRESETS = [10, 25, 50, 100];
@@ -29,7 +29,7 @@ function Amounts({
   values: number[];
   value: number;
   onChange: (v: number) => void;
-  temp: "hot" | "cold";
+  temp: 'hot' | 'cold';
 }) {
   return (
     <div className="grid grid-cols-4 gap-2">
@@ -39,12 +39,12 @@ function Amounts({
           type="button"
           onClick={() => onChange(v)}
           className={cn(
-            "flex h-12 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold tabular-nums transition-colors",
+            'flex h-12 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold tabular-nums transition-colors',
             value === v
-              ? temp === "hot"
-                ? "border-hot bg-hot-soft text-hot"
-                : "border-cold bg-cold-soft text-cold"
-              : "border-border hover:border-foreground/30",
+              ? temp === 'hot'
+                ? 'border-hot bg-hot-soft text-hot'
+                : 'border-cold bg-cold-soft text-cold'
+              : 'border-border hover:border-foreground/30',
           )}
         >
           <KudosMark temp={temp} size="xs" />
@@ -58,7 +58,8 @@ function Amounts({
 function Balance({ hot }: { hot: number | undefined }) {
   return (
     <p className="text-xs text-muted-foreground">
-      You have <span className="font-semibold text-foreground tabular-nums">{hot ?? "…"}</span> Hot Kudos.{" "}
+      You have <span className="font-semibold text-foreground tabular-nums">{hot ?? '…'}</span> Hot
+      Kudos.{' '}
       <Link href="/kudos" className="underline underline-offset-2">
         Get more
       </Link>
@@ -84,12 +85,15 @@ export function GiveKudosDialog({
   const utils = trpc.useUtils();
   const wallet = trpc.kudos.wallet.useQuery(undefined, { enabled: open });
   const [amount, setAmount] = useState(3);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const give = trpc.projects.giveKudos.useMutation({
     onSuccess: async () => {
-      setMessage("");
+      setMessage('');
       onOpenChange(false);
-      await Promise.all([utils.projects.publicById.invalidate({ id: projectId }), utils.kudos.wallet.invalidate()]);
+      await Promise.all([
+        utils.projects.publicById.invalidate({ id: projectId }),
+        utils.kudos.wallet.invalidate(),
+      ]);
     },
   });
 
@@ -124,7 +128,11 @@ export function GiveKudosDialog({
             disabled={give.isPending}
             onClick={() => give.mutate({ projectId, amount, message: message.trim() || undefined })}
           >
-            {give.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <KudosMark size="xs" className="bg-hot-foreground text-hot" />}
+            {give.isPending ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : (
+              <KudosMark size="xs" className="bg-hot-foreground text-hot" />
+            )}
             Give {amount} Kudos
           </Button>
         </DialogFooter>
@@ -157,11 +165,15 @@ export function BackProjectDialog({
   const back = trpc.projects.back.useMutation({
     onSuccess: async () => {
       onOpenChange(false);
-      await Promise.all([utils.projects.publicById.invalidate({ id: project.id }), utils.kudos.wallet.invalidate()]);
+      await Promise.all([
+        utils.projects.publicById.invalidate({ id: project.id }),
+        utils.kudos.wallet.invalidate(),
+      ]);
     },
   });
 
-  const valid = Number.isInteger(amount) && amount >= KUDOS.BACKING_MIN && amount <= KUDOS.BACKING_MAX;
+  const valid =
+    Number.isInteger(amount) && amount >= KUDOS.BACKING_MIN && amount <= KUDOS.BACKING_MAX;
   const weight = (project.stageWeightPercent ?? 100) / 100;
   const cap = Math.floor((amount * project.returnCapPercent) / 100);
 
@@ -171,7 +183,7 @@ export function BackProjectDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Back {project.title}</DialogTitle>
           <DialogDescription>
-            Your Hot Kudos become Cold Kudos committed to this project.{" "}
+            Your Hot Kudos become Cold Kudos committed to this project.{' '}
             {project.hasMilestones
               ? `${project.creatorName} receives them milestone by milestone as the work is delivered.`
               : `${project.creatorName} receives them when the project is released.`}
@@ -195,16 +207,18 @@ export function BackProjectDialog({
 
         <ul className="space-y-2 rounded-2xl bg-cold-soft/70 p-4 text-sm leading-6">
           <li>
-            <span className="font-semibold">Early counts more.</span> Backing during {project.stage === "idea" ? "Idea" : "Making"} weighs{" "}
-            {weight}× when returns are shared.
+            <span className="font-semibold">Early counts more.</span> Backing during{' '}
+            {project.stage === 'idea' ? 'Idea' : 'Making'} weighs {weight}× when returns are shared.
           </li>
           <li>
-            <span className="font-semibold">You share in success.</span> Backers split {project.backerSharePercent}% of the Kudos this
-            project earns. You can receive up to <span className="tabular-nums">{valid ? cap : "…"}</span> back.
+            <span className="font-semibold">You share in success.</span> Backers split{' '}
+            {project.backerSharePercent}% of the Kudos this project earns. You can receive up to{' '}
+            <span className="tabular-nums">{valid ? cap : '…'}</span> back.
           </li>
           <li>
-            <span className="font-semibold">Safe if it stops.</span> Changed your mind? Withdraw within 48 hours. If the project is
-            cancelled, anything not yet released comes back to you.
+            <span className="font-semibold">Safe if it stops.</span> Changed your mind? Withdraw
+            within 48 hours. If the project is cancelled, anything not yet released comes back to
+            you.
           </li>
         </ul>
 
@@ -225,7 +239,7 @@ export function BackProjectDialog({
             onClick={() => back.mutate({ projectId: project.id, amount })}
           >
             {back.isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
-            Back with {valid ? amount : "…"} Kudos
+            Back with {valid ? amount : '…'} Kudos
           </Button>
         </DialogFooter>
       </DialogContent>

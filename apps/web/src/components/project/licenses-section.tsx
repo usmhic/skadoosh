@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -12,13 +12,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@skaddosh/ui/components/ui/dialog";
-import { cn } from "@skaddosh/ui/lib/utils";
-import { CheckIcon, Loader2Icon, XIcon } from "lucide-react";
-import { ActionError } from "@/components/action-error";
-import { KudosMark } from "@/components/kudos/kudos-ui";
+} from '@skaddosh/ui/components/ui/dialog';
+import { cn } from '@skaddosh/ui/lib/utils';
+import { CheckIcon, Loader2Icon, XIcon } from 'lucide-react';
+import { ActionError } from '@/components/action-error';
+import { KudosMark } from '@/components/kudos/kudos-ui';
 
-type Tier = "personal" | "commercial" | "exclusive";
+type Tier = 'personal' | 'commercial' | 'exclusive';
 
 export function LicensesSection({
   projectId,
@@ -39,14 +39,17 @@ export function LicensesSection({
     <section id="license" className="scroll-mt-24">
       <h2 className="font-display text-4xl tracking-tight">License this work</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-        A licence is permission to use the work, with plain terms and a certificate anyone can verify. It
-        doesn&apos;t transfer ownership.
+        A licence is permission to use the work, with plain terms and a certificate anyone can
+        verify. It doesn&apos;t transfer ownership.
       </p>
 
       {data.offers.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-          You haven&apos;t put any licences on sale.{" "}
-          <Link href={`/studio/projects/${projectId}#licensing`} className="font-medium text-foreground underline underline-offset-2">
+          You haven&apos;t put any licences on sale.{' '}
+          <Link
+            href={`/studio/projects/${projectId}#licensing`}
+            className="font-medium text-foreground underline underline-offset-2"
+          >
             Set up licensing
           </Link>
         </div>
@@ -56,8 +59,8 @@ export function LicensesSection({
             <div
               key={offer.tier}
               className={cn(
-                "flex flex-col rounded-3xl border bg-card p-6",
-                offer.tier === "commercial" ? "border-foreground/30 shadow-sm" : "border-border",
+                'flex flex-col rounded-3xl border bg-card p-6',
+                offer.tier === 'commercial' ? 'border-foreground/30 shadow-sm' : 'border-border',
               )}
             >
               <div className="flex items-baseline justify-between gap-2">
@@ -81,9 +84,15 @@ export function LicensesSection({
               </ul>
               <div className="mt-auto pt-6">
                 {isOwner ? (
-                  <p className="text-xs text-muted-foreground">This is how buyers see your licence.</p>
+                  <p className="text-xs text-muted-foreground">
+                    This is how buyers see your licence.
+                  </p>
                 ) : signedIn ? (
-                  <Button className="w-full rounded-full" variant={offer.tier === "commercial" ? "default" : "outline"} onClick={() => setSelected(offer.tier)}>
+                  <Button
+                    className="w-full rounded-full"
+                    variant={offer.tier === 'commercial' ? 'default' : 'outline'}
+                    onClick={() => setSelected(offer.tier)}
+                  >
                     Get {offer.label} licence
                   </Button>
                 ) : (
@@ -97,7 +106,9 @@ export function LicensesSection({
         </div>
       )}
       {data.exclusiveSold ? (
-        <p className="mt-4 text-xs text-muted-foreground">Exclusive rights to this work have been sold, so only Personal licences remain.</p>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Exclusive rights to this work have been sold, so only Personal licences remain.
+        </p>
       ) : null}
 
       {selected ? (
@@ -144,23 +155,33 @@ function BuyLicenseDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">{offer.label} licence</DialogTitle>
           <DialogDescription>
-            {offer.priceKudos.toLocaleString()} Kudos. The creator receives it all except a {feePercent}% platform fee, shared
-            with their backers and collaborators as agreed.
+            {offer.priceKudos.toLocaleString()} Kudos. The creator receives it all except a{' '}
+            {feePercent}% platform fee, shared with their backers and collaborators as agreed.
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-72 overflow-y-auto rounded-2xl border border-border bg-muted/40 p-4">
           {preview.isLoading ? (
             <Loader2Icon className="size-4 animate-spin text-muted-foreground" />
           ) : (
-            <pre className="whitespace-pre-wrap font-serif text-sm leading-6">{preview.data?.text}</pre>
+            <pre className="whitespace-pre-wrap font-serif text-sm leading-6">
+              {preview.data?.text}
+            </pre>
           )}
         </div>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
-          <span>I&apos;ve read these terms and agree to them. The certificate number and date are filled in on purchase.</span>
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            I&apos;ve read these terms and agree to them. The certificate number and date are filled
+            in on purchase.
+          </span>
         </label>
         <p className="text-xs text-muted-foreground">
-          You have {wallet.data?.hot ?? "…"} Hot Kudos.{" "}
+          You have {wallet.data?.hot ?? '…'} Hot Kudos.{' '}
           <Link href="/kudos" className="underline underline-offset-2">
             Get more
           </Link>
@@ -170,8 +191,16 @@ function BuyLicenseDialog({
           <Button variant="outline" className="rounded-full" onClick={onClose}>
             Cancel
           </Button>
-          <Button className="rounded-full" disabled={!agreed || buy.isPending} onClick={() => buy.mutate({ projectId, tier })}>
-            {buy.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <KudosMark size="xs" className="bg-background text-foreground" />}
+          <Button
+            className="rounded-full"
+            disabled={!agreed || buy.isPending}
+            onClick={() => buy.mutate({ projectId, tier })}
+          >
+            {buy.isPending ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : (
+              <KudosMark size="xs" className="bg-background text-foreground" />
+            )}
             Buy for {offer.priceKudos.toLocaleString()}
           </Button>
         </DialogFooter>

@@ -1,9 +1,9 @@
-import { decorShapes, LEVEL_COUNT } from "@skaddosh/bloom";
-import Svg from "react-native-svg";
-import { LevelMap, type MapLook } from "../../ui/level-map";
-import { Shapes } from "../../ui/shapes";
-import { BLOOM_LOOK as L, BloomCover } from "./art";
-import { BloomLevel } from "./level";
+import { decorShapes, LEVEL_COUNT } from '@skaddosh/bloom';
+import Svg from 'react-native-svg';
+import { LevelMap, type MapLook } from '../../ui/level-map';
+import { Shapes } from '../../ui/shapes';
+import { BLOOM_LOOK as L, BloomCover } from './art';
+import { BloomLevel } from './level';
 
 /** Scenery beside the garden path, from the shared art. */
 function decor(i: number) {
@@ -16,11 +16,11 @@ function decor(i: number) {
 
 const LOOK: MapLook = {
   ground: L.lawn,
-  path: "#efdcb4",
-  pathEdge: "#c9a66b",
+  path: '#efdcb4',
+  pathEdge: '#c9a66b',
   done: L.green,
-  next: "#f3b52c",
-  locked: "#d8d2bd",
+  next: '#f3b52c',
+  locked: '#d8d2bd',
   ink: L.ink,
   font: L.font,
   titleFont: L.fontBody,
@@ -28,9 +28,7 @@ const LOOK: MapLook = {
 };
 
 function BloomMap() {
-  return (
-    <LevelMap gameId="bloom" title="Bloom" count={LEVEL_COUNT} look={LOOK} />
-  );
+  return <LevelMap gameId="bloom" title="Bloom" count={LEVEL_COUNT} look={LOOK} />;
 }
 
 export const bloom = {

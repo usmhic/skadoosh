@@ -34,13 +34,7 @@ export const DROP = {
   FILL_SECONDS: 2.6,
 } as const;
 
-export type GlassKind =
-  | "highball"
-  | "pint"
-  | "cone"
-  | "goblet"
-  | "tumbler"
-  | "flute";
+export type GlassKind = 'highball' | 'pint' | 'cone' | 'goblet' | 'tumbler' | 'flute';
 
 export interface Glass {
   kind: GlassKind;
@@ -51,17 +45,17 @@ export interface Glass {
 }
 
 export const GLASSES: Record<GlassKind, Glass> = {
-  highball: { kind: "highball", height: 1, radius: () => 0.26 },
-  pint: { kind: "pint", height: 0.92, radius: (t) => 0.25 + 0.08 * t },
-  cone: { kind: "cone", height: 0.62, radius: (t) => 0.03 + 0.42 * t },
+  highball: { kind: 'highball', height: 1, radius: () => 0.26 },
+  pint: { kind: 'pint', height: 0.92, radius: (t) => 0.25 + 0.08 * t },
+  cone: { kind: 'cone', height: 0.62, radius: (t) => 0.03 + 0.42 * t },
   goblet: {
-    kind: "goblet",
+    kind: 'goblet',
     height: 0.66,
     radius: (t) => 0.12 + 0.28 * Math.sin(Math.PI * (0.15 + 0.7 * t)),
   },
-  tumbler: { kind: "tumbler", height: 0.55, radius: (t) => 0.33 + 0.03 * t },
+  tumbler: { kind: 'tumbler', height: 0.55, radius: (t) => 0.33 + 0.03 * t },
   flute: {
-    kind: "flute",
+    kind: 'flute',
     height: 0.95,
     radius: (t) => 0.1 + 0.08 * Math.sin(Math.PI * t * 0.9),
   },
@@ -120,13 +114,13 @@ export interface Liquid {
 }
 
 export const LIQUIDS = {
-  lemonade: { name: "lemonade", fizz: 0.35, colour: "#f4e27a" },
-  cola: { name: "cola", fizz: 0.75, colour: "#5a2a1a" },
-  orange: { name: "orange juice", fizz: 0, colour: "#ff9a2e" },
-  berry: { name: "berry syrup", fizz: 0, colour: "#c2185b" },
-  mint: { name: "mint soda", fizz: 0.55, colour: "#7be0b0" },
-  grape: { name: "grape fizz", fizz: 0.9, colour: "#8e44ad" },
-  milk: { name: "milkshake", fizz: 0.15, colour: "#f7e9e4" },
+  lemonade: { name: 'lemonade', fizz: 0.35, colour: '#f4e27a' },
+  cola: { name: 'cola', fizz: 0.75, colour: '#5a2a1a' },
+  orange: { name: 'orange juice', fizz: 0, colour: '#ff9a2e' },
+  berry: { name: 'berry syrup', fizz: 0, colour: '#c2185b' },
+  mint: { name: 'mint soda', fizz: 0.55, colour: '#7be0b0' },
+  grape: { name: 'grape fizz', fizz: 0.9, colour: '#8e44ad' },
+  milk: { name: 'milkshake', fizz: 0.15, colour: '#f7e9e4' },
 } as const satisfies Record<string, Liquid>;
 
 export type LiquidId = keyof typeof LIQUIDS;
@@ -147,20 +141,20 @@ export interface Order {
   surge: number;
 }
 
-export type Verdict = "perfect" | "good" | "short" | "over" | "spill";
+export type Verdict = 'perfect' | 'good' | 'short' | 'over' | 'spill';
 
 export type DropEvent =
   | {
-      type: "verdict";
+      type: 'verdict';
       verdict: Verdict;
       layer: number;
       error: number;
       points: number;
     }
-  | { type: "drink"; ok: boolean }
-  | { type: "round"; round: number; misses: number; bonus: number }
-  | { type: "next" }
-  | { type: "over" };
+  | { type: 'drink'; ok: boolean }
+  | { type: 'round'; round: number; misses: number; bonus: number }
+  | { type: 'next' }
+  | { type: 'over' };
 
 export interface DropState {
   round: number;
@@ -221,27 +215,22 @@ export function makeOrder(round: number, drink: number, rng: Rng): Order {
   const n = (round - 1) * DROP.DRINKS_PER_ROUND + drink; // 0, 1, 2, …
   const glasses: GlassKind[] =
     round === 1
-      ? ["highball", "tumbler"]
+      ? ['highball', 'tumbler']
       : round === 2
-        ? ["highball", "pint", "tumbler", "goblet"]
-        : ["highball", "pint", "tumbler", "goblet", "cone", "flute"];
+        ? ['highball', 'pint', 'tumbler', 'goblet']
+        : ['highball', 'pint', 'tumbler', 'goblet', 'cone', 'flute'];
   const glass = pick(glasses, rng);
-  const still: LiquidId[] = ["orange", "berry", "milk"];
+  const still: LiquidId[] = ['orange', 'berry', 'milk'];
   const fizzy: LiquidId[] =
-    round <= 2 ? ["lemonade", "mint"] : ["lemonade", "mint", "cola", "grape"];
+    round <= 2 ? ['lemonade', 'mint'] : ['lemonade', 'mint', 'cola', 'grape'];
   const liquid =
-    n < 2
-      ? "orange"
-      : rng() < Math.min(0.75, 0.2 + n * 0.06)
-        ? pick(fizzy, rng)
-        : pick(still, rng);
+    n < 2 ? 'orange' : rng() < Math.min(0.75, 0.2 + n * 0.06) ? pick(fizzy, rng) : pick(still, rng);
   const band = Math.max(0.03, 0.07 - n * 0.0018);
-  const layered =
-    round >= 3 && rng() < Math.min(0.45, 0.15 + (round - 3) * 0.1);
+  const layered = round >= 3 && rng() < Math.min(0.45, 0.15 + (round - 3) * 0.1);
   const layers: Layer[] = layered
     ? [
         {
-          liquid: pick(["berry", "orange"] as LiquidId[], rng),
+          liquid: pick(['berry', 'orange'] as LiquidId[], rng),
           target: 0.25 + rng() * 0.15,
         },
         { liquid: pick(fizzy, rng), target: 0.68 + rng() * 0.12 },
@@ -252,10 +241,7 @@ export function makeOrder(round: number, drink: number, rng: Rng): Order {
           target: 0.45 + rng() * (LIQUIDS[liquid].fizz > 0.5 ? 0.3 : 0.38),
         },
       ];
-  const surge =
-    round >= 4
-      ? Math.min(1, 0.3 + (round - 4) * 0.2) * (rng() < 0.6 ? 1 : 0)
-      : 0;
+  const surge = round >= 4 ? Math.min(1, 0.3 + (round - 4) * 0.2) * (rng() < 0.6 ? 1 : 0) : 0;
   return { glass, layers, band, surge };
 }
 
@@ -320,11 +306,7 @@ export function tapRate(glass: Glass): number {
 export function pressure(state: DropState): number {
   const s = state.order.surge;
   if (!s) return 1;
-  return (
-    1 +
-    s * 0.3 * Math.sin(state.clock * 3.1) +
-    s * 0.12 * Math.sin(state.clock * 7.3)
-  );
+  return 1 + s * 0.3 * Math.sin(state.clock * 3.1) + s * 0.12 * Math.sin(state.clock * 7.3);
 }
 
 export function setPouring(state: DropState, on: boolean): void {
@@ -358,8 +340,7 @@ export function step(state: DropState, dt: number): void {
 
   // What lands this step goes in, with its foam.
   let landed = 0;
-  while (state.air.length && state.air[0]!.at <= state.clock)
-    landed += state.air.shift()!.volume;
+  while (state.air.length && state.air[0]!.at <= state.clock) landed += state.air.shift()!.volume;
   if (landed > 0) {
     state.volumes[state.layer]! += landed;
     state.foam += landed * liquid.fizz * DROP.FOAM;
@@ -377,7 +358,7 @@ export function step(state: DropState, dt: number): void {
   }
 
   if (settled(state) + state.foam > capacity(glass)) {
-    judge(state, "spill");
+    judge(state, 'spill');
     return;
   }
 
@@ -396,34 +377,29 @@ function judge(state: DropState, forced?: Verdict): void {
   const glass = glassOf(state);
   const layer = state.order.layers[state.layer]!;
   // Anything still in the air lands for the judging.
-  const level = levelOf(
-    glass,
-    settled(state) + state.air.reduce((a, d) => a + d.volume, 0),
-  );
+  const level = levelOf(glass, settled(state) + state.air.reduce((a, d) => a + d.volume, 0));
   const error = level - layer.target;
   const band = state.order.band;
   let verdict: Verdict;
   if (forced) verdict = forced;
-  else if (Math.abs(error) <= band * DROP.PERFECT_SHARE) verdict = "perfect";
-  else if (Math.abs(error) <= band) verdict = "good";
-  else verdict = error < 0 ? "short" : "over";
-  const ok = verdict === "perfect" || verdict === "good";
+  else if (Math.abs(error) <= band * DROP.PERFECT_SHARE) verdict = 'perfect';
+  else if (Math.abs(error) <= band) verdict = 'good';
+  else verdict = error < 0 ? 'short' : 'over';
+  const ok = verdict === 'perfect' || verdict === 'good';
   let points = 0;
   if (ok) {
-    state.combo = verdict === "perfect" ? state.combo + 1 : 0;
+    state.combo = verdict === 'perfect' ? state.combo + 1 : 0;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
-    if (verdict === "perfect") state.perfects++;
+    if (verdict === 'perfect') state.perfects++;
     points = Math.round(
       DROP.POINTS_HIT +
         DROP.POINTS_ACCURACY * (1 - Math.abs(error) / band) +
-        (verdict === "perfect"
-          ? DROP.POINTS_PERFECT * Math.min(5, state.combo)
-          : 0),
+        (verdict === 'perfect' ? DROP.POINTS_PERFECT * Math.min(5, state.combo) : 0),
     );
     state.score += points;
   } else state.combo = 0;
   state.events.push({
-    type: "verdict",
+    type: 'verdict',
     verdict,
     layer: state.layer,
     error,
@@ -442,13 +418,13 @@ function judge(state: DropState, forced?: Verdict): void {
     state.quiet = 0;
     return;
   }
-  state.events.push({ type: "drink", ok });
+  state.events.push({ type: 'drink', ok });
   if (!ok) {
     state.misses++;
     state.roundMisses++;
     if (state.misses >= DROP.MISSES) {
       state.over = true;
-      state.events.push({ type: "over" });
+      state.events.push({ type: 'over' });
       return;
     }
   }
@@ -459,12 +435,11 @@ function nextDrink(state: DropState): void {
   state.drink++;
   if (state.drink >= DROP.DRINKS_PER_ROUND) {
     const bonus =
-      DROP.POINTS_ROUND * state.round +
-      (state.roundMisses === 0 ? DROP.POINTS_ROUND : 0);
+      DROP.POINTS_ROUND * state.round + (state.roundMisses === 0 ? DROP.POINTS_ROUND : 0);
     state.score += bonus;
     state.cleared.push({ round: state.round, misses: state.roundMisses });
     state.events.push({
-      type: "round",
+      type: 'round',
       round: state.round,
       misses: state.roundMisses,
       bonus,
@@ -483,7 +458,7 @@ function nextDrink(state: DropState): void {
   state.patience = DROP.PATIENCE;
   state.started = false;
   state.pause = 0;
-  state.events.push({ type: "next" });
+  state.events.push({ type: 'next' });
 }
 
 /** Orders come from a sequence seeded by the run, so a run can be replayed. */

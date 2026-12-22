@@ -1,4 +1,4 @@
-import { oklch, type Oklch } from "./color";
+import { oklch, type Oklch } from './color';
 
 /**
  * skadoosh's look: printed paper rather than a glowing screen. Warm paper and warm ink, the
@@ -84,15 +84,15 @@ export const colors = {
     paint5: oklch(0.72, 0.11, 145),
     shadow: oklch(0, 0, 0, 0.55),
   },
-} satisfies Record<"light" | "dark", Record<string, Oklch>>;
+} satisfies Record<'light' | 'dark', Record<string, Oklch>>;
 
 export type Scheme = keyof typeof colors;
-export type ColorName = keyof (typeof colors)["light"];
+export type ColorName = keyof (typeof colors)['light'];
 
 /** Type: a serif with character for names and numbers, a plain sans for everything else. */
 export const fonts = {
-  display: { family: "Fraunces", fallback: "Georgia, serif" },
-  sans: { family: "Geist", fallback: "system-ui, sans-serif" },
+  display: { family: 'Fraunces', fallback: 'Georgia, serif' },
+  sans: { family: 'Geist', fallback: 'system-ui, sans-serif' },
 } as const;
 
 /** Type sizes in pixels, with their line heights. */
@@ -139,6 +139,6 @@ export const motion = {
   quick: 180,
   settle: 280,
   slow: 480,
-  ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
   spring: { damping: 14, stiffness: 220, mass: 0.8 },
 } as const;

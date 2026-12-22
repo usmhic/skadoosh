@@ -1,11 +1,11 @@
-import CODES from "@skaddosh/play-core/countries.json";
+import CODES from '@skaddosh/play-core/countries.json';
 
 /** Two-letter country codes the leaderboard accepts; the server checks the same list. */
 export const COUNTRY_CODES: readonly string[] = CODES;
 
 const names = (() => {
   try {
-    return new Intl.DisplayNames(undefined, { type: "region" });
+    return new Intl.DisplayNames(undefined, { type: 'region' });
   } catch {
     return null;
   }
@@ -17,8 +17,8 @@ export function countryName(code: string): string {
 
 /** Every country, by name in the reader's language. */
 export function countriesByName(): Array<{ code: string; name: string }> {
-  return COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort(
-    (a, b) => a.name.localeCompare(b.name),
+  return COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
+    a.name.localeCompare(b.name),
   );
 }
 
@@ -42,5 +42,5 @@ export function guessCountry(): string {
   } catch {
     // Fall through.
   }
-  return "US";
+  return 'US';
 }

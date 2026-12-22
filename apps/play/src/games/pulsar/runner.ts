@@ -11,9 +11,9 @@ import {
   type MeteorKind,
   type PulsarEvent,
   type RunStats,
-} from "@skaddosh/pulsar";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
+} from '@skaddosh/pulsar';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
 
 /**
  * Draws Pulsar on a canvas and runs its loop. The engine in @skaddosh/pulsar decides what
@@ -37,21 +37,21 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-const INK = "#2b2620";
-const PAPER = "#fbf6ea";
-const WATER = "#8fc3b8";
-const PAD = "#5d8f3c";
-const FROG = "#86b84a";
+const INK = '#2b2620';
+const PAPER = '#fbf6ea';
+const WATER = '#8fc3b8';
+const PAD = '#5d8f3c';
+const FROG = '#86b84a';
 const CORE = PAPER;
-const WAVE = "#eef6ef";
-const CHARGED = "#f2b33d";
-const DANGER = "#e2583e";
+const WAVE = '#eef6ef';
+const CHARGED = '#f2b33d';
+const DANGER = '#e2583e';
 // Gnats, beetles, wasps and fireflies, in the engine's terms.
 const COLORS: Record<MeteorKind, string> = {
-  rock: "#3a332b",
-  boulder: "#8a6142",
-  streak: "#f2c14e",
-  gold: "#f2b33d",
+  rock: '#3a332b',
+  boulder: '#8a6142',
+  streak: '#f2c14e',
+  gold: '#f2b33d',
 };
 
 interface Particle {
@@ -91,7 +91,7 @@ const MAX_PARTICLES = 600;
 export class PulsarRunner {
   private ctx: CanvasRenderingContext2D;
   private game: Game;
-  private mode: "attract" | "play" | "dying" | "over" = "attract";
+  private mode: 'attract' | 'play' | 'dying' | 'over' = 'attract';
   private raf = 0;
   private last = 0;
   private acc = 0;
@@ -119,7 +119,7 @@ export class PulsarRunner {
     private canvas: HTMLCanvasElement,
     private options: RunnerOptions,
   ) {
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error("Canvas 2D isn't available.");
     this.ctx = ctx;
     this.measure();
@@ -131,7 +131,7 @@ export class PulsarRunner {
 
   start(): void {
     this.game = createGame({ width: this.width, height: this.height });
-    this.mode = "play";
+    this.mode = 'play';
     this.particles = [];
     this.floaters = [];
     this.rings = [];
@@ -195,67 +195,61 @@ export class PulsarRunner {
       opts?: AddEventListenerOptions,
     ) => {
       el.addEventListener(type, fn as EventListener, opts);
-      this.disposers.push(() =>
-        el.removeEventListener(type, fn as EventListener, opts),
-      );
+      this.disposers.push(() => el.removeEventListener(type, fn as EventListener, opts));
     };
     const press = () => {
-      if (this.mode !== "play" || this.holding) return;
+      if (this.mode !== 'play' || this.holding) return;
       this.holding = true;
       beginCharge(this.game);
     };
     const letGo = () => {
-      if (this.mode !== "play" || !this.holding) return;
+      if (this.mode !== 'play' || !this.holding) return;
       this.holding = false;
       const wave = release(this.game);
       if (wave) {
         buzz(wave.charged ? 18 : 6);
-        sound.play(wave.charged ? "croakBig" : "croak");
+        sound.play(wave.charged ? 'croakBig' : 'croak');
         if (wave.charged) this.shake(0.15);
       } else {
         // Out of energy: the core sputters.
         this.floater(
           this.game.cx,
           this.game.cy - this.unit * 12,
-          "out of breath",
-          "#2b262099",
+          'out of breath',
+          '#2b262099',
           2.4,
           0.6,
         );
         buzz([4, 30, 4]);
-        sound.play("wrong");
+        sound.play('wrong');
       }
     };
-    on(this.canvas, "pointerdown", (e: PointerEvent) => {
+    on(this.canvas, 'pointerdown', (e: PointerEvent) => {
       this.canvas.setPointerCapture(e.pointerId);
       press();
     });
-    on(this.canvas, "pointerup", letGo);
-    on(this.canvas, "pointercancel", letGo);
-    on(window, "keydown", (e: KeyboardEvent) => {
-      if (e.key !== " " && e.key !== "Enter") return;
-      if (this.mode !== "play") return;
+    on(this.canvas, 'pointerup', letGo);
+    on(this.canvas, 'pointercancel', letGo);
+    on(window, 'keydown', (e: KeyboardEvent) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      if (this.mode !== 'play') return;
       e.preventDefault();
       if (!e.repeat) press();
     });
-    on(window, "keyup", (e: KeyboardEvent) => {
-      if (e.key !== " " && e.key !== "Enter") return;
+    on(window, 'keyup', (e: KeyboardEvent) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
       letGo();
     });
     const observer = new ResizeObserver(() => {
       const rect = this.canvas.getBoundingClientRect();
-      if (
-        Math.round(rect.width) === this.width &&
-        Math.round(rect.height) === this.height
-      )
-        return;
+      if (Math.round(rect.width) === this.width && Math.round(rect.height) === this.height) return;
       this.measure();
       resize(this.game, this.width, this.height);
       this.makeStars();
     });
     observer.observe(this.canvas);
     this.disposers.push(() => observer.disconnect());
-    on(document, "visibilitychange", () => this.setPaused(document.hidden));
+    on(document, 'visibilitychange', () => this.setPaused(document.hidden));
   }
 
   private get unit(): number {
@@ -276,23 +270,22 @@ export class PulsarRunner {
       this.acc += real * this.timeScale;
       let steps = 0;
       while (this.acc >= PULSAR.STEP && steps < 24) {
-        if (this.mode === "attract") this.autoplay();
+        if (this.mode === 'attract') this.autoplay();
         const events = step(this.game, PULSAR.STEP);
-        if (this.mode === "play") for (const e of events) this.react(e);
-        else if (this.mode === "attract")
+        if (this.mode === 'play') for (const e of events) this.react(e);
+        else if (this.mode === 'attract')
           for (const e of events)
-            if (e.type === "break")
-              this.shards(e.x, e.y, COLORS[e.kind], 10, e.r);
+            if (e.type === 'break') this.shards(e.x, e.y, COLORS[e.kind], 10, e.r);
         this.acc -= PULSAR.STEP;
         steps++;
       }
     }
 
-    if (this.mode === "dying") {
+    if (this.mode === 'dying') {
       this.dyingFor += real;
       this.timeScale = Math.min(1, 0.2 + this.dyingFor);
       if (this.dyingFor > 0.9) {
-        this.mode = "over";
+        this.mode = 'over';
         this.timeScale = 1;
         this.options.onOver(this.game.stats, this.game.wave.number);
       }
@@ -300,7 +293,7 @@ export class PulsarRunner {
 
     this.updateEffects(real);
     this.draw(now / 1000);
-    if (this.mode === "play" && now - this.hudAt > 90) {
+    if (this.mode === 'play' && now - this.hudAt > 90) {
       this.hudAt = now;
       this.pushHud();
     }
@@ -319,7 +312,7 @@ export class PulsarRunner {
   }
 
   private pushHud(force = false): void {
-    if (this.mode !== "play" && !force) return;
+    if (this.mode !== 'play' && !force) return;
     const w = this.game.wave;
     const size = 7 + w.number * 3;
     this.options.onHud({
@@ -327,50 +320,41 @@ export class PulsarRunner {
       wave: w.number,
       shields: Math.max(0, this.game.shields),
       streak: this.game.streak,
-      progress:
-        w.pause > 0
-          ? 0
-          : Math.min(1, (size - w.toSpawn - this.game.meteors.length) / size),
+      progress: w.pause > 0 ? 0 : Math.min(1, (size - w.toSpawn - this.game.meteors.length) / size),
     });
   }
 
   private react(e: PulsarEvent): void {
     const g = this.game;
-    if (e.type === "pulse") return;
-    if (e.type === "break") {
+    if (e.type === 'pulse') return;
+    if (e.type === 'break') {
       const color = COLORS[e.kind];
       this.shards(e.x, e.y, color, e.destroyed ? 18 : 8, e.r);
-      sound.play("bonk", {
+      sound.play('bonk', {
         pitch: 1 + Math.min(e.chain, 8) * 0.08,
         volume: 0.8,
       });
       if (e.chain >= 2) {
-        this.floater(
-          e.x,
-          e.y - e.r * 2,
-          `x${e.chain}`,
-          INK,
-          2.6 + e.chain * 0.5,
-        );
+        this.floater(e.x, e.y - e.r * 2, `x${e.chain}`, INK, 2.6 + e.chain * 0.5);
         this.hitStop = Math.max(this.hitStop, 0.02 + 0.015 * e.chain);
         this.shake(0.12 * e.chain);
         buzz(6 + e.chain * 3);
       }
       if (e.clutch) {
-        this.floater(e.x, e.y - e.r * 3, "close one!", INK, 3.4, 1);
+        this.floater(e.x, e.y - e.r * 3, 'close one!', INK, 3.4, 1);
         this.ring(e.x, e.y, PAPER, 0.4, 0.8, 2);
         this.hitStop = Math.max(this.hitStop, 0.06);
         this.shake(0.3);
         buzz(16);
       }
-      if (e.kind === "gold") {
+      if (e.kind === 'gold') {
         this.floater(e.x, e.y, `+${e.points}`, CHARGED, 3.2, 1.1);
         this.ring(g.cx, g.cy, CHARGED, 0.5, 0.9, 3);
         buzz([10, 30, 14]);
-        sound.play("coin");
+        sound.play('coin');
       }
       if (!e.destroyed) this.ring(e.x, e.y, color, 0.3, 0.6, 2);
-    } else if (e.type === "multi") {
+    } else if (e.type === 'multi') {
       this.floater(
         g.cx,
         g.cy - this.unit * 16,
@@ -381,16 +365,16 @@ export class PulsarRunner {
       );
       this.hitStop = Math.max(this.hitStop, 0.05);
       buzz([12, 20, 18]);
-      sound.play("right");
-    } else if (e.type === "fizzle") {
+      sound.play('right');
+    } else if (e.type === 'fizzle') {
       // Nothing to show: the wave simply fades out.
-    } else if (e.type === "hit") {
+    } else if (e.type === 'hit') {
       this.flash = 0.55;
       this.flashColor = DANGER;
       this.hitStop = 0.1;
       this.shake(0.85);
       buzz([40, 30, 60]);
-      sound.play("hurt");
+      sound.play('hurt');
       this.shards(e.x, e.y, DANGER, 30, this.unit * 3);
       this.ring(g.cx, g.cy, DANGER, 0.8, 1.6, 4);
       // The core throws everything nearby back out as it takes the hit.
@@ -400,17 +384,9 @@ export class PulsarRunner {
           m.x = g.cx + Math.cos(a) * 22 * this.unit;
           m.y = g.cy + Math.sin(a) * 22 * this.unit;
         }
-    } else if (e.type === "waveClear") {
-      this.floater(
-        g.cx,
-        g.cy - this.unit * 18,
-        `Pond ${e.wave} clear`,
-        INK,
-        5,
-        1.5,
-      );
-      if (e.perfect)
-        this.floater(g.cx, g.cy + this.unit * 18, "Perfect", INK, 4.4, 1.5);
+    } else if (e.type === 'waveClear') {
+      this.floater(g.cx, g.cy - this.unit * 18, `Pond ${e.wave} clear`, INK, 5, 1.5);
+      if (e.perfect) this.floater(g.cx, g.cy + this.unit * 18, 'Perfect', INK, 4.4, 1.5);
       this.ring(g.cx, g.cy, CORE, 1.4, 2.4, 4);
       this.ring(g.cx, g.cy, e.perfect ? CHARGED : WAVE, 1.1, 1.8, 3);
       this.flash = 0.35;
@@ -418,18 +394,11 @@ export class PulsarRunner {
       this.hitStop = 0.08;
       this.shake(0.3);
       buzz([20, 40, 60]);
-      sound.play("clear");
-    } else if (e.type === "waveStart") {
-      this.floater(
-        g.cx,
-        g.cy - this.unit * 18,
-        `Pond ${e.wave}`,
-        "#2b2620cc",
-        4.4,
-        1,
-      );
-    } else if (e.type === "over") {
-      this.mode = "dying";
+      sound.play('clear');
+    } else if (e.type === 'waveStart') {
+      this.floater(g.cx, g.cy - this.unit * 18, `Pond ${e.wave}`, '#2b2620cc', 4.4, 1);
+    } else if (e.type === 'over') {
+      this.mode = 'dying';
       this.dyingFor = 0;
       this.timeScale = 0.2;
       this.hitStop = 0.2;
@@ -437,20 +406,14 @@ export class PulsarRunner {
       this.flashColor = DANGER;
       this.shake(1);
       buzz(120);
-      sound.play("splash");
+      sound.play('splash');
       this.shards(g.cx, g.cy, CORE, 80, this.unit * 6);
     }
   }
 
   // ── Effects ──────────────────────────────────────────────────────────────
 
-  private shards(
-    x: number,
-    y: number,
-    color: string,
-    count: number,
-    r: number,
-  ): void {
+  private shards(x: number, y: number, color: string, count: number, r: number): void {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = (25 + Math.random() * 90) * this.unit;
@@ -543,10 +506,10 @@ export class PulsarRunner {
   /** The pond, drawn once per size: flat water, shallows, lily pads and reeds. */
   private pondCanvas(): HTMLCanvasElement {
     if (this.sky) return this.sky;
-    const pond = document.createElement("canvas");
+    const pond = document.createElement('canvas');
     pond.width = Math.max(1, Math.round(this.width * this.dpr));
     pond.height = Math.max(1, Math.round(this.height * this.dpr));
-    const g = pond.getContext("2d")!;
+    const g = pond.getContext('2d')!;
     g.scale(this.dpr, this.dpr);
     const { unit, cx, cy } = this.game;
     let seed = 7;
@@ -557,20 +520,12 @@ export class PulsarRunner {
     g.fillStyle = WATER;
     g.fillRect(0, 0, this.width, this.height);
     // Darker shallows, like shadows of weed under the surface.
-    g.fillStyle = "#82b8ad";
+    g.fillStyle = '#82b8ad';
     for (let i = 0; i < 14; i++) {
       const x = rnd() * this.width;
       const y = rnd() * this.height;
       g.beginPath();
-      g.ellipse(
-        x,
-        y,
-        unit * (5 + rnd() * 10),
-        unit * (2 + rnd() * 4),
-        rnd() * 3,
-        0,
-        Math.PI * 2,
-      );
+      g.ellipse(x, y, unit * (5 + rnd() * 10), unit * (2 + rnd() * 4), rnd() * 3, 0, Math.PI * 2);
       g.fill();
     }
     // Lily pads round the edge, kept clear of the frog's patch of water.
@@ -580,18 +535,15 @@ export class PulsarRunner {
       const y = rnd() * this.height;
       const r = unit * (4 + rnd() * 5);
       if (Math.hypot(x - cx, y - cy) < unit * 38 + r) continue;
-      if (
-        pads.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + unit)
-      )
-        continue;
+      if (pads.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + unit)) continue;
       pads.push([x, y, r]);
     }
     for (const [x, y, r] of pads) {
-      this.drawPad(g, x, y, r, rnd() * Math.PI * 2, "#6f9f4c");
+      this.drawPad(g, x, y, r, rnd() * Math.PI * 2, '#6f9f4c');
       if (rnd() < 0.3) this.drawLily(g, x + r * 0.2, y - r * 0.1, r * 0.45);
     }
     // Reeds in two corners.
-    g.lineCap = "round";
+    g.lineCap = 'round';
     for (const [bx, by, dir] of [
       [0, this.height * 0.78, 1],
       [this.width, this.height * 0.22, -1],
@@ -610,12 +562,12 @@ export class PulsarRunner {
           by - dir * len,
         );
         g.stroke();
-        g.strokeStyle = "#7a9a3c";
+        g.strokeStyle = '#7a9a3c';
         g.lineWidth = Math.max(1, unit * 0.5);
         g.stroke();
       }
     }
-    g.lineCap = "butt";
+    g.lineCap = 'butt';
     this.sky = pond;
     return pond;
   }
@@ -639,9 +591,9 @@ export class PulsarRunner {
     g.fill();
     g.strokeStyle = INK;
     g.lineWidth = Math.max(1.5, r * 0.07);
-    g.lineJoin = "round";
+    g.lineJoin = 'round';
     g.stroke();
-    g.strokeStyle = "rgba(43,38,32,0.25)";
+    g.strokeStyle = 'rgba(43,38,32,0.25)';
     g.lineWidth = Math.max(1, r * 0.04);
     for (let i = 1; i < 6; i++) {
       const a = 0.28 + (i * (Math.PI * 2 - 0.56)) / 6;
@@ -653,19 +605,14 @@ export class PulsarRunner {
     g.restore();
   }
 
-  private drawLily(
-    g: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    r: number,
-  ): void {
+  private drawLily(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
     g.save();
     g.translate(x, y);
     for (let i = 0; i < 6; i++) {
       g.rotate(Math.PI / 3);
       g.beginPath();
       g.ellipse(r * 0.55, 0, r * 0.6, r * 0.28, 0, 0, Math.PI * 2);
-      g.fillStyle = i % 2 ? "#f4c6c0" : PAPER;
+      g.fillStyle = i % 2 ? '#f4c6c0' : PAPER;
       g.fill();
       g.strokeStyle = INK;
       g.lineWidth = Math.max(1, r * 0.1);
@@ -673,7 +620,7 @@ export class PulsarRunner {
     }
     g.beginPath();
     g.arc(0, 0, r * 0.25, 0, Math.PI * 2);
-    g.fillStyle = "#f2c14e";
+    g.fillStyle = '#f2c14e';
     g.fill();
     g.stroke();
     g.restore();
@@ -687,7 +634,7 @@ export class PulsarRunner {
 
     // Glints drifting on the surface.
     ctx.strokeStyle = PAPER;
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     for (let i = 0; i < this.stars.length; i += 3) {
       const s = this.stars[i]!;
       const bob = Math.sin(clock * 0.8 + s.t);
@@ -700,25 +647,21 @@ export class PulsarRunner {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    ctx.lineCap = "butt";
+    ctx.lineCap = 'butt';
 
     const shake = this.trauma * this.trauma * 2.4 * unit;
     ctx.save();
-    if (shake > 0)
-      ctx.translate(
-        (Math.random() * 2 - 1) * shake,
-        (Math.random() * 2 - 1) * shake,
-      );
+    if (shake > 0) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
 
     const core = PULSAR.CORE_RADIUS * unit;
     const charge = game.charge ?? 0;
 
     // Charging: show exactly how far this croak will carry.
-    if (this.mode === "play" && game.charge !== null) {
+    if (this.mode === 'play' && game.charge !== null) {
       const reach = previewReach(game);
       const full = charge >= 1 && game.energy >= 2;
       ctx.save();
-      ctx.strokeStyle = full ? CHARGED : "rgba(43,38,32,0.45)";
+      ctx.strokeStyle = full ? CHARGED : 'rgba(43,38,32,0.45)';
       ctx.lineWidth = Math.max(1.5, unit * (full ? 0.55 : 0.35));
       ctx.setLineDash([unit * 1.6, unit * 1.4]);
       ctx.lineDashOffset = -clock * unit * 10;
@@ -734,7 +677,7 @@ export class PulsarRunner {
       const color = w.charged ? CHARGED : WAVE;
       const edge = PULSAR.WAVE_EDGE * unit * (w.charged ? 0.9 : 0.6);
       ctx.globalAlpha = 0.3 + 0.7 * fade;
-      ctx.strokeStyle = "rgba(43,38,32,0.35)";
+      ctx.strokeStyle = 'rgba(43,38,32,0.35)';
       ctx.lineWidth = edge + 2;
       ctx.beginPath();
       ctx.arc(cx, cy, w.r, 0, Math.PI * 2);
@@ -755,7 +698,7 @@ export class PulsarRunner {
     // The frog's pad, with its three lives as lilies round the rim.
     const padR = core * 1.75;
     this.drawPad(ctx, cx, cy, padR, Math.PI / 2, PAD);
-    if (this.mode !== "attract") {
+    if (this.mode !== 'attract') {
       const shields = Math.max(0, Math.min(PULSAR.SHIELDS, game.shields));
       for (let i = 0; i < PULSAR.SHIELDS; i++) {
         const a = -Math.PI / 2 + Math.PI + (i - 1) * 0.55;
@@ -763,7 +706,7 @@ export class PulsarRunner {
         const ly = cy + Math.sin(a) * padR * 0.78;
         if (i < shields) this.drawLily(ctx, lx, ly, core * 0.32);
         else {
-          ctx.strokeStyle = "rgba(226,88,62,0.7)";
+          ctx.strokeStyle = 'rgba(226,88,62,0.7)';
           ctx.lineWidth = Math.max(1.5, unit * 0.35);
           ctx.beginPath();
           ctx.moveTo(lx - core * 0.18, ly - core * 0.18);
@@ -777,7 +720,7 @@ export class PulsarRunner {
     this.drawFrog(cx, cy - core * 0.15, core, charge, clock);
 
     // Breath for croaking: four beads under the pad, filled with gold.
-    if (this.mode !== "attract") {
+    if (this.mode !== 'attract') {
       const n = PULSAR.ENERGY_MAX;
       const gap = core * 0.42;
       for (let i = 0; i < n; i++) {
@@ -786,7 +729,7 @@ export class PulsarRunner {
         const by = cy + padR + core * 0.45;
         ctx.beginPath();
         ctx.arc(bx, by, core * 0.14, 0, Math.PI * 2);
-        ctx.fillStyle = fill >= 1 ? CHARGED : fill > 0 ? "#f6d98f" : PAPER;
+        ctx.fillStyle = fill >= 1 ? CHARGED : fill > 0 ? '#f6d98f' : PAPER;
         ctx.fill();
         ctx.strokeStyle = INK;
         ctx.lineWidth = Math.max(1, unit * 0.25);
@@ -812,8 +755,8 @@ export class PulsarRunner {
     }
     ctx.globalAlpha = 1;
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     for (const f of this.floaters) {
       const t = f.life / f.max;
       const pop = t > 0.8 ? 1 + (t - 0.8) * 2 : 1;
@@ -821,7 +764,7 @@ export class PulsarRunner {
       ctx.font = `700 ${Math.round(f.size * pop)}px "Fraunces Variable", Georgia, serif`;
       ctx.lineWidth = Math.max(2, unit * 0.6);
       ctx.strokeStyle = PAPER;
-      ctx.lineJoin = "round";
+      ctx.lineJoin = 'round';
       ctx.strokeText(f.text, f.x, f.y);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, f.x, f.y);
@@ -838,18 +781,12 @@ export class PulsarRunner {
   }
 
   /** A frog seen from above, facing up, with a throat that swells as you hold. */
-  private drawFrog(
-    x: number,
-    y: number,
-    core: number,
-    charge: number,
-    clock: number,
-  ): void {
+  private drawFrog(x: number, y: number, core: number, charge: number, clock: number): void {
     const { ctx, game } = this;
     const line = Math.max(1.5, game.unit * 0.4);
     ctx.save();
     ctx.translate(x, y);
-    ctx.lineJoin = "round";
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
     ctx.lineWidth = line;
     // Back legs, folded.
@@ -881,12 +818,11 @@ export class PulsarRunner {
       ctx.stroke();
     }
     // Throat sac, under the chin.
-    const sac =
-      core * (0.18 + charge * 0.42 + (this.mode === "dying" ? 0.3 : 0));
+    const sac = core * (0.18 + charge * 0.42 + (this.mode === 'dying' ? 0.3 : 0));
     if (sac > core * 0.2) {
       ctx.beginPath();
       ctx.arc(0, -core * 0.62, sac, 0, Math.PI * 2);
-      ctx.fillStyle = "#f3e4b0";
+      ctx.fillStyle = '#f3e4b0';
       ctx.fill();
       ctx.stroke();
     }
@@ -982,11 +918,11 @@ export class PulsarRunner {
     ctx.translate(m.x, m.y);
     // Every bug flies head-first at the frog.
     ctx.rotate(a + Math.PI);
-    ctx.lineJoin = "round";
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = INK;
     ctx.lineWidth = line;
     const wings = (len: number, wide: number, back: number) => {
-      ctx.fillStyle = "rgba(251,246,234,0.85)";
+      ctx.fillStyle = 'rgba(251,246,234,0.85)';
       for (const side of [-1, 1]) {
         ctx.beginPath();
         ctx.ellipse(
@@ -1002,13 +938,13 @@ export class PulsarRunner {
         ctx.stroke();
       }
     };
-    if (m.kind === "rock") {
+    if (m.kind === 'rock') {
       wings(r * 0.7, r * 0.7, r * 0.2);
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 0.9, r * 0.5, 0, 0, Math.PI * 2);
       ctx.fillStyle = COLORS.rock;
       ctx.fill();
-    } else if (m.kind === "boulder") {
+    } else if (m.kind === 'boulder') {
       for (const side of [-1, 1])
         for (let i = -1; i <= 1; i++) {
           ctx.beginPath();
@@ -1039,7 +975,7 @@ export class PulsarRunner {
         ctx.lineTo(r * 0.35, -r * 0.5);
         ctx.stroke();
       }
-    } else if (m.kind === "streak") {
+    } else if (m.kind === 'streak') {
       // Speed lines behind a striped wasp.
       ctx.globalAlpha = 0.45;
       for (const off of [-0.4, 0, 0.4]) {
@@ -1057,8 +993,7 @@ export class PulsarRunner {
       ctx.save();
       ctx.clip();
       ctx.fillStyle = INK;
-      for (let i = -2; i <= 1; i++)
-        ctx.fillRect(i * r * 0.55, -r, r * 0.22, r * 2);
+      for (let i = -2; i <= 1; i++) ctx.fillRect(i * r * 0.55, -r, r * 0.22, r * 2);
       ctx.restore();
       ctx.stroke();
     } else {
@@ -1067,7 +1002,7 @@ export class PulsarRunner {
       ctx.globalAlpha = 0.25 + 0.2 * pulse;
       ctx.beginPath();
       ctx.arc(-r * 0.4, 0, r * (1.7 + 0.3 * pulse), 0, Math.PI * 2);
-      ctx.fillStyle = "#fbe7a1";
+      ctx.fillStyle = '#fbe7a1';
       ctx.fill();
       ctx.globalAlpha = 1;
       wings(r * 0.55, r * 0.55, -r * 0.1);

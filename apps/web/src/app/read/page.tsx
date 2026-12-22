@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Suspense } from "react";
-import { DiscoverySurface } from "@/components/discovery/discovery-surface";
+import { Suspense } from 'react';
+import { DiscoverySurface } from '@/components/discovery/discovery-surface';
 
 export default function DiscoverPage() {
   return (

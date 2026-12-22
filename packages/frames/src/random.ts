@@ -20,7 +20,7 @@ export interface Random {
 
 /** mulberry32: fast, tiny, and good enough for puzzles. */
 export function createRandom(seed: number | string): Random {
-  let a = typeof seed === "string" ? hashSeed(seed) : seed >>> 0;
+  let a = typeof seed === 'string' ? hashSeed(seed) : seed >>> 0;
   const next = () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
@@ -33,8 +33,7 @@ export function createRandom(seed: number | string): Random {
     next,
     int,
     pick: (items) => {
-      if (items.length === 0)
-        throw new Error("Cannot pick from an empty list.");
+      if (items.length === 0) throw new Error('Cannot pick from an empty list.');
       return items[int(items.length)]!;
     },
     shuffle: (items) => {

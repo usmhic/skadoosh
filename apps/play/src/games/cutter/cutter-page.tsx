@@ -1,14 +1,14 @@
-import { cutter } from "@skaddosh/brain";
-import { useState } from "react";
-import { cn } from "../../lib/cn";
-import { Legend } from "../shared/arcade-shell";
-import { BrainGame, type LevelProps } from "../shared/brain-shell";
-import { ShapeArt } from "./shape";
+import { cutter } from '@skaddosh/brain';
+import { useState } from 'react';
+import { cn } from '../../lib/cn';
+import { Legend } from '../shared/arcade-shell';
+import { BrainGame, type LevelProps } from '../shared/brain-shell';
+import { ShapeArt } from './shape';
 
-export const CUTTER_ID = "cutter";
-export const COUNTER = "#e5ad97";
-export const DOUGH = "#f2d8a8";
-const TIN = "#d5dadc";
+export const CUTTER_ID = 'cutter';
+export const COUNTER = '#e5ad97';
+export const DOUGH = '#f2d8a8';
+const TIN = '#d5dadc';
 
 export function CutterPage() {
   return (
@@ -53,9 +53,7 @@ function Batch({ level, rnd, right, wrong, done }: LevelProps) {
   // Every piece is drawn at one scale, just big enough for the widest of them.
   const span =
     Math.max(
-      ...[round.target, ...round.options].flatMap((s) =>
-        s.flatMap(([x, y]) => [x + 1, y + 1]),
-      ),
+      ...[round.target, ...round.options].flatMap((s) => s.flatMap(([x, y]) => [x + 1, y + 1])),
     ) + 0.4;
 
   const pick = (i: number) => {
@@ -70,9 +68,7 @@ function Batch({ level, rnd, right, wrong, done }: LevelProps) {
   return (
     <div className="flex w-full flex-col items-center gap-4 text-[var(--ink)] short:gap-2">
       <p className="text-base font-semibold">
-        {round.fits.length > 1
-          ? `Which two cutters cut this hole?`
-          : `Which cutter cut this hole?`}
+        {round.fits.length > 1 ? `Which two cutters cut this hole?` : `Which cutter cut this hole?`}
       </p>
       <div className="relative aspect-[5/4] w-52 rounded-[40%_45%_38%_50%/50%_40%_55%_45%] border-[3px] border-[var(--ink)] bg-[#f2d8a8] p-5 shadow-[0_5px_0_var(--ink)] short:w-40 sm:w-64">
         <ShapeArt shape={round.target} fill={COUNTER} size={span} edge={0.12} />
@@ -88,20 +84,20 @@ function Batch({ level, rnd, right, wrong, done }: LevelProps) {
               onClick={() => pick(i)}
               aria-label={`Cutter ${i + 1}`}
               className={cn(
-                "relative aspect-square rounded-xl border-2 border-[var(--ink)] bg-[var(--paper)] p-1.5 shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-[0_1px_0_var(--ink)]",
-                done && !good && "animate-shake opacity-50",
-                done && good && "-translate-y-1 bg-[#e6f0d6]",
+                'relative aspect-square rounded-xl border-2 border-[var(--ink)] bg-[var(--paper)] p-1.5 shadow-[0_4px_0_var(--ink)] transition-transform active:translate-y-1 active:shadow-[0_1px_0_var(--ink)]',
+                done && !good && 'animate-shake opacity-50',
+                done && good && '-translate-y-1 bg-[#e6f0d6]',
               )}
             >
               <ShapeArt shape={shape} fill={TIN} size={span} edge={0.16} />
               {done ? (
                 <span
                   className={cn(
-                    "animate-pop absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-[var(--ink)] text-xs font-bold text-[var(--paper)]",
-                    good ? "bg-[#6f9e4c]" : "bg-[#c2412b]",
+                    'animate-pop absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-[var(--ink)] text-xs font-bold text-[var(--paper)]',
+                    good ? 'bg-[#6f9e4c]' : 'bg-[#c2412b]',
                   )}
                 >
-                  {good ? "✓" : "✕"}
+                  {good ? '✓' : '✕'}
                 </span>
               ) : null}
             </button>

@@ -1,4 +1,4 @@
-import { createRandom, type Random } from "./random";
+import { createRandom, type Random } from './random';
 
 /**
  * Orbit Hop: a comet circles a planet. Tap and it leaves its orbit along the tangent, flying in
@@ -74,7 +74,7 @@ export interface Rock {
 }
 
 export interface Player {
-  state: "orbit" | "fly" | "gone";
+  state: 'orbit' | 'fly' | 'gone';
   x: number;
   y: number;
   vx: number;
@@ -107,9 +107,9 @@ export interface RunStats {
 }
 
 export type OrbitEvent =
-  | { type: "launch"; x: number; y: number }
+  | { type: 'launch'; x: number; y: number }
   | {
-      type: "capture";
+      type: 'capture';
       x: number;
       y: number;
       planet: Planet;
@@ -119,12 +119,12 @@ export type OrbitEvent =
       skipped: number;
       fresh: boolean;
     }
-  | { type: "dust"; x: number; y: number }
-  | { type: "decay"; x: number; y: number }
-  | { type: "sector"; sector: number; seconds: number; stars: 1 | 2 | 3 }
-  | { type: "crash"; x: number; y: number; into: "planet" | "rock" }
-  | { type: "lost"; x: number; y: number }
-  | { type: "over"; stats: RunStats };
+  | { type: 'dust'; x: number; y: number }
+  | { type: 'decay'; x: number; y: number }
+  | { type: 'sector'; sector: number; seconds: number; stars: 1 | 2 | 3 }
+  | { type: 'crash'; x: number; y: number; into: 'planet' | 'rock' }
+  | { type: 'lost'; x: number; y: number }
+  | { type: 'over'; stats: RunStats };
 
 export interface Game {
   w: number;
@@ -145,11 +145,7 @@ export interface Game {
   nextId: number;
 }
 
-export function createGame(options: {
-  width: number;
-  height: number;
-  seed?: number;
-}): Game {
+export function createGame(options: { width: number; height: number; seed?: number }): Game {
   const rng = createRandom(options.seed ?? Date.now());
   const w = options.width;
   const h = options.height;
@@ -175,7 +171,7 @@ export function createGame(options: {
     dust: [],
     rocks: [],
     player: {
-      state: "orbit",
+      state: 'orbit',
       x: first.x,
       y: first.y - first.orbit,
       vx: 0,
@@ -230,11 +226,7 @@ export function resize(game: Game, width: number, height: number): void {
     if (p.visited) continue;
     const room = Math.max(0, width / 2 - p.orbit - 3);
     p.swing = Math.min(p.swing, room * 0.7);
-    p.baseX = clamp(
-      p.baseX,
-      p.orbit + 3 + p.swing,
-      width - p.orbit - 3 - p.swing,
-    );
+    p.baseX = clamp(p.baseX, p.orbit + 3 + p.swing, width - p.orbit - 3 - p.swing);
   }
   for (const r of game.rocks) r.x = clamp(r.x, 0, width);
 }
@@ -242,9 +234,9 @@ export function resize(game: Game, width: number, height: number): void {
 /** Leaves the orbit along the tangent. Returns false when the comet isn't in an orbit. */
 export function launch(game: Game): OrbitEvent | null {
   const p = game.player;
-  if (game.over || p.state !== "orbit") return null;
+  if (game.over || p.state !== 'orbit') return null;
   const t = tangent(p);
-  p.state = "fly";
+  p.state = 'fly';
   p.vx = t.x * game.speed;
   p.vy = t.y * game.speed;
   p.from = p.planet;
@@ -252,7 +244,7 @@ export function launch(game: Game): OrbitEvent | null {
   p.flightTime = 0;
   // A quick hop keeps the chain; a slow one starts it again.
   game.chain = p.orbitTime < ORBIT.QUICK ? game.chain + 1 : 1;
-  return { type: "launch", x: p.x, y: p.y };
+  return { type: 'launch', x: p.x, y: p.y };
 }
 
 /** The unit direction the comet would fly if it left its orbit now. */
@@ -266,7 +258,7 @@ export function tangent(p: Player): { x: number; y: number } {
  */
 export function aimedAt(game: Game): Planet | null {
   const p = game.player;
-  if (p.state !== "orbit") return null;
+  if (p.state !== 'orbit') return null;
   const t = tangent(p);
   let best: Planet | null = null;
   let bestAlong = Infinity;
@@ -291,8 +283,7 @@ export function step(game: Game, dt: number): OrbitEvent[] {
   game.time += dt;
 
   for (const q of game.planets) {
-    if (q.swing > 0)
-      q.x = q.baseX + q.swing * Math.sin(q.phase + game.time * q.swingSpeed);
+    if (q.swing > 0) q.x = q.baseX + q.swing * Math.sin(q.phase + game.time * q.swingSpeed);
   }
   for (const r of game.rocks) {
     r.x += r.vx * dt;
@@ -301,15 +292,13 @@ export function step(game: Game, dt: number): OrbitEvent[] {
   }
 
   const p = game.player;
-  if (p.state === "orbit") orbitStep(game, dt, events);
-  else if (p.state === "fly") flyStep(game, dt, events);
+  if (p.state === 'orbit') orbitStep(game, dt, events);
+  else if (p.state === 'fly') flyStep(game, dt, events);
 
   // The camera only rises, keeping the comet in the lower part of the screen.
-  const anchor =
-    p.state === "orbit" ? (planetById(game, p.planet)?.y ?? p.y) : p.y;
+  const anchor = p.state === 'orbit' ? (planetById(game, p.planet)?.y ?? p.y) : p.y;
   const target = anchor - game.h * 0.66;
-  if (target < game.camY)
-    game.camY += (target - game.camY) * Math.min(1, dt * 3.5);
+  if (target < game.camY) game.camY += (target - game.camY) * Math.min(1, dt * 3.5);
 
   fillSky(game);
   return events;
@@ -320,14 +309,11 @@ function orbitStep(game: Game, dt: number, events: OrbitEvent[]): void {
   const planet = planetById(game, p.planet);
   if (!planet) return;
   p.orbitTime += dt;
-  const grace = Math.max(
-    ORBIT.GRACE_MIN,
-    ORBIT.GRACE - game.stats.hops * 0.025,
-  );
+  const grace = Math.max(ORBIT.GRACE_MIN, ORBIT.GRACE - game.stats.hops * 0.025);
   if (p.orbitTime > grace) {
     if (!p.decaying) {
       p.decaying = true;
-      events.push({ type: "decay", x: p.x, y: p.y });
+      events.push({ type: 'decay', x: p.x, y: p.y });
     }
     p.radius -= ORBIT.DECAY * dt;
   }
@@ -335,7 +321,7 @@ function orbitStep(game: Game, dt: number, events: OrbitEvent[]): void {
   p.x = planet.x + Math.cos(p.angle) * p.radius;
   p.y = planet.y + Math.sin(p.angle) * p.radius;
   if (p.radius <= planet.r + ORBIT.PLAYER_R) {
-    end(game, events, { type: "crash", x: p.x, y: p.y, into: "planet" });
+    end(game, events, { type: 'crash', x: p.x, y: p.y, into: 'planet' });
   }
 }
 
@@ -351,13 +337,13 @@ function flyStep(game: Game, dt: number, events: OrbitEvent[]): void {
       d.taken = true;
       game.stats.dust++;
       game.stats.score += ORBIT.POINTS_DUST;
-      events.push({ type: "dust", x: d.x, y: d.y });
+      events.push({ type: 'dust', x: d.x, y: d.y });
     }
   }
 
   for (const r of game.rocks) {
     if (Math.hypot(r.x - p.x, r.y - p.y) < r.r + ORBIT.PLAYER_R) {
-      end(game, events, { type: "crash", x: p.x, y: p.y, into: "rock" });
+      end(game, events, { type: 'crash', x: p.x, y: p.y, into: 'rock' });
       return;
     }
   }
@@ -365,9 +351,7 @@ function flyStep(game: Game, dt: number, events: OrbitEvent[]): void {
   const from = planetById(game, p.from);
   if (
     !p.clearOfFrom &&
-    (!from ||
-      Math.hypot(from.x - p.x, from.y - p.y) >
-        from.orbit + capturePad(from) + 0.5)
+    (!from || Math.hypot(from.x - p.x, from.y - p.y) > from.orbit + capturePad(from) + 0.5)
   )
     p.clearOfFrom = true;
 
@@ -385,7 +369,7 @@ function flyStep(game: Game, dt: number, events: OrbitEvent[]): void {
   const below = p.y > game.camY + game.h + 6;
   const above = p.y < game.camY - game.h * 0.5;
   if (offSide || below || above || p.flightTime > ORBIT.FLIGHT_MAX) {
-    end(game, events, { type: "lost", x: p.x, y: p.y });
+    end(game, events, { type: 'lost', x: p.x, y: p.y });
   }
 }
 
@@ -400,14 +384,11 @@ function capture(game: Game, q: Planet, events: OrbitEvent[]): void {
   const cross = dx * p.vy - dy * p.vx;
 
   const fresh = !q.visited;
-  const top = Math.max(
-    0,
-    ...game.planets.filter((x) => x.visited).map((x) => x.index),
-  );
+  const top = Math.max(0, ...game.planets.filter((x) => x.visited).map((x) => x.index));
   const skipped = fresh ? Math.max(0, q.index - top - 1) : 0;
   const bullseye = fresh && miss < q.r * ORBIT.BULLSEYE;
 
-  p.state = "orbit";
+  p.state = 'orbit';
   p.planet = q.id;
   p.radius = Math.min(q.orbit, Math.max(q.r + ORBIT.PLAYER_R + 2, d));
   p.angle = Math.atan2(dy, dx);
@@ -433,22 +414,18 @@ function capture(game: Game, q: Planet, events: OrbitEvent[]): void {
       points += ORBIT.POINTS_SKIP * skipped;
       game.stats.skips += skipped;
       // Skipped planets count as passed, so the sky keeps moving up.
-      for (const x of game.planets)
-        if (x.index < q.index && !x.visited) x.visited = true;
+      for (const x of game.planets) if (x.index < q.index && !x.visited) x.visited = true;
       game.stats.hops += skipped;
     }
     points = Math.round(points * mult);
     game.stats.score += points;
-    game.speed = Math.min(
-      ORBIT.SPEED_MAX,
-      ORBIT.SPEED + game.stats.hops * ORBIT.SPEED_GAIN,
-    );
+    game.speed = Math.min(ORBIT.SPEED_MAX, ORBIT.SPEED + game.stats.hops * ORBIT.SPEED_GAIN);
   } else {
     // Falling back to an old planet is allowed, but it breaks the chain.
     game.chain = 0;
   }
   events.push({
-    type: "capture",
+    type: 'capture',
     x: p.x,
     y: p.y,
     planet: q,
@@ -467,7 +444,7 @@ function capture(game: Game, q: Planet, events: OrbitEvent[]): void {
     const number = game.stats.cleared.length + 1;
     game.stats.cleared.push({ sector: number, seconds });
     events.push({
-      type: "sector",
+      type: 'sector',
       sector: number,
       seconds,
       stars: starsForSector(seconds),
@@ -476,9 +453,9 @@ function capture(game: Game, q: Planet, events: OrbitEvent[]): void {
 }
 
 function end(game: Game, events: OrbitEvent[], why: OrbitEvent): void {
-  game.player.state = "gone";
+  game.player.state = 'gone';
   game.over = true;
-  events.push(why, { type: "over", stats: game.stats });
+  events.push(why, { type: 'over', stats: game.stats });
 }
 
 /** Keeps planets generated a screen and a half above the top, and drops ones long gone. */
@@ -489,9 +466,7 @@ function fillSky(game: Game): void {
   }
   const floor = game.camY + game.h + 40;
   const p = game.player;
-  game.planets = game.planets.filter(
-    (q) => q.y < floor || q.id === p.planet || q.id === p.from,
-  );
+  game.planets = game.planets.filter((q) => q.y < floor || q.id === p.planet || q.id === p.from);
   game.dust = game.dust.filter((d) => d.y < floor && !d.taken);
   game.rocks = game.rocks.filter((r) => r.y < floor);
 }
@@ -507,8 +482,7 @@ function addPlanet(game: Game, prev: Planet): Planet {
   const r = rng.range(4.2, 7.2) - Math.min(1.4, n * 0.025);
   const orbit = r + rng.range(5.5, 8.5) - Math.min(1.8, n * 0.03);
   // The first hops are short, so a new player lands a few before the sky opens up.
-  const gap =
-    n < 4 ? rng.range(4, 7) : rng.range(6, 12) + Math.min(10, n * 0.18);
+  const gap = n < 4 ? rng.range(4, 7) : rng.range(6, 12) + Math.min(10, n * 0.18);
   const y = prev.y - (prev.orbit + orbit + gap);
 
   const margin = 3;
@@ -556,8 +530,7 @@ function addPlanet(game: Game, prev: Planet): Planet {
       x: rng.range(0, w),
       y: (prev.y - prev.orbit + y + orbit) / 2,
       r: rng.range(1.8, 2.6),
-      vx:
-        (rng.next() < 0.5 ? -1 : 1) * rng.range(10, 20 + Math.min(14, n * 0.2)),
+      vx: (rng.next() < 0.5 ? -1 : 1) * rng.range(10, 20 + Math.min(14, n * 0.2)),
     });
   }
   return planet;

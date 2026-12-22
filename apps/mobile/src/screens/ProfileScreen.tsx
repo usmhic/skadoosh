@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,19 +10,19 @@ import {
   StatusBar,
   Pressable,
   Image,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useTranslation } from "react-i18next";
-import { getAuthCookie, useSession, signOut } from "@/lib/auth";
-import { trpc } from "@/lib/trpc";
-import { theme as T } from "@/lib/theme";
-import { mobileConfig } from "@/config/mobile-env";
-import type { RootStackParams } from "@/navigation";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
+import { getAuthCookie, useSession, signOut } from '@/lib/auth';
+import { trpc } from '@/lib/trpc';
+import { theme as T } from '@/lib/theme';
+import { mobileConfig } from '@/config/mobile-env';
+import type { RootStackParams } from '@/navigation';
 
-type P = NativeStackScreenProps<RootStackParams, "Tabs">;
+type P = NativeStackScreenProps<RootStackParams, 'Tabs'>;
 
-type ProfileTab = "articles" | "gallery" | "projects" | "story";
+type ProfileTab = 'articles' | 'gallery' | 'projects' | 'story';
 
 /* ────────────────────────────── small atoms ──────────────────────────────── */
 
@@ -36,16 +36,16 @@ function KudosMark({ size = 12 }: { size?: number }) {
         borderRadius: box / 2,
         borderWidth: 1,
         borderColor: T.colors.amber,
-        alignItems: "center",
-        justifyContent: "center",
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <Text
         style={{
           fontSize: size,
           lineHeight: size + 2,
-          fontWeight: "900",
-          fontStyle: "italic",
+          fontWeight: '900',
+          fontStyle: 'italic',
           color: T.colors.amber,
         }}
       >
@@ -57,20 +57,18 @@ function KudosMark({ size = 12 }: { size?: number }) {
 
 function StatPill({ value, label }: { value: number | string; label: string }) {
   return (
-    <View style={{ alignItems: "center", minWidth: 56 }}>
+    <View style={{ alignItems: 'center', minWidth: 56 }}>
       <Text
         style={{
           fontSize: 18,
-          fontWeight: "800",
+          fontWeight: '800',
           color: T.colors.text,
           letterSpacing: -0.5,
         }}
       >
         {value}
       </Text>
-      <Text style={{ fontSize: 10, color: T.colors.textMuted, marginTop: 1 }}>
-        {label}
-      </Text>
+      <Text style={{ fontSize: 10, color: T.colors.textMuted, marginTop: 1 }}>{label}</Text>
     </View>
   );
 }
@@ -91,8 +89,8 @@ function ActionRow({
     <Animated.View style={{ transform: [{ scale }] }}>
       <TouchableOpacity
         style={{
-          flexDirection: "row",
-          alignItems: "center",
+          flexDirection: 'row',
+          alignItems: 'center',
           backgroundColor: T.colors.card,
           paddingHorizontal: 16,
           paddingVertical: 14,
@@ -123,23 +121,17 @@ function ActionRow({
           <Text
             style={{
               fontSize: 14,
-              fontWeight: "600",
+              fontWeight: '600',
               color: danger ? T.colors.red : T.colors.text,
             }}
           >
             {label}
           </Text>
           {sub ? (
-            <Text
-              style={{ fontSize: 12, color: T.colors.textMuted, marginTop: 1 }}
-            >
-              {sub}
-            </Text>
+            <Text style={{ fontSize: 12, color: T.colors.textMuted, marginTop: 1 }}>{sub}</Text>
           ) : null}
         </View>
-        {!danger && (
-          <Text style={{ fontSize: 16, color: T.colors.textMuted }}>›</Text>
-        )}
+        {!danger && <Text style={{ fontSize: 16, color: T.colors.textMuted }}>›</Text>}
       </TouchableOpacity>
     </Animated.View>
   );
@@ -152,16 +144,15 @@ export function ProfileScreen({ navigation }: P) {
   const { data: session } = useSession();
   const user = session?.user as { name?: string; email?: string } | undefined;
 
-  const [activeTab, setActiveTab] = useState<ProfileTab>("articles");
+  const [activeTab, setActiveTab] = useState<ProfileTab>('articles');
   const [purchaseAmount, setPurchaseAmount] = useState(25);
   const [checkoutPending, setCheckoutPending] = useState(false);
-  const [checkoutError, setCheckoutError] = useState("");
+  const [checkoutError, setCheckoutError] = useState('');
   const [portfolioEnabled, setPortfolioEnabled] = useState(true);
 
-  const { data: meData, refetch: refetchMe } = trpc.users.me.useQuery(
-    undefined,
-    { enabled: !!session },
-  );
+  const { data: meData, refetch: refetchMe } = trpc.users.me.useQuery(undefined, {
+    enabled: !!session,
+  });
   const { data: portfolioData } = trpc.portfolios.mine.useQuery(undefined, {
     enabled: !!session,
   });
@@ -169,10 +160,10 @@ export function ProfileScreen({ navigation }: P) {
     enabled: !!session,
   });
   const { data: projectsData } = trpc.projects.mine.useQuery(undefined, {
-    enabled: !!session && activeTab === "projects",
+    enabled: !!session && activeTab === 'projects',
   });
   const { data: galleryData } = trpc.gallery.mine.useQuery(undefined, {
-    enabled: !!session && activeTab === "gallery",
+    enabled: !!session && activeTab === 'gallery',
   });
   const updateSettings = trpc.users.updateSettings.useMutation({
     onSuccess: () => {
@@ -234,36 +225,33 @@ export function ProfileScreen({ navigation }: P) {
 
   const startKudosCheckout = async () => {
     setCheckoutPending(true);
-    setCheckoutError("");
+    setCheckoutError('');
     try {
-      const authCookie = getAuthCookie();
+      const authCookie = await getAuthCookie();
       const res = await fetch(mobileConfig.kudosCheckoutUrl, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           ...(authCookie ? { Cookie: authCookie } : {}),
         },
         body: JSON.stringify({ amount: purchaseAmount }),
       });
       const payload = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !payload.url)
-        throw new Error(payload.error ?? "Unable to open checkout.");
+      if (!res.ok || !payload.url) throw new Error(payload.error ?? 'Unable to open checkout.');
       await Linking.openURL(payload.url);
     } catch (err) {
-      setCheckoutError(
-        err instanceof Error ? err.message : "Unable to open checkout.",
-      );
+      setCheckoutError(err instanceof Error ? err.message : 'Unable to open checkout.');
     } finally {
       setCheckoutPending(false);
     }
   };
 
   const confirmSignOut = () => {
-    Alert.alert("Sign out?", "You can sign back in at any time.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert('Sign out?', 'You can sign back in at any time.', [
+      { text: 'Cancel', style: 'cancel' },
       {
-        text: "Sign out",
-        style: "destructive",
+        text: 'Sign out',
+        style: 'destructive',
         onPress: () => {
           void signOut();
         },
@@ -278,8 +266,8 @@ export function ProfileScreen({ navigation }: P) {
         style={{
           flex: 1,
           backgroundColor: T.colors.background,
-          justifyContent: "center",
-          alignItems: "center",
+          justifyContent: 'center',
+          alignItems: 'center',
           paddingHorizontal: 32,
           gap: 20,
         }}
@@ -293,8 +281,8 @@ export function ProfileScreen({ navigation }: P) {
             backgroundColor: T.colors.surface,
             borderWidth: 1,
             borderColor: T.colors.border,
-            alignItems: "center",
-            justifyContent: "center",
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <Text style={{ fontSize: 28 }}>◇</Text>
@@ -302,9 +290,9 @@ export function ProfileScreen({ navigation }: P) {
         <Text
           style={{
             fontSize: 18,
-            fontWeight: "700",
+            fontWeight: '700',
             color: T.colors.text,
-            textAlign: "center",
+            textAlign: 'center',
           }}
         >
           Welcome to skaddosh
@@ -313,7 +301,7 @@ export function ProfileScreen({ navigation }: P) {
           style={{
             fontSize: 14,
             color: T.colors.textMuted,
-            textAlign: "center",
+            textAlign: 'center',
             lineHeight: 22,
           }}
         >
@@ -325,28 +313,26 @@ export function ProfileScreen({ navigation }: P) {
             borderRadius: T.radius.md,
             paddingHorizontal: 32,
             paddingVertical: 14,
-            width: "100%",
-            alignItems: "center",
+            width: '100%',
+            alignItems: 'center',
           }}
-          onPress={() => navigation.navigate("Login")}
+          onPress={() => navigation.navigate('Login')}
           activeOpacity={0.8}
         >
           <Text
             style={{
               fontSize: 15,
-              fontWeight: "700",
+              fontWeight: '700',
               color: T.colors.primaryText,
             }}
           >
-            {t("common.signIn")}
+            {t('common.signIn')}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
+        <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
           <Text style={{ fontSize: 14, color: T.colors.textMuted }}>
-            {t("common.noAccount")}{" "}
-            <Text style={{ color: T.colors.text, fontWeight: "600" }}>
-              {t("common.signUp")}
-            </Text>
+            {t('common.noAccount')}{' '}
+            <Text style={{ color: T.colors.text, fontWeight: '600' }}>{t('common.signUp')}</Text>
           </Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -355,16 +341,14 @@ export function ProfileScreen({ navigation }: P) {
 
   const initials =
     user?.name
-      ?.split(" ")
+      ?.split(' ')
       .map((n) => n[0])
-      .join("")
+      .join('')
       .slice(0, 2)
-      .toUpperCase() ?? "??";
+      .toUpperCase() ?? '??';
   const username = me?.username;
   const kudosBalance = me?.kudosBalance ?? 0;
-  const publishedCount = works.filter(
-    (w) => (w as { published?: boolean }).published,
-  ).length;
+  const publishedCount = works.filter((w) => (w as { published?: boolean }).published).length;
   const totalKudos = works.reduce(
     (s, w) => s + ((w as { kudosCount?: number }).kudosCount ?? 0),
     0,
@@ -372,10 +356,10 @@ export function ProfileScreen({ navigation }: P) {
   const customDomain = portfolio?.customization.customDomain;
 
   const TABS: Array<{ value: ProfileTab; label: string }> = [
-    { value: "articles", label: "Articles" },
-    { value: "gallery", label: "Gallery" },
-    { value: "projects", label: "Projects" },
-    { value: "story", label: "Story" },
+    { value: 'articles', label: 'Articles' },
+    { value: 'gallery', label: 'Gallery' },
+    { value: 'projects', label: 'Projects' },
+    { value: 'story', label: 'Story' },
   ];
 
   return (
@@ -389,7 +373,7 @@ export function ProfileScreen({ navigation }: P) {
         {/* ── Avatar + Info ── */}
         <Animated.View
           style={{
-            alignItems: "center",
+            alignItems: 'center',
             paddingTop: 36,
             paddingBottom: 20,
             paddingHorizontal: 24,
@@ -404,24 +388,24 @@ export function ProfileScreen({ navigation }: P) {
               backgroundColor: T.colors.surface,
               borderWidth: 1,
               borderColor: T.colors.border,
-              alignItems: "center",
-              justifyContent: "center",
+              alignItems: 'center',
+              justifyContent: 'center',
               marginBottom: 14,
-              overflow: "hidden",
+              overflow: 'hidden',
               ...T.shadow.md,
             }}
           >
             {me?.image ? (
               <Image
                 source={{ uri: me.image }}
-                style={{ width: "100%", height: "100%" }}
+                style={{ width: '100%', height: '100%' }}
                 resizeMode="cover"
               />
             ) : (
               <Text
                 style={{
                   fontSize: 34,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.text,
                 }}
               >
@@ -432,10 +416,10 @@ export function ProfileScreen({ navigation }: P) {
           <Text
             style={{
               fontSize: 22,
-              fontWeight: "800",
+              fontWeight: '800',
               color: T.colors.text,
               letterSpacing: -0.5,
-              textAlign: "center",
+              textAlign: 'center',
             }}
           >
             {user?.name}
@@ -446,7 +430,7 @@ export function ProfileScreen({ navigation }: P) {
                 fontSize: 12,
                 color: T.colors.textMuted,
                 marginTop: 3,
-                fontFamily: "monospace",
+                fontFamily: 'monospace',
               }}
             >
               @{username}
@@ -458,7 +442,7 @@ export function ProfileScreen({ navigation }: P) {
                 fontSize: 13,
                 color: T.colors.textMuted,
                 marginTop: 10,
-                textAlign: "center",
+                textAlign: 'center',
                 lineHeight: 20,
                 maxWidth: 280,
               }}
@@ -470,13 +454,13 @@ export function ProfileScreen({ navigation }: P) {
           {/* Stats row */}
           <View
             style={{
-              flexDirection: "row",
+              flexDirection: 'row',
               gap: 20,
               marginTop: 20,
               paddingTop: 16,
               borderTopWidth: 1,
               borderTopColor: T.colors.border,
-              width: "100%",
+              width: '100%',
             }}
           >
             <StatPill value={works.length} label="works" />
@@ -488,9 +472,9 @@ export function ProfileScreen({ navigation }: P) {
             <View
               style={{
                 flex: 1,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
                 gap: 4,
               }}
             >
@@ -498,7 +482,7 @@ export function ProfileScreen({ navigation }: P) {
               <Text
                 style={{
                   fontSize: 14,
-                  fontWeight: "800",
+                  fontWeight: '800',
                   color: T.colors.amber,
                   letterSpacing: -0.3,
                 }}
@@ -517,7 +501,7 @@ export function ProfileScreen({ navigation }: P) {
             paddingHorizontal: 16,
             paddingBottom: 4,
             gap: 6,
-            flexDirection: "row",
+            flexDirection: 'row',
           }}
         >
           {TABS.map((tab) => (
@@ -528,24 +512,19 @@ export function ProfileScreen({ navigation }: P) {
                 borderRadius: T.radius.md,
                 paddingHorizontal: 14,
                 paddingVertical: 8,
-                backgroundColor:
-                  activeTab === tab.value ? T.colors.text : T.colors.card,
+                backgroundColor: activeTab === tab.value ? T.colors.text : T.colors.card,
                 borderWidth: 1,
-                borderColor:
-                  activeTab === tab.value ? T.colors.text : T.colors.border,
+                borderColor: activeTab === tab.value ? T.colors.text : T.colors.border,
               }}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "700",
-                  color:
-                    activeTab === tab.value
-                      ? T.colors.primaryText
-                      : T.colors.textMuted,
+                  fontWeight: '700',
+                  color: activeTab === tab.value ? T.colors.primaryText : T.colors.textMuted,
                 }}
               >
-                {tab.value === "story" ? "✦ " : ""}
+                {tab.value === 'story' ? '✦ ' : ''}
                 {tab.label}
               </Text>
             </Pressable>
@@ -555,13 +534,13 @@ export function ProfileScreen({ navigation }: P) {
         <View style={{ height: 16 }} />
 
         {/* ── Tab content ── */}
-        {activeTab === "articles" ? (
+        {activeTab === 'articles' ? (
           <View style={{ paddingHorizontal: 16, gap: 10 }}>
             <TouchableOpacity
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
                 gap: 8,
                 borderRadius: T.radius.md,
                 borderWidth: 1,
@@ -569,14 +548,14 @@ export function ProfileScreen({ navigation }: P) {
                 paddingVertical: 11,
                 backgroundColor: T.colors.card,
               }}
-              onPress={() => navigation.navigate("NewContent")}
+              onPress={() => navigation.navigate('NewContent')}
               activeOpacity={0.8}
             >
               <Text
                 style={{
                   fontSize: 16,
                   color: T.colors.text,
-                  fontWeight: "700",
+                  fontWeight: '700',
                 }}
               >
                 +
@@ -584,7 +563,7 @@ export function ProfileScreen({ navigation }: P) {
               <Text
                 style={{
                   fontSize: 13,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.text,
                 }}
               >
@@ -593,18 +572,18 @@ export function ProfileScreen({ navigation }: P) {
             </TouchableOpacity>
             <TouchableOpacity
               style={{
-                alignItems: "center",
+                alignItems: 'center',
                 paddingVertical: 11,
                 borderRadius: T.radius.md,
                 backgroundColor: T.colors.text,
               }}
-              onPress={() => navigation.navigate("Studio")}
+              onPress={() => navigation.navigate('Studio')}
               activeOpacity={0.8}
             >
               <Text
                 style={{
                   fontSize: 13,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.primaryText,
                 }}
               >
@@ -612,14 +591,12 @@ export function ProfileScreen({ navigation }: P) {
               </Text>
             </TouchableOpacity>
             {works.length === 0 ? (
-              <View
-                style={{ alignItems: "center", paddingVertical: 40, gap: 8 }}
-              >
+              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
                 <Text style={{ fontSize: 32 }}>◌</Text>
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: "600",
+                    fontWeight: '600',
                     color: T.colors.text,
                   }}
                 >
@@ -629,7 +606,7 @@ export function ProfileScreen({ navigation }: P) {
                   style={{
                     fontSize: 12,
                     color: T.colors.textMuted,
-                    textAlign: "center",
+                    textAlign: 'center',
                     lineHeight: 20,
                   }}
                 >
@@ -640,22 +617,22 @@ export function ProfileScreen({ navigation }: P) {
           </View>
         ) : null}
 
-        {activeTab === "gallery" ? (
+        {activeTab === 'gallery' ? (
           <View style={{ paddingHorizontal: 16, gap: 8 }}>
             <TouchableOpacity
               style={{
-                alignItems: "center",
+                alignItems: 'center',
                 paddingVertical: 11,
                 borderRadius: T.radius.md,
                 backgroundColor: T.colors.text,
               }}
-              onPress={() => navigation.navigate("Studio")}
+              onPress={() => navigation.navigate('Studio')}
               activeOpacity={0.8}
             >
               <Text
                 style={{
                   fontSize: 13,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.primaryText,
                 }}
               >
@@ -663,14 +640,12 @@ export function ProfileScreen({ navigation }: P) {
               </Text>
             </TouchableOpacity>
             {gallery.length === 0 ? (
-              <View
-                style={{ alignItems: "center", paddingVertical: 40, gap: 8 }}
-              >
+              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
                 <Text style={{ fontSize: 32 }}>⬡</Text>
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: "600",
+                    fontWeight: '600',
                     color: T.colors.text,
                   }}
                 >
@@ -680,7 +655,7 @@ export function ProfileScreen({ navigation }: P) {
                   style={{
                     fontSize: 12,
                     color: T.colors.textMuted,
-                    textAlign: "center",
+                    textAlign: 'center',
                     lineHeight: 20,
                   }}
                 >
@@ -692,8 +667,8 @@ export function ProfileScreen({ navigation }: P) {
                 <View
                   key={g.id}
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
+                    flexDirection: 'row',
+                    alignItems: 'center',
                     gap: 12,
                     backgroundColor: T.colors.card,
                     borderRadius: T.radius.md,
@@ -708,8 +683,8 @@ export function ProfileScreen({ navigation }: P) {
                       height: 32,
                       borderRadius: T.radius.md,
                       backgroundColor: `${g.accentColor}18`,
-                      alignItems: "center",
-                      justifyContent: "center",
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       borderWidth: 1,
                       borderColor: `${g.accentColor}28`,
                     }}
@@ -717,23 +692,23 @@ export function ProfileScreen({ navigation }: P) {
                     <Text
                       style={{
                         fontSize: 12,
-                        fontWeight: "800",
+                        fontWeight: '800',
                         color: g.accentColor,
                       }}
                     >
-                      {(g.name || "G").charAt(0).toUpperCase()}
+                      {(g.name || 'G').charAt(0).toUpperCase()}
                     </Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text
                       style={{
                         fontSize: 13,
-                        fontWeight: "600",
+                        fontWeight: '600',
                         color: T.colors.text,
                       }}
                       numberOfLines={1}
                     >
-                      {g.name || "Untitled"}
+                      {g.name || 'Untitled'}
                     </Text>
                     <Text style={{ fontSize: 11, color: T.colors.textMuted }}>
                       {g.images.length} photos
@@ -745,27 +720,20 @@ export function ProfileScreen({ navigation }: P) {
                       paddingHorizontal: 7,
                       paddingVertical: 3,
                       backgroundColor:
-                        g.status === "published"
-                          ? "rgba(34,197,94,0.10)"
-                          : T.colors.surface,
+                        g.status === 'published' ? 'rgba(34,197,94,0.10)' : T.colors.surface,
                       borderWidth: 1,
                       borderColor:
-                        g.status === "published"
-                          ? "rgba(34,197,94,0.22)"
-                          : T.colors.border,
+                        g.status === 'published' ? 'rgba(34,197,94,0.22)' : T.colors.border,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 9,
-                        fontWeight: "800",
-                        color:
-                          g.status === "published"
-                            ? T.colors.green
-                            : T.colors.textMuted,
+                        fontWeight: '800',
+                        color: g.status === 'published' ? T.colors.green : T.colors.textMuted,
                       }}
                     >
-                      {g.status === "published" ? "Published" : "Draft"}
+                      {g.status === 'published' ? 'Published' : 'Draft'}
                     </Text>
                   </View>
                 </View>
@@ -774,22 +742,22 @@ export function ProfileScreen({ navigation }: P) {
           </View>
         ) : null}
 
-        {activeTab === "projects" ? (
+        {activeTab === 'projects' ? (
           <View style={{ paddingHorizontal: 16, gap: 8 }}>
             <TouchableOpacity
               style={{
-                alignItems: "center",
+                alignItems: 'center',
                 paddingVertical: 11,
                 borderRadius: T.radius.md,
                 backgroundColor: T.colors.text,
               }}
-              onPress={() => navigation.navigate("Studio")}
+              onPress={() => navigation.navigate('Studio')}
               activeOpacity={0.8}
             >
               <Text
                 style={{
                   fontSize: 13,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.primaryText,
                 }}
               >
@@ -797,14 +765,12 @@ export function ProfileScreen({ navigation }: P) {
               </Text>
             </TouchableOpacity>
             {projects.length === 0 ? (
-              <View
-                style={{ alignItems: "center", paddingVertical: 40, gap: 8 }}
-              >
+              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
                 <Text style={{ fontSize: 32 }}>◈</Text>
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: "600",
+                    fontWeight: '600',
                     color: T.colors.text,
                   }}
                 >
@@ -814,7 +780,7 @@ export function ProfileScreen({ navigation }: P) {
                   style={{
                     fontSize: 12,
                     color: T.colors.textMuted,
-                    textAlign: "center",
+                    textAlign: 'center',
                     lineHeight: 20,
                   }}
                 >
@@ -826,8 +792,8 @@ export function ProfileScreen({ navigation }: P) {
                 <View
                   key={p.id}
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
+                    flexDirection: 'row',
+                    alignItems: 'center',
                     gap: 12,
                     backgroundColor: T.colors.card,
                     borderRadius: T.radius.md,
@@ -842,8 +808,8 @@ export function ProfileScreen({ navigation }: P) {
                       height: 32,
                       borderRadius: T.radius.md,
                       backgroundColor: `${p.accentColor}18`,
-                      alignItems: "center",
-                      justifyContent: "center",
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       borderWidth: 1,
                       borderColor: `${p.accentColor}28`,
                     }}
@@ -851,29 +817,26 @@ export function ProfileScreen({ navigation }: P) {
                     <Text
                       style={{
                         fontSize: 12,
-                        fontWeight: "800",
+                        fontWeight: '800',
                         color: p.accentColor,
                       }}
                     >
-                      {(p.title || "P").charAt(0).toUpperCase()}
+                      {(p.title || 'P').charAt(0).toUpperCase()}
                     </Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text
                       style={{
                         fontSize: 13,
-                        fontWeight: "600",
+                        fontWeight: '600',
                         color: T.colors.text,
                       }}
                       numberOfLines={1}
                     >
-                      {p.title || "Untitled"}
+                      {p.title || 'Untitled'}
                     </Text>
-                    <Text
-                      style={{ fontSize: 11, color: T.colors.textMuted }}
-                      numberOfLines={1}
-                    >
-                      {p.tags.slice(0, 3).join(", ") || "No tags"}
+                    <Text style={{ fontSize: 11, color: T.colors.textMuted }} numberOfLines={1}>
+                      {p.tags.slice(0, 3).join(', ') || 'No tags'}
                     </Text>
                   </View>
                   <View
@@ -882,27 +845,20 @@ export function ProfileScreen({ navigation }: P) {
                       paddingHorizontal: 7,
                       paddingVertical: 3,
                       backgroundColor:
-                        p.status === "published"
-                          ? "rgba(34,197,94,0.10)"
-                          : T.colors.surface,
+                        p.status === 'published' ? 'rgba(34,197,94,0.10)' : T.colors.surface,
                       borderWidth: 1,
                       borderColor:
-                        p.status === "published"
-                          ? "rgba(34,197,94,0.22)"
-                          : T.colors.border,
+                        p.status === 'published' ? 'rgba(34,197,94,0.22)' : T.colors.border,
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 9,
-                        fontWeight: "800",
-                        color:
-                          p.status === "published"
-                            ? T.colors.green
-                            : T.colors.textMuted,
+                        fontWeight: '800',
+                        color: p.status === 'published' ? T.colors.green : T.colors.textMuted,
                       }}
                     >
-                      {p.status === "published" ? "Live" : "Draft"}
+                      {p.status === 'published' ? 'Live' : 'Draft'}
                     </Text>
                   </View>
                 </View>
@@ -911,30 +867,28 @@ export function ProfileScreen({ navigation }: P) {
           </View>
         ) : null}
 
-        {activeTab === "story" ? (
+        {activeTab === 'story' ? (
           <View style={{ paddingHorizontal: 16, gap: 10 }}>
             {/* Premium label */}
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
+                flexDirection: 'row',
+                alignItems: 'center',
                 gap: 6,
                 paddingVertical: 8,
                 paddingHorizontal: 12,
-                backgroundColor: "rgba(245,158,11,0.10)",
+                backgroundColor: 'rgba(245,158,11,0.10)',
                 borderRadius: T.radius.md,
                 borderWidth: 1,
-                borderColor: "rgba(245,158,11,0.20)",
+                borderColor: 'rgba(245,158,11,0.20)',
               }}
             >
-              <Text style={{ fontSize: 11, color: "rgba(245,158,11,1)" }}>
-                ✦
-              </Text>
+              <Text style={{ fontSize: 11, color: 'rgba(245,158,11,1)' }}>✦</Text>
               <Text
                 style={{
                   fontSize: 11,
-                  fontWeight: "700",
-                  color: "rgba(245,158,11,0.9)",
+                  fontWeight: '700',
+                  color: 'rgba(245,158,11,0.9)',
                 }}
               >
                 Story — Premium Feature
@@ -956,7 +910,7 @@ export function ProfileScreen({ navigation }: P) {
                   <Text
                     style={{
                       fontSize: 16,
-                      fontWeight: "800",
+                      fontWeight: '800',
                       color: T.colors.text,
                     }}
                   >
@@ -976,20 +930,18 @@ export function ProfileScreen({ navigation }: P) {
                   {customDomain ? (
                     <TouchableOpacity
                       onPress={() =>
-                        Linking.openURL(
-                          `https://${customDomain.replace(/^https?:\/\//, "")}`,
-                        )
+                        Linking.openURL(`https://${customDomain.replace(/^https?:\/\//, '')}`)
                       }
                     >
                       <Text
                         style={{
                           fontSize: 12,
                           color: T.colors.text,
-                          fontWeight: "600",
-                          textDecorationLine: "underline",
+                          fontWeight: '600',
+                          textDecorationLine: 'underline',
                         }}
                       >
-                        {customDomain.replace(/^https?:\/\//, "")}
+                        {customDomain.replace(/^https?:\/\//, '')}
                       </Text>
                     </TouchableOpacity>
                   ) : null}
@@ -997,13 +949,13 @@ export function ProfileScreen({ navigation }: P) {
 
                 <TouchableOpacity
                   style={{
-                    alignItems: "center",
+                    alignItems: 'center',
                     paddingVertical: 13,
                     borderRadius: T.radius.md,
                     backgroundColor: T.colors.text,
                   }}
                   onPress={() =>
-                    navigation.navigate("Portfolio", {
+                    navigation.navigate('Portfolio', {
                       username: portfolio.username,
                     })
                   }
@@ -1012,7 +964,7 @@ export function ProfileScreen({ navigation }: P) {
                   <Text
                     style={{
                       fontSize: 13,
-                      fontWeight: "700",
+                      fontWeight: '700',
                       color: T.colors.primaryText,
                     }}
                   >
@@ -1021,7 +973,7 @@ export function ProfileScreen({ navigation }: P) {
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={{
-                    alignItems: "center",
+                    alignItems: 'center',
                     paddingVertical: 11,
                     borderRadius: T.radius.md,
                     borderWidth: 1,
@@ -1029,7 +981,7 @@ export function ProfileScreen({ navigation }: P) {
                     backgroundColor: T.colors.card,
                   }}
                   onPress={() =>
-                    navigation.navigate("EditPortfolio", {
+                    navigation.navigate('EditPortfolio', {
                       username: portfolio.username,
                     })
                   }
@@ -1038,7 +990,7 @@ export function ProfileScreen({ navigation }: P) {
                   <Text
                     style={{
                       fontSize: 13,
-                      fontWeight: "700",
+                      fontWeight: '700',
                       color: T.colors.text,
                     }}
                   >
@@ -1054,8 +1006,8 @@ export function ProfileScreen({ navigation }: P) {
                     borderWidth: 1,
                     borderColor: T.colors.border,
                     padding: 14,
-                    flexDirection: "row",
-                    alignItems: "center",
+                    flexDirection: 'row',
+                    alignItems: 'center',
                     gap: 12,
                   }}
                 >
@@ -1063,7 +1015,7 @@ export function ProfileScreen({ navigation }: P) {
                     <Text
                       style={{
                         fontSize: 13,
-                        fontWeight: "600",
+                        fontWeight: '600',
                         color: T.colors.text,
                       }}
                     >
@@ -1084,13 +1036,9 @@ export function ProfileScreen({ navigation }: P) {
                       borderRadius: T.radius.full,
                       paddingHorizontal: 12,
                       paddingVertical: 7,
-                      backgroundColor: portfolioEnabled
-                        ? T.colors.text
-                        : T.colors.surface,
+                      backgroundColor: portfolioEnabled ? T.colors.text : T.colors.surface,
                       borderWidth: 1,
-                      borderColor: portfolioEnabled
-                        ? T.colors.text
-                        : T.colors.border,
+                      borderColor: portfolioEnabled ? T.colors.text : T.colors.border,
                     }}
                     onPress={() => {
                       const next = !portfolioEnabled;
@@ -1100,27 +1048,23 @@ export function ProfileScreen({ navigation }: P) {
                   >
                     <Text
                       style={{
-                        fontWeight: "700",
+                        fontWeight: '700',
                         fontSize: 11,
-                        color: portfolioEnabled
-                          ? T.colors.primaryText
-                          : T.colors.textMuted,
+                        color: portfolioEnabled ? T.colors.primaryText : T.colors.textMuted,
                       }}
                     >
-                      {portfolioEnabled ? "On" : "Off"}
+                      {portfolioEnabled ? 'On' : 'Off'}
                     </Text>
                   </TouchableOpacity>
                 </View>
               </>
             ) : (
-              <View
-                style={{ alignItems: "center", paddingVertical: 40, gap: 8 }}
-              >
+              <View style={{ alignItems: 'center', paddingVertical: 40, gap: 8 }}>
                 <Text style={{ fontSize: 36 }}>✦</Text>
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: "600",
+                    fontWeight: '600',
                     color: T.colors.text,
                   }}
                 >
@@ -1130,13 +1074,13 @@ export function ProfileScreen({ navigation }: P) {
                   style={{
                     fontSize: 12,
                     color: T.colors.textMuted,
-                    textAlign: "center",
+                    textAlign: 'center',
                     lineHeight: 20,
                     maxWidth: 240,
                   }}
                 >
-                  Create your dedicated Story site — experience, education,
-                  skills, and a contact form.
+                  Create your dedicated Story site — experience, education, skills, and a contact
+                  form.
                 </Text>
                 <TouchableOpacity
                   style={{
@@ -1148,15 +1092,13 @@ export function ProfileScreen({ navigation }: P) {
                     paddingVertical: 10,
                     backgroundColor: T.colors.card,
                   }}
-                  onPress={() =>
-                    navigation.navigate("EditPortfolio", undefined)
-                  }
+                  onPress={() => navigation.navigate('EditPortfolio', undefined)}
                   activeOpacity={0.8}
                 >
                   <Text
                     style={{
                       fontSize: 13,
-                      fontWeight: "700",
+                      fontWeight: '700',
                       color: T.colors.text,
                     }}
                   >
@@ -1183,16 +1125,16 @@ export function ProfileScreen({ navigation }: P) {
         >
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
             <View>
               <Text
                 style={{
                   fontSize: 13,
-                  fontWeight: "700",
+                  fontWeight: '700',
                   color: T.colors.text,
                 }}
               >
@@ -1208,14 +1150,12 @@ export function ProfileScreen({ navigation }: P) {
                 Spend on reads you love
               </Text>
             </View>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
-            >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <KudosMark />
               <Text
                 style={{
                   fontSize: 20,
-                  fontWeight: "800",
+                  fontWeight: '800',
                   color: T.colors.amber,
                 }}
               >
@@ -1223,7 +1163,7 @@ export function ProfileScreen({ navigation }: P) {
               </Text>
             </View>
           </View>
-          <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             {[25, 100, 250].map((amount) => (
               <TouchableOpacity
                 key={amount}
@@ -1232,24 +1172,17 @@ export function ProfileScreen({ navigation }: P) {
                   flex: 1,
                   borderRadius: T.radius.md,
                   borderWidth: 1,
-                  borderColor:
-                    purchaseAmount === amount ? T.colors.text : T.colors.border,
-                  backgroundColor:
-                    purchaseAmount === amount
-                      ? T.colors.text
-                      : T.colors.surface,
+                  borderColor: purchaseAmount === amount ? T.colors.text : T.colors.border,
+                  backgroundColor: purchaseAmount === amount ? T.colors.text : T.colors.surface,
                   paddingVertical: 9,
-                  alignItems: "center",
+                  alignItems: 'center',
                 }}
               >
                 <Text
                   style={{
                     fontSize: 12,
-                    fontWeight: "800",
-                    color:
-                      purchaseAmount === amount
-                        ? T.colors.primaryText
-                        : T.colors.textMuted,
+                    fontWeight: '800',
+                    color: purchaseAmount === amount ? T.colors.primaryText : T.colors.textMuted,
                   }}
                 >
                   {amount}
@@ -1258,18 +1191,14 @@ export function ProfileScreen({ navigation }: P) {
             ))}
           </View>
           {checkoutError ? (
-            <Text style={{ color: T.colors.red, fontSize: 12 }}>
-              {checkoutError}
-            </Text>
+            <Text style={{ color: T.colors.red, fontSize: 12 }}>{checkoutError}</Text>
           ) : null}
           <TouchableOpacity
             style={{
-              backgroundColor: checkoutPending
-                ? T.colors.textMuted
-                : T.colors.text,
+              backgroundColor: checkoutPending ? T.colors.textMuted : T.colors.text,
               borderRadius: T.radius.md,
               paddingVertical: 11,
-              alignItems: "center",
+              alignItems: 'center',
             }}
             disabled={checkoutPending}
             onPress={startKudosCheckout}
@@ -1278,11 +1207,11 @@ export function ProfileScreen({ navigation }: P) {
             <Text
               style={{
                 fontSize: 13,
-                fontWeight: "700",
+                fontWeight: '700',
                 color: T.colors.primaryText,
               }}
             >
-              {checkoutPending ? "Opening..." : `Buy ${purchaseAmount} Kudos`}
+              {checkoutPending ? 'Opening...' : `Buy ${purchaseAmount} Kudos`}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1292,10 +1221,10 @@ export function ProfileScreen({ navigation }: P) {
           <Text
             style={{
               fontSize: 10,
-              fontWeight: "700",
+              fontWeight: '700',
               color: T.colors.textMuted,
               letterSpacing: 1,
-              textTransform: "uppercase",
+              textTransform: 'uppercase',
               marginBottom: 4,
             }}
           >
@@ -1304,21 +1233,19 @@ export function ProfileScreen({ navigation }: P) {
           <ActionRow
             label="Settings"
             sub="Name, username, bio, language"
-            onPress={() => navigation.navigate("Settings")}
+            onPress={() => navigation.navigate('Settings')}
           />
           {username ? (
             <ActionRow
               label="Public Profile"
               sub={`skaddosh/@${username}`}
-              onPress={() =>
-                Linking.openURL(`${mobileConfig.apiBaseUrl}/${username}`)
-              }
+              onPress={() => Linking.openURL(`${mobileConfig.apiBaseUrl}/${username}`)}
             />
           ) : null}
           <ActionRow
             label="Inbox"
             sub="Messages from your Story site"
-            onPress={() => navigation.navigate("Inbox")}
+            onPress={() => navigation.navigate('Inbox')}
           />
           <ActionRow label="Sign out" danger onPress={confirmSignOut} />
         </View>

@@ -1,23 +1,17 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK } from "../shared/cover-kit";
-import { NovaPage } from "./nova-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK } from '../shared/cover-kit';
+import { NovaPage } from './nova-page';
 
 export const bigFish = onePageGame(
-  gameInfo("nova"),
-  { background: "#8ccbc8", Cover: FishCover },
+  gameInfo('nova'),
+  { background: '#8ccbc8', Cover: FishCover },
   NovaPage,
 );
 
 /** A small fish eyeing a smaller one, with a big one behind. */
 function FishCover() {
-  const fish = (
-    x: number,
-    y: number,
-    s: number,
-    color: string,
-    flip = false,
-  ) => (
+  const fish = (x: number, y: number, s: number, color: string, flip = false) => (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
       <path
         d="M-8 0 L-15 -6 Q-12 0 -15 6 Z"
@@ -27,23 +21,12 @@ function FishCover() {
         strokeLinejoin="round"
       />
       <ellipse rx={10} ry={7} fill={color} stroke={INK} strokeWidth={1.4 / s} />
-      <circle
-        cx={5}
-        cy={-2}
-        r={2}
-        fill="#fbf6ea"
-        stroke={INK}
-        strokeWidth={0.8 / s}
-      />
+      <circle cx={5} cy={-2} r={2} fill="#fbf6ea" stroke={INK} strokeWidth={0.8 / s} />
       <circle cx={5.5} cy={-2} r={1} fill={INK} />
     </g>
   );
   return (
-    <svg
-      viewBox="0 0 100 80"
-      className="absolute inset-0 size-full"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 100 80" className="absolute inset-0 size-full" aria-hidden="true">
       <path
         d="M0 70 Q 25 64 50 70 T 100 68 V 80 H 0 Z"
         fill="#d9c28f"
@@ -69,21 +52,13 @@ function FishCover() {
         [70, 14],
         [62, 30],
       ].map(([x, y], i) => (
-        <circle
-          key={i}
-          cx={x}
-          cy={y}
-          r={1.6}
-          fill="none"
-          stroke="#fbf6ea"
-          strokeWidth={0.8}
-        />
+        <circle key={i} cx={x} cy={y} r={1.6} fill="none" stroke="#fbf6ea" strokeWidth={0.8} />
       ))}
-      {fish(72, 50, 1.9, "#e2583e", true)}
+      {fish(72, 50, 1.9, '#e2583e', true)}
       <g className="transition-transform duration-500 group-hover:translate-x-2">
-        {fish(36, 40, 1.4, "#f29b38")}
+        {fish(36, 40, 1.4, '#f29b38')}
       </g>
-      {fish(64, 22, 0.7, "#f2c14e")}
+      {fish(64, 22, 0.7, '#f2c14e')}
     </svg>
   );
 }

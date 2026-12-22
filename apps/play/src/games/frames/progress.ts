@@ -5,16 +5,16 @@ import {
   WINGS,
   wingOfRoom,
   type Wing,
-} from "@skaddosh/frames";
-import { gameOf, type PlayState } from "@skaddosh/play-core";
+} from '@skaddosh/frames';
+import { gameOf, type PlayState } from '@skaddosh/play-core';
 
-export const GAME_ID = "frames";
+export const GAME_ID = 'frames';
 
 export const DIFFICULTY_LABEL = {
-  1: "Gentle",
-  2: "Steady",
-  3: "Tricky",
-  4: "Duet",
+  1: 'Gentle',
+  2: 'Steady',
+  3: 'Tricky',
+  4: 'Duet',
 } as const;
 
 export function solvedIn(state: PlayState, wing: Wing): number {
@@ -50,7 +50,7 @@ export function roomLabel(roomId: string): string {
 
 export function friendlyDate(key: string): string {
   return new Date(`${key}T12:00:00`).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
+    month: 'short',
+    day: 'numeric',
   });
 }

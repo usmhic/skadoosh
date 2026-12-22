@@ -6,14 +6,12 @@ type SendEmailInput = {
   replyTo?: string;
 };
 
-type MailResult =
-  | { ok: true; id?: string }
-  | { ok: false; skipped?: boolean; error?: string };
+type MailResult = { ok: true; id?: string } | { ok: false; skipped?: boolean; error?: string };
 
-const appName = "skaddosh";
+const appName = 'skaddosh';
 
 function getAppUrl() {
-  return process.env.APP_URL ?? "http://localhost:3000";
+  return process.env.APP_URL ?? 'http://localhost:3000';
 }
 
 function getFromAddress() {
@@ -22,25 +20,25 @@ function getFromAddress() {
 
 function escapeHtml(value: string) {
   return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 
 function paragraphs(value: string) {
   return value
-    .split("\n")
+    .split('\n')
     .filter(Boolean)
     .map((line) => `<p>${escapeHtml(line)}</p>`)
-    .join("");
+    .join('');
 }
 
 function emailShell(title: string, body: string, cta?: { label: string; url: string }) {
   const ctaHtml = cta
     ? `<p><a href="${escapeHtml(cta.url)}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700">${escapeHtml(cta.label)}</a></p>`
-    : "";
+    : '';
 
   return `<!doctype html>
 <html>
@@ -72,11 +70,11 @@ export async function sendEmail(input: SendEmailInput): Promise<MailResult> {
   }
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         from,
@@ -94,35 +92,46 @@ export async function sendEmail(input: SendEmailInput): Promise<MailResult> {
       return { ok: false, error };
     }
 
-    const payload = await response.json().catch(() => null) as { id?: string } | null;
+    const payload = (await response.json().catch(() => null)) as { id?: string } | null;
     return { ok: true, id: payload?.id };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown mailer error";
+    const message = error instanceof Error ? error.message : 'Unknown mailer error';
     console.error(`[skaddosh email failed] ${input.subject} -> ${input.to}: ${message}`);
     return { ok: false, error: message };
   }
 }
 
-export async function sendVerificationEmail(input: { to: string; name?: string | null; url: string }) {
-  const firstLine = `Hi ${input.name || "there"}, confirm your email address to finish setting up your ${appName} account.`;
+export async function sendVerificationEmail(input: {
+  to: string;
+  name?: string | null;
+  url: string;
+}) {
+  const firstLine = `Hi ${input.name || 'there'}, confirm your email address to finish setting up your ${appName} account.`;
   return sendEmail({
     to: input.to,
-    subject: "Verify your skaddosh email",
+    subject: 'Verify your skaddosh email',
     text: `${firstLine}\n\nVerify your email: ${input.url}`,
-    html: emailShell("Verify your email", paragraphs(firstLine), { label: "Verify email", url: input.url }),
+    html: emailShell('Verify your email', paragraphs(firstLine), {
+      label: 'Verify email',
+      url: input.url,
+    }),
   });
 }
 
-export async function sendPasswordResetEmail(input: { to: string; name?: string | null; url: string }) {
-  const firstLine = `Hi ${input.name || "there"}, use this secure link to reset your ${appName} password.`;
+export async function sendPasswordResetEmail(input: {
+  to: string;
+  name?: string | null;
+  url: string;
+}) {
+  const firstLine = `Hi ${input.name || 'there'}, use this secure link to reset your ${appName} password.`;
   return sendEmail({
     to: input.to,
-    subject: "Reset your skaddosh password",
+    subject: 'Reset your skaddosh password',
     text: `${firstLine}\n\nReset your password: ${input.url}\n\nIf you did not request this, you can ignore this email.`,
     html: emailShell(
-      "Reset your password",
+      'Reset your password',
       paragraphs(`${firstLine}\nIf you did not request this, you can ignore this email.`),
-      { label: "Reset password", url: input.url },
+      { label: 'Reset password', url: input.url },
     ),
   });
 }
@@ -133,13 +142,13 @@ export async function sendKudosPurchaseStartedEmail(input: {
   amount: number;
   checkoutUrl: string;
 }) {
-  const line = `Hi ${input.name || "there"}, your checkout for ${input.amount} Hot Kudos is ready.`;
+  const line = `Hi ${input.name || 'there'}, your checkout for ${input.amount} Hot Kudos is ready.`;
   return sendEmail({
     to: input.to,
     subject: `Complete your ${input.amount} Hot Kudos purchase`,
     text: `${line}\n\nCheckout: ${input.checkoutUrl}`,
-    html: emailShell("Your Hot Kudos checkout is ready", paragraphs(line), {
-      label: "Continue checkout",
+    html: emailShell('Your Hot Kudos checkout is ready', paragraphs(line), {
+      label: 'Continue checkout',
       url: input.checkoutUrl,
     }),
   });
@@ -152,13 +161,18 @@ export async function sendKudosPurchaseCompletedEmail(input: {
   balance?: number | null;
 }) {
   const balanceLine =
-    typeof input.balance === "number" ? `Your new balance is ${input.balance} Hot Kudos.` : "Your Hot Kudos balance has been updated.";
-  const text = `Hi ${input.name || "there"}, ${input.amount} Hot Kudos have been added to your account.\n${balanceLine}`;
+    typeof input.balance === 'number'
+      ? `Your new balance is ${input.balance} Hot Kudos.`
+      : 'Your Hot Kudos balance has been updated.';
+  const text = `Hi ${input.name || 'there'}, ${input.amount} Hot Kudos have been added to your account.\n${balanceLine}`;
   return sendEmail({
     to: input.to,
     subject: `${input.amount} Hot Kudos added to your account`,
     text,
-    html: emailShell("Hot Kudos added", paragraphs(text), { label: "View your profile", url: `${getAppUrl()}/profile` }),
+    html: emailShell('Hot Kudos added', paragraphs(text), {
+      label: 'View your profile',
+      url: `${getAppUrl()}/profile`,
+    }),
   });
 }
 
@@ -170,14 +184,14 @@ export async function sendKudosReceivedEmail(input: {
   amount: number;
   message?: string | null;
 }) {
-  const giver = input.senderName || "A reader";
-  const messageLine = input.message ? `\nMessage: ${input.message}` : "";
-  const text = `Hi ${input.creatorName || "there"}, ${giver} sent ${input.amount} Hot Kudos to "${input.workTitle}".${messageLine}`;
+  const giver = input.senderName || 'A reader';
+  const messageLine = input.message ? `\nMessage: ${input.message}` : '';
+  const text = `Hi ${input.creatorName || 'there'}, ${giver} sent ${input.amount} Hot Kudos to "${input.workTitle}".${messageLine}`;
   return sendEmail({
     to: input.to,
     subject: `${giver} sent Hot Kudos for ${input.workTitle}`,
     text,
-    html: emailShell("You received Hot Kudos", paragraphs(text)),
+    html: emailShell('You received Hot Kudos', paragraphs(text)),
   });
 }
 
@@ -188,12 +202,12 @@ export async function sendCommentReceivedEmail(input: {
   workTitle: string;
   comment: string;
 }) {
-  const commenter = input.commenterName || "A reader";
-  const text = `Hi ${input.creatorName || "there"}, ${commenter} commented on "${input.workTitle}".\n\n${input.comment}`;
+  const commenter = input.commenterName || 'A reader';
+  const text = `Hi ${input.creatorName || 'there'}, ${commenter} commented on "${input.workTitle}".\n\n${input.comment}`;
   return sendEmail({
     to: input.to,
     subject: `New comment on ${input.workTitle}`,
     text,
-    html: emailShell("New comment on your work", paragraphs(text)),
+    html: emailShell('New comment on your work', paragraphs(text)),
   });
 }

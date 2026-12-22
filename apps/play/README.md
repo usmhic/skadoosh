@@ -82,14 +82,19 @@ Only `DATABASE_URL` is needed to start; production also needs `AUTH_SECRET` and 
 
 ### Docker
 
+To try it, `docker compose up --build` in the repository root runs the games on
+<http://localhost:8080> next to the creator platform, with no setup. To run the games alone on a
+server, with their own Postgres:
+
 ```bash
 cp apps/play/.env.example apps/play/.env               # fill in AUTH_SECRET and PUBLIC_URL
 docker compose -f apps/play/compose.yaml up -d --build  # http://localhost:8080, with Postgres
 ```
 
 The server sends a strict Content Security Policy and answers `/healthz` (which checks the
-database). CI (`.github/workflows/play-ci.yml`) runs the server tests against Postgres, builds
-the image and smoke-tests it beside a throwaway Postgres on every change. Every push to `main`
+database). CI (`.github/workflows/ci.yml`) runs the server tests against Postgres, builds
+the image, smoke-tests it beside a throwaway Postgres and runs `examples/play-api` against it on
+every change. Every push to `main`
 that touches the games runs `.github/workflows/play-deploy.yml`, which publishes
 `ghcr.io/usmhic/skadoosh` on the `play` tags: `play`, `play-<full SHA>` and `play-sha-<short>`.
 No secrets are baked in. To deploy against a Postgres you already run:
@@ -289,7 +294,7 @@ shared by every game in the gallery.
 | Wormhole run       | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from levels cleared        |
 | Action supernova   | Three-star stages 1 to 5 (then 6 to 10, and so on) of an action game for 25 Kudos, once each     |
 
-**Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
+**Play Kudos are local.** They look and behave like Hot Kudos (docs/kudos.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must
 go through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, as `AGENTS.md` requires.
 

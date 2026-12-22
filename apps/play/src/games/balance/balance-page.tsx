@@ -1,14 +1,14 @@
-import { balance } from "@skaddosh/brain";
-import { useState, type ReactNode } from "react";
-import { cn } from "../../lib/cn";
-import { sound } from "../../lib/sound";
-import { Legend } from "../shared/arcade-shell";
-import { BrainGame, type LevelProps } from "../shared/brain-shell";
+import { balance } from '@skaddosh/brain';
+import { useState, type ReactNode } from 'react';
+import { cn } from '../../lib/cn';
+import { sound } from '../../lib/sound';
+import { Legend } from '../shared/arcade-shell';
+import { BrainGame, type LevelProps } from '../shared/brain-shell';
 
-export const BALANCE_ID = "balance";
-export const GREEN = "#35554a";
-export const BRASS = "#d9a441";
-const BRASS_DARK = "#a8772a";
+export const BALANCE_ID = 'balance';
+export const GREEN = '#35554a';
+export const BRASS = '#d9a441';
+const BRASS_DARK = '#a8772a';
 
 export function BalancePage() {
   return (
@@ -39,14 +39,12 @@ export function BalancePage() {
 }
 
 /** Where each weight on the bench is: still on the bench, or on one of the pans. */
-type Spot = "bench" | "weights" | "parcel";
+type Spot = 'bench' | 'weights' | 'parcel';
 
 function Scales({ level, rnd, right, wrong, done }: LevelProps) {
   const [round] = useState(() => balance.makeBalance(level, rnd));
-  const [spots, setSpots] = useState<Spot[]>(() =>
-    round.weights.map(() => "bench"),
-  );
-  const [side, setSide] = useState<"weights" | "parcel">("weights");
+  const [spots, setSpots] = useState<Spot[]>(() => round.weights.map(() => 'bench'));
+  const [side, setSide] = useState<'weights' | 'parcel'>('weights');
   /** What the last weighing showed, until something moves. */
   const [shown, setShown] = useState(0);
 
@@ -54,15 +52,15 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
   const move = (i: number, to: Spot) => {
     setSpots(spots.map((s, j) => (j === i ? to : s)));
     setShown(0);
-    sound.play(to === "bench" ? "pick" : "place");
+    sound.play(to === 'bench' ? 'pick' : 'place');
   };
 
   const weigh = () => {
-    const t = balance.tilt(round.parcel, on("weights"), on("parcel"));
-    sound.play("clunk");
+    const t = balance.tilt(round.parcel, on('weights'), on('parcel'));
+    sound.play('clunk');
     if (t === 0) {
       setShown(0);
-      const used = spots.filter((s) => s !== "bench").length;
+      const used = spots.filter((s) => s !== 'bench').length;
       if (used <= round.fewest) right(40);
       setTimeout(done, 500);
     } else {
@@ -73,7 +71,7 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
 
   // The beam tips toward the heavier pan, but only when weighed.
   const angle = shown * 9;
-  const used = spots.some((s) => s !== "bench");
+  const used = spots.some((s) => s !== 'bench');
 
   return (
     <div className="flex w-full flex-col items-center gap-3 text-white short:gap-1.5">
@@ -91,31 +89,21 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
           style={{
             background: BRASS,
             transform: `rotate(${angle}deg)`,
-            transitionTimingFunction: "cubic-bezier(.3,1.6,.5,1)",
+            transitionTimingFunction: 'cubic-bezier(.3,1.6,.5,1)',
           }}
         />
         <Pan side="left" drop={-angle}>
           <Parcel grams={round.parcel} />
           {round.weights.map((g, i) =>
-            spots[i] === "parcel" ? (
-              <Weight
-                key={i}
-                grams={g}
-                small
-                onClick={() => move(i, "bench")}
-              />
+            spots[i] === 'parcel' ? (
+              <Weight key={i} grams={g} small onClick={() => move(i, 'bench')} />
             ) : null,
           )}
         </Pan>
         <Pan side="right" drop={angle}>
           {round.weights.map((g, i) =>
-            spots[i] === "weights" ? (
-              <Weight
-                key={i}
-                grams={g}
-                small
-                onClick={() => move(i, "bench")}
-              />
+            spots[i] === 'weights' ? (
+              <Weight key={i} grams={g} small onClick={() => move(i, 'bench')} />
             ) : null,
           )}
         </Pan>
@@ -127,18 +115,18 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
           role="group"
           aria-label="Which pan a weight goes on"
         >
-          {(["parcel", "weights"] as const).map((s) => (
+          {(['parcel', 'weights'] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSide(s)}
               aria-pressed={side === s}
               className={cn(
-                "rounded-full px-3 py-1",
-                side === s && "bg-[var(--ink)] text-[var(--paper)]",
+                'rounded-full px-3 py-1',
+                side === s && 'bg-[var(--ink)] text-[var(--paper)]',
               )}
             >
-              {s === "parcel" ? "With the parcel" : "Other pan"}
+              {s === 'parcel' ? 'With the parcel' : 'Other pan'}
             </button>
           ))}
         </div>
@@ -146,13 +134,10 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
 
       <div className="flex w-full max-w-sm flex-wrap items-end justify-center gap-2 rounded-lg border-2 border-[var(--ink)] bg-[#5b4128] px-3 py-3 shadow-[0_4px_0_var(--ink)]">
         {round.weights.map((g, i) =>
-          spots[i] === "bench" ? (
+          spots[i] === 'bench' ? (
             <Weight key={i} grams={g} onClick={() => move(i, side)} />
           ) : (
-            <span
-              key={i}
-              className="h-6 w-9 rounded-md border-2 border-dashed border-white/15"
-            />
+            <span key={i} className="h-6 w-9 rounded-md border-2 border-dashed border-white/15" />
           ),
         )}
       </div>
@@ -165,9 +150,7 @@ function Scales({ level, rnd, right, wrong, done }: LevelProps) {
       >
         Weigh
       </button>
-      <p className="text-xs opacity-70">
-        Balance it with {round.fewest} weights for a bonus.
-      </p>
+      <p className="text-xs opacity-70">Balance it with {round.fewest} weights for a bonus.</p>
     </div>
   );
 }
@@ -177,19 +160,19 @@ function Pan({
   drop,
   children,
 }: {
-  side: "left" | "right";
+  side: 'left' | 'right';
   drop: number;
   children: ReactNode;
 }) {
   return (
     <div
       className={cn(
-        "absolute top-16 flex w-[46%] flex-col items-center transition-transform duration-500 short:top-12",
-        side === "left" ? "left-0" : "right-0",
+        'absolute top-16 flex w-[46%] flex-col items-center transition-transform duration-500 short:top-12',
+        side === 'left' ? 'left-0' : 'right-0',
       )}
       style={{
         transform: `translateY(${drop * 2.2}px)`,
-        transitionTimingFunction: "cubic-bezier(.3,1.6,.5,1)",
+        transitionTimingFunction: 'cubic-bezier(.3,1.6,.5,1)',
       }}
     >
       <div className="flex min-h-16 flex-wrap content-end items-end justify-center gap-0.5 px-1 short:min-h-12">
@@ -224,9 +207,7 @@ export function Weight({
   small?: boolean;
   onClick?: () => void;
 }) {
-  const width = Math.round(
-    (small ? 20 : 28) + Math.log10(grams + 1) * (small ? 7 : 10),
-  );
+  const width = Math.round((small ? 20 : 28) + Math.log10(grams + 1) * (small ? 7 : 10));
   const body = (
     <span className="flex flex-col items-center" style={{ width }}>
       <span
@@ -235,8 +216,8 @@ export function Weight({
       />
       <span
         className={cn(
-          "grid w-full place-items-center rounded-md border-2 border-[var(--ink)] font-bold text-[var(--ink)]",
-          small ? "h-5 text-[10px]" : "h-7 text-xs",
+          'grid w-full place-items-center rounded-md border-2 border-[var(--ink)] font-bold text-[var(--ink)]',
+          small ? 'h-5 text-[10px]' : 'h-7 text-xs',
         )}
         style={{ background: BRASS }}
       >

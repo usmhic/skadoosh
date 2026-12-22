@@ -1,8 +1,8 @@
-"use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
+'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -11,10 +11,16 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (isPending || isLoading) return;
-    if (!session) { router.replace("/auth/login"); return; }
+    if (!session) {
+      router.replace('/auth/login');
+      return;
+    }
     const username = (me?.user as { username?: string } | undefined)?.username;
-    if (username) { router.replace(`/${username}`); return; }
-    router.replace("/settings");
+    if (username) {
+      router.replace(`/${username}`);
+      return;
+    }
+    router.replace('/settings');
   }, [session, isPending, me, isLoading, router]);
 
   return (

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { View, Text, type LayoutChangeEvent } from "react-native";
-import { theme as T } from "@/lib/theme";
+import React, { useState } from 'react';
+import { View, Text, type LayoutChangeEvent } from 'react-native';
+import { theme as T } from '@/lib/theme';
 
 type Point = { lat: number; lng: number };
 
@@ -29,7 +29,7 @@ export function RouteSketch({
   const step = Math.max(1, Math.ceil(line.length / 80));
   const sampled = line.filter((_, i) => i % step === 0 || i === line.length - 1);
 
-  let project = (p: Point) => [0, 0] as [number, number];
+  let project = (_p: Point) => [0, 0] as [number, number];
   if (width && points.length) {
     const all = [...sampled, ...points];
     const midLat = all.reduce((t, p) => t + p.lat, 0) / all.length;
@@ -40,14 +40,25 @@ export function RouteSketch({
     const minY = Math.min(...ys);
     const spanX = Math.max(...xs) - minX;
     const spanY = Math.max(...ys) - minY;
-    const scale = Math.min((width - pad * 2) / Math.max(spanX, 1e-4), (height - pad * 2) / Math.max(spanY, 1e-4));
+    const scale = Math.min(
+      (width - pad * 2) / Math.max(spanX, 1e-4),
+      (height - pad * 2) / Math.max(spanY, 1e-4),
+    );
     const offX = (width - spanX * scale) / 2;
     const offY = (height - spanY * scale) / 2;
     project = (p) => [offX + (p.lng * kx - minX) * scale, height - (offY + (p.lat - minY) * scale)];
   }
 
   return (
-    <View onLayout={onLayout} style={{ height, borderRadius: T.radius.xl, overflow: "hidden", backgroundColor: `${accent}14` }}>
+    <View
+      onLayout={onLayout}
+      style={{
+        height,
+        borderRadius: T.radius.xl,
+        overflow: 'hidden',
+        backgroundColor: `${accent}14`,
+      }}
+    >
       {width
         ? sampled.slice(1).map((p, i) => {
             const [x1, y1] = project(sampled[i]!);
@@ -59,7 +70,7 @@ export function RouteSketch({
               <View
                 key={i}
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   left: (x1 + x2) / 2 - length / 2,
                   top: (y1 + y2) / 2 - 2,
                   width: length,
@@ -82,20 +93,24 @@ export function RouteSketch({
               <View
                 key={`s${i}`}
                 style={{
-                  position: "absolute",
+                  position: 'absolute',
                   left: x - size / 2,
                   top: y - size / 2,
                   width: size,
                   height: size,
                   borderRadius: size / 2,
-                  backgroundColor: end ? accent : "#fff",
+                  backgroundColor: end ? accent : '#fff',
                   borderWidth: 3,
                   borderColor: accent,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                {numbered ? <Text style={{ fontSize: 9, fontWeight: "800", color: end ? "#fff" : accent }}>{i + 1}</Text> : null}
+                {numbered ? (
+                  <Text style={{ fontSize: 9, fontWeight: '800', color: end ? '#fff' : accent }}>
+                    {i + 1}
+                  </Text>
+                ) : null}
               </View>
             );
           })

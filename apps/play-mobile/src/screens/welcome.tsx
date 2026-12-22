@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -9,9 +9,9 @@ import {
   StyleSheet,
   TextInput,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import type { Provider } from "../bridge";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Provider } from '../bridge';
 import {
   COUNTRY_CODES,
   countryName,
@@ -21,9 +21,9 @@ import {
   suggestName,
   usePlayer,
   welcome,
-} from "../player";
-import { font, radius, space, type, useTheme } from "../theme";
-import { IconButton, PrintButton, T, tick } from "../ui";
+} from '../player';
+import { font, radius, space, type, useTheme } from '../theme';
+import { IconButton, PrintButton, T, tick } from '../ui';
 
 /** The first launch: pick a name and a country to show on the leaderboard, or sign in. */
 export function Welcome() {
@@ -34,7 +34,7 @@ export function Welcome() {
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<Provider | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const clean = name.trim().replace(/\s+/g, " ").slice(0, 24);
+  const clean = name.trim().replace(/\s+/g, ' ').slice(0, 24);
 
   const go = async (provider: Provider) => {
     setBusy(provider);
@@ -43,19 +43,18 @@ export function Welcome() {
     welcome(clean || suggestName(), country);
     const ok = await signIn(provider);
     setBusy(null);
-    if (!ok)
-      setProblem("Sign-in didn't finish. You're playing as a guest for now.");
+    if (!ok) setProblem("Sign-in didn't finish. You're playing as a guest for now.");
   };
 
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.body}
       >
         <View style={styles.top}>
           <Image
-            source={require("../../assets/mark.png")}
+            source={require('../../assets/mark.png')}
             style={styles.mark}
             accessibilityIgnoresInvertColors
           />
@@ -88,11 +87,7 @@ export function Welcome() {
                 },
               ]}
             />
-            <IconButton
-              name="replay"
-              label="Another name"
-              onPress={() => setName(suggestName())}
-            />
+            <IconButton name="replay" label="Another name" onPress={() => setName(suggestName())} />
           </View>
           <T bold variant="small" color={c.mutedForeground}>
             Where you play from
@@ -121,30 +116,23 @@ export function Welcome() {
             label="Let's play"
             disabled={!clean || !!busy}
             onPress={() => {
-              tick("medium");
+              tick('medium');
               welcome(clean, country);
             }}
           >
-            <T
-              bold
-              variant="lead"
-              color={c.primaryForeground}
-              style={styles.pad}
-            >
+            <T bold variant="lead" color={c.primaryForeground} style={styles.pad}>
               Let's play
             </T>
           </PrintButton>
           {providers.map((p) => (
             <PrintButton
               key={p}
-              label={`Sign in with ${p === "google" ? "Google" : "Apple"}`}
+              label={`Sign in with ${p === 'google' ? 'Google' : 'Apple'}`}
               disabled={!!busy}
               onPress={() => void go(p)}
             >
               <T bold style={styles.pad}>
-                {busy === p
-                  ? "Opening…"
-                  : `Sign in with ${p === "google" ? "Google" : "Apple"}`}
+                {busy === p ? 'Opening…' : `Sign in with ${p === 'google' ? 'Google' : 'Apple'}`}
               </T>
             </PrintButton>
           ))}
@@ -186,19 +174,17 @@ export function CountryPicker({
   onClose: () => void;
 }) {
   const { c } = useTheme();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const all = useMemo(
     () =>
-      COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort(
-        (a, b) => a.name.localeCompare(b.name),
+      COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
+        a.name.localeCompare(b.name),
       ),
     [],
   );
   const q = query.trim().toLowerCase();
   const list = q
-    ? all.filter(
-        (x) => x.name.toLowerCase().includes(q) || x.code.toLowerCase() === q,
-      )
+    ? all.filter((x) => x.name.toLowerCase().includes(q) || x.code.toLowerCase() === q)
     : all;
   return (
     <Modal
@@ -244,11 +230,7 @@ export function CountryPicker({
                 styles.option,
                 {
                   backgroundColor:
-                    item.code === current
-                      ? c.muted
-                      : pressed
-                        ? c.muted
-                        : "transparent",
+                    item.code === current ? c.muted : pressed ? c.muted : 'transparent',
                 },
               ]}
             >
@@ -267,15 +249,15 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     padding: space[5],
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
     maxWidth: 480,
-    width: "100%",
-    alignSelf: "center",
+    width: '100%',
+    alignSelf: 'center',
   },
-  top: { alignItems: "center", gap: space[2], marginTop: space[6] },
+  top: { alignItems: 'center', gap: space[2], marginTop: space[6] },
   mark: { width: 72, height: 72, marginBottom: space[2] },
   form: { gap: space[2] },
-  row: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   input: {
     height: 52,
     borderWidth: 2,
@@ -284,21 +266,21 @@ const styles = StyleSheet.create({
     fontFamily: font.sansMedium,
     fontSize: type.lead.size,
   },
-  country: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  country: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   name: { flex: 1 },
   grow: { flex: 1 },
   actions: { gap: space[3], marginBottom: space[2] },
   pad: { paddingVertical: 14 },
   sheetTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     padding: space[4],
   },
   search: { marginHorizontal: space[4], marginBottom: space[2] },
   option: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: space[3],
     paddingHorizontal: space[4],
     paddingVertical: space[3],

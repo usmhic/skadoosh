@@ -1,12 +1,4 @@
-import {
-  greenShare,
-  isCell,
-  isGoodSwap,
-  seeded,
-  swap,
-  type BloomState,
-  type Rng,
-} from "./game";
+import { greenShare, isCell, isGoodSwap, seeded, swap, type BloomState, type Rng } from './game';
 
 /** A fair, greedy player for tests: tries every swap and keeps the one that greens most. */
 export function botMove(state: BloomState): [number, number] | null {
@@ -20,9 +12,9 @@ export function botMove(state: BloomState): [number, number] | null {
       const trial: BloomState = structuredClone(state);
       swap(trial, i, j, seeded(i * 31 + j));
       const value =
-        (trial.result === "won" ? 100 : 0) +
+        (trial.result === 'won' ? 100 : 0) +
         greenShare(trial) * 50 -
-        trial.soil.filter((s) => s === "weed").length * 2 +
+        trial.soil.filter((s) => s === 'weed').length * 2 +
         trial.score / 1000;
       if (value > bestValue) {
         bestValue = value;

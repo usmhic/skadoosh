@@ -1,4 +1,4 @@
-import { TRPCError } from "@trpc/server";
+import { TRPCError } from '@trpc/server';
 
 /**
  * Fixed-window, in-process rate limiter. It protects shared upstream quotas (OpenRouteService)
@@ -17,7 +17,10 @@ export function rateLimit(key: string, limit: number, windowMs: number, now = Da
   }
   if (current.count >= limit) {
     const seconds = Math.ceil((current.resetAt - now) / 1000);
-    throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: `Slow down a little. Try again in ${seconds} s.` });
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: `Slow down a little. Try again in ${seconds} s.`,
+    });
   }
   current.count += 1;
 }

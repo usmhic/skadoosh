@@ -1,4 +1,4 @@
-import { int, type Random } from "./random";
+import { int, type Random } from './random';
 
 /**
  * Balance: a parcel sits on one pan of the kitchen scales. Put brass weights on the other pan
@@ -27,10 +27,8 @@ export function benchFor(level: number): {
   max: number;
 } {
   if (level <= 3) return { weights: EASY, bothPans: false, min: 11, max: 99 };
-  if (level <= 6)
-    return { weights: KITCHEN, bothPans: false, min: 101, max: 999 };
-  if (level <= 9)
-    return { weights: THIRDS.slice(2), bothPans: true, min: 2, max: 40 };
+  if (level <= 6) return { weights: KITCHEN, bothPans: false, min: 101, max: 999 };
+  if (level <= 9) return { weights: THIRDS.slice(2), bothPans: true, min: 2, max: 40 };
   return { weights: THIRDS, bothPans: true, min: 20, max: 364 };
 }
 
@@ -73,7 +71,6 @@ export function makeBalance(level: number, rnd: Random): BalanceRound {
     const parcel = int(rnd, min, max);
     const fewest = fewestWeights(parcel, weights, bothPans);
     // Skip parcels that are a single weight: there's nothing to work out.
-    if (fewest !== null && fewest > 1)
-      return { parcel, weights: [...weights], bothPans, fewest };
+    if (fewest !== null && fewest > 1) return { parcel, weights: [...weights], bothPans, fewest };
   }
 }

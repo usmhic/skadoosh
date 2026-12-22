@@ -1,7 +1,7 @@
 # Deploys KudosToken and CreativeRegistry. The deploy script is idempotent (CREATE2): when the
 # contracts already exist at their deterministic addresses it verifies them and changes nothing.
 #
-# - Pushes to `dev` that change contract sources "ensure" the Base Sepolia deployment, once the
+# - Pushes to `main` that change contract sources "ensure" the Base Sepolia deployment, once the
 #   `base-sepolia` environment has its secrets. Until then the job skips with a notice.
 # - Mainnet (`base`) only runs from a manual dispatch. Protect the `base` environment with required
 #   reviewers in Settings → Environments so every mainnet deployment needs approval.
@@ -9,7 +9,7 @@
 # Per-environment secrets: DEPLOYER_PRIVATE_KEY (funded, deploy-only key), CHAIN_RPC_URL,
 #   ETHERSCAN_API_KEY (optional, enables source verification).
 # Per-environment variables: KUDOS_ADMIN_ADDRESS (Safe multisig), CHAIN_OPERATOR_ADDRESS (relayer),
-#   KUDOS_VAULT_ADDRESS (optional), KUDOS_SUPPLY_CAP (optional). See docs/CHAIN.md.
+#   KUDOS_VAULT_ADDRESS (optional), KUDOS_SUPPLY_CAP (optional). See docs/chain.md.
 name: Deploy - Contracts
 
 on:
@@ -25,10 +25,10 @@ on:
         type: boolean
         default: false
   push:
-    branches: [dev]
+    branches: [main]
     paths:
-      - "packages/contracts/src/**"
-      - "packages/contracts/script/**"
+      - 'packages/contracts/src/**'
+      - 'packages/contracts/script/**'
 
 permissions:
   contents: read

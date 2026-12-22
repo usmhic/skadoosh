@@ -1,28 +1,21 @@
-import { useEffect } from "react";
-import { rankOf, type PlayState, type RunInput } from "@skaddosh/play-core";
-import { GuestDialog } from "./components/guest-dialog";
-import { Header } from "./components/header";
-import { GAME_MODULES } from "./games/registry";
-import {
-  connect,
-  pullProgress,
-  pushProgress,
-  reportRun,
-  useAccount,
-  useGuest,
-} from "./lib/guest";
-import { appShell } from "./lib/app-shell";
-import { exitImmersive } from "./lib/immersive";
-import { PlayProvider, usePlay } from "./lib/play-store";
-import { href, useRoute } from "./lib/router";
-import { GalleryPage } from "./pages/gallery-page";
-import { LeadersPage } from "./pages/leaders-page";
-import { RankPage } from "./pages/rank-page";
+import { useEffect } from 'react';
+import { rankOf, type PlayState, type RunInput } from '@skaddosh/play-core';
+import { GuestDialog } from './components/guest-dialog';
+import { Header } from './components/header';
+import { GAME_MODULES } from './games/registry';
+import { connect, pullProgress, pushProgress, reportRun, useAccount, useGuest } from './lib/guest';
+import { appShell } from './lib/app-shell';
+import { exitImmersive } from './lib/immersive';
+import { PlayProvider, usePlay } from './lib/play-store';
+import { href, useRoute } from './lib/router';
+import { GalleryPage } from './pages/gallery-page';
+import { LeadersPage } from './pages/leaders-page';
+import { RankPage } from './pages/rank-page';
 
 function Route({ path }: { path: string }) {
-  if (path === "/") return <GalleryPage />;
-  if (path === "/rank") return <RankPage />;
-  if (path === "/leaders") return <LeadersPage />;
+  if (path === '/') return <GalleryPage />;
+  if (path === '/rank') return <RankPage />;
+  if (path === '/leaders') return <LeadersPage />;
   for (const game of GAME_MODULES) {
     const page = game.page(path);
     if (page) return page;
@@ -33,14 +26,10 @@ function Route({ path }: { path: string }) {
 function NotFound() {
   return (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
-      <h1 className="font-display text-3xl font-bold">
-        This page isn't in the gallery
-      </h1>
-      <p className="mt-2 text-muted-foreground">
-        The link may be old, or the game may have moved.
-      </p>
+      <h1 className="font-display text-3xl font-bold">This page isn't in the gallery</h1>
+      <p className="mt-2 text-muted-foreground">The link may be old, or the game may have moved.</p>
       <a
-        href={href("/")}
+        href={href('/')}
         className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground"
       >
         Back to the games
@@ -54,11 +43,11 @@ function NotFound() {
  * and leaving the game for the gallery closes it and goes back to the app.
  */
 const EMBEDDED = appShell()?.embedded ?? false;
-if (EMBEDDED) document.documentElement.toggleAttribute("data-embedded", true);
+if (EMBEDDED) document.documentElement.toggleAttribute('data-embedded', true);
 
 function EmbeddedExit({ path }: { path: string }) {
   useEffect(() => {
-    if (EMBEDDED && path === "/") appShell()?.send({ type: "close" });
+    if (EMBEDDED && path === '/') appShell()?.send({ type: 'close' });
   }, [path]);
   return null;
 }
@@ -88,8 +77,7 @@ function ProgressSync() {
     pullProgress()
       .then((saved) => {
         if (!live) return;
-        if (saved && rankOf(saved).points > rankOf(state).points)
-          replace(saved);
+        if (saved && rankOf(saved).points > rankOf(state).points) replace(saved);
         else pushProgress(state);
       })
       .catch(() => undefined);
@@ -104,9 +92,7 @@ function ProgressSync() {
 const GAME_IDS = new Set(GAME_MODULES.map((game) => game.info.id));
 
 const ON_THE_BOARD = new Set(
-  GAME_MODULES.filter((game) => game.info.leaderboard !== false).map(
-    (game) => game.info.id,
-  ),
+  GAME_MODULES.filter((game) => game.info.leaderboard !== false).map((game) => game.info.id),
 );
 
 const badgesOf = (gameId: string) =>
@@ -127,7 +113,7 @@ export function App() {
   const inRound = GAME_MODULES.some((game) => game.isRound(path));
   useEffect(() => {
     if (!inRound) exitImmersive();
-    document.documentElement.toggleAttribute("data-in-game", inRound);
+    document.documentElement.toggleAttribute('data-in-game', inRound);
   }, [inRound]);
   return (
     <PlayProvider onRun={shareRun} badgesOf={badgesOf}>
@@ -135,7 +121,7 @@ export function App() {
       <EmbeddedExit path={path} />
       <ProgressSync />
       <Header />
-      <main>{EMBEDDED && path === "/" ? null : <Route path={path} />}</main>
+      <main>{EMBEDDED && path === '/' ? null : <Route path={path} />}</main>
       {guest ? null : <GuestDialog />}
     </PlayProvider>
   );

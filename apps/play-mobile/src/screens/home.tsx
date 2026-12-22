@@ -5,7 +5,7 @@ import {
   rankOf,
   totalStars,
   type GameInfo,
-} from "@skaddosh/play-core";
+} from '@skaddosh/play-core';
 import {
   Image,
   Pressable,
@@ -14,17 +14,16 @@ import {
   Text,
   View,
   useWindowDimensions,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { NATIVE_GAMES } from "../games";
-import { nav } from "../nav";
-import { serverUrl, usePlayer } from "../player";
-import { openGame, unlockedLevel, usePlayState } from "../store";
-import { font, radius, space, useTheme } from "../theme";
-import { Chip, KudosMark, Star, T, tick } from "../ui";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NATIVE_GAMES } from '../games';
+import { nav } from '../nav';
+import { serverUrl, usePlayer } from '../player';
+import { openGame, unlockedLevel, usePlayState } from '../store';
+import { font, radius, space, useTheme } from '../theme';
+import { Chip, KudosMark, Star, T, tick } from '../ui';
 
-const onPhone = (g: GameInfo) =>
-  platformsOf(g).some((p) => p === "ios" || p === "android");
+const onPhone = (g: GameInfo) => platformsOf(g).some((p) => p === 'ios' || p === 'android');
 
 /** True for plates dark enough to want light lettering. */
 function darkPlate(hex: string): boolean {
@@ -46,7 +45,7 @@ export function Home() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const rank = rankOf(state);
-  const live = CATALOGUE.filter((g) => g.status === "live" && onPhone(g));
+  const live = CATALOGUE.filter((g) => g.status === 'live' && onPhone(g));
   const native = live.filter((g) => NATIVE_GAMES[g.id]);
   // Web games need the server; without one the app shows only what plays offline.
   const others = serverUrl()
@@ -59,24 +58,19 @@ export function Home() {
 
   const openNative = (id: string) => {
     openGame(id);
-    nav.push({ name: "game", id });
+    nav.push({ name: 'game', id });
   };
   const openWeb = (id: string) => {
     openGame(id);
-    nav.push({ name: "web", id });
+    nav.push({ name: 'web', id });
   };
 
   return (
     <View style={[styles.fill, { backgroundColor: c.background }]}>
-      <View
-        style={[
-          styles.header,
-          { paddingTop: insets.top + 8, borderColor: c.border },
-        ]}
-      >
+      <View style={[styles.header, { paddingTop: insets.top + 8, borderColor: c.border }]}>
         <View style={styles.brand}>
           <Image
-            source={require("../../assets/mark.png")}
+            source={require('../../assets/mark.png')}
             style={styles.mark}
             accessibilityIgnoresInvertColors
           />
@@ -85,19 +79,13 @@ export function Home() {
           </T>
         </View>
         <View style={styles.chips}>
-          <Chip
-            label={`${state.kudos} Kudos`}
-            onPress={() => nav.push({ name: "you" })}
-          >
+          <Chip label={`${state.kudos} Kudos`} onPress={() => nav.push({ name: 'you' })}>
             <KudosMark size={18} />
             <T bold variant="small">
               {state.kudos}
             </T>
           </Chip>
-          <Chip
-            label={`${rank.rank.name}, your rank`}
-            onPress={() => nav.push({ name: "you" })}
-          >
+          <Chip label={`${rank.rank.name}, your rank`} onPress={() => nav.push({ name: 'you' })}>
             <View
               style={[
                 styles.dot,
@@ -114,16 +102,9 @@ export function Home() {
         </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[
-          styles.body,
-          { paddingBottom: insets.bottom + 32 },
-        ]}
-      >
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}>
         <T variant="lead" color={c.mutedForeground}>
-          {guest
-            ? `Hi ${guest.name.split(" ")[0]}, what are we playing?`
-            : "What are we playing?"}
+          {guest ? `Hi ${guest.name.split(' ')[0]}, what are we playing?` : 'What are we playing?'}
         </T>
 
         <View style={styles.section}>
@@ -139,17 +120,12 @@ export function Home() {
                 key={g.id}
                 accessibilityRole="button"
                 accessibilityLabel={`${g.name}. ${g.tagline}`}
-                onPressIn={() => tick("light")}
+                onPressIn={() => tick('light')}
                 onPress={() => openNative(g.id)}
               >
                 {({ pressed }) => (
                   <View style={{ paddingBottom: 4 }}>
-                    <View
-                      style={[
-                        styles.cardShadow,
-                        { backgroundColor: c.foreground },
-                      ]}
-                    />
+                    <View style={[styles.cardShadow, { backgroundColor: c.foreground }]} />
                     <View
                       style={[
                         styles.card,
@@ -160,13 +136,8 @@ export function Home() {
                         },
                       ]}
                     >
-                      <View
-                        style={[styles.cover, { backgroundColor: game.plate }]}
-                      >
-                        <game.Cover
-                          width={Math.min(width, 640) - space[4] * 2 - 4}
-                          height={150}
-                        />
+                      <View style={[styles.cover, { backgroundColor: game.plate }]}>
+                        <game.Cover width={Math.min(width, 640) - space[4] * 2 - 4} height={150} />
                       </View>
                       <View style={styles.cardText}>
                         <View style={styles.cardRow}>
@@ -204,14 +175,14 @@ export function Home() {
               {others.map((g) => {
                 const plate = g.plate ?? c.muted;
                 const light = darkPlate(plate);
-                const ink = light ? "#f6efe4" : "#2a211b";
+                const ink = light ? '#f6efe4' : '#2a211b';
                 const best = state.games[g.id]?.best?.score ?? 0;
                 return (
                   <Pressable
                     key={g.id}
                     accessibilityRole="button"
                     accessibilityLabel={`${g.name}. ${g.tagline}`}
-                    onPressIn={() => tick("light")}
+                    onPressIn={() => tick('light')}
                     onPress={() => openWeb(g.id)}
                     style={({ pressed }) => [
                       styles.tile,
@@ -223,10 +194,7 @@ export function Home() {
                       },
                     ]}
                   >
-                    <Text
-                      style={[styles.tileName, { color: ink }]}
-                      numberOfLines={2}
-                    >
+                    <Text style={[styles.tileName, { color: ink }]} numberOfLines={2}>
                       {g.name}
                     </Text>
                     <Text style={[styles.tileMeta, { color: ink }]}>
@@ -246,49 +214,49 @@ export function Home() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: space[4],
     paddingBottom: space[3],
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { width: 30, height: 30 },
-  chips: { flexDirection: "row", gap: 8 },
+  chips: { flexDirection: 'row', gap: 8 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
   body: {
     padding: space[4],
     gap: space[5],
     maxWidth: 640,
-    width: "100%",
-    alignSelf: "center",
+    width: '100%',
+    alignSelf: 'center',
   },
   section: { gap: space[3] },
   cardShadow: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     right: 0,
     top: 4,
     bottom: 0,
     borderRadius: radius.xl,
   },
-  card: { borderWidth: 2, borderRadius: radius.xl, overflow: "hidden" },
-  cover: { height: 150, overflow: "hidden" },
+  card: { borderWidth: 2, borderRadius: radius.xl, overflow: 'hidden' },
+  cover: { height: 150, overflow: 'hidden' },
   cardText: { padding: space[3], gap: 2 },
   cardRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  cardStats: { flexDirection: "row", alignItems: "center", gap: 4 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: space[3] },
+  cardStats: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
   tile: {
     height: 116,
     borderRadius: radius.lg,
     borderWidth: 2,
     padding: space[3],
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   tileName: { fontFamily: font.display, fontSize: 21, lineHeight: 24 },
   tileMeta: { fontFamily: font.sansMedium, fontSize: 13, opacity: 0.85 },

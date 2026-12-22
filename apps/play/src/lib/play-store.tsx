@@ -12,16 +12,9 @@ import {
   type RunAward,
   type RunInput,
   type SolveInput,
-} from "@skaddosh/play-core";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { appShell } from "./app-shell";
+} from '@skaddosh/play-core';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { appShell } from './app-shell';
 
 interface PlayStore {
   state: PlayState;
@@ -68,7 +61,7 @@ export function PlayProvider({
     setState(next);
     // Inside the phone app, the app keeps the progress too.
     const shell = appShell();
-    if (shell?.embedded) shell.send({ type: "progress", state: next });
+    if (shell?.embedded) shell.send({ type: 'progress', state: next });
   }, []);
 
   const solve = useCallback(
@@ -95,10 +88,7 @@ export function PlayProvider({
     (run: RunInput) => {
       const input: RunInput = {
         ...run,
-        feats: [
-          ...(run.feats ?? []),
-          ...scoreFeats(run.gameId, badgesOf?.(run.gameId), run.score),
-        ],
+        feats: [...(run.feats ?? []), ...scoreFeats(run.gameId, badgesOf?.(run.gameId), run.score)],
       };
       const { state: next, award } = recordRun(loadState(storage()), input);
       commit(next);
@@ -124,6 +114,6 @@ export function PlayProvider({
 
 export function usePlay(): PlayStore {
   const store = useContext(Context);
-  if (!store) throw new Error("usePlay needs a PlayProvider.");
+  if (!store) throw new Error('usePlay needs a PlayProvider.');
   return store;
 }

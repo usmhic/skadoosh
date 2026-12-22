@@ -1,6 +1,6 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import * as schema from "./schema";
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
 
 type DrizzleDB = ReturnType<typeof drizzle<typeof schema>>;
 
@@ -13,7 +13,7 @@ function getDb(): DrizzleDB {
   if (_db) return _db;
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured. Set it in the root .env file.");
+    throw new Error('DATABASE_URL is not configured. Set it in the root .env file.');
   }
   const client = postgres(connectionString, { prepare: false });
   _db = drizzle(client, { schema });
@@ -27,4 +27,4 @@ export const db = new Proxy({} as DrizzleDB, {
 });
 
 export type DB = DrizzleDB;
-export * from "./schema";
+export * from './schema';

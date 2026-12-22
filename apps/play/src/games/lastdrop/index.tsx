@@ -1,11 +1,11 @@
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/monoton";
-import { onePageGame } from "../types";
-import { LastDropPage } from "./lastdrop-page";
-import { CYAN, NIGHT, PINK } from "./runner";
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/monoton';
+import { onePageGame } from '../types';
+import { LastDropPage } from './lastdrop-page';
+import { CYAN, NIGHT, PINK } from './runner';
 
 export const lastDropGame = onePageGame(
-  gameInfo("lastdrop"),
+  gameInfo('lastdrop'),
   { background: NIGHT, Cover: LastDropCover },
   LastDropPage,
 );
@@ -40,25 +40,10 @@ function LastDropCover() {
         )),
       )}
       <rect x={0} y={62} width={100} height={18} fill="#2a1f3d" />
-      <rect
-        x={0}
-        y={61}
-        width={100}
-        height={1.6}
-        fill={CYAN}
-        filter="url(#ld-glow)"
-      />
+      <rect x={0} y={61} width={100} height={1.6} fill={CYAN} filter="url(#ld-glow)" />
       <rect x={47} y={0} width={6} height={12} fill="#7c86a0" />
       <rect x={42} y={11} width={16} height={7} rx={2} fill="#cfd6e4" />
-      <rect
-        x={53}
-        y={2}
-        width={3}
-        height={10}
-        rx={1.5}
-        fill={PINK}
-        transform="rotate(-25 54 11)"
-      />
+      <rect x={53} y={2} width={3} height={10} rx={1.5} fill={PINK} transform="rotate(-25 54 11)" />
       <g className="transition-transform duration-700 group-hover:translate-y-[-3px]">
         <path d="M38 34 L41 61 H59 L62 34 Z" fill="#ff9a2e" opacity={0.9} />
         <rect x={49} y={18} width={2.4} height={22} fill="#ff9a2e" />

@@ -1,0 +1,15 @@
+{
+  "name": "@skaddosh/example-play-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example: play as a guest and read the leaderboard over the skadoosh play HTTP API.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@skaddosh/typescript-config": "workspace:*",
+    "@types/node": "^24.0.0"
+  }
+}

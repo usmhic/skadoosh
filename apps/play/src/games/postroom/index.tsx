@@ -1,11 +1,11 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK, PAPER } from "../shared/cover-kit";
-import { STAMP } from "./envelope";
-import { KRAFT, PostRoomPage } from "./post-room-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK, PAPER } from '../shared/cover-kit';
+import { STAMP } from './envelope';
+import { KRAFT, PostRoomPage } from './post-room-page';
 
 export const postRoomGame = onePageGame(
-  gameInfo("postroom"),
+  gameInfo('postroom'),
   { background: KRAFT, Cover: PostRoomCover },
   PostRoomPage,
 );
@@ -39,20 +39,8 @@ function PostRoomCover() {
           { x: 40, y: 40, r: 6, stamp: STAMP.red },
         ].map((e, i) => (
           <g key={i} transform={`translate(${e.x} ${e.y}) rotate(${e.r})`}>
-            <rect
-              width={44}
-              height={28}
-              rx={1.5}
-              fill="#f7f0de"
-              stroke={INK}
-              strokeWidth={1.2}
-            />
-            <path
-              d="M0 0 L22 15 L44 0"
-              fill="none"
-              stroke={INK}
-              strokeOpacity={0.25}
-            />
+            <rect width={44} height={28} rx={1.5} fill="#f7f0de" stroke={INK} strokeWidth={1.2} />
+            <path d="M0 0 L22 15 L44 0" fill="none" stroke={INK} strokeOpacity={0.25} />
             <rect
               x={34}
               y={3}
@@ -62,12 +50,7 @@ function PostRoomCover() {
               stroke={PAPER}
               strokeWidth={0.8}
             />
-            <path
-              d="M6 19 h18 M6 23 h12"
-              stroke={INK}
-              strokeWidth={1.4}
-              strokeLinecap="round"
-            />
+            <path d="M6 19 h18 M6 23 h12" stroke={INK} strokeWidth={1.4} strokeLinecap="round" />
           </g>
         ))}
       </g>

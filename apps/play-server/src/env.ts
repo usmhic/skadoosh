@@ -22,32 +22,25 @@ export interface Env {
   production: boolean;
 }
 
-const DEV_SECRET = "skadoosh-local-development-only-not-a-secret";
+const DEV_SECRET = 'skadoosh-local-development-only-not-a-secret';
 
 export function readEnv(
   source: Record<string, string | undefined> = process.env,
-  defaults: { distDir: string } = { distDir: "dist" },
+  defaults: { distDir: string } = { distDir: 'dist' },
 ): Env {
-  const production = source.NODE_ENV === "production";
+  const production = source.NODE_ENV === 'production';
   const port = Number(source.PORT ?? 8080);
-  const databaseUrl = source.DATABASE_URL ?? "";
+  const databaseUrl = source.DATABASE_URL ?? '';
   if (!databaseUrl)
     throw new Error(
-      "DATABASE_URL is not set. It looks like postgres://user:password@host:5432/skadoosh",
+      'DATABASE_URL is not set. It looks like postgres://user:password@host:5432/skadoosh',
     );
-  const authSecret = source.AUTH_SECRET ?? "";
+  const authSecret = source.AUTH_SECRET ?? '';
   if (production && authSecret.length < 32)
-    throw new Error(
-      "AUTH_SECRET must be 32 or more random characters (openssl rand -base64 32).",
-    );
-  const publicUrl = (source.PUBLIC_URL ?? `http://localhost:${port}`).replace(
-    /\/+$/,
-    "",
-  );
+    throw new Error('AUTH_SECRET must be 32 or more random characters (openssl rand -base64 32).');
+  const publicUrl = (source.PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/+$/, '');
   if (production && !source.PUBLIC_URL)
-    throw new Error(
-      "PUBLIC_URL must be the address players open, like https://games.example.com",
-    );
+    throw new Error('PUBLIC_URL must be the address players open, like https://games.example.com');
   const pair = (id?: string, secret?: string) =>
     id && secret ? { clientId: id, clientSecret: secret } : null;
   const apple = pair(source.APPLE_CLIENT_ID, source.APPLE_CLIENT_SECRET);
@@ -61,9 +54,9 @@ export function readEnv(
       ...apple,
       appBundleIdentifier: source.APPLE_APP_BUNDLE_IDENTIFIER || undefined,
     },
-    appScheme: source.APP_SCHEME || "skadoosh",
-    trustedOrigins: (source.TRUSTED_ORIGINS ?? "")
-      .split(",")
+    appScheme: source.APP_SCHEME || 'skadoosh',
+    trustedOrigins: (source.TRUSTED_ORIGINS ?? '')
+      .split(',')
       .map((s) => s.trim())
       .filter(Boolean),
     distDir: source.DIST_DIR || defaults.distDir,

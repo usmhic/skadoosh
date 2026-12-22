@@ -15,25 +15,20 @@ export const PAINTS: readonly Exclude<Color, 0>[] = [1, 2, 3, 4, 5];
  * The five paints come from the skaddosh brand: violet ink, coral and amber from the mark's
  * gradient, glacier from Cold Kudos, and moss from the verified badge.
  */
-export const PALETTE: Record<
-  Exclude<Color, 0>,
-  { name: string; letter: string; emoji: string }
-> = {
-  1: { name: "violet", letter: "V", emoji: "🟪" },
-  2: { name: "coral", letter: "C", emoji: "🟥" },
-  3: { name: "amber", letter: "A", emoji: "🟨" },
-  4: { name: "glacier", letter: "G", emoji: "🟦" },
-  5: { name: "moss", letter: "M", emoji: "🟩" },
+export const PALETTE: Record<Exclude<Color, 0>, { name: string; letter: string; emoji: string }> = {
+  1: { name: 'violet', letter: 'V', emoji: '🟪' },
+  2: { name: 'coral', letter: 'C', emoji: '🟥' },
+  3: { name: 'amber', letter: 'A', emoji: '🟨' },
+  4: { name: 'glacier', letter: 'G', emoji: '🟦' },
+  5: { name: 'moss', letter: 'M', emoji: '🟩' },
 };
 
 export function colorName(color: Color): string {
-  return color === 0 ? "bare" : PALETTE[color].name;
+  return color === 0 ? 'bare' : PALETTE[color].name;
 }
 
 export function emptyGrid(size = SIZE): Grid {
-  return Array.from({ length: size }, () =>
-    Array.from({ length: size }, () => 0 as Color),
-  );
+  return Array.from({ length: size }, () => Array.from({ length: size }, () => 0 as Color));
 }
 
 export function cloneGrid(grid: Grid): Grid {
@@ -65,32 +60,27 @@ export function cell(grid: Grid, r: number, c: number): Color {
 
 /** Builds a grid from rows of letters: "." is bare, V C A G M are the paints. */
 export function fromRows(rows: readonly string[]): Grid {
-  const byLetter = new Map<string, Color>([[".", 0]]);
+  const byLetter = new Map<string, Color>([['.', 0]]);
   for (const p of PAINTS) byLetter.set(PALETTE[p].letter, p);
   const size = rows.length;
   return rows.map((row, r) => {
-    const letters = row.replace(/\s+/g, "");
+    const letters = row.replace(/\s+/g, '');
     if (letters.length !== size)
-      throw new Error(
-        `Row ${r + 1} has ${letters.length} cells, expected ${size}.`,
-      );
+      throw new Error(`Row ${r + 1} has ${letters.length} cells, expected ${size}.`);
     return [...letters].map((ch) => {
       const color = byLetter.get(ch.toUpperCase());
-      if (color === undefined)
-        throw new Error(`Unknown paint "${ch}" in row ${r + 1}.`);
+      if (color === undefined) throw new Error(`Unknown paint "${ch}" in row ${r + 1}.`);
       return color;
     });
   });
 }
 
 export function toRows(grid: Grid): string[] {
-  return grid.map((row) =>
-    row.map((c) => (c === 0 ? "." : PALETTE[c].letter)).join(""),
-  );
+  return grid.map((row) => row.map((c) => (c === 0 ? '.' : PALETTE[c].letter)).join(''));
 }
 
 export function gridKey(grid: Grid): string {
-  return grid.map((row) => row.join("")).join("/");
+  return grid.map((row) => row.join('')).join('/');
 }
 
 export function paintCount(grid: Grid): number {

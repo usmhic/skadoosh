@@ -1,5 +1,5 @@
-import type { GameInfo } from "@skaddosh/play-core";
-import type { ComponentType, ReactNode } from "react";
+import type { GameInfo } from '@skaddosh/play-core';
+import type { ComponentType, ReactNode } from 'react';
 
 /**
  * Everything the app needs to know about one game. Each game's folder exports one of these from
@@ -20,7 +20,7 @@ export interface GameModule {
 /** A game that is one page at /<id>, like every arcade and brain game. */
 export function onePageGame(
   info: GameInfo,
-  card: GameModule["card"],
+  card: GameModule['card'],
   Page: ComponentType,
 ): GameModule {
   const path = `/${info.id}`;

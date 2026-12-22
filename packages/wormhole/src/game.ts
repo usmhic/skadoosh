@@ -1,4 +1,4 @@
-import { createRandom, type Random } from "./random";
+import { createRandom, type Random } from './random';
 
 /**
  * Wormhole: pull back on the comet and let go. It flies off, and every planet's gravity bends
@@ -70,7 +70,7 @@ export interface Comet {
   t: number;
 }
 
-export type Outcome = "sink" | "crash" | "lost";
+export type Outcome = 'sink' | 'crash' | 'lost';
 
 export interface LevelClear {
   level: number;
@@ -87,10 +87,10 @@ export interface RunStats {
 }
 
 export type WormholeEvent =
-  | { type: "shoot"; vx: number; vy: number }
-  | { type: "dust"; x: number; y: number }
+  | { type: 'shoot'; vx: number; vy: number }
+  | { type: 'dust'; x: number; y: number }
   | {
-      type: "sink";
+      type: 'sink';
       x: number;
       y: number;
       shots: number;
@@ -98,11 +98,11 @@ export type WormholeEvent =
       holeInOne: boolean;
       stars: 1 | 2 | 3;
     }
-  | { type: "crash"; x: number; y: number; comets: number }
-  | { type: "lost"; x: number; y: number; comets: number }
-  | { type: "level"; number: number }
-  | { type: "ready" }
-  | { type: "over"; stats: RunStats };
+  | { type: 'crash'; x: number; y: number; comets: number }
+  | { type: 'lost'; x: number; y: number; comets: number }
+  | { type: 'level'; number: number }
+  | { type: 'ready' }
+  | { type: 'over'; stats: RunStats };
 
 export interface Game {
   rng: Random;
@@ -110,10 +110,10 @@ export interface Game {
   comet: Comet | null;
   comets: number;
   shots: number;
-  state: "aim" | "fly" | "break" | "over";
+  state: 'aim' | 'fly' | 'break' | 'over';
   breakLeft: number;
   /** What happens when the break ends. */
-  after: "next" | "retry";
+  after: 'next' | 'retry';
   stats: RunStats;
 }
 
@@ -133,24 +133,16 @@ export function planetAt(p: Planet, t: number): { x: number; y: number } {
 }
 
 /** The velocity a slingshot pull gives: opposite the pull, faster the further it is drawn. */
-export function pullVelocity(
-  dx: number,
-  dy: number,
-): { vx: number; vy: number } {
+export function pullVelocity(dx: number, dy: number): { vx: number; vy: number } {
   const pull = Math.hypot(dx, dy);
   if (pull < 1e-6) return { vx: 0, vy: 0 };
   const power = Math.min(1, pull / WORMHOLE.PULL_FULL);
-  const speed =
-    WORMHOLE.SPEED_MIN + (WORMHOLE.SPEED_MAX - WORMHOLE.SPEED_MIN) * power;
+  const speed = WORMHOLE.SPEED_MIN + (WORMHOLE.SPEED_MAX - WORMHOLE.SPEED_MIN) * power;
   return { vx: (-dx / pull) * speed, vy: (-dy / pull) * speed };
 }
 
 /** One step of flight. Returns how it ended, or null while it flies on. */
-export function advance(
-  level: Level,
-  comet: Comet,
-  dt: number,
-): Outcome | null {
+export function advance(level: Level, comet: Comet, dt: number): Outcome | null {
   let ax = 0;
   let ay = 0;
   const pull = (x: number, y: number, mass: number) => {
@@ -172,14 +164,10 @@ export function advance(
   comet.y += comet.vy * dt;
   comet.t += dt;
 
-  if (
-    Math.hypot(level.hole.x - comet.x, level.hole.y - comet.y) < WORMHOLE.HOLE_R
-  )
-    return "sink";
+  if (Math.hypot(level.hole.x - comet.x, level.hole.y - comet.y) < WORMHOLE.HOLE_R) return 'sink';
   for (const p of level.planets) {
     const at = planetAt(p, comet.t);
-    if (Math.hypot(at.x - comet.x, at.y - comet.y) < p.r + WORMHOLE.COMET_R)
-      return "crash";
+    if (Math.hypot(at.x - comet.x, at.y - comet.y) < p.r + WORMHOLE.COMET_R) return 'crash';
   }
   const out = 30;
   if (
@@ -189,7 +177,7 @@ export function advance(
     comet.y > WORMHOLE.SIZE + out ||
     comet.t > WORMHOLE.FLIGHT_MAX
   )
-    return "lost";
+    return 'lost';
   return null;
 }
 
@@ -270,21 +258,16 @@ function tryLevel(number: number, rng: Random, label = number): Level {
  * first level) not the shot aimed straight at the wormhole. Puts stardust on a winning path.
  */
 function check(level: Level, difficulty: number, rng: Random): Level | null {
-  const wins: Array<{ vx: number; vy: number; path: Array<[number, number]> }> =
-    [];
+  const wins: Array<{ vx: number; vy: number; path: Array<[number, number]> }> = [];
   let total = 0;
   for (let deg = 180; deg < 360; deg += 4) {
     const a = (deg * Math.PI) / 180;
-    for (
-      let speed = WORMHOLE.SPEED_MIN;
-      speed <= WORMHOLE.SPEED_MAX;
-      speed += 7
-    ) {
+    for (let speed = WORMHOLE.SPEED_MIN; speed <= WORMHOLE.SPEED_MAX; speed += 7) {
       total++;
       const vx = Math.cos(a) * speed;
       const vy = Math.sin(a) * speed;
       const shot = simulate(level, vx, vy);
-      if (shot.outcome === "sink") wins.push({ vx, vy, path: shot.path });
+      if (shot.outcome === 'sink') wins.push({ vx, vy, path: shot.path });
     }
   }
   if (!wins.length) return null;
@@ -293,15 +276,8 @@ function check(level: Level, difficulty: number, rng: Random): Level | null {
     const dx = level.hole.x - level.start.x;
     const dy = level.hole.y - level.start.y;
     const d = Math.hypot(dx, dy);
-    for (
-      let speed = WORMHOLE.SPEED_MIN;
-      speed <= WORMHOLE.SPEED_MAX;
-      speed += 7
-    ) {
-      if (
-        simulate(level, (dx / d) * speed, (dy / d) * speed).outcome === "sink"
-      )
-        return null;
+    for (let speed = WORMHOLE.SPEED_MIN; speed <= WORMHOLE.SPEED_MAX; speed += 7) {
+      if (simulate(level, (dx / d) * speed, (dy / d) * speed).outcome === 'sink') return null;
     }
   }
   const win = wins[Math.floor(rng.next() * wins.length)]!;
@@ -321,9 +297,9 @@ export function createGame(options: { seed?: number } = {}): Game {
     comet: null,
     comets: WORMHOLE.COMETS,
     shots: 0,
-    state: "aim",
+    state: 'aim',
     breakLeft: 0,
-    after: "retry",
+    after: 'retry',
     stats: {
       score: 0,
       levels: 0,
@@ -337,20 +313,17 @@ export function createGame(options: { seed?: number } = {}): Game {
 
 /** Fires the comet. Returns false when it isn't the moment to aim. */
 export function shoot(game: Game, vx: number, vy: number): boolean {
-  if (game.state !== "aim") return false;
+  if (game.state !== 'aim') return false;
   const speed = Math.hypot(vx, vy);
   if (speed < 1e-6) return false;
-  const clamped = Math.min(
-    WORMHOLE.SPEED_MAX,
-    Math.max(WORMHOLE.SPEED_MIN, speed),
-  );
+  const clamped = Math.min(WORMHOLE.SPEED_MAX, Math.max(WORMHOLE.SPEED_MIN, speed));
   game.comet = {
     ...game.level.start,
     vx: (vx / speed) * clamped,
     vy: (vy / speed) * clamped,
     t: 0,
   };
-  game.state = "fly";
+  game.state = 'fly';
   game.shots++;
   game.stats.shots++;
   return true;
@@ -358,20 +331,20 @@ export function shoot(game: Game, vx: number, vy: number): boolean {
 
 export function step(game: Game, dt: number): WormholeEvent[] {
   const events: WormholeEvent[] = [];
-  if (game.state === "break") {
+  if (game.state === 'break') {
     game.breakLeft -= dt;
     if (game.breakLeft > 0) return events;
-    if (game.after === "next") {
+    if (game.after === 'next') {
       game.level = makeLevel(game.level.number + 1, game.rng);
       game.shots = 0;
-      events.push({ type: "level", number: game.level.number });
+      events.push({ type: 'level', number: game.level.number });
     }
     game.comet = null;
-    game.state = "aim";
-    events.push({ type: "ready" });
+    game.state = 'aim';
+    events.push({ type: 'ready' });
     return events;
   }
-  if (game.state !== "fly" || !game.comet) return events;
+  if (game.state !== 'fly' || !game.comet) return events;
   const comet = game.comet;
   const outcome = advance(game.level, comet, dt);
 
@@ -381,12 +354,12 @@ export function step(game: Game, dt: number): WormholeEvent[] {
       d.taken = true;
       game.stats.dust++;
       game.stats.score += WORMHOLE.POINTS_DUST;
-      events.push({ type: "dust", x: d.x, y: d.y });
+      events.push({ type: 'dust', x: d.x, y: d.y });
     }
   }
   if (!outcome) return events;
 
-  if (outcome === "sink") {
+  if (outcome === 'sink') {
     const holeInOne = game.shots === 1;
     const points = Math.round(
       WORMHOLE.POINTS_LEVEL *
@@ -401,7 +374,7 @@ export function step(game: Game, dt: number): WormholeEvent[] {
     }
     game.stats.cleared.push({ level: game.level.number, shots: game.shots });
     events.push({
-      type: "sink",
+      type: 'sink',
       x: comet.x,
       y: comet.y,
       shots: game.shots,
@@ -409,8 +382,8 @@ export function step(game: Game, dt: number): WormholeEvent[] {
       holeInOne,
       stars: starsForShots(game.shots),
     });
-    game.state = "break";
-    game.after = "next";
+    game.state = 'break';
+    game.after = 'next';
     game.breakLeft = WORMHOLE.BREAK;
     return events;
   }
@@ -418,12 +391,12 @@ export function step(game: Game, dt: number): WormholeEvent[] {
   game.comets--;
   events.push({ type: outcome, x: comet.x, y: comet.y, comets: game.comets });
   if (game.comets <= 0) {
-    game.state = "over";
-    events.push({ type: "over", stats: game.stats });
+    game.state = 'over';
+    events.push({ type: 'over', stats: game.stats });
     return events;
   }
-  game.state = "break";
-  game.after = "retry";
+  game.state = 'break';
+  game.after = 'retry';
   game.breakLeft = WORMHOLE.BREAK * 0.7;
   return events;
 }

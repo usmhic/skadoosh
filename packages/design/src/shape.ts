@@ -4,7 +4,7 @@
  */
 export type Shape =
   | {
-      t: "circle";
+      t: 'circle';
       cx: number;
       cy: number;
       r: number;
@@ -15,7 +15,7 @@ export type Shape =
       opacity?: number;
     }
   | {
-      t: "ellipse";
+      t: 'ellipse';
       cx: number;
       cy: number;
       rx: number;
@@ -27,7 +27,7 @@ export type Shape =
       opacity?: number;
     }
   | {
-      t: "rect";
+      t: 'rect';
       x: number;
       y: number;
       w: number;
@@ -40,13 +40,13 @@ export type Shape =
       opacity?: number;
     }
   | {
-      t: "path";
+      t: 'path';
       d: string;
       fill?: string;
       stroke?: string;
       sw?: number;
       transform?: string;
       opacity?: number;
-      cap?: "round";
-      join?: "round";
+      cap?: 'round';
+      join?: 'round';
     };

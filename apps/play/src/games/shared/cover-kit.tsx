@@ -2,8 +2,8 @@
  * Shared bits of the gallery covers. Covers are drawn as SVG in a 100 by 80 box, in the same
  * printed style as the rest of the site: flat colour, an ink outline, no glow.
  */
-export const INK = "#2b2620";
-export const PAPER = "#fbf6ea";
+export const INK = '#2b2620';
+export const PAPER = '#fbf6ea';
 
 /** A flower in the covers' printed style: outlined petals round a heart. */
 export function Flower({

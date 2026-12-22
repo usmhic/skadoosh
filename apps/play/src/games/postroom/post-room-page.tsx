@@ -1,12 +1,12 @@
-import { postRoom } from "@skaddosh/brain";
-import { useEffect, useRef, useState } from "react";
-import { sound } from "../../lib/sound";
-import { Legend } from "../shared/arcade-shell";
-import { BrainGame, type LevelProps } from "../shared/brain-shell";
-import { Envelope, RULE_WORD } from "./envelope";
+import { postRoom } from '@skaddosh/brain';
+import { useEffect, useRef, useState } from 'react';
+import { sound } from '../../lib/sound';
+import { Legend } from '../shared/arcade-shell';
+import { BrainGame, type LevelProps } from '../shared/brain-shell';
+import { Envelope, RULE_WORD } from './envelope';
 
-export const POST_ROOM_ID = "postroom";
-export const KRAFT = "#d8c09a";
+export const POST_ROOM_ID = 'postroom';
+export const KRAFT = '#d8c09a';
 
 export function PostRoomPage() {
   return (
@@ -48,7 +48,7 @@ function Shift({ level, rnd, right, wrong, done }: LevelProps) {
   const [missed, setMissed] = useState(false);
   const shownAt = useRef(performance.now());
   const letter = shift.letters[index];
-  const rule = shift.rules[index] ?? "stamp";
+  const rule = shift.rules[index] ?? 'stamp';
   const ruleChanged = index > 0 && shift.rules[index - 1] !== rule;
 
   const next = () => {
@@ -91,16 +91,16 @@ function Shift({ level, rnd, right, wrong, done }: LevelProps) {
   }, [index, flying, missed]);
 
   useEffect(() => {
-    if (ruleChanged) sound.play("tick");
+    if (ruleChanged) sound.play('tick');
   }, [index, ruleChanged]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") sortRef.current("left");
-      if (e.key === "ArrowRight") sortRef.current("right");
+      if (e.key === 'ArrowLeft') sortRef.current('left');
+      if (e.key === 'ArrowRight') sortRef.current('right');
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const swipeFrom = useRef<number | null>(null);
@@ -110,9 +110,9 @@ function Shift({ level, rnd, right, wrong, done }: LevelProps) {
     <div className="flex w-full flex-col items-center gap-5 text-[var(--ink)] short:gap-3">
       <p
         key={`${index}-${rule}`}
-        className={`${ruleChanged ? "animate-pop" : ""} rounded-md border-2 border-[var(--ink)] bg-[var(--paper)] px-4 py-1.5 text-sm font-semibold shadow-[0_3px_0_var(--ink)]`}
+        className={`${ruleChanged ? 'animate-pop' : ''} rounded-md border-2 border-[var(--ink)] bg-[var(--paper)] px-4 py-1.5 text-sm font-semibold shadow-[0_3px_0_var(--ink)]`}
       >
-        Sort by{" "}
+        Sort by{' '}
         <span className="font-display text-lg font-bold uppercase tracking-wide">
           {RULE_WORD[rule]}
         </span>
@@ -126,22 +126,22 @@ function Shift({ level, rnd, right, wrong, done }: LevelProps) {
           swipeFrom.current = null;
           if (from === null) return;
           const dx = e.clientX - from;
-          if (Math.abs(dx) > 40) sort(dx < 0 ? "left" : "right");
+          if (Math.abs(dx) > 40) sort(dx < 0 ? 'left' : 'right');
         }}
       >
         <div
           key={index}
           className={
             flying
-              ? "transition-transform duration-200 ease-in"
+              ? 'transition-transform duration-200 ease-in'
               : missed
-                ? "animate-shake"
-                : "animate-rise"
+                ? 'animate-shake'
+                : 'animate-rise'
           }
           style={
             flying
               ? {
-                  transform: `translateX(${flying === "left" ? -130 : 130}%) rotate(${flying === "left" ? -12 : 12}deg)`,
+                  transform: `translateX(${flying === 'left' ? -130 : 130}%) rotate(${flying === 'left' ? -12 : 12}deg)`,
                 }
               : undefined
           }
@@ -153,14 +153,14 @@ function Shift({ level, rnd, right, wrong, done }: LevelProps) {
             <div
               key={index}
               className="animate-drain h-full bg-[var(--ink)]"
-              style={{ ["--drain" as string]: `${shift.seconds}s` }}
+              style={{ ['--drain' as string]: `${shift.seconds}s` }}
             />
           ) : null}
         </div>
       </div>
 
       <div className="grid w-full max-w-sm grid-cols-2 gap-3">
-        {(["left", "right"] as const).map((side) => (
+        {(['left', 'right'] as const).map((side) => (
           <button
             key={side}
             type="button"

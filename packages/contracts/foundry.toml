@@ -1,4 +1,4 @@
-# Foundry configuration for skaddosh contracts. See docs/CHAIN.md.
+# Foundry configuration for skaddosh contracts. See docs/chain.md.
 [profile.default]
 src = "src"
 test = "test"

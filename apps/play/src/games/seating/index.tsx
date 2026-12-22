@@ -1,16 +1,16 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK, PAPER } from "../shared/cover-kit";
-import { CLOTH, GUEST_COLOURS, SeatingPage } from "./seating-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK, PAPER } from '../shared/cover-kit';
+import { CLOTH, GUEST_COLOURS, SeatingPage } from './seating-page';
 
 export const seatingGame = onePageGame(
-  gameInfo("seating"),
+  gameInfo('seating'),
   { background: CLOTH, Cover: SeatingCover },
   SeatingPage,
 );
 
 function SeatingCover() {
-  const guests = ["Ada", "Ben", "Cleo", "Dev"];
+  const guests = ['Ada', 'Ben', 'Cleo', 'Dev'];
   return (
     <svg
       viewBox="0 0 100 80"

@@ -1,19 +1,23 @@
+# Version updates go to the default branch (main). Scheduled version PRs are paused with
+# open-pull-requests-limit: 0; security updates still open as they're found. Raise the limit to
+# turn weekly version PRs back on.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    target-branch: dev
-    # Pause scheduled version PRs; security alerts/updates remain separate.
     open-pull-requests-limit: 0
     schedule:
-      interval: monthly
+      interval: weekly
     groups:
       npm-minor:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
-    target-branch: dev
-    # Pause scheduled version PRs; security alerts/updates remain separate.
     open-pull-requests-limit: 0
     schedule:
-      interval: monthly
+      interval: weekly
+  - package-ecosystem: docker
+    directories: [/, /apps/play]
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly

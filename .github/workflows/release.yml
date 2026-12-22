@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - "v*.*.*"
+      - 'v*.*.*'
 
 permissions:
   contents: read
@@ -23,11 +23,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify release belongs to dev
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/dev
+      - name: Verify release belongs to main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
       - name: Create release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" --target dev --generate-notes
+        run: gh release create "$RELEASE_TAG" --target main --generate-notes

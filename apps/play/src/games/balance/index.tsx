@@ -1,10 +1,10 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK } from "../shared/cover-kit";
-import { BalancePage, BRASS, GREEN } from "./balance-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK } from '../shared/cover-kit';
+import { BalancePage, BRASS, GREEN } from './balance-page';
 
 export const balanceGame = onePageGame(
-  gameInfo("balance"),
+  gameInfo('balance'),
   { background: GREEN, Cover: BalanceCover },
   BalancePage,
 );
@@ -17,15 +17,7 @@ function BalanceCover() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <rect
-        x={48}
-        y={26}
-        width={4}
-        height={44}
-        fill={BRASS}
-        stroke={INK}
-        strokeWidth={1.1}
-      />
+      <rect x={48} y={26} width={4} height={44} fill={BRASS} stroke={INK} strokeWidth={1.1} />
       <rect
         x={38}
         y={68}
@@ -53,15 +45,7 @@ function BalanceCover() {
           stroke={INK}
           strokeWidth={1.1}
         />
-        <rect
-          x={17}
-          y={30}
-          width={16}
-          height={12}
-          fill="#c99a62"
-          stroke={INK}
-          strokeWidth={1.1}
-        />
+        <rect x={17} y={30} width={16} height={12} fill="#c99a62" stroke={INK} strokeWidth={1.1} />
         <rect
           x={67}
           y={34}

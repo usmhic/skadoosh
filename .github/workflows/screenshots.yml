@@ -1,0 +1,84 @@
+# Refreshes the README screenshots in docs/images from freshly built images with seeded demo data,
+# and commits them to the branch it ran on. Run it by hand (Actions → Screenshots → Run workflow),
+# or push a commit whose message contains [screenshots].
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture and commit
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[screenshots]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: skadoosh-web:shots
+          cache-from: type=gha,scope=web
+          build-args: APP_URL=http://localhost:3000
+
+      - name: Build the play image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/play/Dockerfile
+          load: true
+          tags: skadoosh-play:shots
+          cache-from: type=gha,scope=play
+
+      - name: Start both apps with demo data
+        run: |
+          docker network create shots
+          docker run -d --name db --network shots -e POSTGRES_PASSWORD=ci-only-password postgres:16-alpine
+          until docker exec db pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
+          docker run -d --name web --network shots -p 3000:3000 \
+            -e DATABASE_URL=postgresql://postgres:ci-only-password@db:5432/postgres \
+            -e AUTH_SECRET=ci-only-auth-secret-that-is-long-enough \
+            -e APP_URL=http://localhost:3000 -e RUN_SEED=true skadoosh-web:shots
+          docker run -d --name play --network shots -p 8080:8080 \
+            -e DATABASE_URL=postgres://postgres:ci-only-password@db:5432/skadoosh_play \
+            -e AUTH_SECRET=ci-only-auth-secret-that-is-long-enough \
+            -e PUBLIC_URL=http://localhost:8080 skadoosh-play:shots
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health >/dev/null 2>&1 && break; sleep 2; done
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/healthz >/dev/null 2>&1 && break; sleep 1; done
+
+      - name: Install Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-package-lock playwright@1
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+
+      - name: Take screenshots
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+        run: node scripts/screenshots.mjs
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "docs: refresh screenshots"
+          git push

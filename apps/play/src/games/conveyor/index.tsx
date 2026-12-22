@@ -1,11 +1,11 @@
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/saira-stencil-one";
-import { onePageGame } from "../types";
-import { ConveyorPage } from "./conveyor-page";
-import { BLACK, FLOOR, HAZARD } from "./runner";
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/saira-stencil-one';
+import { onePageGame } from '../types';
+import { ConveyorPage } from './conveyor-page';
+import { BLACK, FLOOR, HAZARD } from './runner';
 
 export const conveyorGame = onePageGame(
-  gameInfo("conveyor"),
+  gameInfo('conveyor'),
   { background: FLOOR, Cover: ConveyorCover },
   ConveyorPage,
 );
@@ -13,20 +13,8 @@ export const conveyorGame = onePageGame(
 function ConveyorCover() {
   const belt = (d: string, faded?: boolean) => (
     <g opacity={faded ? 0.35 : 1}>
-      <path
-        d={d}
-        fill="none"
-        stroke="#6d7376"
-        strokeWidth={9}
-        strokeLinejoin="round"
-      />
-      <path
-        d={d}
-        fill="none"
-        stroke="#2a2a2a"
-        strokeWidth={6.5}
-        strokeLinejoin="round"
-      />
+      <path d={d} fill="none" stroke="#6d7376" strokeWidth={9} strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#2a2a2a" strokeWidth={6.5} strokeLinejoin="round" />
     </g>
   );
   return (
@@ -49,9 +37,9 @@ function ConveyorCover() {
         </pattern>
       </defs>
       <rect x={0} y={0} width={100} height={6} fill="url(#cv-hazard)" />
-      {belt("M50 6 V22")}
-      {belt("M50 22 V30 H28 V60")}
-      {belt("M50 22 V30 H72 V60", true)}
+      {belt('M50 6 V22')}
+      {belt('M50 22 V30 H28 V60')}
+      {belt('M50 22 V30 H72 V60', true)}
       <g className="transition-transform duration-500 group-hover:translate-y-2">
         <rect
           x={45}
@@ -65,22 +53,15 @@ function ConveyorCover() {
         />
         <rect x={47.6} y={10.6} width={4.8} height={4.8} fill="#ece6d8" />
       </g>
-      <circle
-        cx={50}
-        cy={26}
-        r={6}
-        fill={HAZARD}
-        stroke={BLACK}
-        strokeWidth={1.4}
-      />
+      <circle cx={50} cy={26} r={6} fill={HAZARD} stroke={BLACK} strokeWidth={1.4} />
       <path
         d="M48.8 22.5 h2.4 v3.5 h2 l-3.2 3.6 l-3.2 -3.6 h2 z"
         fill={BLACK}
         transform="rotate(35 50 26)"
       />
       {[
-        { x: 28, fill: "#2f6fb3" },
-        { x: 72, fill: "#d8452b" },
+        { x: 28, fill: '#2f6fb3' },
+        { x: 72, fill: '#d8452b' },
       ].map((c) => (
         <g key={c.x}>
           <rect

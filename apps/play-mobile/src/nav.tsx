@@ -1,21 +1,19 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
-import { BackHandler, Platform, StyleSheet, View } from "react-native";
-import Animated, { SlideInRight, SlideOutRight } from "react-native-reanimated";
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import Animated, { SlideInRight, SlideOutRight } from 'react-native-reanimated';
 
 /**
  * A small stack of screens: push to open, back to close, Android's back button walks back.
  * Screens below the top stay mounted, so a level map keeps its scroll when a level closes.
  */
 export type Route =
-  | { name: "home" }
-  | { name: "game"; id: string }
-  | { name: "level"; id: string; level: number }
-  | { name: "web"; id: string }
-  | { name: "you" };
+  | { name: 'home' }
+  | { name: 'game'; id: string }
+  | { name: 'level'; id: string; level: number }
+  | { name: 'web'; id: string }
+  | { name: 'you' };
 
-let stack: Array<{ key: number; route: Route }> = [
-  { key: 0, route: { name: "home" } },
-];
+let stack: Array<{ key: number; route: Route }> = [{ key: 0, route: { name: 'home' } }];
 let nextKey = 1;
 const listeners = new Set<() => void>();
 
@@ -56,10 +54,8 @@ export function useStack() {
 export function Navigator({ render }: { render: (route: Route) => ReactNode }) {
   const entries = useStack();
   useEffect(() => {
-    if (Platform.OS === "web") return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () =>
-      nav.back(),
-    );
+    if (Platform.OS === 'web') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => nav.back());
     return () => sub.remove();
   }, []);
   return (
@@ -69,15 +65,10 @@ export function Navigator({ render }: { render: (route: Route) => ReactNode }) {
           key={entry.key}
           entering={i === 0 ? undefined : SlideInRight.duration(240)}
           exiting={SlideOutRight.duration(200)}
-          style={[
-            StyleSheet.absoluteFill,
-            i < entries.length - 2 && styles.hidden,
-          ]}
-          pointerEvents={i === entries.length - 1 ? "auto" : "none"}
+          style={[StyleSheet.absoluteFill, i < entries.length - 2 && styles.hidden]}
+          pointerEvents={i === entries.length - 1 ? 'auto' : 'none'}
           accessibilityElementsHidden={i < entries.length - 1}
-          importantForAccessibility={
-            i < entries.length - 1 ? "no-hide-descendants" : "auto"
-          }
+          importantForAccessibility={i < entries.length - 1 ? 'no-hide-descendants' : 'auto'}
         >
           {render(entry.route)}
         </Animated.View>

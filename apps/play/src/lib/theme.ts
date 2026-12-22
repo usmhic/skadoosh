@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
-type Theme = "light" | "dark";
-const KEY = "skaddosh.play.theme";
+type Theme = 'light' | 'dark';
+const KEY = 'skaddosh.play.theme';
 
 function initialTheme(): Theme {
   const saved = localStorage.getItem(KEY);
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function useTheme() {
@@ -16,15 +14,15 @@ export function useTheme() {
     try {
       return initialTheme();
     } catch {
-      return "light";
+      return 'light';
     }
   });
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
   const toggle = useCallback(() => {
     setTheme((t) => {
-      const next = t === "dark" ? "light" : "dark";
+      const next = t === 'dark' ? 'light' : 'dark';
       try {
         localStorage.setItem(KEY, next);
       } catch {

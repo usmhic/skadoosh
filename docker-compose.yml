@@ -1,44 +1,57 @@
+# The whole stack for local use: `docker compose up --build`, no setup needed.
+#
+#   web    http://localhost:3000   skaddosh (Next.js app and API), seeded with fictional demo data
+#   play   http://localhost:8080   skadoosh play (games, leaderboard, guest sign-in)
+#   s3     http://localhost:9000   S3-compatible storage for uploads (file browser on 9001)
+#   db     localhost:5432          Postgres, databases skaddosh and skadoosh_play
+#
+# Values come from .env when it exists (copy .env.example). Anything left empty falls back to the
+# local-only defaults below, which are not secret: never expose this stack as is. For production
+# see docs/deployment.md. `docker compose down -v` deletes the data volumes.
 name: skadoosh
 
+x-local-defaults:
+  postgres-password: &postgres-password ${POSTGRES_PASSWORD:-local-only-postgres-password}
+  auth-secret: &auth-secret ${AUTH_SECRET:-local-only-auth-secret-change-me-0123456789}
+
 services:
-  # ── PostgreSQL ────────────────────────────────────────────────────────────────
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: skaddosh
       POSTGRES_USER: skaddosh
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: *postgres-password
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skaddosh"]
-      interval: 10s
+      test: ['CMD-SHELL', 'pg_isready -U skaddosh -d skaddosh']
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
 
-  # ── MinIO (S3-compatible file storage, optional — falls back to local disk) ────
-  minio:
-    image: minio/minio:latest
+  # S3-compatible storage for uploads (SeaweedFS; any S3 service works in production). Buckets are
+  # created on first upload; anonymous visitors may read, so uploaded images load in the browser.
+  s3:
+    image: chrislusf/seaweedfs:4.59
     restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env}
+    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
+    configs:
+      - source: s3-identities
+        target: /etc/seaweedfs/s3.json
     volumes:
-      - minio_data:/data
+      - s3_data:/data
     ports:
-      - "127.0.0.1:${MINIO_PORT:-9000}:9000"   # S3 API
-      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"   # MinIO console UI
+      - '127.0.0.1:${MINIO_PORT:-9000}:8333' # S3 API
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:8888' # file browser
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 15s
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8333/healthz']
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 30
 
-  # ── Next.js web app ───────────────────────────────────────────────────────────
   web:
     build:
       context: .
@@ -49,24 +62,65 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      minio:
+      s3:
         condition: service_healthy
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     environment:
-      DATABASE_URL: postgresql://skaddosh:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/skaddosh
-      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      DATABASE_URL: postgresql://skaddosh:${POSTGRES_PASSWORD:-local-only-postgres-password}@db:5432/skaddosh
+      AUTH_SECRET: *auth-secret
       APP_URL: ${APP_URL:-http://localhost:3000}
-      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ENDPOINT: http://s3:8333
+      MINIO_PUBLIC_URL: http://localhost:${MINIO_PORT:-9000}
+      MINIO_BUCKET: ${MINIO_BUCKET:-skaddosh}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-skaddosh}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-local-only-s3-secret}
+      # A local demo stack: load the fictional demo data on start.
+      RUN_SEED: 'true'
     ports:
-      - "${WEB_PORT:-3000}:3000"
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
-      interval: 30s
-      timeout: 10s
-      start_period: 20s
-      retries: 3
+      - '${WEB_PORT:-3000}:3000'
+
+  # skadoosh play. It creates its database on first start and applies its own migrations.
+  play:
+    build:
+      context: .
+      dockerfile: apps/play/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://skaddosh:${POSTGRES_PASSWORD:-local-only-postgres-password}@db:5432/skadoosh_play
+      AUTH_SECRET: *auth-secret
+      PUBLIC_URL: http://localhost:${PLAY_PORT:-8080}
+    ports:
+      - '${PLAY_PORT:-8080}:8080'
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+configs:
+  s3-identities:
+    content: |
+      {
+        "identities": [
+          { "name": "anonymous", "actions": ["Read"] },
+          {
+            "name": "skaddosh",
+            "credentials": [
+              {
+                "accessKey": "${MINIO_ACCESS_KEY:-skaddosh}",
+                "secretKey": "${MINIO_SECRET_KEY:-local-only-s3-secret}"
+              }
+            ],
+            "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+          }
+        ]
+      }
 
 volumes:
   postgres_data:
-  minio_data:
+  s3_data:

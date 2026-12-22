@@ -1,46 +1,53 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { FileBadgeIcon, HandHeartIcon, HandshakeIcon, ShieldCheckIcon, SproutIcon } from "lucide-react";
-import { KudosMark } from "@/components/kudos/kudos-ui";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import {
+  FileBadgeIcon,
+  HandHeartIcon,
+  HandshakeIcon,
+  ShieldCheckIcon,
+  SproutIcon,
+} from 'lucide-react';
+import { KudosMark } from '@/components/kudos/kudos-ui';
 
 export const metadata: Metadata = {
-  title: "How it works",
-  description: "Appreciate, back, license, and contribute: four ways to support original work, and what each one means.",
+  title: 'How it works',
+  description:
+    'Appreciate, back, license, and contribute: four ways to support original work, and what each one means.',
 };
 
 const WAYS = [
   {
     icon: HandHeartIcon,
-    title: "Appreciate",
-    temp: "hot" as const,
-    what: "Give Kudos to any piece or project you love.",
+    title: 'Appreciate',
+    temp: 'hot' as const,
+    what: 'Give Kudos to any piece or project you love.',
     get: "A thank-you, and your name on the work's Kudos notes.",
     isnt: "It isn't ownership or a licence. A gift is a gift.",
   },
   {
     icon: SproutIcon,
-    title: "Back",
-    temp: "cold" as const,
+    title: 'Back',
+    temp: 'cold' as const,
     what: "Commit Kudos to a project that's still being made.",
     get: "A backer number. Early backers share a capped part of what the project earns, paid in Kudos. You get everything unreleased back if it's cancelled.",
     isnt: "It isn't an investment and gives you no rights over the work.",
   },
   {
     icon: FileBadgeIcon,
-    title: "License",
-    temp: "hot" as const,
-    what: "Buy the right to use a work: personal, commercial, or exclusive.",
-    get: "A certificate with plain-language terms that anyone can verify.",
+    title: 'License',
+    temp: 'hot' as const,
+    what: 'Buy the right to use a work: personal, commercial, or exclusive.',
+    get: 'A certificate with plain-language terms that anyone can verify.',
     isnt: "It's permission to use the work, not ownership of it.",
   },
   {
     icon: HandshakeIcon,
-    title: "Contribute",
-    temp: "cold" as const,
+    title: 'Contribute',
+    temp: 'cold' as const,
     what: "Offer your skills to a project, or accept a creator's invitation.",
-    get: "Credit on the work and, if you both agree, a share of what it earns. You can also co-own your contribution.",
-    isnt: "Nobody can buy their way in. Contributor shares are earned with work and need both people to agree.",
+    get: 'Credit on the work and, if you both agree, a share of what it earns. You can also co-own your contribution.',
+    isnt: 'Nobody can buy their way in. Contributor shares are earned with work and need both people to agree.',
   },
 ];
 
@@ -53,14 +60,18 @@ export default function HowItWorksPage() {
           Four ways to support original work.
         </h1>
         <p className="mt-6 text-lg leading-8 text-muted-foreground">
-          Each one does something different, and the differences matter. Here&apos;s what you get, and
-          what you don&apos;t.
+          Each one does something different, and the differences matter. Here&apos;s what you get,
+          and what you don&apos;t.
         </p>
       </header>
 
       <div className="mt-14 grid gap-5 md:grid-cols-2">
         {WAYS.map(({ icon: Icon, title, temp, what, get, isnt }) => (
-          <section key={title} id={title.toLowerCase()} className="flex scroll-mt-24 flex-col rounded-3xl border border-border bg-card p-7">
+          <section
+            key={title}
+            id={title.toLowerCase()}
+            className="flex scroll-mt-24 flex-col rounded-3xl border border-border bg-card p-7"
+          >
             <div className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-2xl bg-muted">
                 <Icon className="size-5" />
@@ -88,26 +99,27 @@ export default function HowItWorksPage() {
           <ShieldCheckIcon className="size-6 text-verified" />
           <h2 className="mt-4 font-display text-3xl">Made by real people</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Creators verify their identity before they publish, sell licences, or take a revenue share. Our
-            verification partner checks the document. We only keep the result and the issuing country, never
-            the document or your photo.
+            Creators verify their identity before they publish, sell licences, or take a revenue
+            share. Our verification partner checks the document. We only keep the result and the
+            issuing country, never the document or your photo.
           </p>
         </div>
         <div>
           <span className="font-display text-3xl text-brand">Aa</span>
           <h2 className="mt-4 font-display text-3xl">Original, human work</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            AI can help with research, editing, or tools, and creators say so on every work. It can&apos;t be the
-            work. Process logs and registration timestamps show how and when something was made.
+            AI can help with research, editing, or tools, and creators say so on every work. It
+            can&apos;t be the work. Process logs and registration timestamps show how and when
+            something was made.
           </p>
         </div>
         <div>
           <KudosMark size="lg" />
           <h2 className="mt-4 font-display text-3xl">Kudos, on-chain if you like</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Kudos work like credits inside skaddosh, with no crypto needed. Where it&apos;s allowed, verified members
-            can also hold them in their own wallet as a token on Base, and licences and contributions are
-            recorded publicly so anyone can verify them.
+            Kudos work like credits inside skaddosh, with no crypto needed. Where it&apos;s allowed,
+            verified members can also hold them in their own wallet as a token on Base, and licences
+            and contributions are recorded publicly so anyone can verify them.
           </p>
         </div>
       </section>

@@ -24,7 +24,7 @@ export const MOON = {
   POINTS_LAUNCH: 50,
 } as const;
 
-export type ModuleKind = "hab" | "lab" | "dome" | "tank";
+export type ModuleKind = 'hab' | 'lab' | 'dome' | 'tank';
 
 const BASE_WIDTH: Record<ModuleKind, number> = {
   hab: 26,
@@ -48,12 +48,12 @@ export interface Falling extends Module {
 }
 
 export type MoonEvent =
-  | { type: "drop"; x: number }
-  | { type: "land"; x: number; y: number; perfect: boolean; combo: number }
-  | { type: "miss"; module: Falling; side: -1 | 1 }
-  | { type: "topple"; modules: Module[]; fromHeight: number; side: -1 | 1 }
-  | { type: "launch"; level: number; modules: Module[] }
-  | { type: "over" };
+  | { type: 'drop'; x: number }
+  | { type: 'land'; x: number; y: number; perfect: boolean; combo: number }
+  | { type: 'miss'; module: Falling; side: -1 | 1 }
+  | { type: 'topple'; modules: Module[]; fromHeight: number; side: -1 | 1 }
+  | { type: 'launch'; level: number; modules: Module[] }
+  | { type: 'over' };
 
 export interface MoonState {
   level: number;
@@ -94,8 +94,7 @@ export function starsForBase(lost: number): 1 | 2 | 3 {
 }
 
 function newModule(level: number, rnd: () => number): Module {
-  const kinds: ModuleKind[] =
-    level <= 2 ? ["hab", "lab"] : ["hab", "lab", "dome", "tank"];
+  const kinds: ModuleKind[] = level <= 2 ? ['hab', 'lab'] : ['hab', 'lab', 'dome', 'tank'];
   const kind = kinds[Math.floor(rnd() * kinds.length)]!;
   const shrink = 1 - Math.min(0.3, (level - 1) * 0.035);
   return { kind, x: MOON.WIDTH / 2, w: BASE_WIDTH[kind] * shrink };
@@ -120,7 +119,7 @@ export function createGame(rnd: () => number = Math.random): MoonState {
 
 /** The pad the first module sits on. */
 export const PAD: Module = {
-  kind: "hab",
+  kind: 'hab',
   x: MOON.WIDTH / 2,
   w: MOON.PAD_WIDTH,
 };
@@ -150,7 +149,7 @@ export function drop(state: MoonState): void {
     vy: 0,
     vx: windFor(state.level),
   };
-  state.events.push({ type: "drop", x });
+  state.events.push({ type: 'drop', x });
 }
 
 /**
@@ -173,15 +172,11 @@ function loseLife(state: MoonState, rnd: () => number): void {
   state.combo = 0;
   if (state.lives <= 0) {
     state.over = true;
-    state.events.push({ type: "over" });
+    state.events.push({ type: 'over' });
   } else state.held = newModule(state.level, rnd);
 }
 
-export function step(
-  state: MoonState,
-  dt: number,
-  rnd: () => number = Math.random,
-): void {
+export function step(state: MoonState, dt: number, rnd: () => number = Math.random): void {
   if (state.over) return;
   state.phase += swingFor(state.level) * dt;
   const f = state.falling;
@@ -196,7 +191,7 @@ export function step(
   const below = state.tower.at(-1) ?? PAD;
   const dx = f.x - below.x;
   if (Math.abs(dx) > below.w / 2) {
-    state.events.push({ type: "miss", module: f, side: dx < 0 ? -1 : 1 });
+    state.events.push({ type: 'miss', module: f, side: dx < 0 ? -1 : 1 });
     loseLife(state, rnd);
     return;
   }
@@ -205,10 +200,9 @@ export function step(
   const placed: Module = { kind: f.kind, w: f.w, x: perfect ? below.x : f.x };
   state.tower.push(placed);
   state.score +=
-    MOON.POINTS_MODULE +
-    (perfect ? MOON.POINTS_PERFECT * Math.min(6, state.combo) : 0);
+    MOON.POINTS_MODULE + (perfect ? MOON.POINTS_PERFECT * Math.min(6, state.combo) : 0);
   state.events.push({
-    type: "land",
+    type: 'land',
     x: placed.x,
     y: top,
     perfect,
@@ -218,11 +212,9 @@ export function step(
   const weak = weakPoint(state.tower);
   if (weak >= 0) {
     const fallen = state.tower.splice(weak + 1);
-    const centre =
-      fallen.reduce((m, a) => m + a.x * a.w, 0) /
-      fallen.reduce((m, a) => m + a.w, 0);
+    const centre = fallen.reduce((m, a) => m + a.x * a.w, 0) / fallen.reduce((m, a) => m + a.w, 0);
     state.events.push({
-      type: "topple",
+      type: 'topple',
       modules: fallen,
       fromHeight: (weak + 1) * MOON.MODULE_HEIGHT,
       side: centre < state.tower[weak]!.x ? -1 : 1,
@@ -233,7 +225,7 @@ export function step(
 
   if (state.tower.length >= targetFor(state.level)) {
     state.events.push({
-      type: "launch",
+      type: 'launch',
       level: state.level,
       modules: state.tower,
     });

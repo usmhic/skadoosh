@@ -1,7 +1,7 @@
-import { ShuffleIcon } from "lucide-react";
-import { useId, useMemo, useState, type FormEvent } from "react";
-import { countriesByName } from "../lib/countries";
-import { suggestName } from "../lib/guest";
+import { ShuffleIcon } from 'lucide-react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
+import { countriesByName } from '../lib/countries';
+import { suggestName } from '../lib/guest';
 
 const NAME_MIN = 2;
 const NAME_MAX = 20;
@@ -24,7 +24,7 @@ export function GuestForm({
   const [country, setCountry] = useState(startCountry);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const clean = name.replace(/\s+/g, " ").trim();
+  const clean = name.replace(/\s+/g, ' ').trim();
   const valid = clean.length >= NAME_MIN && clean.length <= NAME_MAX;
 
   const submit = async (event: FormEvent) => {
@@ -35,9 +35,7 @@ export function GuestForm({
     try {
       await onSubmit(clean, country);
     } catch (problem) {
-      setError(
-        problem instanceof Error ? problem.message : "That didn't save.",
-      );
+      setError(problem instanceof Error ? problem.message : "That didn't save.");
     } finally {
       setBusy(false);
     }

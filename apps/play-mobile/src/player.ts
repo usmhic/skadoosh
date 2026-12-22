@@ -1,10 +1,10 @@
-import CODES from "@skaddosh/play-core/countries.json";
-import { rankOf, type PlayState, type RunInput } from "@skaddosh/play-core";
-import { getLocales } from "expo-localization";
-import { useSyncExternalStore } from "react";
-import type { Provider } from "./bridge";
-import { createSession } from "./session";
-import { kv, secret } from "./storage";
+import CODES from '@skaddosh/play-core/countries.json';
+import { rankOf, type PlayState, type RunInput } from '@skaddosh/play-core';
+import { getLocales } from 'expo-localization';
+import { useSyncExternalStore } from 'react';
+import type { Provider } from './bridge';
+import { createSession } from './session';
+import { kv, secret } from './storage';
 
 /**
  * Who's playing on this phone, and the server that keeps the world leaderboard. The same
@@ -34,8 +34,8 @@ interface Snapshot {
   ready: boolean;
 }
 
-const GUEST_KEY = "skadoosh.player";
-const TOKEN_KEY = "skadoosh.token";
+const GUEST_KEY = 'skadoosh.player';
+const TOKEN_KEY = 'skadoosh.token';
 
 export const COUNTRY_CODES: readonly string[] = CODES;
 
@@ -54,9 +54,7 @@ function readGuest(): Guest | null {
   try {
     const raw = kv.getItem(GUEST_KEY);
     const value = raw ? (JSON.parse(raw) as Guest) : null;
-    return value &&
-      typeof value.name === "string" &&
-      typeof value.country === "string"
+    return value && typeof value.name === 'string' && typeof value.country === 'string'
       ? value
       : null;
   } catch {
@@ -113,12 +111,12 @@ async function call(
   path: string,
   init: { method?: string; body?: unknown; token?: string | null } = {},
 ) {
-  if (!home) throw new ApiError("No server");
+  if (!home) throw new ApiError('No server');
   const token = init.token === undefined ? snapshot.token : init.token;
   return fetch(`${home.origin}/api/${path}`, {
-    method: init.method ?? "GET",
+    method: init.method ?? 'GET',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       Origin: home.origin,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
@@ -126,21 +124,13 @@ async function call(
   });
 }
 
-async function api<T>(
-  path: string,
-  init: { method?: string; body?: unknown } = {},
-): Promise<T> {
+async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await call(path, init).catch(() => {
     throw new ApiError("The leaderboard can't be reached right now.");
   });
-  const data = (await res.json().catch(() => null)) as
-    | (T & { error?: string })
-    | null;
+  const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!res.ok || !data)
-    throw new ApiError(
-      data?.error ?? "The leaderboard can't be reached right now.",
-      res.status,
-    );
+    throw new ApiError(data?.error ?? "The leaderboard can't be reached right now.", res.status);
   return data;
 }
 
@@ -161,9 +151,7 @@ function apply(found: ServerPlayer | null): void {
     return;
   }
   set({
-    account: found.guest
-      ? null
-      : { providers: found.providers, email: found.email },
+    account: found.guest ? null : { providers: found.providers, email: found.email },
   });
   if (found.name && found.country)
     saveGuest({ name: found.name, country: found.country, id: found.id });
@@ -176,9 +164,9 @@ export async function connect(url: URL): Promise<void> {
   const token = await secret.get(TOKEN_KEY).catch(() => null);
   set({ token, ready: true });
   try {
-    const config = await api<{ providers: Provider[] }>("config");
+    const config = await api<{ providers: Provider[] }>('config');
     set({ providers: config.providers });
-    if (token) apply((await api<{ player: ServerPlayer | null }>("me")).player);
+    if (token) apply((await api<{ player: ServerPlayer | null }>('me')).player);
   } catch {
     // Offline: the guest plays on, and runs reach the board next time.
   }
@@ -190,17 +178,17 @@ async function register(force = false): Promise<void> {
   if (!guest || (guest.id && !force) || !home) return;
   try {
     if (!snapshot.token) {
-      const res = await call("auth/sign-in/anonymous", {
-        method: "POST",
+      const res = await call('auth/sign-in/anonymous', {
+        method: 'POST',
         body: {},
         token: null,
       });
-      const token = res.headers.get("set-auth-token");
+      const token = res.headers.get('set-auth-token');
       if (!res.ok || !token) return;
       await saveToken(token);
     }
-    const { player: made } = await api<{ player: ServerPlayer }>("me", {
-      method: "PUT",
+    const { player: made } = await api<{ player: ServerPlayer }>('me', {
+      method: 'PUT',
       body: { name: guest.name, country: guest.country },
     });
     if (snapshot.guest === guest) saveGuest({ ...guest, id: made.id });
@@ -224,7 +212,7 @@ export function welcome(name: string, country: string): void {
 export async function rename(name: string, country: string): Promise<void> {
   const guest = snapshot.guest;
   if (!guest) return welcome(name, country);
-  if (guest.id) await api("me", { method: "PUT", body: { name, country } });
+  if (guest.id) await api('me', { method: 'PUT', body: { name, country } });
   saveGuest({ ...guest, name, country });
 }
 
@@ -235,7 +223,7 @@ export async function signIn(provider: Provider): Promise<boolean> {
   try {
     const token = await session.signIn(provider, snapshot.token);
     await saveToken(token);
-    apply((await api<{ player: ServerPlayer | null }>("me")).player);
+    apply((await api<{ player: ServerPlayer | null }>('me')).player);
     return true;
   } catch {
     return false;
@@ -253,7 +241,7 @@ export async function signOut(): Promise<void> {
 /** Starts over: leaves the board (deleting a signed-in account) and forgets this player. */
 export async function startOver(): Promise<void> {
   if (snapshot.token) {
-    const res = await call("me", { method: "DELETE" }).catch(() => null);
+    const res = await call('me', { method: 'DELETE' }).catch(() => null);
     if (snapshot.account && res && !res.ok && res.status !== 401)
       throw new ApiError("Your account couldn't be deleted just now.");
   }
@@ -266,14 +254,14 @@ export async function startOver(): Promise<void> {
 /** A signed-in player's progress from the server, if it has any. */
 export async function pullProgress(): Promise<PlayState | null> {
   if (!snapshot.account) return null;
-  const { state } = await api<{ state: PlayState | null }>("me/progress");
+  const { state } = await api<{ state: PlayState | null }>('me/progress');
   return state;
 }
 
 export function pushProgress(state: PlayState): void {
   if (!snapshot.account) return;
-  api("me/progress", {
-    method: "PUT",
+  api('me/progress', {
+    method: 'PUT',
     body: { state, points: rankOf(state).points },
   }).catch(() => undefined);
 }
@@ -293,11 +281,11 @@ export function reportRun(input: RunInput, state: PlayState): void {
     if (!snapshot.guest?.id) await register();
     if (!snapshot.guest?.id) return;
     try {
-      await api("runs", { method: "POST", body });
+      await api('runs', { method: 'POST', body });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         await register(true);
-        await api("runs", { method: "POST", body }).catch(() => undefined);
+        await api('runs', { method: 'POST', body }).catch(() => undefined);
       }
     }
   })();
@@ -313,26 +301,19 @@ export interface BoardRow {
   me: boolean;
 }
 
-export function fetchBoard(filters: {
-  game: string;
-  country: string;
-  range: string;
-}) {
+export function fetchBoard(filters: { game: string; country: string; range: string }) {
   const query = Object.entries(filters)
     .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join("&");
-  return api<{ rows: BoardRow[]; total: number; me: BoardRow | null }>(
-    `leaderboard?${query}`,
-  );
+    .join('&');
+  return api<{ rows: BoardRow[]; total: number; me: BoardRow | null }>(`leaderboard?${query}`);
 }
 
 /** A first guess at the player's country, from the phone's region setting. */
 export function guessCountry(): string {
   for (const locale of getLocales()) {
-    if (locale.regionCode && COUNTRY_CODES.includes(locale.regionCode))
-      return locale.regionCode;
+    if (locale.regionCode && COUNTRY_CODES.includes(locale.regionCode)) return locale.regionCode;
   }
-  return "US";
+  return 'US';
 }
 
 /** The country's flag, from its two letters. */
@@ -346,7 +327,7 @@ let regionNames: Intl.DisplayNames | null | undefined;
 export function countryName(code: string): string {
   if (regionNames === undefined) {
     try {
-      regionNames = new Intl.DisplayNames(undefined, { type: "region" });
+      regionNames = new Intl.DisplayNames(undefined, { type: 'region' });
     } catch {
       regionNames = null;
     }
@@ -355,40 +336,40 @@ export function countryName(code: string): string {
 }
 
 const ADJECTIVES = [
-  "Quiet",
-  "Brave",
-  "Lucky",
-  "Swift",
-  "Clever",
-  "Sunny",
-  "Gentle",
-  "Bold",
-  "Merry",
-  "Nimble",
-  "Plucky",
-  "Witty",
-  "Calm",
-  "Daring",
-  "Jolly",
-  "Keen",
+  'Quiet',
+  'Brave',
+  'Lucky',
+  'Swift',
+  'Clever',
+  'Sunny',
+  'Gentle',
+  'Bold',
+  'Merry',
+  'Nimble',
+  'Plucky',
+  'Witty',
+  'Calm',
+  'Daring',
+  'Jolly',
+  'Keen',
 ];
 const ANIMALS = [
-  "Otter",
-  "Heron",
-  "Fox",
-  "Badger",
-  "Wren",
-  "Hare",
-  "Puffin",
-  "Newt",
-  "Lynx",
-  "Robin",
-  "Marten",
-  "Gecko",
-  "Ibis",
-  "Mole",
-  "Stoat",
-  "Finch",
+  'Otter',
+  'Heron',
+  'Fox',
+  'Badger',
+  'Wren',
+  'Hare',
+  'Puffin',
+  'Newt',
+  'Lynx',
+  'Robin',
+  'Marten',
+  'Gecko',
+  'Ibis',
+  'Mole',
+  'Stoat',
+  'Finch',
 ];
 
 /** A friendly name to start from, so nobody has to think of one. */

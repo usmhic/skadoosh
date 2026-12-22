@@ -2,9 +2,9 @@
 export function buzz(pattern: number | number[] = 8) {
   try {
     if (
-      typeof navigator !== "undefined" &&
-      "vibrate" in navigator &&
-      matchMedia("(pointer: coarse)").matches
+      typeof navigator !== 'undefined' &&
+      'vibrate' in navigator &&
+      matchMedia('(pointer: coarse)').matches
     ) {
       navigator.vibrate(pattern);
     }

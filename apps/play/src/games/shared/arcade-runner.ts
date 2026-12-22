@@ -41,11 +41,11 @@ interface Ring {
   width: number;
 }
 
-export type Mode = "attract" | "play" | "dying" | "over";
+export type Mode = 'attract' | 'play' | 'dying' | 'over';
 
 export abstract class ArcadeRunner {
   protected ctx: CanvasRenderingContext2D;
-  protected mode: Mode = "attract";
+  protected mode: Mode = 'attract';
   protected width = 0;
   protected height = 0;
   protected dpr = 1;
@@ -53,7 +53,7 @@ export abstract class ArcadeRunner {
   protected timeScale = 1;
   protected trauma = 0;
   protected flash = 0;
-  protected flashColor = "#ffffff";
+  protected flashColor = '#ffffff';
   protected particles: Particle[] = [];
   protected floaters: Floater[] = [];
   protected rings: Ring[] = [];
@@ -73,7 +73,7 @@ export abstract class ArcadeRunner {
     protected reducedMotion: boolean,
     private skyColors: [string, string],
   ) {
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error("Canvas 2D isn't available.");
     this.ctx = ctx;
     this.measure();
@@ -112,15 +112,15 @@ export abstract class ArcadeRunner {
     this.timeScale = 1;
     this.trauma = 0;
     this.flash = 0.3;
-    this.flashColor = "#ffffff";
+    this.flashColor = '#ffffff';
     this.paused = false;
     this.dyingFor = 0;
   }
 
   /** Ends a run with a short slow-motion beat, then calls `finish`. */
   protected die(length = 0.9): void {
-    if (this.mode !== "play") return;
-    this.mode = "dying";
+    if (this.mode !== 'play') return;
+    this.mode = 'dying';
     this.dyingFor = 0;
     this.dyingLength = length;
   }
@@ -134,11 +134,7 @@ export abstract class ArcadeRunner {
   /** The run is over and the slow-motion beat has played. */
   protected abstract finish(): void;
   protected onResize(): void {}
-  protected onPointer(
-    _type: "down" | "move" | "up",
-    _x: number,
-    _y: number,
-  ): void {}
+  protected onPointer(_type: 'down' | 'move' | 'up', _x: number, _y: number): void {}
   protected onKey(_e: KeyboardEvent, _down: boolean): void {}
   /** Drawn over the effects, without shake: aim lines and the like. */
   protected drawOverlay(_clock: number): void {}
@@ -173,9 +169,7 @@ export abstract class ArcadeRunner {
     opts?: AddEventListenerOptions,
   ): void {
     el.addEventListener(type, fn as EventListener, opts);
-    this.disposers.push(() =>
-      el.removeEventListener(type, fn as EventListener, opts),
-    );
+    this.disposers.push(() => el.removeEventListener(type, fn as EventListener, opts));
   }
 
   private listen(): void {
@@ -184,39 +178,33 @@ export abstract class ArcadeRunner {
       return [e.clientX - rect.left, e.clientY - rect.top] as const;
     };
     let down = false;
-    this.on(this.canvas, "pointerdown", (e: PointerEvent) => {
+    this.on(this.canvas, 'pointerdown', (e: PointerEvent) => {
       this.canvas.setPointerCapture(e.pointerId);
       down = true;
-      this.onPointer("down", ...at(e));
+      this.onPointer('down', ...at(e));
     });
-    this.on(this.canvas, "pointermove", (e: PointerEvent) => {
-      if (down) this.onPointer("move", ...at(e));
+    this.on(this.canvas, 'pointermove', (e: PointerEvent) => {
+      if (down) this.onPointer('move', ...at(e));
     });
     const up = (e: PointerEvent) => {
       if (!down) return;
       down = false;
-      this.onPointer("up", ...at(e));
+      this.onPointer('up', ...at(e));
     };
-    this.on(this.canvas, "pointerup", up);
-    this.on(this.canvas, "pointercancel", up);
-    this.on(window, "keydown", (e: KeyboardEvent) => this.onKey(e, true));
-    this.on(window, "keyup", (e: KeyboardEvent) => this.onKey(e, false));
+    this.on(this.canvas, 'pointerup', up);
+    this.on(this.canvas, 'pointercancel', up);
+    this.on(window, 'keydown', (e: KeyboardEvent) => this.onKey(e, true));
+    this.on(window, 'keyup', (e: KeyboardEvent) => this.onKey(e, false));
     const observer = new ResizeObserver(() => {
       const rect = this.canvas.getBoundingClientRect();
-      if (
-        Math.round(rect.width) === this.width &&
-        Math.round(rect.height) === this.height
-      )
-        return;
+      if (Math.round(rect.width) === this.width && Math.round(rect.height) === this.height) return;
       this.measure();
       this.makeStars();
       this.onResize();
     });
     observer.observe(this.canvas);
     this.disposers.push(() => observer.disconnect());
-    this.on(document, "visibilitychange", () =>
-      this.setPaused(document.hidden),
-    );
+    this.on(document, 'visibilitychange', () => this.setPaused(document.hidden));
   }
 
   // ── Loop ───────────────────────────────────────────────────────────────
@@ -239,13 +227,11 @@ export abstract class ArcadeRunner {
       }
     }
 
-    if (this.mode === "dying") {
+    if (this.mode === 'dying') {
       this.dyingFor += real;
-      this.timeScale = this.reducedMotion
-        ? 1
-        : Math.min(1, 0.2 + this.dyingFor);
+      this.timeScale = this.reducedMotion ? 1 : Math.min(1, 0.2 + this.dyingFor);
       if (this.dyingFor > this.dyingLength) {
-        this.mode = "over";
+        this.mode = 'over';
         this.timeScale = 1;
         this.finish();
       }
@@ -258,13 +244,7 @@ export abstract class ArcadeRunner {
 
   // ── Effects ────────────────────────────────────────────────────────────
 
-  protected shards(
-    x: number,
-    y: number,
-    color: string,
-    count: number,
-    speed = 1,
-  ): void {
+  protected shards(x: number, y: number, color: string, count: number, speed = 1): void {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = (20 + Math.random() * 80) * this.unit * speed;
@@ -278,20 +258,13 @@ export abstract class ArcadeRunner {
         life,
         max: life,
         size: this.unit * (0.35 + Math.random() * 0.7),
-        color: i % 4 === 0 ? "#ffffff" : color,
+        color: i % 4 === 0 ? '#ffffff' : color,
       });
     }
   }
 
   /** A short trail spark, for things in motion. */
-  protected spark(
-    x: number,
-    y: number,
-    vx: number,
-    vy: number,
-    color: string,
-    life = 0.35,
-  ): void {
+  protected spark(x: number, y: number, vx: number, vy: number, color: string, life = 0.35): void {
     if (this.particles.length >= MAX_PARTICLES) this.particles.shift();
     this.particles.push({
       x,
@@ -407,13 +380,13 @@ export abstract class ArcadeRunner {
   protected sprite(color: string): HTMLCanvasElement {
     let s = this.sprites.get(color);
     if (s) return s;
-    s = document.createElement("canvas");
+    s = document.createElement('canvas');
     s.width = s.height = 128;
-    const g = s.getContext("2d")!;
+    const g = s.getContext('2d')!;
     const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     grad.addColorStop(0, color);
-    grad.addColorStop(0.35, color + "aa");
-    grad.addColorStop(1, color + "00");
+    grad.addColorStop(0.35, color + 'aa');
+    grad.addColorStop(1, color + '00');
     g.fillStyle = grad;
     g.fillRect(0, 0, 128, 128);
     this.sprites.set(color, s);
@@ -426,10 +399,10 @@ export abstract class ArcadeRunner {
 
   private skyCanvas(): HTMLCanvasElement {
     if (this.sky) return this.sky;
-    const sky = document.createElement("canvas");
+    const sky = document.createElement('canvas');
     sky.width = Math.max(1, Math.round(this.width / 2));
     sky.height = Math.max(1, Math.round(this.height / 2));
-    const g = sky.getContext("2d")!;
+    const g = sky.getContext('2d')!;
     const grad = g.createRadialGradient(
       sky.width / 2,
       sky.height * 0.4,
@@ -454,15 +427,11 @@ export abstract class ArcadeRunner {
     const { ctx } = this;
     ctx.drawImage(this.skyCanvas(), 0, 0, this.width, this.height);
     const scroll = this.starScroll();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = '#ffffff';
     for (const s of this.stars) {
-      const x =
-        (((s.x + scroll.x * s.z * 0.3) % this.width) + this.width) % this.width;
-      const y =
-        (((s.y + scroll.y * s.z * 0.3) % this.height) + this.height) %
-        this.height;
-      ctx.globalAlpha =
-        (0.2 + s.z * 0.5) * (0.6 + 0.4 * Math.sin(clock * 2 + s.t));
+      const x = (((s.x + scroll.x * s.z * 0.3) % this.width) + this.width) % this.width;
+      const y = (((s.y + scroll.y * s.z * 0.3) % this.height) + this.height) % this.height;
+      ctx.globalAlpha = (0.2 + s.z * 0.5) * (0.6 + 0.4 * Math.sin(clock * 2 + s.t));
       ctx.fillRect(x, y, s.z * 1.7, s.z * 1.7);
     }
     ctx.globalAlpha = 1;
@@ -480,11 +449,7 @@ export abstract class ArcadeRunner {
 
     const shake = this.trauma * this.trauma * 2.4 * this.unit;
     ctx.save();
-    if (shake > 0)
-      ctx.translate(
-        (Math.random() * 2 - 1) * shake,
-        (Math.random() * 2 - 1) * shake,
-      );
+    if (shake > 0) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
 
     this.drawWorld(clock);
 
@@ -505,8 +470,8 @@ export abstract class ArcadeRunner {
     }
     ctx.globalAlpha = 1;
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     for (const f of this.floaters) {
       const t = f.life / f.max;
       const pop = t > 0.8 ? 1 + (t - 0.8) * 2 : 1;
