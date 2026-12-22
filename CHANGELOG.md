@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compose stack. ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) are new, with
   `pnpm lint`, `pnpm format:check` and `pnpm typecheck`.
 - `examples/trpc-client` and `examples/play-api`, run by CI against the Docker images.
-- `docker.yml` publishes the web image (`main`, `sha-<short>`) on pushes to `main`;
-  `screenshots.yml` refreshes the README screenshots.
+- `docker.yml` publishes both images to GHCR after CI passes on `main` (`edge`, `sha-<short>`) and
+  on release tags (`X.Y.Z`, `X.Y`, `latest`); `screenshots.yml` refreshes the README screenshots.
+- A README for each app and for the main packages, and `packages/README.md` listing every package.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.
 - `docs/configuration.md`, `docs/deployment.md` and a rewritten `docs/development.md`.
 - `@skaddosh/api` exports `RouterInputs` and `RouterOutputs`.
@@ -167,9 +168,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Branches:** `main` is the only long-lived branch. Every workflow that followed `dev` (Osas
-  Cloud staging, releases, contracts, mobile builds, Dependabot) now follows `main`, and release
-  tags must be on `main`.
+- **Branches:** `main` is the branch that ships, and `dev` is kept level with it. Every workflow
+  that followed `dev` (Osas Cloud staging, releases, contracts, mobile builds, Dependabot) now
+  follows `main`, and release tags must be on `main`.
+- **Image names:** the images are `ghcr.io/usmhic/skadoosh-web` and
+  `ghcr.io/usmhic/skadoosh-play` (was `ghcr.io/usmhic/skadoosh:play`, which still gets each `main`
+  build for now). The web image is about 320 MB instead of 2.5 GB: it installs only what the web
+  app needs, and runs bundled migrate and seed scripts instead of shipping the workspace's
+  `node_modules`. The play image no longer runs the tests while building, since CI runs them first.
+- `apps/play/.env.example` and `apps/play-mobile/.env.example` follow the root template's layout,
+  with grouped sections and working local defaults.
 - `pnpm lint` now runs ESLint; the TypeScript check is `pnpm typecheck` (each package's `lint`
   script is now `typecheck`).
 - `docker compose up --build` works on a clean clone with no `.env`, starts the games too, and
@@ -252,7 +260,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- `web-ci.yml` and `play-ci.yml` (replaced by `ci.yml`) and `docs/REVIEW_LOG.md`.
+- `web-ci.yml` and `play-ci.yml` (replaced by `ci.yml`), `play-deploy.yml` (merged into
+  `docker.yml`) and `docs/REVIEW_LOG.md`.
 
 ## [0.1.0] - 2026-07-18
 

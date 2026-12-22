@@ -132,6 +132,7 @@ docs/             Architecture, configuration, deployment and product docs
 scripts/          Workspace tooling: env loader, checks, Docker smoke tests, Osas Cloud CLI
 ```
 
+Each app has a README, and [packages/README.md](packages/README.md) lists every package.
 The creator platform has no separate backend: `packages/api`, `auth` and `db` run inside the
 Next.js app. [docs/architecture.md](docs/architecture.md) explains the boundaries.
 
