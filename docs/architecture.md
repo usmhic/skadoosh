@@ -8,8 +8,9 @@ that share tooling but not code paths:
 - **skadoosh play**, the games: `apps/play`, `apps/play-server`, `apps/play-mobile`,
   `packages/play-core`, `packages/design`, `packages/sound` and one package per game.
 
-For _how_ to work inside a specific app or package, see its own README where one exists
-(`apps/play`, `apps/play-mobile`, `examples/*`).
+For _how_ to work inside a specific app or package, see its own README
+([packages/README.md](../packages/README.md) lists them). For how it runs and grows in production,
+see [scaling.md](scaling.md); for a guided tour, the [tutorial](tutorial/README.md).
 
 ## Overview
 
