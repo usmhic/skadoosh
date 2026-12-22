@@ -99,6 +99,25 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ['web', 'ios', 'android'],
   },
   {
+    id: 'hunch',
+    name: 'Hunch',
+    tagline: 'A jar was picked in secret. Put a number on your hunch.',
+    description:
+      'A jar is taken from the shelf without you seeing which, and a few beads come out. How likely is it that it was the red one? Slide your guess and see how close you were. Later the shelf gets uneven, the beads pile up, and the jars turn into test results, spam and AI detectors. Every chapter ends with a field report on what you were really doing.',
+    status: 'live',
+    category: 'puzzle',
+    minutes: '1–2 min',
+    badges: [
+      { id: 'sharp', name: 'Sharp', hint: 'Score 340 on one lesson', score: 340 },
+      { id: 'bullseye', name: 'Bullseye', hint: 'Guess within one point of the truth' },
+      { id: 'base-rate', name: 'Base rate', hint: 'Three stars on a rare jar' },
+      { id: 'cool-reader', name: 'Cool reader', hint: 'Three stars on a real-world alarm' },
+      { id: 'field-notes', name: 'Field notes', hint: 'Finish all four chapters' },
+    ],
+    plate: '#e9c3c0',
+    platforms: ['web', 'ios', 'android'],
+  },
+  {
     id: 'bloom',
     name: 'Bloom',
     tagline: 'Match flowers to water the bed until every patch is green.',

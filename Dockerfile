@@ -32,6 +32,7 @@ COPY packages/flock/package.json             packages/flock/package.json
 COPY packages/parrot/package.json            packages/parrot/package.json
 COPY packages/lostfound/package.json         packages/lostfound/package.json
 COPY packages/valley/package.json            packages/valley/package.json
+COPY packages/hunch/package.json             packages/hunch/package.json
 COPY packages/frames/package.json            packages/frames/package.json
 COPY packages/i18n/package.json              packages/i18n/package.json
 COPY packages/lastdrop/package.json          packages/lastdrop/package.json

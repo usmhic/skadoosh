@@ -7,6 +7,7 @@ import { conveyorGame } from './conveyor';
 import { cutterGame } from './cutter';
 import { fizzGame } from './fizz';
 import { flockGame } from './flock';
+import { hunchGame } from './hunch';
 import { lostfoundGame } from './lostfound';
 import { parrotGame } from './parrot';
 import { valleyGame } from './valley';
@@ -33,6 +34,7 @@ export const GAME_MODULES: GameModule[] = [
   parrotGame,
   lostfoundGame,
   valleyGame,
+  hunchGame,
   bloomGame,
   fizzGame,
   bigFish,

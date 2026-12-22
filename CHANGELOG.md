@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chapter, how many data points to feel each step (batch size) to reach the village before night.
   Chapters cover gradient descent, local minima and momentum, a long narrow valley in two
   directions, and fitting a line to data with stochastic gradient descent.
+- **Hunch**, a new puzzle game that secretly teaches thinking in odds. A jar is picked in secret
+  and a few beads drawn; slide your guess for how likely it was a particular jar, then see the
+  answer as counts out of 100 or 1,000. Chapters cover Bayes' rule, base rates, piling up evidence,
+  and real alarms: a screening test, a spam word and an AI-text detector, using the published
+  figures from Gigerenzer and Edwards (BMJ, 2003) and OpenAI's withdrawn classifier.
 - `apps/play/src/games/shared/lesson-kit.tsx`: the map with field notes and the result sheet that
   the lesson-by-lesson learning games share.
 - `packages/fields`: what each game teaches, chapter by chapter, with every report line's sources,

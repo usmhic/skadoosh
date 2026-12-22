@@ -42,6 +42,7 @@ them on the web and desktop; `apps/play-mobile` draws the phone-only ones native
 | `parrot`        | Parrot School: teach Pip to talk by choosing what to read it                             |
 | `lostfound`     | Lost & Found: everything shelved by meaning, found by where it stands                    |
 | `valley`        | Foggy Valley: a hiker in fog feels the slope and steps downhill to the village           |
+| `hunch`         | Hunch: put a number on which jar the beads came from                                     |
 | `frames`        | Frames: hidden rules, a room generator, hand-made rooms and the daily room               |
 | `lastdrop`      | Last Drop: hold to pour, let go on the line                                              |
 | `moonbase`      | Moon Base: drop modules from a swinging crane, then launch                               |
