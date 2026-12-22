@@ -82,6 +82,9 @@ starts with fictional demo content.
 `docker compose down -v` stops the stack and deletes its data. The defaults are for local use
 only; [docs/deployment.md](docs/deployment.md) covers running it for real.
 
+To see how it scales out, add `-f compose.scale.yml`: two web servers behind a load balancer,
+sharing a Valkey cache ([docs/scaling.md](docs/scaling.md#try-it-locally)).
+
 ## Local development
 
 Prerequisites: **Node.js 24.18** and **pnpm 11.6** (`mise install` reads both from `mise.toml`;
@@ -157,10 +160,12 @@ CI runs both against freshly built Docker images.
 
 | Doc                                                           | What's in it                                                    |
 | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| [Tutorial](docs/tutorial/README.md)                           | New here? Five short quests through the whole system            |
 | [Architecture](docs/architecture.md)                          | How the apps and packages fit together, and why                 |
 | [Configuration](docs/configuration.md)                        | Every environment variable                                      |
 | [Development](docs/development.md)                            | Local setup, ports, scripts, testing, mobile and contracts      |
 | [Deployment](docs/deployment.md)                              | Docker images, compose, CI/CD workflows and releases            |
+| [Scaling and hosting](docs/scaling.md)                        | Where each piece runs, growth stages, costs, what's left out    |
 | [Mobile delivery](docs/mobile-delivery.md)                    | Signing, tester builds and store releases                       |
 | [Osas Cloud](docs/osascloud.md)                               | The hosted environments and the `pnpm osascloud` CLI            |
 | [Product](docs/product.md) · [Kudos](docs/kudos.md)           | Product direction, and the Kudos rules and formulas             |
@@ -169,7 +174,7 @@ CI runs both against freshly built Docker images.
 | [Research](docs/research.md)                                  | Network, licensing, ownership and identity research             |
 | [skadoosh play](apps/play/README.md)                          | The games, their server, and desktop and phone builds           |
 | [Engineering standards](docs/standards.md)                    | Shared conventions across usmhic projects                       |
-| [AGENTS.md](AGENTS.md)                                        | A map, commands and guardrails for coding agents                |
+| [AGENTS.md](AGENTS.md)                                        | A map, commands and guardrails for coding agents (and humans)   |
 
 ## Contributing
 

@@ -1,10 +1,11 @@
-# Runs on every pull request and every push to main. Needs no secrets.
+# Runs on every pull request and every push to main or dev. Needs no secrets.
 #
 #   checks  format, lint, typecheck, unit + integration tests (Postgres service), build
 #   mobile  JS bundle for both Expo apps (no store builds here)
 #   docker  builds the web and play images, smoke-tests each beside a throwaway Postgres, and
 #           runs the matching example in examples/ against the running container
-#   compose `docker compose up` on a clean clone, every service healthy
+#   compose `docker compose up` on a clean clone, every service healthy, then compose.scale.yml
+#           with two web replicas, one of them stopped
 #
 # Deploys and store builds live in their own workflows (docker.yml, osascloud.yml,
 # mobile-*.yml, play-android.yml); see docs/deployment.md.
@@ -13,7 +14,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -184,10 +185,22 @@ jobs:
           curl -fsS http://localhost:8080/healthz
           curl -fsS http://localhost:9000/healthz -o /dev/null
 
+      # compose.scale.yml: two web replicas behind Caddy, sharing Valkey (docs/scaling.md).
+      - name: Scale out to two web replicas
+        run: docker compose -f docker-compose.yml -f compose.scale.yml up --detach --wait --wait-timeout 300
+
+      - name: Check the site survives losing a replica
+        run: |
+          docker compose -f docker-compose.yml -f compose.scale.yml ps --format '{{.Name}}' | grep -c web | grep -qx 2
+          docker stop skadoosh-web-1
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:3000/api/health | grep -q '"ok":true'
+          done
+
       - name: Logs
         if: failure()
-        run: docker compose logs --tail 100
+        run: docker compose -f docker-compose.yml -f compose.scale.yml logs --tail 100
 
       - name: Stop
         if: always()
-        run: docker compose down -v
+        run: docker compose -f docker-compose.yml -f compose.scale.yml down -v

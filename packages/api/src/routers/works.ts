@@ -242,7 +242,7 @@ export const worksRouter = router({
       // A new translation is a paid model call that is saved onto the work, so it needs an account.
       if (!viewerId)
         throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in to translate this work.' });
-      rateLimit(`translate:${viewerId}`, 10, 60_000);
+      await rateLimit(`translate:${viewerId}`, 10, 60_000);
 
       const sourceBody = existing[BODY_KEY[sourceLang]] || existing.bodyEn || existing.bodyAr;
       if (!sourceBody?.trim()) {
