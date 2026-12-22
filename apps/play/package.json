@@ -36,6 +36,7 @@
     "@skaddosh/fields": "workspace:*",
     "@skaddosh/fizz": "workspace:*",
     "@skaddosh/flock": "workspace:*",
+    "@skaddosh/lostfound": "workspace:*",
     "@skaddosh/parrot": "workspace:*",
     "@skaddosh/frames": "workspace:*",
     "@skaddosh/lastdrop": "workspace:*",

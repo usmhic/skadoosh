@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a two-word context window, temperature (one lesson sets it per task: calm for a sum, bold for a
   song) and word pieces that build words Pip never heard whole. Field Reports cite Google's LLM
   course, Claude's context-window docs and Hugging Face on decoding and tokenizers.
+- **Lost & Found**, a new puzzle game that secretly teaches how AI finds meaning. In a lost property
+  office alike things sit close together on a floor map: shelve new arrivals by what they are like,
+  walk the map by steps that mean something (king, minus man, plus woman), send out a search lamp
+  for exactly what a visitor asked, and hand a clerk the notes it needs to answer a question.
+  Chapters cover embeddings, vector arithmetic, nearest-neighbour search with precision and recall,
+  and retrieval-augmented generation, with sourced Field Reports.
+- `apps/play/src/games/shared/lesson-kit.tsx`: the map with field notes and the result sheet that
+  the lesson-by-lesson learning games share.
 - `packages/fields`: what each game teaches, chapter by chapter, with every report line's sources,
   and when a recall question comes back (after 1, 3, 7 and 21 days).
 - **Bloom**, a new puzzle game on the web and in the phone app: swap flowers to line up three, and

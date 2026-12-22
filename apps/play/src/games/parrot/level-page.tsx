@@ -27,15 +27,14 @@ import {
 import { badgeKey, type RunAward } from '@skaddosh/play-core';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { NewBadges } from '../../components/badges';
 import { FieldReport, RecallCard } from '../../components/field-report';
-import { KudosAmount, StarRow } from '../../components/kudos';
 import { useFields } from '../../lib/fields';
 import { buzz } from '../../lib/haptics';
 import { usePlay } from '../../lib/play-store';
 import { href, navigate } from '../../lib/router';
 import { sound } from '../../lib/sound';
 import { BoardFrame, Overlay } from '../shared/arcade-shell';
+import { ResultSheet, SheetButton, type SheetLook } from '../shared/lesson-kit';
 import { BODY, FONT, LOOK, Pip } from './art';
 import { REPORT_LOOK } from './map-page';
 
@@ -43,6 +42,13 @@ const ID = 'parrot';
 const FIELD = FIELDS.parrot!;
 /** Milliseconds between Pip's words. */
 const WORD_MS = 320;
+const SHEET: SheetLook = {
+  ink: LOOK.ink,
+  paper: LOOK.paper,
+  accent: LOOK.red,
+  heading: FONT,
+  body: BODY,
+};
 /** What each temperature feels like, for players who haven't met the word yet. */
 const MOODS = ['Calm', 'Steady', 'Lively', 'Bold', 'Wild'];
 
@@ -371,65 +377,44 @@ function Lesson({ level, first, onAgain }: { level: number; first: boolean; onAg
       ) : null}
 
       {phase === 'result' && outcome && award ? (
-        <Overlay>
-          <div
-            className="w-[min(22rem,90vw)] rounded-3xl border-[3px] p-6"
-            style={{ background: LOOK.paper, borderColor: LOOK.ink, color: LOOK.ink }}
-          >
-            <h2 className="text-3xl leading-tight" style={FONT}>
-              {outcome.pass ? 'Pip got it!' : 'Not quite'}
-            </h2>
-            <div className="mt-3 flex justify-center">
-              <StarRow stars={outcome.stars} size="size-12" animate />
-            </div>
-            <ul className="mt-3 grid gap-1.5 text-[15px]" style={BODY}>
-              {outcome.lines.map((l, i) => (
-                <li key={i}>
-                  Pip said <b>“{l.said || '…'}”</b>
-                  {spec.goal.kind !== 'say' ? (
-                    <span className="opacity-80"> ({oddsLine(spec, i, outcome.odds[i] ?? 0)})</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-sm italic leading-snug" style={BODY}>
-              {tipOf(spec, outcome, reads.length, fewest)}
-            </p>
-            {outcome.score ? (
-              <p className="mt-2 text-3xl tabular-nums" style={FONT}>
-                {outcome.score.toLocaleString()}
-              </p>
-            ) : null}
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              {award.kudos > 0 ? (
-                <span className="rounded-full bg-white/80 px-3 py-1">
-                  <KudosAmount value={award.kudos} sign />
-                </span>
-              ) : null}
-              {award.rankUp ? (
-                <span className="rounded-full bg-white/80 px-3 py-1">
-                  You're now {award.rankUp.name}
-                </span>
-              ) : null}
-            </div>
-            <NewBadges keys={award.badges} />
-            <div className="mt-5 grid gap-3">
+        <ResultSheet
+          look={SHEET}
+          title={outcome.pass ? 'Pip got it!' : 'Not quite'}
+          stars={outcome.stars}
+          score={outcome.score}
+          award={award}
+          tip={tipOf(spec, outcome, reads.length, fewest)}
+          actions={
+            <>
               {revealedNow ? (
-                <SheetButton primary onClick={() => setPhase('report')}>
+                <SheetButton look={SHEET} primary onClick={() => setPhase('report')}>
                   Read your field report
                 </SheetButton>
               ) : outcome.pass && level < LEVEL_COUNT ? (
-                <SheetButton primary href={href(`/parrot/${level + 1}`)}>
+                <SheetButton look={SHEET} primary href={href(`/parrot/${level + 1}`)}>
                   Next lesson
                 </SheetButton>
               ) : null}
-              <SheetButton primary={!outcome.pass} onClick={onAgain}>
+              <SheetButton look={SHEET} primary={!outcome.pass} onClick={onAgain}>
                 Try again
               </SheetButton>
-              <SheetButton onClick={() => navigate('/parrot')}>Map</SheetButton>
-            </div>
-          </div>
-        </Overlay>
+              <SheetButton look={SHEET} onClick={() => navigate('/parrot')}>
+                Map
+              </SheetButton>
+            </>
+          }
+        >
+          <ul className="grid gap-1.5">
+            {outcome.lines.map((l, i) => (
+              <li key={i}>
+                Pip said <b>“{l.said || '…'}”</b>
+                {spec.goal.kind !== 'say' ? (
+                  <span className="opacity-80"> ({oddsLine(spec, i, outcome.odds[i] ?? 0)})</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </ResultSheet>
       ) : null}
 
       {phase === 'report' ? (
@@ -844,35 +829,6 @@ function IconButton({
         color: primary ? '#fff' : LOOK.ink,
       }}
     >
-      {children}
-    </button>
-  );
-}
-
-function SheetButton({
-  children,
-  primary,
-  href: to,
-  onClick,
-}: {
-  children: ReactNode;
-  primary?: boolean;
-  href?: string;
-  onClick?: () => void;
-}) {
-  const style = {
-    ...FONT,
-    borderColor: LOOK.ink,
-    background: primary ? LOOK.red : '#fff',
-    color: primary ? '#fff' : LOOK.ink,
-  };
-  const className = 'grid h-12 place-items-center rounded-full border-2 text-lg';
-  return to ? (
-    <a href={to} className={className} style={style}>
-      {children}
-    </a>
-  ) : (
-    <button type="button" onClick={onClick} className={className} style={style}>
       {children}
     </button>
   );

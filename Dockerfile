@@ -30,6 +30,7 @@ COPY packages/fields/package.json            packages/fields/package.json
 COPY packages/fizz/package.json              packages/fizz/package.json
 COPY packages/flock/package.json             packages/flock/package.json
 COPY packages/parrot/package.json            packages/parrot/package.json
+COPY packages/lostfound/package.json         packages/lostfound/package.json
 COPY packages/frames/package.json            packages/frames/package.json
 COPY packages/i18n/package.json              packages/i18n/package.json
 COPY packages/lastdrop/package.json          packages/lastdrop/package.json

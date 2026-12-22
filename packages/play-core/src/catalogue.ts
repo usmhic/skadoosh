@@ -57,6 +57,25 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ['web', 'ios', 'android'],
   },
   {
+    id: 'lostfound',
+    name: 'Lost & Found',
+    tagline: 'Everything here is shelved by what it is like. Find it by where it stands.',
+    description:
+      'In this lost property office alike things sit close together on the floor map. Shelve new arrivals by what they are like, walk the map by steps that mean something, and send out the search lamp to bring back exactly what visitors ask for. Every chapter ends with a field report on what you were really doing.',
+    status: 'live',
+    category: 'puzzle',
+    minutes: '1–3 min',
+    badges: [
+      { id: 'finder', name: 'Finder', hint: 'Score 300 on one lesson', score: 300 },
+      { id: 'spot-on', name: 'Spot on', hint: 'Shelve something right where it belongs' },
+      { id: 'straight-arrow', name: 'Straight arrow', hint: 'Three stars on a lesson of steps' },
+      { id: 'no-guessing', name: 'No guessing', hint: 'Three stars on a lesson of notes' },
+      { id: 'field-notes', name: 'Field notes', hint: 'Finish all four chapters' },
+    ],
+    plate: '#f0d9a8',
+    platforms: ['web', 'ios', 'android'],
+  },
+  {
     id: 'bloom',
     name: 'Bloom',
     tagline: 'Match flowers to water the bed until every patch is green.',

@@ -221,6 +221,9 @@ importers:
       '@skaddosh/lastdrop':
         specifier: workspace:*
         version: link:../../packages/lastdrop
+      '@skaddosh/lostfound':
+        specifier: workspace:*
+        version: link:../../packages/lostfound
       '@skaddosh/moonbase':
         specifier: workspace:*
         version: link:../../packages/moonbase
@@ -865,6 +868,21 @@ importers:
         version: 5.9.3
 
   packages/lastdrop:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/lostfound:
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

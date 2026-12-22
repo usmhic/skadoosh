@@ -40,6 +40,7 @@ them on the web and desktop; `apps/play-mobile` draws the phone-only ones native
 | `fizz`          | Fizz: tap groups of touching bottles to pour them                                        |
 | `flock`         | Night Flock: fence the flock by day, judged on a new flock at night                      |
 | `parrot`        | Parrot School: teach Pip to talk by choosing what to read it                             |
+| `lostfound`     | Lost & Found: everything shelved by meaning, found by where it stands                    |
 | `frames`        | Frames: hidden rules, a room generator, hand-made rooms and the daily room               |
 | `lastdrop`      | Last Drop: hold to pour, let go on the line                                              |
 | `moonbase`      | Moon Base: drop modules from a swinging crane, then launch                               |
