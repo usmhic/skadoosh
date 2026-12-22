@@ -48,19 +48,19 @@ The screenshots show fictional demo data. The
 
 ## Features
 
-| Area                    | What it does                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Explore**             | A gallery by medium, with modes: For you, Following, Rising, Seeking backers, Open to collaborators, New voices                       |
-| **Projects**            | Stages, milestones, a process log, open roles, backers, contributors, licences and an AI-use disclosure                               |
-| **Kudos**               | Hot Kudos to give, Cold Kudos to back projects, milestone releases, capped returns, a full wallet history                             |
-| **Licensing**           | Personal, Commercial and Exclusive licences with plain terms and verifiable certificates                                              |
-| **Contributors**        | Two-sided agreements with credit, optional income splits and co-ownership, hashed and attested                                        |
-| **Verification**        | Veriff identity checks for creators; only the result and country are kept, never documents                                            |
-| **On-chain (optional)** | Kudos as a closed-loop ERC-20 on Base, and a hash-only `CreativeRegistry` for works, credits and licences                             |
-| **Travel collections**  | Places with photos and a story on a map, with the journey drawn between them (OpenRouteService)                                       |
-| **Reader and studio**   | Reading in four languages with AI translation (OpenRouter), drafts, publishing controls, portfolios, analytics                        |
-| **Mobile**              | Expo app for iOS and Android: Explore, Travel, projects, Kudos, verification, reading and the studio                                  |
-| **skadoosh play**       | Over twenty games, guest play, Google and Apple sign-in, achievements and a world leaderboard; web, desktop (Tauri) and phones (Expo) |
+| Area                    | What it does                                                                                                                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Explore**             | A gallery by medium, with modes: For you, Following, Rising, Seeking backers, Open to collaborators, New voices                                                                                                                          |
+| **Projects**            | Stages, milestones, a process log, open roles, backers, contributors, licences and an AI-use disclosure                                                                                                                                  |
+| **Kudos**               | Hot Kudos to give, Cold Kudos to back projects, milestone releases, capped returns, a full wallet history                                                                                                                                |
+| **Licensing**           | Personal, Commercial and Exclusive licences with plain terms and verifiable certificates                                                                                                                                                 |
+| **Contributors**        | Two-sided agreements with credit, optional income splits and co-ownership, hashed and attested                                                                                                                                           |
+| **Verification**        | Veriff identity checks for creators; only the result and country are kept, never documents                                                                                                                                               |
+| **On-chain (optional)** | Kudos as a closed-loop ERC-20 on Base, and a hash-only `CreativeRegistry` for works, credits and licences                                                                                                                                |
+| **Travel collections**  | Places with photos and a story on a map, with the journey drawn between them (OpenRouteService)                                                                                                                                          |
+| **Reader and studio**   | Reading in four languages with AI translation (OpenRouter), drafts, publishing controls, portfolios, analytics                                                                                                                           |
+| **Mobile**              | Expo app for iOS and Android: Explore, Travel, projects, Kudos, verification, reading and the studio                                                                                                                                     |
+| **skadoosh play**       | Over twenty games, some of which quietly teach a field (decision trees, thinking in odds, how language models write), guest play, Google and Apple sign-in, achievements and a world leaderboard; web, desktop (Tauri) and phones (Expo) |
 
 ## Quick start with Docker
 
@@ -82,8 +82,10 @@ starts with fictional demo content.
 `docker compose down -v` stops the stack and deletes its data. The defaults are for local use
 only; [docs/deployment.md](docs/deployment.md) covers running it for real.
 
-To see how it scales out, add `-f compose.scale.yml`: two web servers behind a load balancer,
-sharing a Valkey cache ([docs/scaling.md](docs/scaling.md#try-it-locally)).
+Optional services start with a profile: `--profile cache` (Valkey for rate limits shared across
+web servers) and `--profile backup` (a daily dump of both databases). To see how it scales out, add
+`-f compose.scale.yml`: two web servers behind a load balancer, sharing that cache
+([docs/deployment.md](docs/deployment.md#optional-services), [docs/scaling.md](docs/scaling.md#try-it-locally)).
 
 ## Local development
 

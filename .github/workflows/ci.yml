@@ -6,6 +6,7 @@
 #           runs the matching example in examples/ against the running container
 #   compose `docker compose up` on a clean clone, every service healthy, then compose.scale.yml
 #           with two web replicas, one of them stopped
+#   docs    every link and #anchor between the Markdown files resolves (lychee, offline)
 #
 # Deploys and store builds live in their own workflows (docker.yml, osascloud.yml,
 # mobile-*.yml, play-android.yml); see docs/deployment.md.
@@ -101,6 +102,21 @@ jobs:
           path: ci-logs/*.log
           retention-days: 14
           if-no-files-found: warn
+
+  docs:
+    name: Docs links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Offline: checks links between files and their #anchors, not external sites, so it can't
+      # fail because someone else's site is down.
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --include-fragments --no-progress
+            --exclude-path node_modules --exclude-path packages/contracts/lib
+            './**/*.md'
+          fail: true
 
   mobile:
     name: Mobile bundles (${{ matrix.app }})

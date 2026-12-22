@@ -19,7 +19,8 @@ pnpm dev
 ```
 
 [docs/development.md](docs/development.md) has the details: commands, tests, ports, phones and
-contracts. To try everything without setting anything up, run `docker compose up --build`.
+contracts. To try everything without setting anything up, run `docker compose up --build`. New
+here? The [tutorial](docs/tutorial/README.md) walks through the system in five short quests.
 
 ## Branches and commits
 
@@ -61,8 +62,9 @@ pull request of its own.
 ## Using AI coding tools
 
 AI assistants are welcome here, and the repository is set up for them: [AGENTS.md](AGENTS.md) is
-the guide they read (Claude Code reads it through [CLAUDE.md](CLAUDE.md); Codex, Cursor, Copilot and
-others read `AGENTS.md` directly). The same rules apply to their work as to yours:
+the guide they read (Claude Code through [CLAUDE.md](CLAUDE.md), GitHub Copilot through
+[.github/copilot-instructions.md](.github/copilot-instructions.md); Codex, Cursor and others read
+`AGENTS.md` directly). The same rules apply to their work as to yours:
 
 - You are the author. Read and understand every line before you open the pull request.
 - Run the checks above yourself; don't rely on the tool saying they pass.

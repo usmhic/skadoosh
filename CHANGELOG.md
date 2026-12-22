@@ -18,13 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on release tags (`X.Y.Z`, `X.Y`, `latest`); `screenshots.yml` refreshes the README screenshots.
 - A README for each app and for the main packages, and `packages/README.md` listing every package.
 - `docs/scaling.md`: where each piece should be hosted, growth stages with their triggers, costs
-  to start small, and the tools left out on purpose (RabbitMQ, Kubernetes and others) with why.
+  to start small, and which supporting services were added, put off or left out (RabbitMQ,
+  Kubernetes and others), with why.
 - `compose.scale.yml`: two web replicas behind a Caddy load balancer, sharing a Valkey cache.
 - `REDIS_URL` (optional): Valkey or Redis that every web replica shares, so per-account rate
   limits hold across replicas. Without it, or if it can't be reached, each replica keeps its own
   limits as before. Add the empty `REDIS_URL=` line to an existing `.env` so
   `scripts/check-env.mjs` keeps passing.
 - `docs/tutorial/`: five short quests that teach the system hands-on.
+- Compose profiles `cache` (Valkey) and `backup` (a daily `pg_dump` of both databases, one
+  custom-format file per weekday); `docs/deployment.md` explains how to restore one.
+- A `Docs links` CI job: lychee checks every link and `#anchor` between the Markdown files.
+- `.github/copilot-instructions.md`, pointing GitHub Copilot to `AGENTS.md`.
+- More README screenshots: a creator's portfolio, a learning game and the leaderboard.
 - `CLAUDE.md`, and an `AGENTS.md` with the workflow, where to make common changes and the code
   style; `CONTRIBUTING.md` explains how to use AI coding tools here.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.
