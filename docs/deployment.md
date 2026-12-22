@@ -19,13 +19,13 @@ Every usmhic repository names and tags its images the same way: one image per de
 | Tag                      | Published when                      | Use it for                                 |
 | ------------------------ | ----------------------------------- | ------------------------------------------ |
 | `X.Y.Z`, `X.Y`, `latest` | a `vX.Y.Z` tag is pushed on `main`  | production; pin `X.Y.Z`                    |
-| `edge`                   | every push to `main` that passed CI | staging and trying the newest code         |
+| `main`                   | every push to `main` that passed CI | staging and trying the newest code         |
 | `sha-<7>`                | both of the above                   | pinning or rolling back to an exact commit |
 
 Images are built only from commits that passed CI, share CI's layer cache, and carry OCI labels
 (source, revision, licence). Pull requests build and smoke-test both images but publish nothing.
 Until December 2026 the games image was `ghcr.io/usmhic/skadoosh:play`; that tag still follows
-`edge` so existing servers keep updating, but new setups should use `skadoosh-play`.
+`main` so existing servers keep updating, but new setups should use `skadoosh-play`.
 
 How the Dockerfiles stay fast:
 
@@ -45,7 +45,7 @@ environments with different addresses. Runtime settings come from the environmen
 ([configuration.md](configuration.md)); no secret is baked in.
 
 ```bash
-docker build --build-arg APP_URL=https://skaddosh.example.com -t skadoosh-web .
+docker build --build-arg APP_URL=https://skaddosh.example.com -t skadoosh-web:local .
 docker run -d -p 3000:3000 \
   -e DATABASE_URL=postgresql://user:password@db:5432/skaddosh \
   -e AUTH_SECRET="$(openssl rand -base64 32)" \
@@ -71,7 +71,7 @@ docker run -d -p 8080:8080 --read-only --tmpfs /tmp \
   -e DATABASE_URL=postgres://user:password@db:5432/skadoosh \
   -e AUTH_SECRET="$(openssl rand -base64 32)" \
   -e PUBLIC_URL=https://games.example.com \
-  ghcr.io/usmhic/skadoosh-play:edge
+  ghcr.io/usmhic/skadoosh-play:main
 ```
 
 [`apps/play/compose.yaml`](../apps/play/compose.yaml) runs it with its own Postgres on a single

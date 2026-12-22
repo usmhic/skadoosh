@@ -58,6 +58,7 @@ services:
       dockerfile: Dockerfile
       args:
         APP_URL: ${APP_URL:-http://localhost:3000}
+    image: skadoosh-web:local
     restart: unless-stopped
     depends_on:
       db:
@@ -86,6 +87,7 @@ services:
     build:
       context: .
       dockerfile: apps/play/Dockerfile
+    image: skadoosh-play:local
     restart: unless-stopped
     depends_on:
       db:

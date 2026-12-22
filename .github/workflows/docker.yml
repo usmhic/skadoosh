@@ -4,13 +4,13 @@
 #   ghcr.io/<owner>/skadoosh-play    skadoosh play: games, leaderboard and sign-in (apps/play/Dockerfile)
 #
 # Tags (the same scheme in every usmhic repository, see docs/deployment.md):
-#   edge, sha-<7>                   every main commit that passed CI
+#   main, sha-<7>                   every main commit that passed CI
 #   X.Y.Z, X.Y, latest, sha-<7>     a vX.Y.Z release tag
 #
 # Images are only built from commits that passed CI (ci.yml builds and smoke-tests both on every
 # pull request), and reuse its layer cache. Uses only GITHUB_TOKEN; no secret is baked in.
 # The web image bakes in APP_URL (repository variable) because the browser bundle needs it.
-name: Docker
+name: Docker images
 
 on:
   workflow_run:
@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Publish ${{ matrix.app }}
+    name: ${{ matrix.app }} image
     # A green CI run on a push to main, a release tag, or a manual run on main.
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
@@ -42,6 +42,7 @@ jobs:
       contents: read
       packages: write
     env:
+      DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
       # workflow_run runs in the default branch's context, so take the commit CI tested.
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     strategy:
@@ -54,6 +55,7 @@ jobs:
             description: skaddosh web app and API (Next.js)
           - app: play
             file: apps/play/Dockerfile
+            # Multi-arch on main too: the games image already served arm64 servers before.
             platforms: linux/amd64,linux/arm64
             description: 'skadoosh play: small games with a leaderboard'
     steps:
@@ -84,7 +86,7 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=edge,enable=${{ github.event_name != 'push' }}
+            type=raw,value=main,enable=${{ github.event_name != 'push' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=sha-${{ steps.image.outputs.short }}
@@ -94,9 +96,12 @@ jobs:
             org.opencontainers.image.description=${{ matrix.description }}
             org.opencontainers.image.licenses=MIT
             org.opencontainers.image.revision=${{ env.SHA }}
+          annotations: |
+            org.opencontainers.image.description=${{ matrix.description }}
+            org.opencontainers.image.licenses=MIT
 
       # Until 2026-12: the games image was ghcr.io/<owner>/skadoosh:play. Keep that tag moving with
-      # edge so servers that pull it keep getting updates; see the CHANGELOG.
+      # main so servers that pull it keep getting updates; see the CHANGELOG.
       - name: Legacy tag
         id: legacy
         run: |
@@ -116,6 +121,7 @@ jobs:
             ${{ steps.meta.outputs.tags }}
             ${{ steps.legacy.outputs.tag }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,scope=${{ matrix.app }},mode=max
           build-args: |

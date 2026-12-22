@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1.7
+# The skaddosh web app and API. Build from the repository root:
+#   docker build --build-arg APP_URL=http://localhost:3000 -t skadoosh-web:local .
 
 FROM node:24-alpine AS base
 WORKDIR /app
@@ -68,7 +70,7 @@ RUN --mount=type=cache,id=skaddosh-next,target=/app/apps/web/.next/cache \
 FROM node:24-alpine AS runner
 WORKDIR /app
 
-LABEL org.opencontainers.image.title="skaddosh" \
+LABEL org.opencontainers.image.title="skadoosh-web" \
       org.opencontainers.image.source="https://github.com/usmhic/skadoosh" \
       org.opencontainers.image.description="skaddosh web app (Next.js)" \
       org.opencontainers.image.authors="usmhic" \

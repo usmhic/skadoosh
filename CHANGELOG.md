@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compose stack. ESLint (`eslint.config.mjs`) and Prettier (`.prettierrc.json`) are new, with
   `pnpm lint`, `pnpm format:check` and `pnpm typecheck`.
 - `examples/trpc-client` and `examples/play-api`, run by CI against the Docker images.
-- `docker.yml` publishes both images to GHCR after CI passes on `main` (`edge`, `sha-<short>`) and
+- `docker.yml` publishes both images to GHCR after CI passes on `main` (`main`, `sha-<short>`) and
   on release tags (`X.Y.Z`, `X.Y`, `latest`); `screenshots.yml` refreshes the README screenshots.
 - A README for each app and for the main packages, and `packages/README.md` listing every package.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.

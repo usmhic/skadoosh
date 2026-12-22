@@ -2,7 +2,7 @@
 #
 # skadoosh: the game gallery, its leaderboard and sign-in, served by apps/play-server (one bundled
 # file) on top of Postgres. Settings come from the environment: see apps/play/.env.example.
-# Build from the repository root:  docker build -f apps/play/Dockerfile -t skadoosh-play .
+# Build from the repository root:  docker build -f apps/play/Dockerfile -t skadoosh-play:local .
 
 # The build stage runs on the builder's own platform: its output is static files and one
 # JavaScript file, so a multi-arch image needs no emulation.
