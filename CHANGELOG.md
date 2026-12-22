@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   custom-format file per weekday); `docs/deployment.md` explains how to restore one.
 - A `Docs links` CI job: lychee checks every link and `#anchor` between the Markdown files.
 - `.github/copilot-instructions.md`, pointing GitHub Copilot to `AGENTS.md`.
-- More README screenshots: a creator's portfolio, a learning game and the leaderboard.
+- More README screenshots: a creator's portfolio and Parrot School, one of the learning games.
 - `CLAUDE.md`, and an `AGENTS.md` with the workflow, where to make common changes and the code
   style; `CONTRIBUTING.md` explains how to use AI coding tools here.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.

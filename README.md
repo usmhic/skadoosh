@@ -32,11 +32,13 @@ desktop and phones, with guest play, Google or Apple sign-in and a leaderboard.
 
 ## Screenshots
 
-| Explore                                             | A project                                                  |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| ![The Explore gallery](docs/images/web-explore.png) | ![A project page](docs/images/web-project.png)             |
-| **Travel collections**                              | **skadoosh play**                                          |
-| ![Travel collections](docs/images/web-travel.png)   | ![The skadoosh play gallery](docs/images/play-gallery.png) |
+| Explore                                                    | A project                                                        |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![The Explore gallery](docs/images/web-explore.png)        | ![A project page](docs/images/web-project.png)                   |
+| **A creator's portfolio**                                  | **Travel collections**                                           |
+| ![A creator's portfolio](docs/images/web-portfolio.png)    | ![Travel collections](docs/images/web-travel.png)                |
+| **skadoosh play**                                          | **Parrot School, a game that teaches how language models write** |
+| ![The skadoosh play gallery](docs/images/play-gallery.png) | ![The Parrot School map](docs/images/play-parrot.png)            |
 
 <p align="center">
   <img src="docs/images/web-explore-phone.png" alt="Explore on a phone" width="260" />

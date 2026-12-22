@@ -31,7 +31,6 @@ const shots = [
   { name: 'play-gallery-phone', url: `${play}/`, phone: true },
   { name: 'play-frames', url: `${play}/#/frames` },
   { name: 'play-parrot', url: `${play}/#/parrot` },
-  { name: 'play-leaders', url: `${play}/#/leaders` },
 ];
 
 const browser = await chromium.launch();
