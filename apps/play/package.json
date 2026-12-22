@@ -38,6 +38,7 @@
     "@skaddosh/flock": "workspace:*",
     "@skaddosh/lostfound": "workspace:*",
     "@skaddosh/parrot": "workspace:*",
+    "@skaddosh/valley": "workspace:*",
     "@skaddosh/frames": "workspace:*",
     "@skaddosh/lastdrop": "workspace:*",
     "@skaddosh/moonbase": "workspace:*",

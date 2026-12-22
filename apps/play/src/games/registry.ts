@@ -9,6 +9,7 @@ import { fizzGame } from './fizz';
 import { flockGame } from './flock';
 import { lostfoundGame } from './lostfound';
 import { parrotGame } from './parrot';
+import { valleyGame } from './valley';
 import { frames } from './frames';
 import { glueGame } from './glue';
 import { lastDropGame } from './lastdrop';
@@ -31,6 +32,7 @@ export const GAME_MODULES: GameModule[] = [
   flockGame,
   parrotGame,
   lostfoundGame,
+  valleyGame,
   bloomGame,
   fizzGame,
   bigFish,

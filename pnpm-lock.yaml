@@ -248,6 +248,9 @@ importers:
       '@skaddosh/sound':
         specifier: workspace:*
         version: link:../../packages/sound
+      '@skaddosh/valley':
+        specifier: workspace:*
+        version: link:../../packages/valley
       '@skaddosh/wormhole':
         specifier: workspace:*
         version: link:../../packages/wormhole
@@ -1114,6 +1117,21 @@ importers:
       tailwindcss:
         specifier: 4.1.18
         version: 4.1.18
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/valley:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3

@@ -49,6 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for exactly what a visitor asked, and hand a clerk the notes it needs to answer a question.
   Chapters cover embeddings, vector arithmetic, nearest-neighbour search with precision and recall,
   and retrieval-augmented generation, with sourced Field Reports.
+- **Foggy Valley**, a new puzzle game that secretly teaches how models learn. A hiker lost in fog
+  can only feel the slope; pick the stride (the learning rate), a run-up (momentum) and, in the last
+  chapter, how many data points to feel each step (batch size) to reach the village before night.
+  Chapters cover gradient descent, local minima and momentum, a long narrow valley in two
+  directions, and fitting a line to data with stochastic gradient descent.
 - `apps/play/src/games/shared/lesson-kit.tsx`: the map with field notes and the result sheet that
   the lesson-by-lesson learning games share.
 - `packages/fields`: what each game teaches, chapter by chapter, with every report line's sources,

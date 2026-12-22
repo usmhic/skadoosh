@@ -76,6 +76,29 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ['web', 'ios', 'android'],
   },
   {
+    id: 'valley',
+    name: 'Foggy Valley',
+    tagline: 'Lost in fog, you can only feel the slope. Pick your stride and head downhill.',
+    description:
+      'A hiker is lost in the fog above a village and can only feel which way is downhill. Choose how long each stride is: too short and night falls, too long and you overshoot. Later come hollows that need a run-up, a long narrow valley, and a valley made from data. Every chapter ends with a field report on what you were really doing.',
+    status: 'live',
+    category: 'puzzle',
+    minutes: '1–3 min',
+    badges: [
+      { id: 'pathfinder', name: 'Pathfinder', hint: 'Score 300 on one lesson', score: 300 },
+      { id: 'one-stride', name: 'One stride', hint: 'Reach the village in a single step' },
+      { id: 'rolling-stone', name: 'Rolling stone', hint: 'Roll through a hollow with a run-up' },
+      {
+        id: 'small-batches',
+        name: 'Small batches',
+        hint: 'Three stars feeling a few points at a time',
+      },
+      { id: 'field-notes', name: 'Field notes', hint: 'Finish all four chapters' },
+    ],
+    plate: '#b9c8d6',
+    platforms: ['web', 'ios', 'android'],
+  },
+  {
     id: 'bloom',
     name: 'Bloom',
     tagline: 'Match flowers to water the bed until every patch is green.',
