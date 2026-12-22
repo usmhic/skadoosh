@@ -65,7 +65,7 @@ export function ImageUpload({
       >
         {value ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img src={value} alt="Uploaded" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 flex items-start justify-end p-2 opacity-0 transition-opacity hover:opacity-100">
               <Button

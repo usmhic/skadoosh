@@ -214,7 +214,7 @@ function SelectableCard({
       <div className="size-2.5 shrink-0 rounded-full" style={{ background: accent }} />
 
       {coverImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={coverImage} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
       ) : (
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">

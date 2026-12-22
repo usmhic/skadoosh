@@ -497,7 +497,7 @@ export default function ProjectEditorPage({
                   key={idx}
                   className="group relative aspect-video overflow-hidden rounded-lg border border-border"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  { }
                   <img
                     src={img}
                     alt=""

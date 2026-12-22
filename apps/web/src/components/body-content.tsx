@@ -22,7 +22,7 @@ export function BodyContent({ text, lang, accent }: { text: string; lang: Lang; 
           const [, alt, src] = image;
           return (
             <figure key={i} className="overflow-hidden rounded-xl border border-border bg-muted">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img src={src} alt={alt} className="h-auto w-full object-cover" />
               {alt ? (
                 <figcaption className="px-3 py-2 text-xs text-muted-foreground">{alt}</figcaption>

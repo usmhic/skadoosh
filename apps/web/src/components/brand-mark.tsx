@@ -4,7 +4,7 @@ import { cn } from "@skaddosh/ui/lib/utils";
 /** The skaddosh mark (brand asset in public/brand/mark.png). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
+     
     <img src="/brand/mark.png" alt="" aria-hidden="true" className={cn("size-7 shrink-0 object-contain", className)} />
   );
 }
