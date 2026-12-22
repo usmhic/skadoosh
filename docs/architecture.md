@@ -93,7 +93,7 @@ apps/play-mobile (Expo) ── WebView ─┘        │
 | `packages/auth/src/`                                                  | Better Auth server/client configuration, shared by web and mobile                                                                                                                                                                                             |
 | `packages/db/src/schema.ts`                                           | Drizzle schema — the source of truth for the database shape                                                                                                                                                                                                   |
 | `packages/db/drizzle/`                                                | Generated SQL migrations                                                                                                                                                                                                                                      |
-| `packages/db/src/migrate.ts`, `seed.ts`                               | Scripts run by `docker-entrypoint.sh` at container start and by `pnpm db:*` locally                                                                                                                                                                           |
+| `packages/db/src/migrate.ts`, `seed.ts`                               | Scripts run locally by `pnpm db:*`; the image runs them bundled (`pnpm --filter @skaddosh/db bundle` → `dist/`) from `docker-entrypoint.sh`                                                                                                                   |
 | `packages/i18n/`                                                      | Shared i18next configuration and translation loading                                                                                                                                                                                                          |
 | `packages/ui/`                                                        | Shared component library (shadcn-style), consumed by `apps/web`                                                                                                                                                                                               |
 | `packages/typescript-config/`                                         | Shared `tsconfig.json` bases (`base.json`, `nextjs.json`, `react-library.json`)                                                                                                                                                                               |
@@ -106,7 +106,7 @@ apps/play-mobile (Expo) ── WebView ─┘        │
    a tRPC procedure defined in `packages/api/src/routers/`.
 2. The procedure uses Better Auth (`packages/auth`) to resolve the current session and Drizzle
    (`packages/db`) to read/write Postgres.
-3. On container start, `docker-entrypoint.sh` runs `packages/db/src/migrate.ts` (unless
+3. On container start, `docker-entrypoint.sh` runs the bundled `packages/db/dist/migrate.js` (unless
    `SKIP_MIGRATIONS=true` or `RUN_MIGRATIONS=false`) before handing off to the Next.js server, so
    the schema is always current before the app accepts traffic.
 

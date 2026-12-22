@@ -2,6 +2,7 @@
   "name": "@skaddosh/db",
   "version": "0.1.0",
   "private": true,
+  "description": "skaddosh database: Drizzle schema, SQL migrations, the demo seed and the migrate and seed scripts.",
   "exports": {
     ".": {
       "import": "./src/index.ts",
@@ -19,6 +20,7 @@
     "db:push": "node ../../scripts/with-root-env.mjs tsx src/ensure-db.ts && node ../../scripts/with-root-env.mjs drizzle-kit push",
     "db:seed": "node ../../scripts/with-root-env.mjs tsx src/seed.ts",
     "db:studio": "node ../../scripts/with-root-env.mjs drizzle-kit studio",
+    "bundle": "esbuild src/migrate.ts src/seed.ts --bundle --platform=node --format=cjs --target=node24 --outdir=dist --log-level=warning",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -29,6 +31,7 @@
     "@skaddosh/typescript-config": "workspace:*",
     "@types/node": "22.0.0",
     "drizzle-kit": "0.31.9",
+    "esbuild": "0.23.1",
     "tsx": "4.19.0",
     "typescript": "5.9.3"
   }
