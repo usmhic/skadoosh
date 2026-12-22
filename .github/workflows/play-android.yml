@@ -91,7 +91,7 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play-mobile..."
 
       - name: Type-check and test
-        run: pnpm lint && pnpm test
+        run: pnpm typecheck && pnpm test
 
       - name: Test the phone-only games
         working-directory: .

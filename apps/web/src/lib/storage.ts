@@ -17,8 +17,12 @@ function getS3Client() {
   });
 }
 
+/** Where browsers load uploads from: MINIO_PUBLIC_URL when the app reaches storage another way. */
 function getPublicBase() {
-  const endpoint = (process.env.MINIO_ENDPOINT ?? '').replace(/\/$/, '');
+  const endpoint = (process.env.MINIO_PUBLIC_URL || process.env.MINIO_ENDPOINT || '').replace(
+    /\/$/,
+    '',
+  );
   return `${endpoint}/${BUCKET}`;
 }
 

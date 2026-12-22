@@ -4,6 +4,7 @@
 #   mobile  JS bundle for both Expo apps (no store builds here)
 #   docker  builds the web and play images, smoke-tests each beside a throwaway Postgres, and
 #           runs the matching example in examples/ against the running container
+#   compose `docker compose up` on a clean clone, every service healthy
 #
 # Deploys and store builds live in their own workflows (docker.yml, play-deploy.yml,
 # osascloud.yml, mobile-*.yml, play-android.yml); see docs/deployment.md.
@@ -165,3 +166,27 @@ jobs:
         env:
           SMOKE_THEN: ${{ matrix.example }}
         run: scripts/docker-smoke.sh ${{ matrix.image }} skadoosh-${{ matrix.image }}:ci
+
+  compose:
+    name: Docker Compose stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the whole stack from a clean clone
+        run: docker compose up --build --detach --wait --wait-timeout 300
+
+      - name: Check every service answers
+        run: |
+          curl -fsS http://localhost:3000/api/health | grep -q '"ok":true'
+          curl -fsS http://localhost:3000/explore -o /dev/null
+          curl -fsS http://localhost:8080/healthz
+          curl -fsS http://localhost:9000/healthz -o /dev/null
+
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 100
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

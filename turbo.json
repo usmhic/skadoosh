@@ -40,7 +40,14 @@
     "CHAIN_ALLOWED_COUNTRIES",
     "CRON_SECRET",
     "NEXT_PUBLIC_APP_URL",
-    "PORT"
+    "PORT",
+    "MINIO_PUBLIC_URL",
+    "UPLOAD_MAX_SIZE_MB",
+    "ORS_BASE_URL",
+    "VERIFF_BASE_URL",
+    "NEXT_PUBLIC_MAP_TILE_URL",
+    "NEXT_PUBLIC_MAP_TILE_ATTRIBUTION",
+    "PLAY_PORT"
   ],
   "tasks": {
     "build": {
