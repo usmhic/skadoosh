@@ -8,11 +8,11 @@ it we use.
 ```
 Osas Cloud project "skaddosh"                     deploy/osascloud/skaddosh.json
 ├── production   (protected: project admins only)
-│   ├── web          ghcr.io/usmhic/skadoosh:vX.Y.Z   port 3000, health /api/health
+│   ├── web          ghcr.io/usmhic/skadoosh-web:vX.Y.Z port 3000, health /api/health
 │   ├── chain-cron   curl loop → web:3000/api/chain/reconcile every 5 min
 │   └── postgres     PostgreSQL 16 → POSTGRES_URL → DATABASE_URL
 └── staging
-    ├── web          ghcr.io/usmhic/skadoosh:staging-sha-<commit>
+    ├── web          ghcr.io/usmhic/skadoosh-web:staging-sha-<commit>
     └── postgres
 ```
 
@@ -45,7 +45,7 @@ production, so each environment gets its own build. Workflows only redeploy.
    2 databases.
 2. **API token.** Go to **Workspace settings → API tokens**. A project admin must create it,
    because production is protected and a token acts with its creator's role.
-3. **Registry access.** If the `ghcr.io/usmhic/skadoosh` package is private, add `ghcr.io` with a
+3. **Registry access.** If the `ghcr.io/usmhic/skadoosh-web` package is private, add `ghcr.io` with a
    `read:packages` token under **Project settings → Registry credentials**. This page appears after
    step 4 creates the project.
 4. **Apply the layout.** From the repository root:
@@ -96,16 +96,16 @@ production, so each environment gets its own build. Workflows only redeploy.
 
 ## Day to day
 
-| Task                                                      | Dashboard / mobile app                                  | CLI (`pnpm osascloud …`)                                    |
-| --------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
-| See what is running                                       | Project page                                            | `status [env]`                                              |
-| Ship to production                                        | Tag `vX.Y.Z` on `main`                                  | `release production --image ghcr.io/usmhic/skadoosh:vX.Y.Z` |
-| Redeploy after changing secrets                           | Workflows → _Redeploy staging_ / _Redeploy production_  | `run redeploy-staging`                                      |
-| Roll back                                                 | Service → Deployments → Roll back                       | `rollback <env> web <deployment id>`                        |
-| Read logs                                                 | Service → Logs                                          | `logs <env> [service]`                                      |
-| Change a secret                                           | Environment → Secrets                                   | `secrets import <env> <file>`                               |
-| Change layout (services, databases, variables, workflows) | Change `deploy/osascloud/skaddosh.json` and run `apply` | `plan`, then `apply`                                        |
-| Audit who did what                                        | Workspace → Activity                                    | —                                                           |
+| Task                                                      | Dashboard / mobile app                                  | CLI (`pnpm osascloud …`)                                        |
+| --------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
+| See what is running                                       | Project page                                            | `status [env]`                                                  |
+| Ship to production                                        | Tag `vX.Y.Z` on `main`                                  | `release production --image ghcr.io/usmhic/skadoosh-web:vX.Y.Z` |
+| Redeploy after changing secrets                           | Workflows → _Redeploy staging_ / _Redeploy production_  | `run redeploy-staging`                                          |
+| Roll back                                                 | Service → Deployments → Roll back                       | `rollback <env> web <deployment id>`                            |
+| Read logs                                                 | Service → Logs                                          | `logs <env> [service]`                                          |
+| Change a secret                                           | Environment → Secrets                                   | `secrets import <env> <file>`                                   |
+| Change layout (services, databases, variables, workflows) | Change `deploy/osascloud/skaddosh.json` and run `apply` | `plan`, then `apply`                                            |
+| Audit who did what                                        | Workspace → Activity                                    | —                                                               |
 
 Changing a variable or secret takes effect only after the next deploy. Every secret reveal is
 written to the activity log.

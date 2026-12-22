@@ -2,6 +2,7 @@
   "name": "@skaddosh/mobile",
   "version": "0.1.0",
   "private": true,
+  "description": "skaddosh for Android and iOS (Expo), calling the web app's tRPC API.",
   "main": "index.js",
   "scripts": {
     "dev": "node ../../scripts/with-root-env.mjs --mobile expo start",

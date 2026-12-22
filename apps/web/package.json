@@ -2,6 +2,7 @@
   "name": "@skaddosh/web",
   "version": "0.1.0",
   "private": true,
+  "description": "skaddosh web app: the creator platform's pages and its API (tRPC, auth, uploads), built with Next.js.",
   "scripts": {
     "dev": "node ../../scripts/with-root-env.mjs --web next dev",
     "build": "node ../../scripts/with-root-env.mjs next build",

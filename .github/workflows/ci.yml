@@ -6,8 +6,8 @@
 #           runs the matching example in examples/ against the running container
 #   compose `docker compose up` on a clean clone, every service healthy
 #
-# Deploys and store builds live in their own workflows (docker.yml, play-deploy.yml,
-# osascloud.yml, mobile-*.yml, play-android.yml); see docs/deployment.md.
+# Deploys and store builds live in their own workflows (docker.yml, osascloud.yml,
+# mobile-*.yml, play-android.yml); see docs/deployment.md.
 name: CI
 
 on:
