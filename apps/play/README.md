@@ -94,15 +94,15 @@ docker compose -f apps/play/compose.yaml up -d --build  # http://localhost:8080,
 The server sends a strict Content Security Policy and answers `/healthz` (which checks the
 database). CI (`.github/workflows/ci.yml`) runs the server tests against Postgres, builds
 the image, smoke-tests it beside a throwaway Postgres and runs `examples/play-api` against it on
-every change. Every push to `main`
-that touches the games runs `.github/workflows/play-deploy.yml`, which publishes
-`ghcr.io/usmhic/skadoosh` on the `play` tags: `play`, `play-<full SHA>` and `play-sha-<short>`.
-No secrets are baked in. To deploy against a Postgres you already run:
+every change. After CI passes on `main`, `.github/workflows/docker.yml` publishes
+`ghcr.io/usmhic/skadoosh-play` as `edge` and `sha-<7>`, and a `vX.Y.Z` tag adds `X.Y.Z`, `X.Y` and
+`latest` (see [docs/deployment.md](../../docs/deployment.md#image-names-and-tags)). The old
+`ghcr.io/usmhic/skadoosh:play` tag still follows `edge` for existing servers. No secrets are baked in. To deploy against a Postgres you already run:
 
 ```sh
-docker pull ghcr.io/usmhic/skadoosh:play
+docker pull ghcr.io/usmhic/skadoosh-play:edge   # or a release, e.g. :0.1.0
 docker run -d --name skadoosh -p 8080:8080 --env-file .env \
-  --read-only --tmpfs /tmp --restart unless-stopped ghcr.io/usmhic/skadoosh:play
+  --read-only --tmpfs /tmp --restart unless-stopped ghcr.io/usmhic/skadoosh-play:edge
 ```
 
 To update, pull again, then `docker rm -f skadoosh` and run the same line; the database keeps

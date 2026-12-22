@@ -23,7 +23,7 @@
       "slug": "web",
       "name": "Web",
       "environments": ["production", "staging"],
-      "image": "ghcr.io/usmhic/skadoosh:dev",
+      "image": "ghcr.io/usmhic/skadoosh-web:edge",
       "port": 3000,
       "healthcheckPath": "/api/health",
       "variables": [{ "key": "DATABASE_URL", "value": "${{POSTGRES_URL}}" }]

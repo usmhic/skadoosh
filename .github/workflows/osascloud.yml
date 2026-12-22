@@ -30,7 +30,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/${{ github.repository }}
+  IMAGE: ghcr.io/${{ github.repository }}-web
   OSASCLOUD_URL: ${{ vars.OSASCLOUD_URL }}
   OSASCLOUD_WORKSPACE: ${{ vars.OSASCLOUD_WORKSPACE }}
   OSASCLOUD_PROJECT: ${{ vars.OSASCLOUD_PROJECT || 'skaddosh' }}
