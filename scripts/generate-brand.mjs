@@ -1,7 +1,7 @@
-import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { resolve, join } from "node:path";
+import { createRequire } from 'node:module';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve, join } from 'node:path';
 
 // Shared by skadoosh, expenn and freesolo: keep the three copies identical.
 //
@@ -13,33 +13,24 @@ import { resolve, join } from "node:path";
 //   social card are opaque: iOS fills transparency with black, and maskable
 //   icons are cropped by the platform so they need a full-bleed background.
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const monorepo = existsSync(join(root, "apps/web"));
-const web = join(root, monorepo ? "apps/web" : "web");
+const root = fileURLToPath(new URL('..', import.meta.url));
+const monorepo = existsSync(join(root, 'apps/web'));
+const web = join(root, monorepo ? 'apps/web' : 'web');
 const outputRoot = resolve(process.env.BRAND_OUTPUT_DIR ?? root);
-const outputWeb = join(outputRoot, monorepo ? "apps/web" : "web");
-const outputMobile = join(outputRoot, monorepo ? "apps/mobile" : "mobile");
-const require = createRequire(join(web, "package.json"));
-const sharp = createRequire(require.resolve("next/package.json"))("sharp");
+const outputWeb = join(outputRoot, monorepo ? 'apps/web' : 'web');
+const outputMobile = join(outputRoot, monorepo ? 'apps/mobile' : 'mobile');
+const require = createRequire(join(web, 'package.json'));
+const sharp = createRequire(require.resolve('next/package.json'))('sharp');
 const product = monorepo
-  ? "skaddosh"
-  : JSON.parse(readFileSync(join(web, "package.json"))).name.startsWith("expenn")
-    ? "Expenn"
-    : "FreeSolo";
-const brand = monorepo ? "brand/" : "";
+  ? 'skaddosh'
+  : JSON.parse(readFileSync(join(web, 'package.json'))).name.startsWith('expenn')
+    ? 'Expenn'
+    : 'FreeSolo';
+const brand = monorepo ? 'brand/' : '';
 // Every exported size comes from this master.
-const source = join(
-  web,
-  "public",
-  brand,
-  product === "FreeSolo" ? "new-logo.png" : "logo.png",
-);
+const source = join(web, 'public', brand, product === 'FreeSolo' ? 'new-logo.png' : 'logo.png');
 const background =
-  product === "Expenn"
-    ? "#FFFFFF"
-    : product === "skaddosh"
-      ? "#FAF7F2"
-      : "#092F46";
+  product === 'Expenn' ? '#FFFFFF' : product === 'skaddosh' ? '#FAF7F2' : '#092F46';
 
 // Turns a white background into real transparency. Pixels at least `threshold`
 // away from white stay fully opaque with their exact colour; anti-aliased edge
@@ -68,7 +59,7 @@ async function whiteToAlpha(input, threshold = 64) {
 
 let logo = readFileSync(source);
 let mark;
-if (product === "Expenn") {
+if (product === 'Expenn') {
   // The Expenn master is the symbol above the wordmark; make it transparent and
   // crop the symbol for compact icons.
   logo = await whiteToAlpha(logo);
@@ -94,7 +85,7 @@ if (product === "Expenn") {
 async function square(size, padding = 0.12, opaque = false) {
   const artworkSize = Math.round(size * (1 - padding * 2));
   const artwork = await sharp(mark)
-    .resize(artworkSize, artworkSize, { fit: "contain", background: "#00000000" })
+    .resize(artworkSize, artworkSize, { fit: 'contain', background: '#00000000' })
     .png()
     .toBuffer();
   return sharp({
@@ -102,10 +93,10 @@ async function square(size, padding = 0.12, opaque = false) {
       width: size,
       height: size,
       channels: 4,
-      background: opaque ? background : "#00000000",
+      background: opaque ? background : '#00000000',
     },
   })
-    .composite([{ input: artwork, gravity: "centre" }])
+    .composite([{ input: artwork, gravity: 'centre' }])
     .png()
     .toBuffer();
 }
@@ -133,27 +124,27 @@ function ico(frames) {
 
 const FAVICON_PADDING = 0.02;
 const MASKABLE_PADDING = 0.22; // keeps the artwork inside the 80% safe circle
-const publicDir = join(outputWeb, "public", brand);
-const mobileDir = join(outputMobile, "assets", brand);
-const appDir = join(outputWeb, monorepo ? "src/app" : "app");
+const publicDir = join(outputWeb, 'public', brand);
+const mobileDir = join(outputMobile, 'assets', brand);
+const appDir = join(outputWeb, monorepo ? 'src/app' : 'app');
 mkdirSync(publicDir, { recursive: true });
 mkdirSync(mobileDir, { recursive: true });
 mkdirSync(appDir, { recursive: true });
 
 // Logos and marks (transparent).
-if (product === "Expenn") {
-  writeFileSync(join(publicDir, "logo.png"), logo);
-  writeFileSync(join(mobileDir, "logo.png"), logo);
+if (product === 'Expenn') {
+  writeFileSync(join(publicDir, 'logo.png'), logo);
+  writeFileSync(join(mobileDir, 'logo.png'), logo);
 }
-if (product === "FreeSolo") {
+if (product === 'FreeSolo') {
   // The full-colour master works on both themes. Preserve legacy paths used by clients.
   for (const dir of [publicDir, mobileDir]) {
-    for (const name of ["logo.png", "logo-dark.png"])
+    for (const name of ['logo.png', 'logo-dark.png'])
       writeFileSync(join(dir, name), await square(512, 0.04));
   }
 }
-writeFileSync(join(publicDir, "mark.png"), await square(256, 0.04));
-writeFileSync(join(mobileDir, "mark.png"), await square(256, 0.04));
+writeFileSync(join(publicDir, 'mark.png'), await square(256, 0.04));
+writeFileSync(join(mobileDir, 'mark.png'), await square(256, 0.04));
 
 // Browser favicons (transparent).
 const favicons = {};
@@ -161,9 +152,9 @@ for (const size of [16, 32, 48]) {
   favicons[size] = await square(size, FAVICON_PADDING);
   writeFileSync(join(publicDir, `icon-${size}.png`), favicons[size]);
 }
-writeFileSync(join(appDir, "icon.png"), favicons[48]);
+writeFileSync(join(appDir, 'icon.png'), favicons[48]);
 writeFileSync(
-  join(appDir, "favicon.ico"),
+  join(appDir, 'favicon.ico'),
   ico([16, 32, 48].map((size) => ({ size, png: favicons[size] }))),
 );
 
@@ -178,21 +169,21 @@ for (const size of [192, 512]) {
 
 // Apple touch icon (opaque: iOS renders transparency as black).
 const appleIcon = await square(180, 0.12, true);
-writeFileSync(join(publicDir, "apple-touch-icon.png"), appleIcon);
+writeFileSync(join(publicDir, 'apple-touch-icon.png'), appleIcon);
 
 // Mobile launcher (opaque), adaptive foreground and splash (transparent).
 const appIcon = await square(1024, 0.12, true);
 const adaptive = await square(1024, 0.22);
-writeFileSync(join(mobileDir, "app-icon.png"), appIcon);
-writeFileSync(join(mobileDir, "adaptive-icon-foreground.png"), adaptive);
-writeFileSync(join(mobileDir, "splash-icon.png"), await square(512, 0.12));
+writeFileSync(join(mobileDir, 'app-icon.png'), appIcon);
+writeFileSync(join(mobileDir, 'adaptive-icon-foreground.png'), adaptive);
+writeFileSync(join(mobileDir, 'splash-icon.png'), await square(512, 0.12));
 
 if (!monorepo) {
-  writeFileSync(join(outputWeb, "public/icon.png"), await square(192, 0.08));
-  writeFileSync(join(appDir, "apple-icon.png"), appleIcon);
-  writeFileSync(join(mobileDir, "icon.png"), appIcon);
+  writeFileSync(join(outputWeb, 'public/icon.png'), await square(192, 0.08));
+  writeFileSync(join(appDir, 'apple-icon.png'), appleIcon);
+  writeFileSync(join(mobileDir, 'icon.png'), appIcon);
   // Expo web favicon.
-  writeFileSync(join(mobileDir, "favicon.png"), favicons[48]);
+  writeFileSync(join(mobileDir, 'favicon.png'), favicons[48]);
   const { data, info } = await sharp(adaptive)
     .ensureAlpha()
     .raw()
@@ -200,65 +191,65 @@ if (!monorepo) {
   for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = 255;
   const monochrome = await sharp(data, { raw: info }).png().toBuffer();
   writeFileSync(
-    join(mobileDir, "notification-icon.png"),
+    join(mobileDir, 'notification-icon.png'),
     await sharp(monochrome).resize(96, 96).png().toBuffer(),
   );
-  writeFileSync(join(mobileDir, "android-icon-monochrome.png"), monochrome);
-  if (product === "FreeSolo") {
+  writeFileSync(join(mobileDir, 'android-icon-monochrome.png'), monochrome);
+  if (product === 'FreeSolo') {
     const solid = await sharp({
       create: { width: 1024, height: 1024, channels: 3, background },
     })
       .png()
       .toBuffer();
-    writeFileSync(join(mobileDir, "adaptive-icon-foreground-clean.png"), adaptive);
-    writeFileSync(join(mobileDir, "adaptive-icon-background.png"), solid);
-    writeFileSync(join(mobileDir, "android-icon-foreground.png"), adaptive);
-    writeFileSync(join(mobileDir, "android-icon-background.png"), solid);
+    writeFileSync(join(mobileDir, 'adaptive-icon-foreground-clean.png'), adaptive);
+    writeFileSync(join(mobileDir, 'adaptive-icon-background.png'), solid);
+    writeFileSync(join(mobileDir, 'android-icon-foreground.png'), adaptive);
+    writeFileSync(join(mobileDir, 'android-icon-background.png'), solid);
   } else {
-    writeFileSync(join(mobileDir, "adaptive-icon.png"), appIcon);
+    writeFileSync(join(mobileDir, 'adaptive-icon.png'), appIcon);
   }
 }
 
 // Social card (opaque).
 const artwork = await sharp(mark)
-  .resize(400, 400, { fit: "contain", background: "#00000000" })
+  .resize(400, 400, { fit: 'contain', background: '#00000000' })
   .png()
   .toBuffer();
 writeFileSync(
-  join(publicDir, "social-card.png"),
+  join(publicDir, 'social-card.png'),
   await sharp({ create: { width: 1200, height: 630, channels: 3, background } })
-    .composite([{ input: artwork, gravity: "centre" }])
+    .composite([{ input: artwork, gravity: 'centre' }])
     .png()
     .toBuffer(),
 );
 
 writeFileSync(
-  join(outputWeb, "public/site.webmanifest"),
+  join(outputWeb, 'public/site.webmanifest'),
   JSON.stringify(
     {
       name: product,
       short_name: product,
-      start_url: "/",
-      display: "standalone",
+      start_url: '/',
+      display: 'standalone',
       background_color: background,
       theme_color: background,
       icons: [192, 512].flatMap((size) => [
         {
           src: `/${brand}icon-${size}.png`,
           sizes: `${size}x${size}`,
-          type: "image/png",
-          purpose: "any",
+          type: 'image/png',
+          purpose: 'any',
         },
         {
           src: `/${brand}icon-maskable-${size}.png`,
           sizes: `${size}x${size}`,
-          type: "image/png",
-          purpose: "maskable",
+          type: 'image/png',
+          purpose: 'maskable',
         },
       ]),
     },
     null,
     2,
-  ) + "\n",
+  ) + '\n',
 );
 console.log(`${product}: generated web and mobile brand assets`);

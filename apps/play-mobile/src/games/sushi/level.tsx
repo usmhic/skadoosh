@@ -1,5 +1,5 @@
-import type { Shape } from "@skaddosh/design";
-import { badgeKey, type RunAward } from "@skaddosh/play-core";
+import type { Shape } from '@skaddosh/design';
+import { badgeKey, type RunAward } from '@skaddosh/play-core';
 import {
   beatOf,
   cheerOf,
@@ -28,10 +28,10 @@ import {
   type Slide,
   type SushiState,
   type Tile,
-} from "@skaddosh/sushi";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+} from '@skaddosh/sushi';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -41,11 +41,11 @@ import Animated, {
   withSpring,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { nav } from "../../nav";
-import { finishRun, spendKudos } from "../../store";
-import { buzz, IconButton, tick } from "../../ui";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { nav } from '../../nav';
+import { finishRun, spendKudos } from '../../store';
+import { buzz, IconButton, tick } from '../../ui';
 import {
   Burst,
   Cheer,
@@ -58,10 +58,10 @@ import {
   wait,
   type LevelEnd,
   type LevelLook,
-} from "../../ui/level-kit";
-import { Icon, SlotArt, SUSHI_LOOK as L, TileArt } from "./art";
+} from '../../ui/level-kit';
+import { Icon, SlotArt, SUSHI_LOOK as L, TileArt } from './art';
 
-const ID = "sushi";
+const ID = 'sushi';
 
 const KIT: LevelLook = {
   ink: L.ink,
@@ -69,7 +69,7 @@ const KIT: LevelLook = {
   fontBody: L.fontBody,
   paper: L.cream,
   go: L.go,
-  goInk: "#ffffff",
+  goInk: '#ffffff',
 };
 
 interface Snap {
@@ -93,12 +93,12 @@ function snapOf(s: SushiState | Frame): Snap {
 interface BurstFx {
   key: string;
   cell: number;
-  kind: "serve" | "blast" | "wipe" | "pin";
+  kind: 'serve' | 'blast' | 'wipe' | 'pin';
 }
 
-const BURST_COLOUR: Record<BurstFx["kind"], string> = {
+const BURST_COLOUR: Record<BurstFx['kind'], string> = {
   serve: L.cream,
-  blast: "#f4ffd8",
+  blast: '#f4ffd8',
   wipe: L.soy,
   pin: L.stick,
 };
@@ -112,10 +112,7 @@ interface Drag {
 /** One level of Sushi Slide: the belt, the orders, and the sheet at the end. */
 export function SushiLevel({ level }: { level: number }) {
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<SushiState>(null as unknown as SushiState);
   if (!game.current) game.current = createGame(spec, rng);
   const [view, setView] = useState<Snap>(() => snapOf(game.current));
@@ -133,14 +130,10 @@ export function SushiLevel({ level }: { level: number }) {
   const [lit, setLit] = useState<number[]>([]);
   /** The longest line the dragged slide would make, for the label over the belt. */
   const [longest, setLongest] = useState(0);
-  const [shake, setShake] = useState<{ cells: number[]; key: number } | null>(
-    null,
-  );
+  const [shake, setShake] = useState<{ cells: number[]; key: number } | null>(null);
   const [hint, setHint] = useState<Slide | null>(null);
   const [bursts, setBursts] = useState<BurstFx[]>([]);
-  const [ghosts, setGhosts] = useState<
-    Array<{ key: string; tile: Tile; cell: number }>
-  >([]);
+  const [ghosts, setGhosts] = useState<Array<{ key: string; tile: Tile; cell: number }>>([]);
   const [cheer, setCheer] = useState<{
     key: number;
     text: string;
@@ -162,11 +155,7 @@ export function SushiLevel({ level }: { level: number }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const size = Math.floor(
-    Math.min(
-      58,
-      (width - 40) / spec.cols,
-      (height - insets.top - insets.bottom - 250) / spec.rows,
-    ),
+    Math.min(58, (width - 40) / spec.cols, (height - insets.top - insets.bottom - 250) / spec.rows),
   );
 
   // A nudge when the player has been still a while: the best line shuffles the way to slide it.
@@ -186,7 +175,7 @@ export function SushiLevel({ level }: { level: number }) {
         gameId: ID,
         score: g.score,
         galaxy: level,
-        stageName: "Belts",
+        stageName: 'Belts',
         clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
         feats: featsOf(g, won).map((id) => badgeKey(id, ID)),
       });
@@ -197,10 +186,7 @@ export function SushiLevel({ level }: { level: number }) {
   const flash = useCallback((fx: BurstFx[]) => {
     if (!fx.length) return;
     setBursts((b) => [...b, ...fx]);
-    setTimeout(
-      () => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))),
-      520,
-    );
+    setTimeout(() => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))), 520);
   }, []);
 
   const play = useCallback(
@@ -221,15 +207,13 @@ export function SushiLevel({ level }: { level: number }) {
         if (gone.length) {
           setGhosts((g) => [...g, ...gone]);
           setTimeout(
-            () =>
-              alive.current &&
-              setGhosts((g) => g.filter((x) => !gone.includes(x))),
+            () => alive.current && setGhosts((g) => g.filter((x) => !gone.includes(x))),
             260,
           );
         }
         // The slid line lands where the finger left it, without gliding across the belt.
         setJump(
-          step.type === "slide"
+          step.type === 'slide'
             ? new Set(
                 lineCells(game.current, step.slide.axis, step.slide.index).map(
                   (cell) => next.tiles[cell]!.id,
@@ -237,42 +221,37 @@ export function SushiLevel({ level }: { level: number }) {
               )
             : new Set(),
         );
-        if (step.type === "fall") setDrops(step.drops);
-        if (step.type === "serve") {
+        if (step.type === 'fall') setDrops(step.drops);
+        if (step.type === 'serve') {
           const blast = step.fired.length > 0;
           flash([
             ...step.cells.map(
               (cell): BurstFx => ({
                 key: `${k}-${cell}`,
                 cell,
-                kind: blast ? "blast" : "serve",
+                kind: blast ? 'blast' : 'serve',
               }),
             ),
-            ...step.spills.map(
-              (cell): BurstFx => ({ key: `${k}-s${cell}`, cell, kind: "wipe" }),
-            ),
-            ...step.pins.map(
-              (cell): BurstFx => ({ key: `${k}-p${cell}`, cell, kind: "pin" }),
-            ),
+            ...step.spills.map((cell): BurstFx => ({ key: `${k}-s${cell}`, cell, kind: 'wipe' })),
+            ...step.pins.map((cell): BurstFx => ({ key: `${k}-p${cell}`, cell, kind: 'pin' })),
           ]);
-          tick(blast ? "heavy" : step.made.length ? "medium" : "light");
+          tick(blast ? 'heavy' : step.made.length ? 'medium' : 'light');
           const text = cheerOf(step);
           if (text) setCheer({ key: k, text, points: step.points });
         }
-        if (step.type === "shuffle")
-          setNote("No slides left, so the plates swap places");
+        if (step.type === 'shuffle') setNote('No slides left, so the plates swap places');
         setView(next);
         await wait(beatOf(step));
         before = next;
-        if (step.type === "end") {
-          if (step.result === "won") {
-            buzz("success");
+        if (step.type === 'end') {
+          if (step.result === 'won') {
+            buzz('success');
             await wait(500);
             const stars = starsFor(spec, game.current.spare);
             const award = report(true, stars);
             if (award && alive.current) setEnd({ won: true, stars, award });
           } else {
-            buzz("error");
+            buzz('error');
             await wait(400);
             if (alive.current) setEnd({ won: false, helped: helped.current });
           }
@@ -331,33 +310,31 @@ export function SushiLevel({ level }: { level: number }) {
           g.dead = true;
           return;
         }
-        const axis: Axis = Math.abs(dx) > Math.abs(dy) ? "row" : "col";
-        const index = axis === "row" ? at.r : at.c;
+        const axis: Axis = Math.abs(dx) > Math.abs(dy) ? 'row' : 'col';
+        const index = axis === 'row' ? at.r : at.c;
         if (isLocked(game.current, axis, index)) {
           g.dead = true;
           const pins = lineCells(game.current, axis, index).filter(
             (cell) => game.current.tiles[cell]!.pinned,
           );
           setShake({ cells: pins, key: Date.now() });
-          setNote(
-            `Chopsticks hold this ${axis === "row" ? "row" : "column"} in place`,
-          );
-          buzz("warning");
+          setNote(`Chopsticks hold this ${axis === 'row' ? 'row' : 'column'} in place`);
+          buzz('warning');
           return;
         }
         g.drag = { axis, index };
         setNote(null);
         setDrag(g.drag);
       }
-      const along = g.drag.axis === "row" ? dx : dy;
+      const along = g.drag.axis === 'row' ? dx : dy;
       offset.value = along;
-      const n = g.drag.axis === "row" ? spec.cols : spec.rows;
+      const n = g.drag.axis === 'row' ? spec.cols : spec.rows;
       let by = Math.round(along / size) % n;
       if (by > n / 2) by -= n;
       if (by <= -n / 2) by += n;
       if (by === g.by) return;
       g.by = by;
-      tick("select");
+      tick('select');
       if (!by) return setLit([]);
       const s = game.current;
       const lines = findLines({ ...s, tiles: slid(s, { ...g.drag, by }) });
@@ -376,14 +353,12 @@ export function SushiLevel({ level }: { level: number }) {
     const { axis, index } = g.drag;
     const landed = Math.round(offset.value / size) * size;
     const start = view;
-    const frames = g.by
-      ? slide(game.current, { axis, index, by: g.by }, rng)
-      : [];
+    const frames = g.by ? slide(game.current, { axis, index, by: g.by }, rng) : [];
     if (!frames.length) {
       offset.value = withSpring(0, { damping: 14, stiffness: 220 });
       if (g.by) {
-        buzz("warning");
-        setNote("Line up three of a kind to serve them");
+        buzz('warning');
+        setNote('Line up three of a kind to serve them');
       }
       grab.current = null;
       setLit([]);
@@ -421,7 +396,7 @@ export function SushiLevel({ level }: { level: number }) {
     g.movesLeft += EXTRA_MOVES;
     setView(snapOf(g));
     setEnd(null);
-    tick("medium");
+    tick('medium');
   };
 
   const giveUp = (then: () => void) => {
@@ -430,7 +405,7 @@ export function SushiLevel({ level }: { level: number }) {
   };
 
   const left = goalsLeft({ spec, ...view });
-  const letters = spec.layout.join("");
+  const letters = spec.layout.join('');
   const lowMoves = view.movesLeft <= 3 && !end;
   const tileIds = new Set(view.tiles.map((t) => t.id));
   const dragCells = drag ? lineCells(spec, drag.axis, drag.index) : [];
@@ -439,7 +414,7 @@ export function SushiLevel({ level }: { level: number }) {
   const shakeSet = new Set(shake?.cells ?? []);
   const litLabel =
     lit.length >= 3
-      ? `${lit.length} plates${longest >= 5 ? " · gold" : longest >= 4 ? " · wasabi" : ""}`
+      ? `${lit.length} plates${longest >= 5 ? ' · gold' : longest >= 4 ? ' · wasabi' : ''}`
       : null;
 
   return (
@@ -464,12 +439,8 @@ export function SushiLevel({ level }: { level: number }) {
           color={L.ink}
         />
         <View style={styles.hudMid}>
-          <Text style={[styles.level, { fontFamily: L.fontBody }]}>
-            Level {level}
-          </Text>
-          <Text style={[styles.score, { fontFamily: L.font }]}>
-            {view.score.toLocaleString()}
-          </Text>
+          <Text style={[styles.level, { fontFamily: L.fontBody }]}>Level {level}</Text>
+          <Text style={[styles.score, { fontFamily: L.font }]}>{view.score.toLocaleString()}</Text>
         </View>
         <Moves left={view.movesLeft} low={lowMoves} look={KIT} />
       </View>
@@ -485,13 +456,9 @@ export function SushiLevel({ level }: { level: number }) {
           ) : null,
         )}
         {/[sS]/.test(letters) ? (
-          <Goal
-            left={left.spills}
-            label="spills to wipe"
-            art={slotShapes(1).slice(2)}
-          />
+          <Goal left={left.spills} label="spills to wipe" art={slotShapes(1).slice(2)} />
         ) : null}
-        {letters.includes("p") ? (
+        {letters.includes('p') ? (
           <Goal left={left.pins} label="plates to free" art={pinShapes()} />
         ) : null}
       </View>
@@ -499,9 +466,7 @@ export function SushiLevel({ level }: { level: number }) {
       <View style={styles.stage}>
         <View style={styles.lit}>
           {litLabel ? (
-            <Text style={[styles.litText, { fontFamily: L.font }]}>
-              {litLabel}
-            </Text>
+            <Text style={[styles.litText, { fontFamily: L.font }]}>{litLabel}</Text>
           ) : null}
         </View>
         <View style={styles.belt}>
@@ -510,14 +475,14 @@ export function SushiLevel({ level }: { level: number }) {
               style={{
                 width: size * spec.cols,
                 height: size * spec.rows,
-                overflow: "hidden",
+                overflow: 'hidden',
               }}
             >
               {view.spills.map((spill, i) => (
                 <View
                   key={i}
                   style={{
-                    position: "absolute",
+                    position: 'absolute',
                     left: (i % spec.cols) * size,
                     top: Math.floor(i / spec.cols) * size,
                   }}
@@ -548,7 +513,7 @@ export function SushiLevel({ level }: { level: number }) {
                   cols={spec.cols}
                   size={size}
                   colour={BURST_COLOUR[b.kind]}
-                  ring={b.kind === "serve" || b.kind === "pin"}
+                  ring={b.kind === 'serve' || b.kind === 'pin'}
                 />
               ))}
               {view.tiles.map((t, cell) => (
@@ -562,9 +527,7 @@ export function SushiLevel({ level }: { level: number }) {
                   jump={jump.has(t.id)}
                   hidden={dragSet.has(cell)}
                   nudge={
-                    hint && hintSet.has(cell)
-                      ? { axis: hint.axis, sign: Math.sign(hint.by) }
-                      : null
+                    hint && hintSet.has(cell) ? { axis: hint.axis, sign: Math.sign(hint.by) } : null
                   }
                   shake={shakeSet.has(cell) ? shake!.key : 0}
                 />
@@ -581,30 +544,19 @@ export function SushiLevel({ level }: { level: number }) {
                 .filter((g) => !tileIds.has(g.tile.id))
                 .map((g) => (
                   <Ghost key={g.key} cell={g.cell} cols={spec.cols} size={size}>
-                    <TileArt
-                      kind={g.tile.kind}
-                      power={g.tile.power}
-                      size={size * 0.92}
-                    />
+                    <TileArt kind={g.tile.kind} power={g.tile.power} size={size * 0.92} />
                   </Ghost>
                 ))}
             </View>
           </GestureDetector>
         </View>
         {cheer ? (
-          <Cheer
-            key={cheer.key}
-            text={cheer.text}
-            points={cheer.points}
-            look={KIT}
-          />
+          <Cheer key={cheer.key} text={cheer.text} points={cheer.points} look={KIT} />
         ) : null}
         {note ? <Note text={note} look={KIT} /> : null}
       </View>
 
-      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>
-        {goalOf(spec)}
-      </Text>
+      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>{goalOf(spec)}</Text>
 
       {end ? (
         <EndSheet
@@ -617,14 +569,12 @@ export function SushiLevel({ level }: { level: number }) {
           last={level >= LEVEL_COUNT}
           onNext={() =>
             nav.replace({
-              name: "level",
+              name: 'level',
               id: ID,
               level: Math.min(level + 1, LEVEL_COUNT),
             })
           }
-          onAgain={() =>
-            giveUp(() => nav.replace({ name: "level", id: ID, level }))
-          }
+          onAgain={() => giveUp(() => nav.replace({ name: 'level', id: ID, level }))}
           onMap={() => giveUp(() => nav.back())}
           onMore={moreMoves}
         />
@@ -637,14 +587,10 @@ export function SushiLevel({ level }: { level: number }) {
 function stillToDo(left: GoalsLeft): string {
   const parts = [
     ...left.orders.flatMap((n, k) => (n ? [`${n} ${KIND_NAMES[k]}`] : [])),
-    ...(left.spills
-      ? [`${left.spills} ${left.spills === 1 ? "spill" : "spills"}`]
-      : []),
-    ...(left.pins
-      ? [`${left.pins} pinned ${left.pins === 1 ? "plate" : "plates"}`]
-      : []),
+    ...(left.spills ? [`${left.spills} ${left.spills === 1 ? 'spill' : 'spills'}`] : []),
+    ...(left.pins ? [`${left.pins} pinned ${left.pins === 1 ? 'plate' : 'plates'}`] : []),
   ];
-  return parts.length ? `Still to go: ${parts.join(", ")}.` : "So close.";
+  return parts.length ? `Still to go: ${parts.join(', ')}.` : 'So close.';
 }
 
 /** Counter planks behind everything. */
@@ -652,10 +598,7 @@ function Planks() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {Array.from({ length: 12 }, (_, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, backgroundColor: i % 2 ? L.wood : L.woodDark }}
-        />
+        <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? L.wood : L.woodDark }} />
       ))}
     </View>
   );
@@ -676,7 +619,7 @@ function Strip({
   size: number;
   offset: SharedValue<number>;
 }) {
-  const row = drag.axis === "row";
+  const row = drag.axis === 'row';
   const span = tiles.length * size;
   const style = useAnimatedStyle(() => {
     const w = ((offset.value % span) + span) % span;
@@ -707,12 +650,7 @@ function Strip({
                   row ? { left: at } : { top: at },
                 ]}
               >
-                <TileArt
-                  kind={t.kind}
-                  power={t.power}
-                  pinned={t.pinned}
-                  size={size * 0.92}
-                />
+                <TileArt kind={t.kind} power={t.power} pinned={t.pinned} size={size * 0.92} />
               </View>
             );
           }),
@@ -723,15 +661,7 @@ function Strip({
 }
 
 /** One order: its picture and how many are left, ticked when done. */
-function Goal({
-  left,
-  label,
-  art,
-}: {
-  left: number;
-  label: string;
-  art: Shape[];
-}) {
+function Goal({ left, label, art }: { left: number; label: string; art: Shape[] }) {
   const s = useSharedValue(1);
   useEffect(() => {
     s.value = withSequence(withTiming(1.2, { duration: 90 }), withSpring(1));
@@ -743,23 +673,21 @@ function Goal({
       accessibilityLabel={left ? `${left} ${label}` : `${label}: done`}
     >
       <Icon shapes={art} size={28} />
-      <Text style={[styles.chipText, { fontFamily: L.font }]}>
-        {left ? left : "✓"}
-      </Text>
+      <Text style={[styles.chipText, { fontFamily: L.font }]}>{left ? left : '✓'}</Text>
     </Animated.View>
   );
 }
 
 function nameOf(tile: Tile): string {
   const kind = KIND_NAMES[tile.kind];
-  const what = tile.power === "gold" ? `gold ${kind} plate` : `${kind} plate`;
+  const what = tile.power === 'gold' ? `gold ${kind} plate` : `${kind} plate`;
   return [
     what,
-    tile.power === "wasabi" ? "with wasabi" : "",
-    tile.pinned ? "held by chopsticks" : "",
+    tile.power === 'wasabi' ? 'with wasabi' : '',
+    tile.pinned ? 'held by chopsticks' : '',
   ]
     .filter(Boolean)
-    .join(", ");
+    .join(', ');
 }
 
 const TileView = memo(function TileView({
@@ -803,8 +731,7 @@ const TileView = memo(function TileView({
     const rows = Math.abs(y.value / size - row);
     y.value = withTiming(row * size, {
       duration: rows > 1.1 ? 140 + Math.min(rows, 6) * 45 : 160,
-      easing:
-        rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
+      easing: rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
     });
   }, [col, row, size, x, y, jump]);
   const first = useRef(true);
@@ -814,10 +741,7 @@ const TileView = memo(function TileView({
       return;
     }
     if (tile.power)
-      pop.value = withSequence(
-        withTiming(1.35, { duration: 130 }),
-        withSpring(1, { damping: 8 }),
-      );
+      pop.value = withSequence(withTiming(1.35, { duration: 130 }), withSpring(1, { damping: 8 }));
   }, [tile.power, pop]);
   useEffect(() => {
     if (!nudge) {
@@ -845,8 +769,8 @@ const TileView = memo(function TileView({
   const style = useAnimatedStyle(() => ({
     opacity: hidden ? 0 : 1,
     transform: [
-      { translateX: x.value + (along === "row" ? push.value : 0) },
-      { translateY: y.value + (along === "col" ? push.value : 0) },
+      { translateX: x.value + (along === 'row' ? push.value : 0) },
+      { translateY: y.value + (along === 'col' ? push.value : 0) },
       { scale: pop.value },
       { rotate: `${wig.value}deg` },
     ],
@@ -857,12 +781,7 @@ const TileView = memo(function TileView({
       accessibilityLabel={nameOf(tile)}
       style={[styles.tile, { width: size, height: size }, style]}
     >
-      <TileArt
-        kind={tile.kind}
-        power={tile.power}
-        pinned={tile.pinned}
-        size={size * 0.92}
-      />
+      <TileArt kind={tile.kind} power={tile.power} pinned={tile.pinned} size={size * 0.92} />
     </Animated.View>
   );
 });
@@ -870,26 +789,26 @@ const TileView = memo(function TileView({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hud: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
   },
-  hudMid: { alignItems: "center" },
+  hudMid: { alignItems: 'center' },
   level: { fontSize: 15, color: L.ink, opacity: 0.75 },
   score: { fontSize: 28, lineHeight: 32, color: L.ink },
   goals: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
     marginTop: 8,
     paddingHorizontal: 14,
     minHeight: 40,
   },
   chip: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     borderWidth: 2,
     borderColor: L.ink,
@@ -899,15 +818,15 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     paddingVertical: 2,
   },
-  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: "center" },
-  stage: { flex: 1, alignItems: "center", justifyContent: "center" },
-  lit: { height: 34, justifyContent: "center" },
+  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: 'center' },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  lit: { height: 34, justifyContent: 'center' },
   litText: {
     fontSize: 18,
     color: L.ink,
     backgroundColor: L.cream,
     borderRadius: 999,
-    overflow: "hidden",
+    overflow: 'hidden',
     paddingHorizontal: 12,
     paddingVertical: 2,
   },
@@ -919,12 +838,12 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   strip: {
-    position: "absolute",
-    overflow: "hidden",
-    backgroundColor: "rgba(255,250,241,0.35)",
+    position: 'absolute',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,250,241,0.35)',
   },
   goal: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 15,
     lineHeight: 20,
     color: L.ink,
@@ -932,15 +851,15 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   tile: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   glow: {
-    position: "absolute",
-    backgroundColor: "rgba(255,255,255,0.75)",
+    position: 'absolute',
+    backgroundColor: 'rgba(255,255,255,0.75)',
     borderWidth: 3,
     borderColor: L.gold,
   },

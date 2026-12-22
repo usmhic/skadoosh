@@ -40,7 +40,7 @@ export const SUSHI = {
 } as const;
 
 /** A dab of wasabi (serves the 3x3 round it), or a gold plate (serves its whole kind). */
-export type Power = "wasabi" | "gold";
+export type Power = 'wasabi' | 'gold';
 
 export interface Tile {
   id: number;
@@ -50,7 +50,7 @@ export interface Tile {
   pinned?: boolean;
 }
 
-export type Axis = "row" | "col";
+export type Axis = 'row' | 'col';
 
 export interface Slide {
   axis: Axis;
@@ -87,7 +87,7 @@ export interface SushiState extends Board {
   nextId: number;
   served: number[];
   pinsFreed: number;
-  result: "won" | "lost" | null;
+  result: 'won' | 'lost' | null;
   spare: number;
   /** Best cascade in this level, powers set off, and the longest line, for feats. */
   bestCombo: number;
@@ -96,9 +96,9 @@ export interface SushiState extends Board {
 }
 
 export type Step =
-  | { type: "slide"; slide: Slide }
+  | { type: 'slide'; slide: Slide }
   | {
-      type: "serve";
+      type: 'serve';
       cells: number[];
       /** Powers that went off, where they were. */
       fired: Array<{ cell: number; power: Power }>;
@@ -109,9 +109,9 @@ export type Step =
       points: number;
       wave: number;
     }
-  | { type: "fall"; drops: Record<number, number> }
-  | { type: "shuffle" }
-  | { type: "end"; result: "won" | "lost" };
+  | { type: 'fall'; drops: Record<number, number> }
+  | { type: 'shuffle' }
+  | { type: 'end'; result: 'won' | 'lost' };
 
 export interface Frame {
   step: Step;
@@ -129,34 +129,25 @@ export interface Frame {
 /** Boards by letter, each used for a stretch of levels. */
 const BOARDS: string[][] = [
   // 1: a plain belt.
-  ["......", "......", "......", "......", "......", "......"],
+  ['......', '......', '......', '......', '......', '......'],
   // 2: a spill down the middle.
-  [".......", "...s...", "...s...", "..sss..", "...s...", "...s...", "......."],
+  ['.......', '...s...', '...s...', '..sss..', '...s...', '...s...', '.......'],
   // 3: two pins.
-  [".......", ".p.....", ".......", ".......", ".......", ".....p.", "......."],
+  ['.......', '.p.....', '.......', '.......', '.......', '.....p.', '.......'],
   // 4: spilt corners.
-  ["ss...ss", "s.....s", ".......", ".......", ".......", "s.....s", "ss...ss"],
+  ['ss...ss', 's.....s', '.......', '.......', '.......', 's.....s', 'ss...ss'],
   // 5: a thick spill and a pin.
-  [".......", ".......", "..SSS..", "..SpS..", "..SSS..", ".......", "......."],
+  ['.......', '.......', '..SSS..', '..SpS..', '..SSS..', '.......', '.......'],
   // 6: a tall belt with stripes.
-  [
-    "......",
-    "ssssss",
-    "......",
-    "......",
-    "ssssss",
-    "......",
-    "......",
-    "......",
-  ],
+  ['......', 'ssssss', '......', '......', 'ssssss', '......', '......', '......'],
   // 7: pins on the diagonal.
-  ["p......", ".......", "..p....", ".......", "....p..", ".......", "......p"],
+  ['p......', '.......', '..p....', '.......', '....p..', '.......', '......p'],
   // 8: a spilt ring.
-  [".......", ".sssss.", ".s...s.", ".s...s.", ".s...s.", ".sssss.", "......."],
+  ['.......', '.sssss.', '.s...s.', '.s...s.', '.s...s.', '.sssss.', '.......'],
   // 9: a checkered spill with pins.
-  ["s.s.s.s", ".......", "s.sps.s", ".......", "s.s.s.s", ".......", "s.sps.s"],
+  ['s.s.s.s', '.......', 's.sps.s', '.......', 's.s.s.s', '.......', 's.sps.s'],
   // 10: thick everywhere.
-  ["SSSSSSS", "S.....S", "S.....S", "S..p..S", "S.....S", "S.....S", "SSSSSSS"],
+  ['SSSSSSS', 'S.....S', 'S.....S', 'S..p..S', 'S.....S', 'S.....S', 'SSSSSSS'],
 ];
 
 /** [board, kinds, orders as kind:count] for levels 1 to 20; 21 to 40 repeat them harder. */
@@ -212,8 +203,8 @@ export const LEVEL_COUNT = 40;
  * about 1.8 times the moves it needs on the first half, 1.5 times on the second.
  */
 const MOVES = [
-  11, 13, 8, 29, 6, 17, 18, 31, 15, 15, 20, 15, 18, 15, 27, 20, 24, 20, 17, 33,
-  11, 14, 8, 38, 9, 17, 26, 35, 14, 18, 23, 11, 29, 17, 29, 23, 24, 24, 21, 30,
+  11, 13, 8, 29, 6, 17, 18, 31, 15, 15, 20, 15, 18, 15, 27, 20, 24, 20, 17, 33, 11, 14, 8, 38, 9,
+  17, 26, 35, 14, 18, 23, 11, 29, 17, 29, 23, 24, 24, 21, 30,
 ];
 
 /** The spec of a level, 1-based. */
@@ -222,7 +213,7 @@ export function levelSpec(level: number): LevelSpec {
   const [board, kinds, orderList] = PLAN[(n - 1) % PLAN.length]!;
   const hard = n > PLAN.length;
   let layout = BOARDS[board]!;
-  if (hard) layout = layout.map((row) => row.replace(/s/g, "S"));
+  if (hard) layout = layout.map((row) => row.replace(/s/g, 'S'));
   const orders = Array.from({ length: SUSHI.KINDS }, () => 0);
   for (const [kind, count] of orderList)
     orders[kind] = hard ? Math.round((count * 1.3) / 5) * 5 : count;
@@ -241,13 +232,13 @@ export function levelSpec(level: number): LevelSpec {
 // Setting up
 
 export function createGame(spec: LevelSpec, rng: Rng): SushiState {
-  const letters = spec.layout.join("").split("");
+  const letters = spec.layout.join('').split('');
   const state: SushiState = {
     spec,
     cols: spec.cols,
     rows: spec.rows,
     tiles: [],
-    spills: letters.map((c) => (c === "S" ? 2 : c === "s" ? 1 : 0)),
+    spills: letters.map((c) => (c === 'S' ? 2 : c === 's' ? 1 : 0)),
     movesLeft: spec.moves,
     score: 0,
     nextId: 1,
@@ -261,7 +252,7 @@ export function createGame(spec: LevelSpec, rng: Rng): SushiState {
   };
   fillFresh(state, rng);
   letters.forEach((c, i) => {
-    if (c === "p") state.tiles[i]!.pinned = true;
+    if (c === 'p') state.tiles[i]!.pinned = true;
   });
   if (!hasMove(state)) shuffle(state, rng);
   return state;
@@ -286,8 +277,7 @@ function fillFresh(state: SushiState, rng: Rng): void {
     const banned = new Set<number>();
     const k = (j: number) => state.tiles[j]?.kind;
     if (i % cols >= 2 && k(i - 1) === k(i - 2)) banned.add(k(i - 1)!);
-    if (i >= 2 * cols && k(i - cols) === k(i - 2 * cols))
-      banned.add(k(i - cols)!);
+    if (i >= 2 * cols && k(i - cols) === k(i - 2 * cols)) banned.add(k(i - cols)!);
     state.tiles.push(fresh(state, rng, banned));
   }
 }
@@ -297,12 +287,12 @@ function fillFresh(state: SushiState, rng: Rng): void {
 
 /** The cells of a row or a column, in order along it. */
 export function lineCells(
-  state: Pick<Board, "cols" | "rows">,
+  state: Pick<Board, 'cols' | 'rows'>,
   axis: Axis,
   index: number,
 ): number[] {
   const { cols, rows } = state;
-  return axis === "row"
+  return axis === 'row'
     ? Array.from({ length: cols }, (_, c) => index * cols + c)
     : Array.from({ length: rows }, (_, r) => r * cols + index);
 }
@@ -339,23 +329,22 @@ export function findLines(board: Board): number[][] {
     }
     if (run.length >= 3) lines.push(run);
   };
-  for (let r = 0; r < rows; r++) scan(lineCells(board, "row", r));
-  for (let c = 0; c < cols; c++) scan(lineCells(board, "col", c));
+  for (let r = 0; r < rows; r++) scan(lineCells(board, 'row', r));
+  for (let c = 0; c < cols; c++) scan(lineCells(board, 'col', c));
   return lines;
 }
 
 /** Every slide that serves something. */
 export function goodSlides(state: SushiState): Slide[] {
   const out: Slide[] = [];
-  for (const axis of ["row", "col"] as const) {
-    const count = axis === "row" ? state.rows : state.cols;
-    const length = axis === "row" ? state.cols : state.rows;
+  for (const axis of ['row', 'col'] as const) {
+    const count = axis === 'row' ? state.rows : state.cols;
+    const length = axis === 'row' ? state.cols : state.rows;
     for (let index = 0; index < count; index++) {
       if (isLocked(state, axis, index)) continue;
       for (let by = 1; by < length; by++) {
         const slide = { axis, index, by: by <= length / 2 ? by : by - length };
-        if (findLines({ ...state, tiles: slid(state, slide) }).length)
-          out.push(slide);
+        if (findLines({ ...state, tiles: slid(state, slide) }).length) out.push(slide);
       }
     }
   }
@@ -391,12 +380,10 @@ export interface GoalsLeft {
 }
 
 export function goalsLeft(
-  state: Pick<SushiState, "spec" | "served" | "spills" | "tiles">,
+  state: Pick<SushiState, 'spec' | 'served' | 'spills' | 'tiles'>,
 ): GoalsLeft {
   return {
-    orders: state.spec.orders.map((n, k) =>
-      Math.max(0, n - (state.served[k] ?? 0)),
-    ),
+    orders: state.spec.orders.map((n, k) => Math.max(0, n - (state.served[k] ?? 0))),
     spills: state.spills.reduce((a, b) => a + b, 0),
     pins: state.tiles.filter((t) => t?.pinned).length,
   };
@@ -404,9 +391,7 @@ export function goalsLeft(
 
 export function workLeft(state: SushiState): number {
   const left = goalsLeft(state);
-  return (
-    left.orders.reduce((a, b) => a + b, 0) + left.spills * 3 + left.pins * 8
-  );
+  return left.orders.reduce((a, b) => a + b, 0) + left.spills * 3 + left.pins * 8;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -436,7 +421,7 @@ export function slide(state: SushiState, move: Slide, rng: Rng): Frame[] {
   const moved = new Set(lineCells(state, move.axis, move.index));
   state.tiles = after;
   state.movesLeft--;
-  const frames: Frame[] = [frameOf(state, { type: "slide", slide: move })];
+  const frames: Frame[] = [frameOf(state, { type: 'slide', slide: move })];
 
   for (let wave = 1; wave < 40; wave++) {
     const lines = findLines(state);
@@ -449,12 +434,7 @@ export function slide(state: SushiState, move: Slide, rng: Rng): Frame[] {
   return frames;
 }
 
-function serve(
-  state: SushiState,
-  lines: number[][],
-  wave: number,
-  moved: Set<number>,
-): Frame {
+function serve(state: SushiState, lines: number[][], wave: number, moved: Set<number>): Frame {
   const { cols, rows } = state;
   const gone = new Set<number>();
   const made: Array<{ cell: number; power: Power }> = [];
@@ -465,7 +445,7 @@ function serve(
   // Long lines leave a power behind, on a cell that slid if one did.
   for (const line of lines) {
     if (line.length < 4) continue;
-    const power: Power = line.length >= 5 ? "gold" : "wasabi";
+    const power: Power = line.length >= 5 ? 'gold' : 'wasabi';
     const spot =
       line.find((i) => moved.has(i) && !made.some((m) => m.cell === i)) ??
       line[Math.floor(line.length / 2)]!;
@@ -481,12 +461,11 @@ function serve(
     if (seen.has(i)) continue;
     seen.add(i);
     const t = state.tiles[i]!;
-    if (!t.power || made.some((m) => m.cell === i && m.power === t.power))
-      continue;
+    if (!t.power || made.some((m) => m.cell === i && m.power === t.power)) continue;
     fired.push({ cell: i, power: t.power });
     state.powersUsed++;
     const hit: number[] = [];
-    if (t.power === "wasabi") {
+    if (t.power === 'wasabi') {
       const r0 = Math.floor(i / cols);
       const c0 = i % cols;
       for (let r = r0 - 1; r <= r0 + 1; r++)
@@ -533,7 +512,7 @@ function serve(
   const cells = [...gone].filter((i) => !made.some((m) => m.cell === i));
   for (const i of cells) (state.tiles as Array<Tile | null>)[i] = null;
   return frameOf(state, {
-    type: "serve",
+    type: 'serve',
     cells,
     fired,
     made,
@@ -568,42 +547,38 @@ function fall(state: SushiState, rng: Rng): Frame {
       drops[t.id] = empty;
     }
   }
-  return frameOf(state, { type: "fall", drops });
+  return frameOf(state, { type: 'fall', drops });
 }
 
 export function isWon(state: SushiState): boolean {
   const left = goalsLeft(state);
-  return (
-    left.orders.every((n) => n === 0) && left.spills === 0 && left.pins === 0
-  );
+  return left.orders.every((n) => n === 0) && left.spills === 0 && left.pins === 0;
 }
 
 function endOfMove(state: SushiState, rng: Rng): Frame[] {
   const out: Frame[] = [];
   if (isWon(state)) {
-    state.result = "won";
+    state.result = 'won';
     state.spare = state.movesLeft;
     state.score += state.movesLeft * SUSHI.POINTS_SPARE_MOVE;
-    out.push(frameOf(state, { type: "end", result: "won" }));
+    out.push(frameOf(state, { type: 'end', result: 'won' }));
     return out;
   }
   if (state.movesLeft <= 0) {
-    state.result = "lost";
-    out.push(frameOf(state, { type: "end", result: "lost" }));
+    state.result = 'lost';
+    out.push(frameOf(state, { type: 'end', result: 'lost' }));
     return out;
   }
   if (!hasMove(state)) {
     shuffle(state, rng);
-    out.push(frameOf(state, { type: "shuffle" }));
+    out.push(frameOf(state, { type: 'shuffle' }));
   }
   return out;
 }
 
 /** Deals the free plates out again, keeping pinned plates where they are. */
 export function shuffle(state: SushiState, rng: Rng): void {
-  const free = state.tiles
-    .map((t, i) => ({ t, i }))
-    .filter(({ t }) => !t.pinned);
+  const free = state.tiles.map((t, i) => ({ t, i })).filter(({ t }) => !t.pinned);
   for (let tries = 0; tries < 60; tries++) {
     const pool = free.map(({ t }) => t);
     for (let k = pool.length - 1; k > 0; k--) {

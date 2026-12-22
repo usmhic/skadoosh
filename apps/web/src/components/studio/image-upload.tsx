@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useRef, useState } from "react";
-import { ImageIcon, Loader2Icon, XIcon } from "lucide-react";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { cn } from "@skaddosh/ui/lib/utils";
+import { useRef, useState } from 'react';
+import { ImageIcon, Loader2Icon, XIcon } from 'lucide-react';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { cn } from '@skaddosh/ui/lib/utils';
 
 interface ImageUploadProps {
   value?: string | null;
@@ -11,62 +11,70 @@ interface ImageUploadProps {
   folder?: string;
   label?: string;
   className?: string;
-  aspectRatio?: "16/9" | "1/1" | "4/3";
+  aspectRatio?: '16/9' | '1/1' | '4/3';
 }
 
 export function ImageUpload({
   value,
   onChange,
-  folder = "studio",
-  label = "Upload image",
+  folder = 'studio',
+  label = 'Upload image',
   className,
-  aspectRatio = "16/9",
+  aspectRatio = '16/9',
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleFile(file: File) {
-    if (!file.type.startsWith("image/")) {
-      setError("Only images are supported.");
+    if (!file.type.startsWith('image/')) {
+      setError('Only images are supported.');
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setError("Max 10 MB.");
+      setError('Max 10 MB.');
       return;
     }
     setError(null);
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", folder);
-      const res = await fetch("/api/uploads/images", { method: "POST", body: fd });
-      const data = await res.json() as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "Upload failed");
+      fd.append('file', file);
+      fd.append('folder', folder);
+      const res = await fetch('/api/uploads/images', { method: 'POST', body: fd });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error ?? 'Upload failed');
       onChange(data.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploading(false);
     }
   }
 
   const aspectClass =
-    aspectRatio === "1/1" ? "aspect-square" : aspectRatio === "4/3" ? "aspect-[4/3]" : "aspect-video";
+    aspectRatio === '1/1'
+      ? 'aspect-square'
+      : aspectRatio === '4/3'
+        ? 'aspect-[4/3]'
+        : 'aspect-video';
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn('space-y-1.5', className)}>
       <div
         className={cn(
-          "relative overflow-hidden rounded-xl border border-border bg-muted/40",
+          'relative overflow-hidden rounded-xl border border-border bg-muted/40',
           aspectClass,
         )}
       >
         {value ? (
           <>
-            { }
-            <img src={value} alt="Uploaded" className="absolute inset-0 h-full w-full object-cover" />
+            {}
+            <img
+              src={value}
+              alt="Uploaded"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
             <div className="absolute inset-0 flex items-start justify-end p-2 opacity-0 transition-opacity hover:opacity-100">
               <Button
                 variant="secondary"
@@ -122,7 +130,7 @@ export function ImageUpload({
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) handleFile(f);
-          e.target.value = "";
+          e.target.value = '';
         }}
       />
     </div>

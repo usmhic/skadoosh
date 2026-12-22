@@ -1,10 +1,10 @@
-import { beachOf, starsForBeach, type RallyState } from "@skaddosh/rally";
-import { badgeKey, gameOf, type RunAward } from "@skaddosh/play-core";
-import { UsersIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
-import { sound } from "../../lib/sound";
+import { beachOf, starsForBeach, type RallyState } from '@skaddosh/rally';
+import { badgeKey, gameOf, type RunAward } from '@skaddosh/play-core';
+import { UsersIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
+import { sound } from '../../lib/sound';
 import {
   ArcadeFrame,
   Legend,
@@ -12,12 +12,12 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { CORAL, FONT, INK, RallyRunner, SAND, type Hud } from "./runner";
+} from '../shared/arcade-shell';
+import { CORAL, FONT, INK, RallyRunner, SAND, type Hud } from './runner';
 
-export const RALLY_ID = "rally";
+export const RALLY_ID = 'rally';
 
-type Phase = "ready" | "play" | "over";
+type Phase = 'ready' | 'play' | 'over';
 
 interface Result {
   game: RallyState;
@@ -36,10 +36,10 @@ const EMPTY_HUD: Hud = {
 /** The feats a finished ladder run earned, as badge keys. */
 export function featsOf(game: RallyState): string[] {
   const feats: string[] = [];
-  if (game.bestRally >= 20) feats.push("long-rally");
-  if (game.curveWins >= 5) feats.push("curveball");
-  if (game.cleared.some((c) => c.conceded === 0)) feats.push("flawless");
-  if (game.cleared.some((c) => c.beach >= 8)) feats.push("crab-cup");
+  if (game.bestRally >= 20) feats.push('long-rally');
+  if (game.curveWins >= 5) feats.push('curveball');
+  if (game.cleared.some((c) => c.conceded === 0)) feats.push('flawless');
+  if (game.cleared.some((c) => c.beach >= 8)) feats.push('crab-cup');
   return feats.map((id) => badgeKey(id, RALLY_ID));
 }
 
@@ -49,7 +49,7 @@ export function RallyPage() {
   const runnerRef = useRef<RallyRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<Phase>("ready");
+  const [phase, setPhase] = useState<Phase>('ready');
   const [players, setPlayers] = useState<1 | 2>(1);
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
@@ -68,7 +68,7 @@ export function RallyPage() {
                 gameId: RALLY_ID,
                 score: game.score,
                 galaxy: game.match.beach,
-                stageName: "Beaches",
+                stageName: 'Beaches',
                 clears: game.cleared.map((c) => ({
                   id: `beach-${c.beach}`,
                   stars: starsForBeach(c.conceded),
@@ -77,9 +77,9 @@ export function RallyPage() {
               })
             : null;
         setResult({ game, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -90,10 +90,10 @@ export function RallyPage() {
     runnerRef.current?.start(who);
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", () => start());
+  useStartKeys(phase !== 'play', () => start());
 
   const cleared = result?.game.cleared ?? [];
   const two = players === 2;
@@ -105,7 +105,7 @@ export function RallyPage() {
       label="Crab Rally"
       background={SAND}
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
             <span
               className="flex items-center gap-3 text-4xl tabular-nums short:text-3xl"
@@ -114,32 +114,28 @@ export function RallyPage() {
             >
               <span style={{ color: CORAL }}>{hud.me}</span>
               <span className="text-2xl opacity-50">–</span>
-              <span style={{ color: two ? "#1f9e89" : "#7a5cd0" }}>
-                {hud.them}
-              </span>
+              <span style={{ color: two ? '#1f9e89' : '#7a5cd0' }}>{hud.them}</span>
             </span>
             <span className="text-xs font-semibold opacity-70">
-              {two ? "First to five" : hud.beachName}
+              {two ? 'First to five' : hud.beachName}
             </span>
           </>
         ) : null
       }
       bottom={
-        phase === "play" && !two ? (
+        phase === 'play' && !two ? (
           <div
             className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 text-sm font-bold"
             style={{ fontFamily: FONT }}
           >
             <span>Beach {hud.beach}</span>
             <span className="tabular-nums">{hud.score.toLocaleString()}</span>
-            <span className="opacity-70">
-              {hud.rally >= 3 ? `Rally ${hud.rally}` : ""}
-            </span>
+            <span className="opacity-70">{hud.rally >= 3 ? `Rally ${hud.rally}` : ''}</span>
           </div>
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1
             className="text-6xl leading-none sm:text-7xl short:text-5xl"
@@ -163,29 +159,23 @@ export function RallyPage() {
           <PlayButton onClick={() => start(1)} label="Play" />
           <TwoPlayers onClick={() => start(2)} />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result?.award ? (
+      {phase === 'over' && result?.award ? (
         <RunResult
           title={`Beach ${result.game.match.beach}`}
           score={result.game.score}
           award={result.award}
-          stars={
-            cleared.length
-              ? Math.max(...cleared.map((c) => starsForBeach(c.conceded)))
-              : 0
-          }
-          starLabel={`${cleared.length} ${cleared.length === 1 ? "beach" : "beaches"} won`}
+          stars={cleared.length ? Math.max(...cleared.map((c) => starsForBeach(c.conceded))) : 0}
+          starLabel={`${cleared.length} ${cleared.length === 1 ? 'beach' : 'beaches'} won`}
           onAgain={() => start(1)}
         />
       ) : null}
 
-      {phase === "over" && result && !result.award ? (
+      {phase === 'over' && result && !result.award ? (
         <Overlay>
           <p className="text-sm font-semibold uppercase tracking-widest opacity-70">
             {result.game.match.score[0]} – {result.game.match.score[1]}
@@ -195,15 +185,15 @@ export function RallyPage() {
             style={{
               fontFamily: FONT,
               fontWeight: 800,
-              color: result.game.match.winner === 0 ? CORAL : "#1f9e89",
+              color: result.game.match.winner === 0 ? CORAL : '#1f9e89',
             }}
           >
-            {result.game.match.winner === 0 ? "Coral wins!" : "Teal wins!"}
+            {result.game.match.winner === 0 ? 'Coral wins!' : 'Teal wins!'}
           </p>
           <PlayButton onClick={() => start(2)} label="Again" again />
           <button
             type="button"
-            onClick={() => setPhase("ready")}
+            onClick={() => setPhase('ready')}
             className="mt-3 text-sm font-semibold underline underline-offset-4 opacity-80"
           >
             Back to the start
@@ -216,19 +206,19 @@ export function RallyPage() {
 
 /** The second way in: a friendly match on one screen, keys split or a finger each. */
 function TwoPlayers({ onClick }: { onClick: () => void }) {
-  const [fine] = useState(() => matchMedia("(pointer: fine)").matches);
+  const [fine] = useState(() => matchMedia('(pointer: fine)').matches);
   return (
     <button
       type="button"
       onClick={() => {
-        sound.play("start");
+        sound.play('start');
         onClick();
       }}
       className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-6 text-base font-bold"
     >
       <UsersIcon className="size-5" /> Two players
       <span className="text-xs font-semibold opacity-70">
-        {fine ? "A D vs ← →" : "a finger each"}
+        {fine ? 'A D vs ← →' : 'a finger each'}
       </span>
     </button>
   );

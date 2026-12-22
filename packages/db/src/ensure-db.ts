@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import postgres from 'postgres';
 
 /**
  * Creates the target Postgres database if it doesn't exist yet, by connecting to the
@@ -10,8 +10,8 @@ export async function ensureDatabaseExists(connectionString: string): Promise<vo
   const url = new URL(connectionString);
   const dbName = url.pathname.slice(1);
   const adminUrl = new URL(connectionString);
-  adminUrl.pathname = "/postgres";
-  adminUrl.search = "";
+  adminUrl.pathname = '/postgres';
+  adminUrl.search = '';
 
   const client = postgres(adminUrl.toString(), { max: 1, connect_timeout: 5 });
   try {
@@ -31,7 +31,7 @@ export async function ensureDatabaseExists(connectionString: string): Promise<vo
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    console.log("[skaddosh] DATABASE_URL not set — skipping DB ensure.");
+    console.log('[skaddosh] DATABASE_URL not set — skipping DB ensure.');
     return;
   }
   await ensureDatabaseExists(connectionString);

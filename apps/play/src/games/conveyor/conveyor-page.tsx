@@ -1,8 +1,8 @@
-import { starsForShift, type ConveyorState } from "@skaddosh/conveyor";
-import { badgeKey, gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState } from "react";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
+import { starsForShift, type ConveyorState } from '@skaddosh/conveyor';
+import { badgeKey, gameOf, type RunAward } from '@skaddosh/play-core';
+import { useEffect, useRef, useState } from 'react';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
 import {
   ArcadeFrame,
   Legend,
@@ -10,17 +10,10 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import {
-  BLACK,
-  ConveyorRunner,
-  FLOOR,
-  HAZARD,
-  STENCIL,
-  type Hud,
-} from "./runner";
+} from '../shared/arcade-shell';
+import { BLACK, ConveyorRunner, FLOOR, HAZARD, STENCIL, type Hud } from './runner';
 
-export const CONVEYOR_ID = "conveyor";
+export const CONVEYOR_ID = 'conveyor';
 
 interface Result {
   game: ConveyorState;
@@ -39,10 +32,9 @@ const EMPTY_HUD: Hud = {
 /** The feats a finished run earned, as badge keys. */
 export function featsOf(game: ConveyorState): string[] {
   const feats: string[] = [];
-  if (game.cleared.some((c) => c.shift >= 3 && c.mistakes === 0))
-    feats.push("clean-shift");
-  if (game.bestStreak >= 50) feats.push("streak-50");
-  if (game.cleared.some((c) => c.shift >= 8)) feats.push("night-shift");
+  if (game.cleared.some((c) => c.shift >= 3 && c.mistakes === 0)) feats.push('clean-shift');
+  if (game.bestStreak >= 50) feats.push('streak-50');
+  if (game.cleared.some((c) => c.shift >= 8)) feats.push('night-shift');
   return feats.map((id) => badgeKey(id, CONVEYOR_ID));
 }
 
@@ -52,7 +44,7 @@ export function ConveyorPage() {
   const runnerRef = useRef<ConveyorRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
   const best = gameOf(state, CONVEYOR_ID).best?.score ?? 0;
@@ -67,7 +59,7 @@ export function ConveyorPage() {
           gameId: CONVEYOR_ID,
           score: game.score,
           galaxy: game.shift,
-          stageName: "Shifts",
+          stageName: 'Shifts',
           clears: game.cleared.map((c) => ({
             id: `shift-${c.shift}`,
             stars: starsForShift(c.mistakes),
@@ -75,9 +67,9 @@ export function ConveyorPage() {
           feats: featsOf(game),
         });
         setResult({ game, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -87,10 +79,10 @@ export function ConveyorPage() {
     runnerRef.current?.start();
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", start);
+  useStartKeys(phase !== 'play', start);
 
   const cleared = result?.game.cleared ?? [];
   return (
@@ -101,12 +93,9 @@ export function ConveyorPage() {
       label="Conveyor Panic"
       background={FLOOR}
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
-            <span
-              className="text-4xl tabular-nums short:text-3xl"
-              style={{ fontFamily: STENCIL }}
-            >
+            <span className="text-4xl tabular-nums short:text-3xl" style={{ fontFamily: STENCIL }}>
               {hud.score.toLocaleString()}
             </span>
             {hud.streak >= 5 ? (
@@ -121,17 +110,14 @@ export function ConveyorPage() {
         ) : null
       }
       bottom={
-        phase === "play" ? (
+        phase === 'play' ? (
           <div className="mx-auto flex max-w-md items-center gap-3 px-4 text-sm font-bold">
-            <span
-              className="shrink-0 uppercase"
-              style={{ fontFamily: STENCIL }}
-            >
+            <span className="shrink-0 uppercase" style={{ fontFamily: STENCIL }}>
               Shift {hud.shift}
             </span>
             <span
               className="relative h-3 flex-1 overflow-hidden rounded-sm border-2"
-              style={{ borderColor: BLACK, background: "#ece6d8" }}
+              style={{ borderColor: BLACK, background: '#ece6d8' }}
               aria-label={`${hud.delivered} of ${hud.total} crates`}
             >
               <span
@@ -142,10 +128,7 @@ export function ConveyorPage() {
                 }}
               />
             </span>
-            <span
-              className="flex shrink-0 gap-1.5"
-              aria-label={`${hud.lives} lives`}
-            >
+            <span className="flex shrink-0 gap-1.5" aria-label={`${hud.lives} lives`}>
               {[0, 1, 2].map((i) => (
                 <Lamp key={i} lit={i < hud.lives} />
               ))}
@@ -154,7 +137,7 @@ export function ConveyorPage() {
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1
             className="text-5xl uppercase leading-none tracking-tight sm:text-6xl short:text-4xl"
@@ -162,10 +145,7 @@ export function ConveyorPage() {
           >
             Conveyor
             <br />
-            <span
-              className="mt-1 inline-block px-2"
-              style={{ background: BLACK, color: HAZARD }}
-            >
+            <span className="mt-1 inline-block px-2" style={{ background: BLACK, color: HAZARD }}>
               Panic
             </span>
           </h1>
@@ -181,7 +161,7 @@ export function ConveyorPage() {
             <Legend label="Each crate to its own colour">
               <span
                 className="size-6 rounded-sm border-2"
-                style={{ background: "#2f6fb3", borderColor: BLACK }}
+                style={{ background: '#2f6fb3', borderColor: BLACK }}
               />
             </Legend>
             <Legend label="Three wrong chutes and the line stops">
@@ -190,24 +170,18 @@ export function ConveyorPage() {
           </div>
           <PlayButton onClick={start} label="Clock in" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
           title={`Shift ${result.game.shift}`}
           score={result.game.score}
           award={result.award}
-          stars={
-            cleared.length
-              ? Math.max(...cleared.map((c) => starsForShift(c.mistakes)))
-              : 0
-          }
-          starLabel={`${cleared.length} ${cleared.length === 1 ? "shift" : "shifts"} done`}
+          stars={cleared.length ? Math.max(...cleared.map((c) => starsForShift(c.mistakes))) : 0}
+          starLabel={`${cleared.length} ${cleared.length === 1 ? 'shift' : 'shifts'} done`}
           onAgain={start}
         />
       ) : null}
@@ -222,7 +196,7 @@ function Lamp({ lit }: { lit?: boolean }) {
         cx={8}
         cy={8}
         r={6.5}
-        fill={lit ? "#f28a1e" : "transparent"}
+        fill={lit ? '#f28a1e' : 'transparent'}
         stroke={BLACK}
         strokeWidth={2}
       />

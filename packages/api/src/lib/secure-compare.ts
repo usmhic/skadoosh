@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from 'node:crypto';
 
 /** Constant-time string comparison for signatures and shared secrets. */
 export function secureCompare(a: string, b: string): boolean {

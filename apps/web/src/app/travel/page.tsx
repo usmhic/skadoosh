@@ -1,23 +1,25 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Header } from "@/components/header";
-import { SiteFooter } from "@/components/site-footer";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { CameraIcon, Loader2Icon, MapPinIcon, PlusIcon } from "lucide-react";
-import { CollectionCard } from "@/components/travel/collection-card";
-import { ActionError } from "@/components/action-error";
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Header } from '@/components/header';
+import { SiteFooter } from '@/components/site-footer';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { CameraIcon, Loader2Icon, MapPinIcon, PlusIcon } from 'lucide-react';
+import { CollectionCard } from '@/components/travel/collection-card';
+import { ActionError } from '@/components/action-error';
 
 export default function TravelPage() {
   const router = useRouter();
   const { data: session, isPending: sessionPending } = useSession();
   const mine = trpc.trips.mine.useQuery(undefined, { enabled: Boolean(session) });
   const explore = trpc.trips.explore.useQuery({ limit: 24 });
-  const create = trpc.trips.create.useMutation({ onSuccess: ({ id }) => router.push(`/travel/${id}`) });
-  const start = () => (session ? create.mutate({}) : router.push("/auth/signup"));
+  const create = trpc.trips.create.useMutation({
+    onSuccess: ({ id }) => router.push(`/travel/${id}`),
+  });
+  const start = () => (session ? create.mutate({}) : router.push('/auth/signup'));
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -28,13 +30,25 @@ export default function TravelPage() {
             <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
               <MapPinIcon className="size-4" /> Travel collections
             </p>
-            <h1 className="mt-2 font-display text-4xl tracking-tight sm:text-5xl">The places behind the work.</h1>
+            <h1 className="mt-2 font-display text-4xl tracking-tight sm:text-5xl">
+              The places behind the work.
+            </h1>
             <p className="mt-3 max-w-2xl text-pretty text-muted-foreground">
               Photos, sketches, and stories pinned where they were made, in the order they happened.
             </p>
           </div>
-          <Button variant="brand" size="lg" onClick={start} disabled={create.isPending} className="self-start sm:self-auto">
-            {create.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
+          <Button
+            variant="brand"
+            size="lg"
+            onClick={start}
+            disabled={create.isPending}
+            className="self-start sm:self-auto"
+          >
+            {create.isPending ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : (
+              <PlusIcon className="size-4" />
+            )}
             New collection
           </Button>
         </header>
@@ -59,7 +73,8 @@ export default function TravelPage() {
                 <div>
                   <p className="font-display text-xl">No travel collections yet</p>
                   <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                    Pick the places from a journey, add your photos and their stories, and share them as one collection.
+                    Pick the places from a journey, add your photos and their stories, and share
+                    them as one collection.
                   </p>
                 </div>
                 <Button variant="outline" onClick={start} disabled={create.isPending}>
@@ -74,7 +89,10 @@ export default function TravelPage() {
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <h2 className="font-display text-2xl">From the community</h2>
             {!session && !sessionPending ? (
-              <Link href="/auth/login" className="shrink-0 text-sm font-medium text-primary hover:underline">
+              <Link
+                href="/auth/login"
+                className="shrink-0 text-sm font-medium text-primary hover:underline"
+              >
                 Sign in to share your own
               </Link>
             ) : null}

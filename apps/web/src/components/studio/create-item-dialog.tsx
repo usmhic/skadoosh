@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useLang } from "@/lib/lang-context";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useLang } from '@/lib/lang-context';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@skaddosh/ui/components/ui/dialog";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
-import { cn } from "@skaddosh/ui/lib/utils";
+} from '@skaddosh/ui/components/ui/dialog';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   BookOpenIcon,
   FolderOpenIcon,
@@ -23,10 +23,10 @@ import {
   Loader2Icon,
   PlusIcon,
   ArrowLeftIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
-type ContentType = "article" | "project" | "gallery";
-const WRITING_TYPES = ["article", "essay", "story", "poem", "journal", "script", "novel"] as const;
+type ContentType = 'article' | 'project' | 'gallery';
+const WRITING_TYPES = ['article', 'essay', 'story', 'poem', 'journal', 'script', 'novel'] as const;
 type WritingType = (typeof WRITING_TYPES)[number];
 
 const CONTENT_TYPES: Array<{
@@ -35,22 +35,19 @@ const CONTENT_TYPES: Array<{
   label: string;
   description: string;
 }> = [
-  { id: "article", icon: BookOpenIcon, label: "Article", description: "Write and publish a piece" },
-  { id: "project", icon: FolderOpenIcon, label: "Project", description: "Showcase a project or work" },
-  { id: "gallery", icon: ImageIcon, label: "Gallery", description: "Create a photo collection" },
+  { id: 'article', icon: BookOpenIcon, label: 'Article', description: 'Write and publish a piece' },
+  {
+    id: 'project',
+    icon: FolderOpenIcon,
+    label: 'Project',
+    description: 'Showcase a project or work',
+  },
+  { id: 'gallery', icon: ImageIcon, label: 'Gallery', description: 'Create a photo collection' },
 ];
 
-const ACCENT_PRESETS = [
-  "#6366f1", "#ec4899", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6",
-];
+const ACCENT_PRESETS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
 
-function AccentPicker({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+function AccentPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="flex items-center gap-2">
       {ACCENT_PRESETS.map((c) => (
@@ -59,8 +56,8 @@ function AccentPicker({
           type="button"
           onClick={() => onChange(c)}
           className={cn(
-            "size-6 rounded-full border-2 transition-transform",
-            value === c ? "scale-125 border-foreground" : "border-transparent",
+            'size-6 rounded-full border-2 transition-transform',
+            value === c ? 'scale-125 border-foreground' : 'border-transparent',
           )}
           style={{ background: c }}
           aria-label={c}
@@ -88,10 +85,10 @@ export function CreateItemDialog({
 }) {
   const router = useRouter();
   const { lang } = useLang();
-  const [step, setStep] = useState<"pick" | ContentType>(initialType ?? "pick");
-  const [writingType, setWritingType] = useState<WritingType>("article");
-  const [title, setTitle] = useState("");
-  const [accentColor, setAccentColor] = useState("#6366f1");
+  const [step, setStep] = useState<'pick' | ContentType>(initialType ?? 'pick');
+  const [writingType, setWritingType] = useState<WritingType>('article');
+  const [title, setTitle] = useState('');
+  const [accentColor, setAccentColor] = useState('#6366f1');
   const [error, setError] = useState<string | null>(null);
 
   const createWork = trpc.works.create.useMutation({
@@ -118,47 +115,46 @@ export function CreateItemDialog({
     onError: (error) => setError(error.message),
   });
 
-  const isPending =
-    createWork.isPending || createProject.isPending || createGallery.isPending;
+  const isPending = createWork.isPending || createProject.isPending || createGallery.isPending;
 
   function close() {
     onOpenChange(false);
     setTimeout(() => {
-      setStep(initialType ?? "pick");
-      setTitle("");
-      setAccentColor("#6366f1");
-      setWritingType("article");
+      setStep(initialType ?? 'pick');
+      setTitle('');
+      setAccentColor('#6366f1');
+      setWritingType('article');
       setError(null);
     }, 200);
   }
 
   function handleCreate() {
     setError(null);
-    if (step === "article") {
+    if (step === 'article') {
       createWork.mutate({ type: writingType, accentColor });
-    } else if (step === "project") {
+    } else if (step === 'project') {
       createProject.mutate({ title: title.trim(), accentColor });
-    } else if (step === "gallery") {
+    } else if (step === 'gallery') {
       createGallery.mutate({ name: title.trim(), accentColor });
     }
   }
 
   const stepLabel: Record<ContentType, string> = {
-    article: "New article",
-    project: "New project",
-    gallery: "New gallery",
+    article: 'New article',
+    project: 'New project',
+    gallery: 'New gallery',
   };
 
   const stepHint: Record<ContentType, string> = {
-    article: "Pick a writing type — everything else is set in the editor.",
-    project: "Give it a name — you can fill in all details in the editor.",
-    gallery: "Name your collection — add photos in the editor.",
+    article: 'Pick a writing type — everything else is set in the editor.',
+    project: 'Give it a name — you can fill in all details in the editor.',
+    gallery: 'Name your collection — add photos in the editor.',
   };
 
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-md">
-        {step === "pick" ? (
+        {step === 'pick' ? (
           <>
             <DialogHeader>
               <DialogTitle>Create something new</DialogTitle>
@@ -192,7 +188,7 @@ export function CreateItemDialog({
             </DialogHeader>
 
             <div className="space-y-5 py-1">
-              {step === "article" ? (
+              {step === 'article' ? (
                 <div className="space-y-2">
                   <Label>Writing type</Label>
                   <div className="flex flex-wrap gap-1.5">
@@ -202,10 +198,10 @@ export function CreateItemDialog({
                         type="button"
                         onClick={() => setWritingType(t)}
                         className={cn(
-                          "rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition-colors",
+                          'rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition-colors',
                           t === writingType
-                            ? "border-primary bg-primary/5 text-primary"
-                            : "border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-border text-muted-foreground hover:border-foreground/25 hover:text-foreground',
                         )}
                       >
                         {t}
@@ -216,15 +212,15 @@ export function CreateItemDialog({
               ) : (
                 <div className="space-y-2">
                   <Label htmlFor="cid-title">
-                    {step === "project" ? "Project name" : "Collection name"}
+                    {step === 'project' ? 'Project name' : 'Collection name'}
                   </Label>
                   <Input
                     id="cid-title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder={step === "project" ? "My project" : "Collection name"}
+                    placeholder={step === 'project' ? 'My project' : 'Collection name'}
                     autoFocus
-                    onKeyDown={(e) => e.key === "Enter" && !isPending && handleCreate()}
+                    onKeyDown={(e) => e.key === 'Enter' && !isPending && handleCreate()}
                   />
                 </div>
               )}
@@ -237,10 +233,14 @@ export function CreateItemDialog({
               {error ? (
                 <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
                   {error}
-                  {error.toLowerCase().includes("username") ? (
+                  {error.toLowerCase().includes('username') ? (
                     <>
-                      {" "}
-                      <Link href="/settings" className="font-semibold underline underline-offset-2" onClick={close}>
+                      {' '}
+                      <Link
+                        href="/settings"
+                        className="font-semibold underline underline-offset-2"
+                        onClick={close}
+                      >
                         Go to settings
                       </Link>
                     </>
@@ -253,7 +253,7 @@ export function CreateItemDialog({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setStep("pick")}
+                onClick={() => setStep('pick')}
                 disabled={isPending}
                 className="shrink-0"
               >

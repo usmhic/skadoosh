@@ -1,15 +1,24 @@
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { and, desc, eq } from "drizzle-orm";
-import { db, identityVerification, user } from "@skaddosh/db";
-import { protectedProcedure, router } from "../trpc";
-import { applyDecision, identityProvider, startVerification, verificationEnforced } from "../lib/identity";
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { and, desc, eq } from 'drizzle-orm';
+import { db, identityVerification, user } from '@skaddosh/db';
+import { protectedProcedure, router } from '../trpc';
+import {
+  applyDecision,
+  identityProvider,
+  startVerification,
+  verificationEnforced,
+} from '../lib/identity';
 
 export const identityRouter = router({
   /** Everything onboarding and gated actions need to know about the viewer's verification. */
   status: protectedProcedure.query(async ({ ctx }) => {
     const [me] = await db
-      .select({ status: user.verificationStatus, verifiedAt: user.verifiedAt, country: user.verifiedCountry })
+      .select({
+        status: user.verificationStatus,
+        verifiedAt: user.verifiedAt,
+        country: user.verifiedCountry,
+      })
       .from(user)
       .where(eq(user.id, ctx.session.user.id))
       .limit(1);
@@ -22,7 +31,7 @@ export const identityRouter = router({
     return {
       provider: identityProvider(),
       enforced: verificationEnforced(),
-      status: me?.status ?? "unverified",
+      status: me?.status ?? 'unverified',
       verifiedAt: me?.verifiedAt ?? null,
       country: me?.country ?? null,
       latestSession: latest ?? null,
@@ -36,31 +45,34 @@ export const identityRouter = router({
   mockDecide: protectedProcedure
     .input(
       z.object({
-        sessionId: z.string().startsWith("mock_"),
-        outcome: z.enum(["verified", "rejected"]),
-        country: z.string().regex(/^[A-Z]{2}$/).default("PT"),
+        sessionId: z.string().startsWith('mock_'),
+        outcome: z.enum(['verified', 'rejected']),
+        country: z
+          .string()
+          .regex(/^[A-Z]{2}$/)
+          .default('PT'),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (identityProvider() !== "mock") throw new TRPCError({ code: "FORBIDDEN" });
+      if (identityProvider() !== 'mock') throw new TRPCError({ code: 'FORBIDDEN' });
       const [session] = await db
         .select()
         .from(identityVerification)
         .where(
           and(
-            eq(identityVerification.provider, "mock"),
+            eq(identityVerification.provider, 'mock'),
             eq(identityVerification.providerSessionId, input.sessionId),
             eq(identityVerification.userId, ctx.session.user.id),
           ),
         )
         .limit(1);
-      if (!session) throw new TRPCError({ code: "NOT_FOUND" });
+      if (!session) throw new TRPCError({ code: 'NOT_FOUND' });
       await applyDecision({
-        provider: "mock",
+        provider: 'mock',
         sessionId: input.sessionId,
         outcome: input.outcome,
         country: input.country,
-        reasonCode: input.outcome === "rejected" ? "mock_decline" : null,
+        reasonCode: input.outcome === 'rejected' ? 'mock_decline' : null,
       });
       return { ok: true };
     }),

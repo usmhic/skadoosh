@@ -1,18 +1,12 @@
-import { rankOf, totalStars } from "@skaddosh/play-core";
-import {
-  MoonIcon,
-  SunIcon,
-  TrophyIcon,
-  Volume2Icon,
-  VolumeXIcon,
-} from "lucide-react";
-import { usePlay } from "../lib/play-store";
-import { sound, useSoundSettings } from "../lib/sound";
-import { useTheme } from "../lib/theme";
-import { Brand } from "./brand";
-import { href } from "../lib/router";
-import { KudosAmount, StarCount } from "./kudos";
-import { RankBadge } from "./rank";
+import { rankOf, totalStars } from '@skaddosh/play-core';
+import { MoonIcon, SunIcon, TrophyIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
+import { usePlay } from '../lib/play-store';
+import { sound, useSoundSettings } from '../lib/sound';
+import { useTheme } from '../lib/theme';
+import { Brand } from './brand';
+import { href } from '../lib/router';
+import { KudosAmount, StarCount } from './kudos';
+import { RankBadge } from './rank';
 
 export function Header() {
   const { state } = usePlay();
@@ -31,19 +25,17 @@ export function Header() {
             <KudosAmount value={state.kudos} />
           </span>
           <a
-            href={href("/rank")}
+            href={href('/rank')}
             className="inline-flex items-center gap-1.5 rounded-full border bg-card py-1 pl-1.5 pr-2.5 shadow-soft hover:bg-muted"
             title={`Rank: ${rank.rank.name}`}
           >
             <RankBadge rank={rank.rank} level={rank.level} />
-            <span className="hidden font-semibold min-[420px]:inline">
-              {rank.rank.name}
-            </span>
+            <span className="hidden font-semibold min-[420px]:inline">{rank.rank.name}</span>
             <StarCount value={totalStars(state)} />
             <span className="sr-only">, see your rank</span>
           </a>
           <a
-            href={href("/leaders")}
+            href={href('/leaders')}
             className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Leaderboard"
             title="Leaderboard"
@@ -54,26 +46,18 @@ export function Header() {
             type="button"
             onClick={() => sound.set({ sound: !soundOn })}
             className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label={soundOn ? "Mute sound" : "Turn sound on"}
+            aria-label={soundOn ? 'Mute sound' : 'Turn sound on'}
             aria-pressed={soundOn}
           >
-            {soundOn ? (
-              <Volume2Icon className="size-4" />
-            ) : (
-              <VolumeXIcon className="size-4" />
-            )}
+            {soundOn ? <Volume2Icon className="size-4" /> : <VolumeXIcon className="size-4" />}
           </button>
           <button
             type="button"
             onClick={toggle}
             className="hidden size-8 min-[440px]:grid place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}
+            aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
           >
-            {theme === "dark" ? (
-              <SunIcon className="size-4" />
-            ) : (
-              <MoonIcon className="size-4" />
-            )}
+            {theme === 'dark' ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
           </button>
         </div>
       </div>

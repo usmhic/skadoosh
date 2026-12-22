@@ -1,4 +1,4 @@
-import { int, pick, shuffle, type Random } from "./random";
+import { int, pick, shuffle, type Random } from './random';
 
 /**
  * Cookie Cutter: a shape is cut from the dough. Which cutters made it? A cutter can be turned
@@ -31,7 +31,7 @@ export function mirror(shape: Shape): Shape {
 const key = (shape: Shape) =>
   normalise(shape)
     .map(([x, y]) => `${x},${y}`)
-    .join(" ");
+    .join(' ');
 
 /** True when `b` is `a` turned (never flipped). */
 export function sameShape(a: Shape, b: Shape): boolean {
@@ -87,9 +87,7 @@ function nudge(shape: Shape, rnd: Random): Shape | null {
     const has = (c: Cell) => rest.some(([x, y]) => x === c[0] && y === c[1]);
     const spots = rest
       .flatMap(neighbours)
-      .filter(
-        (c) => !has(c) && !(c[0] === shape[i]![0] && c[1] === shape[i]![1]),
-      );
+      .filter((c) => !has(c) && !(c[0] === shape[i]![0] && c[1] === shape[i]![1]));
     if (!spots.length) continue;
     const next = normalise([...rest, pick(rnd, spots)]);
     if (connected(next) && !sameUpToMirror(next, shape)) return next;
@@ -121,8 +119,7 @@ export function makeCutters(level: number, rnd: Random): CutterRound {
   const turned = (s: Shape) => rotate(s, int(rnd, 0, 3));
   const right = level >= 4 && rnd.next() < 0.5 ? 2 : 1;
   const options: Array<{ shape: Shape; fits: boolean }> = [];
-  for (let i = 0; i < right; i++)
-    options.push({ shape: turned(target), fits: true });
+  for (let i = 0; i < right; i++) options.push({ shape: turned(target), fits: true });
   options.push({ shape: turned(mirror(target)), fits: false });
   while (options.length < 4) {
     const base = rnd.next() < 0.5 ? target : mirror(target);

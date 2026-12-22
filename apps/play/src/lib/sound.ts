@@ -1,5 +1,5 @@
-import { SoundBoard, type Settings } from "@skaddosh/sound";
-import { useSyncExternalStore } from "react";
+import { SoundBoard, type Settings } from '@skaddosh/sound';
+import { useSyncExternalStore } from 'react';
 
 /** The one sound board for the whole app. */
 export const sound = new SoundBoard();

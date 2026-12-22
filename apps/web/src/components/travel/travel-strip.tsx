@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { trpc } from "@/lib/trpc/provider";
-import { ArrowRightIcon } from "lucide-react";
-import { CollectionCard } from "@/components/travel/collection-card";
+import Link from 'next/link';
+import { trpc } from '@/lib/trpc/provider';
+import { ArrowRightIcon } from 'lucide-react';
+import { CollectionCard } from '@/components/travel/collection-card';
 
 /** Public travel collections, shown as a row inside the gallery. */
 export function TravelStrip() {
@@ -14,9 +14,14 @@ export function TravelStrip() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl">Travel collections</h2>
-          <p className="mt-1 text-sm text-muted-foreground">The places behind the work: photos and stories, pinned where they were made.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The places behind the work: photos and stories, pinned where they were made.
+          </p>
         </div>
-        <Link href="/travel" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+        <Link
+          href="/travel"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+        >
           See all <ArrowRightIcon className="size-4" />
         </Link>
       </div>

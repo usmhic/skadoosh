@@ -14,10 +14,10 @@ import {
   type Rng,
   type Rock,
   type Side,
-} from "@skaddosh/rally";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
-import { ArcadeRunner } from "../shared/arcade-runner";
+} from '@skaddosh/rally';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
+import { ArcadeRunner } from '../shared/arcade-runner';
 
 /**
  * Draws Crab Rally and runs its loop. The engine (packages/rally) moves the crabs and the ball and
@@ -44,30 +44,23 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-export const SAND = "#f3dfae";
-const SAND_DARK = "#e2c88c";
-const WET = "#d8bd84";
-const SEA = "#5cc3c9";
-const SEA_DEEP = "#3a9fb0";
-const FOAM = "#f6fbf7";
-export const INK = "#3b2a1e";
-const ROPE = "#a8794a";
-export const CORAL = "#e8553e";
-const VIOLET = "#7a5cd0";
-const TEAL = "#1f9e89";
-const ROCK = "#8b8f94";
-const POOL = "#7fd0d6";
+export const SAND = '#f3dfae';
+const SAND_DARK = '#e2c88c';
+const WET = '#d8bd84';
+const SEA = '#5cc3c9';
+const SEA_DEEP = '#3a9fb0';
+const FOAM = '#f6fbf7';
+export const INK = '#3b2a1e';
+const ROPE = '#a8794a';
+export const CORAL = '#e8553e';
+const VIOLET = '#7a5cd0';
+const TEAL = '#1f9e89';
+const ROCK = '#8b8f94';
+const POOL = '#7fd0d6';
 export const FONT = '"Sniglet", "Geist Variable", system-ui, sans-serif';
 
 /** The beach ball's panels, in order round the ball. */
-const PANELS = [
-  "#e8553e",
-  "#ffd23f",
-  "#3aa0e0",
-  "#ffffff",
-  "#5cc36b",
-  "#ffffff",
-];
+const PANELS = ['#e8553e', '#ffd23f', '#3aa0e0', '#ffffff', '#5cc36b', '#ffffff'];
 
 interface Wisp {
   x: number;
@@ -110,13 +103,13 @@ export class RallyRunner extends ArcadeRunner {
     drain(this.game);
     this.aim = [null, null];
     this.trail = [];
-    this.mode = "play";
+    this.mode = 'play';
     this.resetEffects();
     this.flash = 0;
     this.banner =
       players === 2
-        ? { text: "First to five", sub: "Coral vs Teal", t: 1.6 }
-        : { text: beachOf(1).name, sub: "Beach 1 · first to five", t: 1.8 };
+        ? { text: 'First to five', sub: 'Coral vs Teal', t: 1.6 }
+        : { text: beachOf(1).name, sub: 'Beach 1 · first to five', t: 1.8 };
     this.pushHud();
   }
 
@@ -154,37 +147,36 @@ export class RallyRunner extends ArcadeRunner {
         y: (e.clientY - rect.top - c.y) / c.k,
       };
     };
-    const sideOf = (y: number): Side =>
-      this.players === 2 && y < RALLY.H / 2 ? 1 : 0;
-    this.on(this.canvas, "pointerdown", (e: PointerEvent) => {
+    const sideOf = (y: number): Side => (this.players === 2 && y < RALLY.H / 2 ? 1 : 0);
+    this.on(this.canvas, 'pointerdown', (e: PointerEvent) => {
       const p = at(e);
       const side = sideOf(p.y);
       this.pointers.set(e.pointerId, side);
       this.aim[side] = p.x;
     });
-    this.on(this.canvas, "pointermove", (e: PointerEvent) => {
+    this.on(this.canvas, 'pointermove', (e: PointerEvent) => {
       const p = at(e);
       const side =
         this.pointers.get(e.pointerId) ??
-        (e.pointerType === "mouse" && this.players === 1 ? 0 : null);
+        (e.pointerType === 'mouse' && this.players === 1 ? 0 : null);
       if (side === null) return;
       this.aim[side] = p.x;
     });
     const up = (e: PointerEvent) => this.pointers.delete(e.pointerId);
-    this.on(this.canvas, "pointerup", up);
-    this.on(this.canvas, "pointercancel", up);
+    this.on(this.canvas, 'pointerup', up);
+    this.on(this.canvas, 'pointercancel', up);
   }
 
   protected onKey(e: KeyboardEvent, down: boolean): void {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (!["ArrowLeft", "ArrowRight", "a", "d"].includes(key)) return;
-    if (this.mode !== "play") return;
+    if (!['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) return;
+    if (this.mode !== 'play') return;
     e.preventDefault();
     if (down) this.keys.add(key);
     else this.keys.delete(key);
     // Keys take over from the pointer until it moves again.
     if (down) {
-      if (this.players === 1 || key.startsWith("Arrow")) this.aim[0] = null;
+      if (this.players === 1 || key.startsWith('Arrow')) this.aim[0] = null;
       else this.aim[1] = null;
     }
   }
@@ -192,16 +184,16 @@ export class RallyRunner extends ArcadeRunner {
   private control(side: Side): Control {
     const left =
       this.players === 1
-        ? this.keys.has("ArrowLeft") || this.keys.has("a")
+        ? this.keys.has('ArrowLeft') || this.keys.has('a')
         : side === 0
-          ? this.keys.has("ArrowLeft")
-          : this.keys.has("a");
+          ? this.keys.has('ArrowLeft')
+          : this.keys.has('a');
     const right =
       this.players === 1
-        ? this.keys.has("ArrowRight") || this.keys.has("d")
+        ? this.keys.has('ArrowRight') || this.keys.has('d')
         : side === 0
-          ? this.keys.has("ArrowRight")
-          : this.keys.has("d");
+          ? this.keys.has('ArrowRight')
+          : this.keys.has('d');
     const dir = (right ? 1 : 0) - (left ? 1 : 0);
     if (dir) return { target: null, dir };
     return { target: this.aim[side], dir: 0 };
@@ -224,13 +216,12 @@ export class RallyRunner extends ArcadeRunner {
 
   protected tick(dt: number): void {
     const g = this.game;
-    if (this.mode === "attract" && (g.over || g.match.beach > 3)) {
+    if (this.mode === 'attract' && (g.over || g.match.beach > 3)) {
       this.game = createGame(this.rng);
       drain(this.game);
     }
-    if (this.mode === "play" || this.mode === "attract") {
-      const bottom =
-        this.mode === "attract" ? this.attractControl() : this.control(0);
+    if (this.mode === 'play' || this.mode === 'attract') {
+      const bottom = this.mode === 'attract' ? this.attractControl() : this.control(0);
       step(
         this.game,
         dt,
@@ -271,64 +262,47 @@ export class RallyRunner extends ArcadeRunner {
       w.x += (wind?.ax ?? 0) * 2.2 * dt;
       w.t += dt;
     }
-    this.wisps = this.wisps.filter(
-      (w) => w.x > -30 && w.x < RALLY.W + 30 && w.t < 6,
-    );
+    this.wisps = this.wisps.filter((w) => w.x > -30 && w.x < RALLY.W + 30 && w.t < 6);
   }
 
   private react(e: RallyEvent): void {
-    const quiet = this.mode !== "play";
+    const quiet = this.mode !== 'play';
     const u = this.unit;
     switch (e.type) {
-      case "hit": {
+      case 'hit': {
         const x = this.sx(e.x);
         const y = this.sy(e.y);
         const mine = e.side === 0 || this.players === 2;
-        this.ring(x, y, "#ffffff", RALLY.BALL * this.court.k, 0.3, 0.8, 2);
+        this.ring(x, y, '#ffffff', RALLY.BALL * this.court.k, 0.3, 0.8, 2);
         this.shards(x, y, SAND_DARK, 5, 0.5);
         if (quiet) break;
-        sound.play("boing", { pitch: 1 + Math.min(16, e.rally) * 0.035 });
+        sound.play('boing', { pitch: 1 + Math.min(16, e.rally) * 0.035 });
         if (mine) buzz(6);
         if (e.speed > RALLY.MAX_SPEED * 0.92) this.pause(0.025);
-        if (mine && Math.abs(e.spin) >= 0.6)
-          this.floater(x, y - 4 * u, "Curve!", INK, 4.2, 0.7);
+        if (mine && Math.abs(e.spin) >= 0.6) this.floater(x, y - 4 * u, 'Curve!', INK, 4.2, 0.7);
         if (e.rally >= 10 && e.rally % 5 === 0)
-          this.floater(
-            this.width / 2,
-            this.sy(RALLY.H / 2),
-            `Rally ${e.rally}!`,
-            INK,
-            6,
-            0.9,
-          );
+          this.floater(this.width / 2, this.sy(RALLY.H / 2), `Rally ${e.rally}!`, INK, 6, 0.9);
         break;
       }
-      case "wall":
+      case 'wall':
         this.shards(this.sx(e.x), this.sy(e.y), SAND_DARK, 4, 0.4);
-        if (!quiet) sound.play("tick");
+        if (!quiet) sound.play('tick');
         break;
-      case "rock":
-        this.shards(this.sx(e.x), this.sy(e.y), "#c9cdd1", 8, 0.7);
-        if (!quiet) sound.play("bonk");
+      case 'rock':
+        this.shards(this.sx(e.x), this.sy(e.y), '#c9cdd1', 8, 0.7);
+        if (!quiet) sound.play('bonk');
         this.shake(0.12);
         break;
-      case "gull":
-        this.shards(this.sx(e.x), this.sy(e.y), "#ffffff", 12, 0.8);
+      case 'gull':
+        this.shards(this.sx(e.x), this.sy(e.y), '#ffffff', 12, 0.8);
         if (!quiet) {
-          sound.play("squawk");
-          this.floater(
-            this.sx(e.x),
-            this.sy(e.y) - 5 * u,
-            "Squawk!",
-            INK,
-            4,
-            0.8,
-          );
+          sound.play('squawk');
+          this.floater(this.sx(e.x), this.sy(e.y) - 5 * u, 'Squawk!', INK, 4, 0.8);
         }
         break;
-      case "serve":
+      case 'serve':
         break;
-      case "point": {
+      case 'point': {
         if (quiet) break;
         const mine = e.winner === 0;
         const y = this.sy(mine ? 4 : RALLY.H - 4);
@@ -336,36 +310,36 @@ export class RallyRunner extends ArcadeRunner {
         this.flashSide = { side: mine ? 1 : 0, t: 0.5 };
         if (this.players === 1) {
           if (mine) {
-            sound.play("coin");
+            sound.play('coin');
             this.floater(x, y + 6 * u, `+${e.points}`, INK, 5.5);
-            if (e.curve) this.floater(x, y + 12 * u, "Curveball!", CORAL, 4.5);
+            if (e.curve) this.floater(x, y + 12 * u, 'Curveball!', CORAL, 4.5);
           } else {
-            sound.play("splash");
+            sound.play('splash');
             this.shake(0.25);
             buzz([12, 40, 12]);
           }
         } else {
-          sound.play("coin");
+          sound.play('coin');
           buzz(10);
         }
         this.pushHud();
         break;
       }
-      case "match":
+      case 'match':
         if (quiet) break;
         if (this.players === 1 && e.winner === 0) {
-          sound.play("clear");
+          sound.play('clear');
           this.banner = {
-            text: e.flawless ? "Clean sweep!" : "Beach won!",
+            text: e.flawless ? 'Clean sweep!' : 'Beach won!',
             sub: `${beachOf(e.beach).name} is yours`,
             t: RALLY.BEACH_PAUSE,
           };
-          this.flashWith("#fff6d8", 0.4);
+          this.flashWith('#fff6d8', 0.4);
         }
         break;
-      case "beach":
+      case 'beach':
         if (quiet) break;
-        sound.play("start");
+        sound.play('start');
         this.banner = {
           text: beachOf(e.beach).name,
           sub: `Beach ${e.beach}${this.newThing(e.beach)}`,
@@ -373,7 +347,7 @@ export class RallyRunner extends ArcadeRunner {
         };
         this.pushHud();
         break;
-      case "over":
+      case 'over':
         if (!quiet) this.die(this.players === 2 ? 0.6 : 0.9);
         break;
     }
@@ -383,11 +357,11 @@ export class RallyRunner extends ArcadeRunner {
   private newThing(n: number): string {
     const b = beachOf(n);
     const prev = n > 1 ? beachOf(n - 1) : null;
-    if (n > 8) return " · quicker crab";
-    if (b.gulls > (prev?.gulls ?? 0)) return " · watch for gulls";
-    if (b.wind && !prev?.wind) return " · mind the wind";
-    if (b.rocks > (prev?.rocks ?? 0)) return " · rock pools";
-    return "";
+    if (n > 8) return ' · quicker crab';
+    if (b.gulls > (prev?.gulls ?? 0)) return ' · watch for gulls';
+    if (b.wind && !prev?.wind) return ' · mind the wind';
+    if (b.rocks > (prev?.rocks ?? 0)) return ' · rock pools';
+    return '';
   }
 
   protected finish(): void {
@@ -395,7 +369,7 @@ export class RallyRunner extends ArcadeRunner {
   }
 
   protected afterFrame(now: number): void {
-    if (this.mode !== "play" || now - this.hudAt < 150) return;
+    if (this.mode !== 'play' || now - this.hudAt < 150) return;
     this.hudAt = now;
     this.pushHud();
   }
@@ -426,12 +400,7 @@ export class RallyRunner extends ArcadeRunner {
         const edge = side === 0 ? room * 0.45 : width - room * 0.45;
         const out = side === 0 ? 0 : width;
         ctx.fillStyle = WET;
-        ctx.fillRect(
-          Math.min(edge, side === 0 ? edge + 18 : edge - 18),
-          0,
-          18,
-          height,
-        );
+        ctx.fillRect(Math.min(edge, side === 0 ? edge + 18 : edge - 18), 0, 18, height);
         ctx.fillStyle = SEA;
         ctx.beginPath();
         ctx.moveTo(out, 0);
@@ -454,12 +423,7 @@ export class RallyRunner extends ArcadeRunner {
         ctx.stroke();
         ctx.fillStyle = SEA_DEEP;
         ctx.globalAlpha = 0.35;
-        ctx.fillRect(
-          side === 0 ? 0 : width - room * 0.18,
-          0,
-          room * 0.18,
-          height,
-        );
+        ctx.fillRect(side === 0 ? 0 : width - room * 0.18, 0, room * 0.18, height);
         ctx.globalAlpha = 1;
       }
     }
@@ -467,7 +431,7 @@ export class RallyRunner extends ArcadeRunner {
     for (const st of this.stars.slice(0, 40)) {
       const x = st.x;
       const y = st.y;
-      ctx.fillStyle = st.z > 0.7 ? "#fbefd3" : SAND_DARK;
+      ctx.fillStyle = st.z > 0.7 ? '#fbefd3' : SAND_DARK;
       ctx.globalAlpha = 0.7;
       ctx.beginPath();
       ctx.ellipse(x, y, 1.5 + st.z * 2.5, 1 + st.z * 1.5, st.t, 0, Math.PI * 2);
@@ -484,12 +448,12 @@ export class RallyRunner extends ArcadeRunner {
     const h = RALLY.H * c.k;
 
     // The court: smoothed sand, with a lighter end where the last point was won.
-    ctx.fillStyle = "#f8e8bf";
+    ctx.fillStyle = '#f8e8bf';
     this.roundRect(c.x, c.y, w, h, 3 * c.k);
     ctx.fill();
     if (this.flashSide) {
       ctx.globalAlpha = this.flashSide.t;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = '#ffffff';
       const half = this.flashSide.side === 0 ? c.y + h / 2 : c.y;
       ctx.fillRect(c.x, half, w, h / 2);
       ctx.globalAlpha = 1;
@@ -513,7 +477,7 @@ export class RallyRunner extends ArcadeRunner {
     }
     ctx.stroke();
     for (const x of [c.x - 2 * c.k, c.x + w + 2 * c.k]) {
-      ctx.fillStyle = "#7a5634";
+      ctx.fillStyle = '#7a5634';
       ctx.beginPath();
       ctx.arc(x, mid, 1.8 * c.k, 0, Math.PI * 2);
       ctx.fill();
@@ -528,15 +492,9 @@ export class RallyRunner extends ArcadeRunner {
     // The curve trail, then the ball and its shadow.
     for (const p of this.trail) {
       ctx.globalAlpha = (p.t / 0.3) * 0.35;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(
-        this.sx(p.x),
-        this.sy(p.y),
-        RALLY.BALL * c.k * (p.t / 0.3),
-        0,
-        Math.PI * 2,
-      );
+      ctx.arc(this.sx(p.x), this.sy(p.y), RALLY.BALL * c.k * (p.t / 0.3), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -561,17 +519,9 @@ export class RallyRunner extends ArcadeRunner {
     // A tide pool round the rock, with a ripple.
     ctx.fillStyle = POOL;
     ctx.beginPath();
-    ctx.ellipse(
-      x,
-      y + 0.6 * k,
-      (rock.r + 3.2) * k,
-      (rock.r + 2.4) * k,
-      0.3,
-      0,
-      Math.PI * 2,
-    );
+    ctx.ellipse(x, y + 0.6 * k, (rock.r + 3.2) * k, (rock.r + 2.4) * k, 0.3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.6)";
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
     ctx.lineWidth = 1.5;
     const ripple = (clock * 0.6 + rock.x) % 1;
     ctx.globalAlpha = 1 - ripple;
@@ -603,7 +553,7 @@ export class RallyRunner extends ArcadeRunner {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#b5babf";
+    ctx.fillStyle = '#b5babf';
     ctx.beginPath();
     ctx.ellipse(
       x - rock.r * 0.3 * k,
@@ -620,9 +570,9 @@ export class RallyRunner extends ArcadeRunner {
   private drawWisp(w: Wisp): void {
     const { ctx } = this;
     const k = this.court.k;
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = Math.max(1.5, 0.45 * k);
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     ctx.globalAlpha = Math.min(1, w.t * 2) * 0.8;
     ctx.beginPath();
     const x = this.sx(w.x);
@@ -640,7 +590,7 @@ export class RallyRunner extends ArcadeRunner {
     const x = this.sx(RALLY.W) + 2 * k;
     const y = this.sy(RALLY.H / 2) - 4 * k;
     const ax = m.wind.ax / 30;
-    ctx.strokeStyle = "#7a5634";
+    ctx.strokeStyle = '#7a5634';
     ctx.lineWidth = Math.max(1.5, 0.5 * k);
     ctx.beginPath();
     ctx.moveTo(x, y + 4 * k);
@@ -672,14 +622,14 @@ export class RallyRunner extends ArcadeRunner {
 
     ctx.save();
     // Shadow.
-    ctx.fillStyle = "rgba(90,60,20,0.16)";
+    ctx.fillStyle = 'rgba(90,60,20,0.16)';
     ctx.beginPath();
     ctx.ellipse(x, cy + 1.6 * k, bw * 1.05, bh * 0.9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = INK;
     ctx.lineWidth = Math.max(1.5, 0.55 * k);
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     // Legs, three a side, ticking as it scuttles.
     for (const s of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
@@ -710,7 +660,7 @@ export class RallyRunner extends ArcadeRunner {
       ctx.stroke();
       // The pincer's gap.
       const open = (1 - snap) * 0.55;
-      ctx.strokeStyle = "#f8e8bf";
+      ctx.strokeStyle = '#f8e8bf';
       ctx.beginPath();
       ctx.moveTo(tx, ty + face * 0.6 * k);
       ctx.lineTo(
@@ -726,7 +676,7 @@ export class RallyRunner extends ArcadeRunner {
     ctx.ellipse(x, cy, bw * 0.78, bh, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
     ctx.beginPath();
     ctx.ellipse(
       x - bw * 0.25,
@@ -748,20 +698,14 @@ export class RallyRunner extends ArcadeRunner {
       ctx.moveTo(x + s * bw * 0.2, cy + face * bh * 0.6);
       ctx.lineTo(ex, ey);
       ctx.stroke();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(ex, ey, 1.55 * k, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = INK;
       ctx.beginPath();
-      ctx.arc(
-        ex + lookX * 0.6 * k,
-        ey + face * 0.4 * k,
-        0.75 * k,
-        0,
-        Math.PI * 2,
-      );
+      ctx.arc(ex + lookX * 0.6 * k, ey + face * 0.4 * k, 0.75 * k, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -775,7 +719,7 @@ export class RallyRunner extends ArcadeRunner {
     const y = this.sy(ball.y);
     const r = RALLY.BALL * k;
     if (y < -r * 3 || y > this.height + r * 3) return;
-    ctx.fillStyle = "rgba(90,60,20,0.2)";
+    ctx.fillStyle = 'rgba(90,60,20,0.2)';
     ctx.beginPath();
     ctx.ellipse(x + r * 0.35, y + r * 0.6, r, r * 0.75, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -790,7 +734,7 @@ export class RallyRunner extends ArcadeRunner {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(x, y, r * 0.28, 0, Math.PI * 2);
     ctx.fill();
@@ -808,14 +752,14 @@ export class RallyRunner extends ArcadeRunner {
     const y = this.sy(g.y);
     const dir = Math.sign(g.vx || 1);
     const flap = Math.sin(clock * (g.startled ? 26 : 9)) * 0.8;
-    ctx.fillStyle = "rgba(90,60,20,0.15)";
+    ctx.fillStyle = 'rgba(90,60,20,0.15)';
     ctx.beginPath();
     ctx.ellipse(x + 3 * k, y + 6 * k, 4 * k, 1.6 * k, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = INK;
     ctx.lineWidth = Math.max(1.5, 0.45 * k);
     // Wings.
-    ctx.fillStyle = "#dfe3e6";
+    ctx.fillStyle = '#dfe3e6';
     for (const s of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(x, y + s * 0.6 * k);
@@ -831,7 +775,7 @@ export class RallyRunner extends ArcadeRunner {
       ctx.stroke();
     }
     // Body, head, beak.
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.ellipse(x, y, 3.6 * k, 1.9 * k, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -840,7 +784,7 @@ export class RallyRunner extends ArcadeRunner {
     ctx.arc(x + dir * 3.4 * k, y, 1.5 * k, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#f2a33a";
+    ctx.fillStyle = '#f2a33a';
     ctx.beginPath();
     ctx.moveTo(x + dir * 4.6 * k, y - 0.5 * k);
     ctx.lineTo(x + dir * 6.4 * k, y);
@@ -859,12 +803,12 @@ export class RallyRunner extends ArcadeRunner {
     const y = this.sy(RALLY.H / 2);
     const size = Math.max(22, Math.min(46, this.court.k * 9));
     ctx.globalAlpha = fade;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.font = `800 ${size}px ${FONT}`;
     ctx.lineWidth = size * 0.22;
-    ctx.strokeStyle = "#fff8e6";
-    ctx.lineJoin = "round";
+    ctx.strokeStyle = '#fff8e6';
+    ctx.lineJoin = 'round';
     ctx.strokeText(b.text, this.width / 2, y - size * 0.45);
     ctx.fillStyle = INK;
     ctx.fillText(b.text, this.width / 2, y - size * 0.45);

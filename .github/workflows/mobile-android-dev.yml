@@ -11,12 +11,12 @@ on:
   push:
     branches: [dev]
     paths:
-      - "apps/mobile/**"
-      - ".github/workflows/mobile-android-dev.yml"
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile-android-dev.yml'
   workflow_dispatch:
     inputs:
       release_notes:
-        description: "Release notes shown to testers in App Tester"
+        description: 'Release notes shown to testers in App Tester'
         required: false
         type: string
 
@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
@@ -76,7 +76,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
@@ -87,11 +87,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: '3.3'
           bundler-cache: true
           working-directory: apps/mobile
 

@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { cn } from "../lib/cn";
-import { signIn, useAccount, type Provider } from "../lib/guest";
+import { useState } from 'react';
+import { cn } from '../lib/cn';
+import { signIn, useAccount, type Provider } from '../lib/guest';
 
 const LABELS: Record<Provider, string> = {
-  google: "Continue with Google",
-  apple: "Continue with Apple",
+  google: 'Continue with Google',
+  apple: 'Continue with Apple',
 };
 
 /** The official marks are simple enough to draw here, at their brand colours. */
 function Mark({ provider }: { provider: Provider }) {
-  if (provider === "apple")
+  if (provider === 'apple')
     return (
       <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
         <path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.15.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.39-3.67zM14.1 5.85c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.77-.96 2.81 1.02.08 2.06-.52 2.69-1.28z" />
@@ -47,7 +47,7 @@ export function SignInButtons({ className }: { className?: string }) {
   const [error, setError] = useState<string | null>(null);
   if (providers.length === 0) return null;
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn('flex flex-col gap-2', className)}>
       {providers.map((provider) => (
         <button
           key={provider}
@@ -60,23 +60,21 @@ export function SignInButtons({ className }: { className?: string }) {
               await signIn(provider);
             } catch (problem) {
               setError(
-                problem instanceof Error
-                  ? problem.message
-                  : "Signing in didn't start. Try again.",
+                problem instanceof Error ? problem.message : "Signing in didn't start. Try again.",
               );
             } finally {
               setBusy(null);
             }
           }}
           className={cn(
-            "inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-60",
-            provider === "apple"
-              ? "bg-foreground text-background"
-              : "border-2 border-foreground/80 bg-card hover:bg-muted",
+            'inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-60',
+            provider === 'apple'
+              ? 'bg-foreground text-background'
+              : 'border-2 border-foreground/80 bg-card hover:bg-muted',
           )}
         >
           <Mark provider={provider} />
-          {busy === provider ? "Opening…" : LABELS[provider]}
+          {busy === provider ? 'Opening…' : LABELS[provider]}
         </button>
       ))}
       {error && (

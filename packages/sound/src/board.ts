@@ -1,16 +1,8 @@
-import {
-  CUES,
-  MOODS,
-  moodBeat,
-  type Cue,
-  type CueName,
-  type MoodName,
-  type Tone,
-} from "./cues";
+import { CUES, MOODS, moodBeat, type Cue, type CueName, type MoodName, type Tone } from './cues';
 
 /** Where the two switches are remembered in the browser. */
-const KEY_SOUND = "skaddosh.play.sound";
-const KEY_MUSIC = "skaddosh.play.music";
+const KEY_SOUND = 'skaddosh.play.sound';
+const KEY_MUSIC = 'skaddosh.play.music';
 const MASTER = 0.8;
 const MUSIC_LEVEL = 0.6;
 
@@ -39,17 +31,16 @@ export class SoundBoard {
 
   constructor(private storage: Storage | null = safeStorage()) {
     this.settings = {
-      sound: this.storage?.getItem(KEY_SOUND) !== "off",
-      music: this.storage?.getItem(KEY_MUSIC) === "on",
+      sound: this.storage?.getItem(KEY_SOUND) !== 'off',
+      music: this.storage?.getItem(KEY_MUSIC) === 'on',
     };
   }
 
   /** Call once at start-up: the first touch, click or key press switches audio on. */
   listenForUnlock(target: EventTarget = window): () => void {
     const unlock = () => this.unlock();
-    const events = ["pointerdown", "touchend", "keydown"];
-    for (const type of events)
-      target.addEventListener(type, unlock, { passive: true });
+    const events = ['pointerdown', 'touchend', 'keydown'];
+    for (const type of events) target.addEventListener(type, unlock, { passive: true });
     return () => {
       for (const type of events) target.removeEventListener(type, unlock);
     };
@@ -59,8 +50,7 @@ export class SoundBoard {
     if (!this.ctx) {
       const Ctor =
         window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
       this.ctx = new Ctor();
       this.master = this.ctx.createGain();
@@ -70,7 +60,7 @@ export class SoundBoard {
       this.musicBus.gain.value = this.settings.music ? MUSIC_LEVEL : 0;
       this.musicBus.connect(this.ctx.destination);
     }
-    if (this.ctx.state === "suspended") void this.ctx.resume();
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
     if (this.mood && !this.timer) this.startMusicLoop();
   }
 
@@ -85,19 +75,11 @@ export class SoundBoard {
 
   set(next: Partial<Settings>): void {
     this.settings = { ...this.settings, ...next };
-    this.storage?.setItem(KEY_SOUND, this.settings.sound ? "on" : "off");
-    this.storage?.setItem(KEY_MUSIC, this.settings.music ? "on" : "off");
+    this.storage?.setItem(KEY_SOUND, this.settings.sound ? 'on' : 'off');
+    this.storage?.setItem(KEY_MUSIC, this.settings.music ? 'on' : 'off');
     const now = this.ctx?.currentTime ?? 0;
-    this.master?.gain.setTargetAtTime(
-      this.settings.sound ? MASTER : 0,
-      now,
-      0.03,
-    );
-    this.musicBus?.gain.setTargetAtTime(
-      this.settings.music ? MUSIC_LEVEL : 0,
-      now,
-      0.2,
-    );
+    this.master?.gain.setTargetAtTime(this.settings.sound ? MASTER : 0, now, 0.03);
+    this.musicBus?.gain.setTargetAtTime(this.settings.music ? MUSIC_LEVEL : 0, now, 0.2);
     for (const fn of this.listeners) fn(this.settings);
   }
 
@@ -151,10 +133,9 @@ export class SoundBoard {
     when?: number,
   ): void {
     const ctx = this.ctx;
-    if (!ctx || !bus || ctx.state !== "running") return;
+    if (!ctx || !bus || ctx.state !== 'running') return;
     const start = when ?? ctx.currentTime + 0.005;
-    for (const tone of cue)
-      this.playTone(ctx, tone, pitch, volume, bus, start + (tone.at ?? 0));
+    for (const tone of cue) this.playTone(ctx, tone, pitch, volume, bus, start + (tone.at ?? 0));
   }
 
   private playTone(
@@ -175,11 +156,11 @@ export class SoundBoard {
     env.gain.exponentialRampToValueAtTime(0.0001, end);
     let source: AudioScheduledSourceNode;
     let head: AudioNode;
-    if (tone.wave === "noise") {
+    if (tone.wave === 'noise') {
       const noise = ctx.createBufferSource();
       noise.buffer = this.noiseBuffer(ctx);
       const band = ctx.createBiquadFilter();
-      band.type = "bandpass";
+      band.type = 'bandpass';
       band.Q.value = 1.2;
       band.frequency.setValueAtTime(from, t);
       band.frequency.exponentialRampToValueAtTime(Math.max(20, to), end);
@@ -190,14 +171,13 @@ export class SoundBoard {
       const osc = ctx.createOscillator();
       osc.type = tone.wave;
       osc.frequency.setValueAtTime(from, t);
-      if (to !== from)
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), end);
+      if (to !== from) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), end);
       source = osc;
       head = osc;
     }
     if (tone.lowpass) {
       const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
+      lp.type = 'lowpass';
       lp.frequency.value = tone.lowpass;
       head.connect(lp);
       head = lp;
@@ -220,7 +200,7 @@ export class SoundBoard {
 
 function safeStorage(): Storage | null {
   try {
-    return typeof localStorage === "undefined" ? null : localStorage;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
     return null;
   }

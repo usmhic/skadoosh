@@ -1,8 +1,8 @@
-import { DROP, starsForRound, type DropState } from "@skaddosh/lastdrop";
-import { badgeKey, gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState } from "react";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
+import { DROP, starsForRound, type DropState } from '@skaddosh/lastdrop';
+import { badgeKey, gameOf, type RunAward } from '@skaddosh/play-core';
+import { useEffect, useRef, useState } from 'react';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
 import {
   ArcadeFrame,
   Legend,
@@ -10,10 +10,10 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { CYAN, DropRunner, NEON, NIGHT, PINK, type Hud } from "./runner";
+} from '../shared/arcade-shell';
+import { CYAN, DropRunner, NEON, NIGHT, PINK, type Hud } from './runner';
 
-export const LASTDROP_ID = "lastdrop";
+export const LASTDROP_ID = 'lastdrop';
 
 interface Result {
   game: DropState;
@@ -26,16 +26,15 @@ const EMPTY_HUD: Hud = {
   drink: 0,
   misses: 0,
   combo: 0,
-  liquid: "orange juice",
+  liquid: 'orange juice',
 };
 
 /** The feats a finished run earned, as badge keys. */
 export function featsOf(game: DropState): string[] {
   const feats: string[] = [];
-  if (game.bestCombo >= 5) feats.push("steady-hand");
-  if (game.cleared.some((c) => c.misses === 0 && c.round >= 3))
-    feats.push("clean-round");
-  if (game.cleared.some((c) => c.round >= 6)) feats.push("closing-time");
+  if (game.bestCombo >= 5) feats.push('steady-hand');
+  if (game.cleared.some((c) => c.misses === 0 && c.round >= 3)) feats.push('clean-round');
+  if (game.cleared.some((c) => c.round >= 6)) feats.push('closing-time');
   return feats.map((id) => badgeKey(id, LASTDROP_ID));
 }
 
@@ -45,7 +44,7 @@ export function LastDropPage() {
   const runnerRef = useRef<DropRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
   const best = gameOf(state, LASTDROP_ID).best?.score ?? 0;
@@ -60,7 +59,7 @@ export function LastDropPage() {
           gameId: LASTDROP_ID,
           score: game.score,
           galaxy: game.round,
-          stageName: "Rounds",
+          stageName: 'Rounds',
           clears: game.cleared.map((c) => ({
             id: `round-${c.round}`,
             stars: starsForRound(c.misses),
@@ -68,9 +67,9 @@ export function LastDropPage() {
           feats: featsOf(game),
         });
         setResult({ game, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -80,10 +79,10 @@ export function LastDropPage() {
     runnerRef.current?.start();
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", start);
+  useStartKeys(phase !== 'play', start);
 
   const cleared = result?.game.cleared ?? [];
   return (
@@ -93,11 +92,11 @@ export function LastDropPage() {
       label="Last Drop"
       background={NIGHT}
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
             <span
               className="text-4xl font-bold tabular-nums short:text-3xl"
-              style={{ color: "#ffd3ea", textShadow: `0 0 12px ${PINK}` }}
+              style={{ color: '#ffd3ea', textShadow: `0 0 12px ${PINK}` }}
             >
               {hud.score.toLocaleString()}
             </span>
@@ -105,7 +104,7 @@ export function LastDropPage() {
         ) : null
       }
       bottom={
-        phase === "play" ? (
+        phase === 'play' ? (
           <div className="mx-auto flex max-w-md items-center gap-3 px-4 text-sm font-semibold">
             <span className="shrink-0">Round {hud.round}</span>
             <span
@@ -118,7 +117,7 @@ export function LastDropPage() {
                   className="h-2.5 w-5 rounded-full border"
                   style={{
                     borderColor: CYAN,
-                    background: i < hud.drink ? CYAN : "transparent",
+                    background: i < hud.drink ? CYAN : 'transparent',
                     boxShadow: i === hud.drink ? `0 0 8px ${CYAN}` : undefined,
                   }}
                 />
@@ -136,13 +135,13 @@ export function LastDropPage() {
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1
             className="text-4xl leading-tight sm:text-6xl short:text-3xl"
             style={{
               fontFamily: NEON,
-              color: "#ffd3ea",
+              color: '#ffd3ea',
               textShadow: `0 0 18px ${PINK}`,
             }}
           >
@@ -156,10 +155,7 @@ export function LastDropPage() {
               />
             </Legend>
             <Legend label="Let go so it settles on the line">
-              <span
-                className="h-0 w-8 border-t-2 border-dashed"
-                style={{ borderColor: CYAN }}
-              />
+              <span className="h-0 w-8 border-t-2 border-dashed" style={{ borderColor: CYAN }} />
             </Legend>
             <Legend label="Mind the foam and the last drops">
               <Tumbler lit />
@@ -167,24 +163,18 @@ export function LastDropPage() {
           </div>
           <PlayButton onClick={start} label="Open the bar" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
           title={`Round ${result.game.round}`}
           score={result.game.score}
           award={result.award}
-          stars={
-            cleared.length
-              ? Math.max(...cleared.map((c) => starsForRound(c.misses)))
-              : 0
-          }
-          starLabel={`${cleared.length} ${cleared.length === 1 ? "round" : "rounds"} served`}
+          stars={cleared.length ? Math.max(...cleared.map((c) => starsForRound(c.misses))) : 0}
+          starLabel={`${cleared.length} ${cleared.length === 1 ? 'round' : 'rounds'} served`}
           onAgain={start}
         />
       ) : null}
@@ -198,13 +188,11 @@ function Tumbler({ lit }: { lit?: boolean }) {
       <path
         d="M2 2 L4 16 H12 L14 2"
         fill="none"
-        stroke={lit ? CYAN : "#ffffff40"}
+        stroke={lit ? CYAN : '#ffffff40'}
         strokeWidth={1.6}
         strokeLinejoin="round"
       />
-      {lit ? (
-        <path d="M3 8 L4 16 H12 L13 8 Z" fill={PINK} opacity={0.85} />
-      ) : null}
+      {lit ? <path d="M3 8 L4 16 H12 L13 8 Z" fill={PINK} opacity={0.85} /> : null}
     </svg>
   );
 }

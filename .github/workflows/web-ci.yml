@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Extra image tag (e.g. staging)"
+        description: 'Extra image tag (e.g. staging)'
         required: false
         type: string
 
@@ -30,7 +30,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
 
       - name: Verify CI log runner

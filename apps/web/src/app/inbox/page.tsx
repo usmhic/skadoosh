@@ -1,20 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { ConfirmDialog } from "@skaddosh/ui/components/confirm-dialog";
-import { cn } from "@skaddosh/ui/lib/utils";
-import {
-  CheckCheckIcon,
-  InboxIcon,
-  MailIcon,
-  MailOpenIcon,
-  TrashIcon,
-} from "lucide-react";
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { ConfirmDialog } from '@skaddosh/ui/components/confirm-dialog';
+import { cn } from '@skaddosh/ui/lib/utils';
+import { CheckCheckIcon, InboxIcon, MailIcon, MailOpenIcon, TrashIcon } from 'lucide-react';
 
-type Filter = "all" | "unread";
+type Filter = 'all' | 'unread';
 
 function formatDate(ts: number | string | Date) {
   const d = new Date(ts);
@@ -22,19 +16,18 @@ function formatDate(ts: number | string | Date) {
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000);
   if (diffDays === 0)
     return d.toLocaleTimeString(undefined, {
-      hour: "2-digit",
-      minute: "2-digit",
+      hour: '2-digit',
+      minute: '2-digit',
     });
-  if (diffDays < 7)
-    return d.toLocaleDateString(undefined, { weekday: "short" });
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (diffDays < 7) return d.toLocaleDateString(undefined, { weekday: 'short' });
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 function Avatar({ name }: { name: string }) {
   const initials = name
-    .split(" ")
+    .split(' ')
     .map((w) => w[0])
-    .join("")
+    .join('')
     .slice(0, 2)
     .toUpperCase();
   return (
@@ -49,9 +42,9 @@ export default function InboxPage() {
   const utils = trpc.useUtils();
   const portfolio = trpc.portfolios.mine.useQuery();
   const [confirmAction, setConfirmAction] = useState<
-    { kind: "clear" } | { kind: "delete"; id: string; subject: string } | null
+    { kind: 'clear' } | { kind: 'delete'; id: string; subject: string } | null
   >(null);
-  const [actionError, setActionError] = useState("");
+  const [actionError, setActionError] = useState('');
 
   const markRead = trpc.portfolios.markInboxRead.useMutation({
     onSuccess: async () => {
@@ -75,14 +68,11 @@ export default function InboxPage() {
     onError: (error) => setActionError(error.message),
   });
 
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>('all');
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const allMessages = portfolio.data?.exists
-    ? (portfolio.data.portfolio.inbox ?? [])
-    : [];
-  const messages =
-    filter === "unread" ? allMessages.filter((m) => !m.read) : allMessages;
+  const allMessages = portfolio.data?.exists ? (portfolio.data.portfolio.inbox ?? []) : [];
+  const messages = filter === 'unread' ? allMessages.filter((m) => !m.read) : allMessages;
   const unreadCount = allMessages.filter((m) => !m.read).length;
 
   function handleExpand(id: string, isRead: boolean) {
@@ -91,7 +81,7 @@ export default function InboxPage() {
   }
 
   useEffect(() => {
-    const openId = searchParams.get("open");
+    const openId = searchParams.get('open');
     if (!openId) return;
     const message = allMessages.find((m) => m.id === openId);
     if (!message) return;
@@ -112,8 +102,8 @@ export default function InboxPage() {
               size="sm"
               className="text-muted-foreground"
               onClick={() => {
-                setActionError("");
-                setConfirmAction({ kind: "clear" });
+                setActionError('');
+                setConfirmAction({ kind: 'clear' });
               }}
               disabled={clearInbox.isPending}
             >
@@ -130,19 +120,19 @@ export default function InboxPage() {
       {allMessages.length > 0 && (
         <div className="mb-4 flex items-center justify-between">
           <div className="flex rounded-lg border border-border bg-muted/40 p-0.5">
-            {(["all", "unread"] as Filter[]).map((f) => (
+            {(['all', 'unread'] as Filter[]).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition",
+                  'rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition',
                   filter === f
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                {f === "unread" ? `Unread (${unreadCount})` : "All"}
+                {f === 'unread' ? `Unread (${unreadCount})` : 'All'}
               </button>
             ))}
           </div>
@@ -183,10 +173,8 @@ export default function InboxPage() {
               <div
                 key={message.id}
                 className={cn(
-                  "overflow-hidden rounded-xl border transition-all",
-                  !message.read
-                    ? "border-primary/30 bg-primary/[0.025]"
-                    : "border-border bg-card",
+                  'overflow-hidden rounded-xl border transition-all',
+                  !message.read ? 'border-primary/30 bg-primary/[0.025]' : 'border-border bg-card',
                 )}
               >
                 {/* Row */}
@@ -199,12 +187,7 @@ export default function InboxPage() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p
-                        className={cn(
-                          "truncate text-sm",
-                          !message.read && "font-semibold",
-                        )}
-                      >
+                      <p className={cn('truncate text-sm', !message.read && 'font-semibold')}>
                         {message.from.name}
                       </p>
                       <span className="shrink-0 text-[0.65rem] text-muted-foreground">
@@ -213,18 +196,14 @@ export default function InboxPage() {
                     </div>
                     <p
                       className={cn(
-                        "mt-0.5 truncate text-xs",
-                        !message.read
-                          ? "text-foreground"
-                          : "text-muted-foreground",
+                        'mt-0.5 truncate text-xs',
+                        !message.read ? 'text-foreground' : 'text-muted-foreground',
                       )}
                     >
                       {message.subject}
                     </p>
                     {!isExpanded && (
-                      <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {message.body}
-                      </p>
+                      <p className="mt-1 truncate text-xs text-muted-foreground">{message.body}</p>
                     )}
                   </div>
 
@@ -241,30 +220,21 @@ export default function InboxPage() {
                     <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       {message.from.email && (
                         <span>
-                          <span className="font-medium text-foreground">
-                            Email:
-                          </span>{" "}
-                          <a
-                            href={`mailto:${message.from.email}`}
-                            className="hover:underline"
-                          >
+                          <span className="font-medium text-foreground">Email:</span>{' '}
+                          <a href={`mailto:${message.from.email}`} className="hover:underline">
                             {message.from.email}
                           </a>
                         </span>
                       )}
                       {message.from.phone && (
                         <span>
-                          <span className="font-medium text-foreground">
-                            Phone:
-                          </span>{" "}
+                          <span className="font-medium text-foreground">Phone:</span>{' '}
                           {message.from.phone}
                         </span>
                       )}
                       {message.from.company && (
                         <span>
-                          <span className="font-medium text-foreground">
-                            Company:
-                          </span>{" "}
+                          <span className="font-medium text-foreground">Company:</span>{' '}
                           {message.from.company}
                         </span>
                       )}
@@ -304,8 +274,7 @@ export default function InboxPage() {
                           </>
                         ) : (
                           <>
-                            <MailOpenIcon className="size-3.5 mr-1.5" /> Mark
-                            read
+                            <MailOpenIcon className="size-3.5 mr-1.5" /> Mark read
                           </>
                         )}
                       </Button>
@@ -314,9 +283,9 @@ export default function InboxPage() {
                         size="sm"
                         className="ml-auto text-muted-foreground hover:text-destructive"
                         onClick={() => {
-                          setActionError("");
+                          setActionError('');
                           setConfirmAction({
-                            kind: "delete",
+                            kind: 'delete',
                             id: message.id,
                             subject: message.subject,
                           });
@@ -339,12 +308,12 @@ export default function InboxPage() {
           </div>
           <div>
             <p className="text-sm font-medium">
-              {filter === "unread" ? "No unread messages" : "No messages yet"}
+              {filter === 'unread' ? 'No unread messages' : 'No messages yet'}
             </p>
             <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
-              {filter === "unread"
+              {filter === 'unread'
                 ? "You've read everything."
-                : "Contact messages from your portfolio will appear here."}
+                : 'Contact messages from your portfolio will appear here.'}
             </p>
           </div>
         </div>
@@ -355,25 +324,18 @@ export default function InboxPage() {
         onOpenChange={(open) => {
           if (!open) setConfirmAction(null);
         }}
-        title={
-          confirmAction?.kind === "clear"
-            ? "Clear your inbox?"
-            : "Delete this message?"
-        }
+        title={confirmAction?.kind === 'clear' ? 'Clear your inbox?' : 'Delete this message?'}
         description={
-          confirmAction?.kind === "clear"
-            ? `This permanently removes all ${allMessages.length} message${allMessages.length === 1 ? "" : "s"}. This cannot be undone.`
-            : `“${confirmAction?.subject ?? "This message"}” will be permanently removed.`
+          confirmAction?.kind === 'clear'
+            ? `This permanently removes all ${allMessages.length} message${allMessages.length === 1 ? '' : 's'}. This cannot be undone.`
+            : `“${confirmAction?.subject ?? 'This message'}” will be permanently removed.`
         }
-        confirmLabel={
-          confirmAction?.kind === "clear" ? "Clear inbox" : "Delete message"
-        }
+        confirmLabel={confirmAction?.kind === 'clear' ? 'Clear inbox' : 'Delete message'}
         destructive
         pending={clearInbox.isPending || removeMessage.isPending}
         onConfirm={() => {
-          if (confirmAction?.kind === "clear") clearInbox.mutate();
-          if (confirmAction?.kind === "delete")
-            removeMessage.mutate({ id: confirmAction.id });
+          if (confirmAction?.kind === 'clear') clearInbox.mutate();
+          if (confirmAction?.kind === 'delete') removeMessage.mutate({ id: confirmAction.id });
         }}
       />
     </div>

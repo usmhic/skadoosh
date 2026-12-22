@@ -7,8 +7,8 @@ import {
   SIZE,
   type Color,
   type Grid,
-} from "./grid";
-import { createRandom, type Random } from "./random";
+} from './grid';
+import { createRandom, type Random } from './random';
 import {
   applyRule,
   describeRule,
@@ -19,7 +19,7 @@ import {
   type Paint,
   type Rule,
   type RuleKind,
-} from "./rules";
+} from './rules';
 
 /** 1 to 3 are single rules of rising subtlety; 4 chains two rules. */
 export type Difficulty = 1 | 2 | 3 | 4;
@@ -53,30 +53,30 @@ export interface Ambiguity {
 export const EXHIBITS_PER_ROOM = 3;
 
 export const ROOM_TITLES = [
-  "Quiet Harbor",
-  "Morning Window",
-  "Salt Garden",
-  "The Long Table",
-  "Small Weather",
-  "Paper Moon",
-  "Orchard Study",
-  "North Light",
-  "Tide Clock",
-  "Red Kite",
-  "Glass House",
-  "The Archive",
-  "Lantern Row",
-  "Field Notes",
-  "Blue Hour",
-  "Copper Stair",
-  "Folded Map",
-  "Night Market",
-  "Open Studio",
-  "Still Water",
-  "Amber Room",
-  "The Courtyard",
-  "Low Sun",
-  "Moss Steps",
+  'Quiet Harbor',
+  'Morning Window',
+  'Salt Garden',
+  'The Long Table',
+  'Small Weather',
+  'Paper Moon',
+  'Orchard Study',
+  'North Light',
+  'Tide Clock',
+  'Red Kite',
+  'Glass House',
+  'The Archive',
+  'Lantern Row',
+  'Field Notes',
+  'Blue Hour',
+  'Copper Stair',
+  'Folded Map',
+  'Night Market',
+  'Open Studio',
+  'Still Water',
+  'Amber Room',
+  'The Courtyard',
+  'Low Sun',
+  'Moss Steps',
 ] as const;
 
 let singlesCache: Rule[] | null = null;
@@ -85,18 +85,14 @@ function singles(): Rule[] {
 }
 
 function isComposite(rule: Rule): boolean {
-  return rule.kind === "then";
+  return rule.kind === 'then';
 }
 
 /**
  * Finds rules a careful player could infer from the exhibits that paint the fourth frame
  * differently. Single rules are always checked; chains of two are checked for chained rooms.
  */
-export function findAmbiguities(
-  rule: Rule,
-  exhibitInputs: Grid[],
-  test: Grid,
-): Ambiguity[] {
+export function findAmbiguities(rule: Rule, exhibitInputs: Grid[], test: Grid): Ambiguity[] {
   const expectedOutputs = exhibitInputs.map((g) => applyRule(rule, g));
   const answer = applyRule(rule, test);
   const found = new Map<string, Ambiguity>();
@@ -106,12 +102,10 @@ export function findAmbiguities(
       if (!gridsEqual(apply(exhibitInputs[i]!, i), expectedOutputs[i]!)) return;
     }
     const other = apply(test, -1);
-    if (!gridsEqual(other, answer))
-      found.set(gridKey(other), { rule: candidate, answer: other });
+    if (!gridsEqual(other, answer)) found.set(gridKey(other), { rule: candidate, answer: other });
   };
 
-  for (const candidate of singles())
-    consider(candidate, (g) => applyRule(candidate, g));
+  for (const candidate of singles()) consider(candidate, (g) => applyRule(candidate, g));
 
   if (isComposite(rule)) {
     // Cache each single rule's output on each input so a chain costs one more application.
@@ -119,7 +113,7 @@ export function findAmbiguities(
     const firstPass = singles().map((r) => inputs.map((g) => applyRule(r, g)));
     singles().forEach((first, fi) => {
       for (const second of singles()) {
-        const candidate: Rule = { kind: "then", first, second };
+        const candidate: Rule = { kind: 'then', first, second };
         consider(candidate, (_g, i) =>
           applyRule(second, firstPass[fi]![i === -1 ? inputs.length - 1 : i]!),
         );
@@ -165,8 +159,7 @@ export function validateRoom(draft: RoomDraft): string[] {
     }
   });
   const keys = draft.inputs.map(gridKey);
-  if (new Set(keys).size !== keys.length)
-    problems.push("Two frames start from the same picture.");
+  if (new Set(keys).size !== keys.length) problems.push('Two frames start from the same picture.');
 
   const exhibits = draft.inputs.slice(0, EXHIBITS_PER_ROOM);
   const test = draft.inputs[EXHIBITS_PER_ROOM]!;
@@ -181,15 +174,14 @@ export function validateRoom(draft: RoomDraft): string[] {
 /** Builds a room from a draft. Throws if the draft isn't fair; call validateRoom to see why. */
 export function buildRoom(draft: RoomDraft): Room {
   const problems = validateRoom(draft);
-  if (problems.length)
-    throw new Error(`Room "${draft.id}" isn't ready: ${problems.join(" ")}`);
+  if (problems.length) throw new Error(`Room "${draft.id}" isn't ready: ${problems.join(' ')}`);
   const exhibits = draft.inputs
     .slice(0, EXHIBITS_PER_ROOM)
     .map((before) => ({ before, after: applyRule(draft.rule, before) }));
   const test = draft.inputs[EXHIBITS_PER_ROOM]!;
   return {
     id: draft.id,
-    title: draft.title ?? "Untitled",
+    title: draft.title ?? 'Untitled',
     difficulty: draft.difficulty ?? (isComposite(draft.rule) ? 4 : 1),
     rule: draft.rule,
     ruleTitle: describeRule(draft.rule),
@@ -201,7 +193,7 @@ export function buildRoom(draft: RoomDraft): Room {
 
 // ── Generation ───────────────────────────────────────────────────────────────
 
-const DIRECTIONS: readonly Direction[] = ["up", "down", "left", "right"];
+const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 function pickPaints(rng: Random, count: number): Paint[] {
   return rng.shuffle(PAINTS).slice(0, count);
@@ -210,44 +202,40 @@ function pickPaints(rng: Random, count: number): Paint[] {
 function ruleOfKind(rng: Random, kind: RuleKind): Rule {
   const [a, b] = pickPaints(rng, 2) as [Paint, Paint];
   switch (kind) {
-    case "gravity":
+    case 'gravity':
       return { kind, dir: rng.pick(DIRECTIONS) };
-    case "shift":
+    case 'shift':
       return { kind, dir: rng.pick(DIRECTIONS) };
-    case "mirror":
-      return { kind, axis: rng.pick(["horizontal", "vertical"] as const) };
-    case "rotate":
+    case 'mirror':
+      return { kind, axis: rng.pick(['horizontal', 'vertical'] as const) };
+    case 'rotate':
       return { kind, turns: rng.pick([1, 2, 3] as const) };
-    case "transpose":
-    case "lonely":
+    case 'transpose':
+    case 'lonely':
       return { kind };
-    case "swap":
+    case 'swap':
       return { kind, a: Math.min(a, b) as Paint, b: Math.max(a, b) as Paint };
-    case "recolor":
+    case 'recolor':
       return { kind, from: a, to: b };
-    case "grow":
-    case "erase":
-    case "fillRow":
-    case "fillColumn":
-    case "invert":
+    case 'grow':
+    case 'erase':
+    case 'fillRow':
+    case 'fillColumn':
+    case 'invert':
       return { kind, color: a };
-    case "then":
-      throw new Error("Pick chained rules with pickRule.");
+    case 'then':
+      throw new Error('Pick chained rules with pickRule.');
   }
 }
 
-export function pickRule(
-  rng: Random,
-  difficulty: Difficulty,
-  kind?: RuleKind,
-): Rule {
-  if (kind && kind !== "then") return ruleOfKind(rng, kind);
+export function pickRule(rng: Random, difficulty: Difficulty, kind?: RuleKind): Rule {
+  if (kind && kind !== 'then') return ruleOfKind(rng, kind);
   if (difficulty === 4) {
     const pool: RuleKind[] = [...TIERS[1], ...TIERS[2]];
     const firstKind = rng.pick(pool);
     const secondKind = rng.pick(pool.filter((k) => k !== firstKind));
     return {
-      kind: "then",
+      kind: 'then',
       first: ruleOfKind(rng, firstKind),
       second: ruleOfKind(rng, secondKind),
     };
@@ -259,16 +247,16 @@ export function pickRule(
 function densityFor(rule: Rule, rng: Random): number {
   const span = (lo: number, hi: number) => lo + rng.next() * (hi - lo);
   switch (rule.kind) {
-    case "grow":
+    case 'grow':
       return span(0.1, 0.18);
-    case "fillRow":
-    case "fillColumn":
+    case 'fillRow':
+    case 'fillColumn':
       return span(0.15, 0.25);
-    case "lonely":
+    case 'lonely':
       return span(0.22, 0.34);
-    case "invert":
+    case 'invert':
       return span(0.3, 0.45);
-    case "gravity":
+    case 'gravity':
       return span(0.2, 0.36);
     default:
       return span(0.28, 0.44);
@@ -286,13 +274,9 @@ export function randomGrid(rng: Random, rule: Rule, size = SIZE): Grid {
 
   const grid = emptyGrid(size);
   const cells = rng.shuffle(Array.from({ length: size * size }, (_, i) => i));
-  const target = Math.max(
-    needed.length + 1,
-    Math.round(size * size * densityFor(rule, rng)),
-  );
+  const target = Math.max(needed.length + 1, Math.round(size * size * densityFor(rule, rng)));
   // Paints that fill whole rows or columns stay rare, or every picture turns into one block.
-  const rare =
-    rule.kind === "fillRow" || rule.kind === "fillColumn" ? rule.color : null;
+  const rare = rule.kind === 'fillRow' || rule.kind === 'fillColumn' ? rule.color : null;
   let rareLeft = 1 + rng.int(2);
 
   cells.slice(0, target).forEach((index, i) => {
@@ -320,20 +304,12 @@ export interface GenerateOptions {
  * where an exhibit shows no change, where pictures repeat, or where another rule fits the
  * exhibits but paints the fourth frame differently.
  */
-export function generateRoom({
-  id,
-  seed,
-  difficulty,
-  title,
-  kind,
-}: GenerateOptions): Room {
+export function generateRoom({ id, seed, difficulty, title, kind }: GenerateOptions): Room {
   const rng = createRandom(seed);
   const roomTitle = title ?? rng.pick(ROOM_TITLES);
   for (let attempt = 0; attempt < 400; attempt++) {
     const rule = pickRule(rng, difficulty, kind);
-    const inputs = Array.from({ length: EXHIBITS_PER_ROOM + 1 }, () =>
-      randomGrid(rng, rule),
-    );
+    const inputs = Array.from({ length: EXHIBITS_PER_ROOM + 1 }, () => randomGrid(rng, rule));
     if (!isInteresting(rule, inputs)) continue;
     if (validateRoom({ id, rule, inputs }).length) continue;
     return buildRoom({ id, title: roomTitle, difficulty, rule, inputs });
@@ -344,7 +320,7 @@ export function generateRoom({
 function isInteresting(rule: Rule, inputs: Grid[]): boolean {
   const outputs = inputs.map((g) => applyRule(rule, g));
   // A chained room must need both steps: no single rule may explain all four frames.
-  if (rule.kind === "then") {
+  if (rule.kind === 'then') {
     const explainedBySingle = singles().some((s) =>
       inputs.every((g, i) => gridsEqual(applyRule(s, g), outputs[i]!)),
     );

@@ -1,23 +1,17 @@
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/limelight";
-import { onePageGame } from "../types";
-import { BluffPage, FELT } from "./bluff-page";
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/limelight';
+import { onePageGame } from '../types';
+import { BluffPage, FELT } from './bluff-page';
 
 export const bluffGame = onePageGame(
-  gameInfo("bluff"),
+  gameInfo('bluff'),
   { background: FELT, Cover: BluffCover },
   BluffPage,
 );
 
 /** Three dice spilled on green felt beside an upturned cup, under a lamp. */
 function BluffCover() {
-  const die = (
-    x: number,
-    y: number,
-    r: number,
-    pips: Array<[number, number]>,
-    red = false,
-  ) => (
+  const die = (x: number, y: number, r: number, pips: Array<[number, number]>, red = false) => (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
       <rect
         x={-7}
@@ -30,13 +24,7 @@ function BluffCover() {
         strokeWidth={1.2}
       />
       {pips.map(([px, py], i) => (
-        <circle
-          key={i}
-          cx={px}
-          cy={py}
-          r={red ? 2.4 : 1.4}
-          fill={red ? "#b8322a" : "#1b1410"}
-        />
+        <circle key={i} cx={px} cy={py} r={red ? 2.4 : 1.4} fill={red ? '#b8322a' : '#1b1410'} />
       ))}
     </g>
   );

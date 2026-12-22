@@ -1,9 +1,9 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { creditHot } from "@skaddosh/api";
-import { sendKudosPurchaseCompletedEmail } from "@skaddosh/auth/mailer";
-import { billingSubscriptions, db, kudosPurchases, user } from "@skaddosh/db";
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { NextResponse } from 'next/server';
+import { eq } from 'drizzle-orm';
+import { creditHot } from '@skaddosh/api';
+import { sendKudosPurchaseCompletedEmail } from '@skaddosh/auth/mailer';
+import { billingSubscriptions, db, kudosPurchases, user } from '@skaddosh/db';
 
 type PaddleSubscriptionEvent = {
   event_type: string;
@@ -40,30 +40,33 @@ function parseDate(value?: string | null) {
 function verifyPaddleSignature(rawBody: string, signatureHeader: string | null) {
   const secret = process.env.PADDLE_WEBHOOK_SECRET;
   if (!secret) {
-    throw new Error("PADDLE_WEBHOOK_SECRET is not configured.");
+    throw new Error('PADDLE_WEBHOOK_SECRET is not configured.');
   }
 
   if (!signatureHeader) return false;
 
   const parts = Object.fromEntries(
-    signatureHeader.split(";").map((entry) => {
-      const [key, value] = entry.split("=");
+    signatureHeader.split(';').map((entry) => {
+      const [key, value] = entry.split('=');
       return [key, value];
     }),
   );
   const timestamp = parts.ts;
-  const signatures = (parts.h1 ?? "").split(",").filter(Boolean);
+  const signatures = (parts.h1 ?? '').split(',').filter(Boolean);
 
   if (!timestamp || signatures.length === 0) return false;
   const ageMs = Math.abs(Date.now() - Number(timestamp) * 1000);
   if (!Number.isFinite(ageMs) || ageMs > 5 * 60 * 1000) return false;
 
-  const digest = createHmac("sha256", secret).update(`${timestamp}:${rawBody}`).digest("hex");
-  const digestBuffer = Uint8Array.from(Buffer.from(digest, "hex"));
+  const digest = createHmac('sha256', secret).update(`${timestamp}:${rawBody}`).digest('hex');
+  const digestBuffer = Uint8Array.from(Buffer.from(digest, 'hex'));
 
   return signatures.some((signature: string) => {
-    const signatureBuffer = Uint8Array.from(Buffer.from(signature, "hex"));
-    return signatureBuffer.length === digestBuffer.length && timingSafeEqual(signatureBuffer, digestBuffer);
+    const signatureBuffer = Uint8Array.from(Buffer.from(signature, 'hex'));
+    return (
+      signatureBuffer.length === digestBuffer.length &&
+      timingSafeEqual(signatureBuffer, digestBuffer)
+    );
   });
 }
 
@@ -89,9 +92,9 @@ function parsePositiveInteger(value?: number | string | null) {
  * the balance moves through the Kudos ledger. The checkout route records who bought how much; the
  * webhook's custom data is only used if that row is missing.
  */
-async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEvent["data"]>) {
+async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEvent['data']>) {
   const transactionId = data.id;
-  if (data.custom_data?.kind !== "kudos" || !transactionId) return;
+  if (data.custom_data?.kind !== 'kudos' || !transactionId) return;
   const priceId = data.items?.[0]?.price?.id ?? null;
 
   const granted = await db.transaction(async (tx) => {
@@ -99,15 +102,19 @@ async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEven
       .select()
       .from(kudosPurchases)
       .where(eq(kudosPurchases.paddleTransactionId, transactionId))
-      .for("update")
+      .for('update')
       .limit(1);
 
     let buyer: { userId: string; amount: number } | null = null;
     if (purchase) {
-      if (purchase.status === "completed") return null;
+      if (purchase.status === 'completed') return null;
       await tx
         .update(kudosPurchases)
-        .set({ status: "completed", paddlePriceId: priceId ?? purchase.paddlePriceId, updatedAt: new Date() })
+        .set({
+          status: 'completed',
+          paddlePriceId: priceId ?? purchase.paddlePriceId,
+          updatedAt: new Date(),
+        })
         .where(eq(kudosPurchases.id, purchase.id));
       buyer = { userId: purchase.userId, amount: purchase.amount };
     } else {
@@ -116,14 +123,20 @@ async function grantKudosForTransaction(data: NonNullable<PaddleSubscriptionEven
       if (!userId || !amount) return null;
       const [claimed] = await tx
         .insert(kudosPurchases)
-        .values({ userId, paddleTransactionId: transactionId, paddlePriceId: priceId, amount, status: "completed" })
+        .values({
+          userId,
+          paddleTransactionId: transactionId,
+          paddlePriceId: priceId,
+          amount,
+          status: 'completed',
+        })
         .onConflictDoNothing({ target: kudosPurchases.paddleTransactionId })
         .returning({ id: kudosPurchases.id });
       if (!claimed) return null; // A concurrent delivery claimed it first.
       buyer = { userId, amount };
     }
 
-    await creditHot(tx, buyer.userId, buyer.amount, { kind: "purchase" });
+    await creditHot(tx, buyer.userId, buyer.amount, { kind: 'purchase' });
     return buyer;
   });
   if (!granted) return;
@@ -167,7 +180,7 @@ async function upsertBillingSubscription(input: {
     await db
       .update(billingSubscriptions)
       .set({
-        plan: "premium",
+        plan: 'premium',
         status: input.status,
         paddleCustomerId: input.paddleCustomerId ?? existing.paddleCustomerId,
         paddleSubscriptionId: input.paddleSubscriptionId ?? existing.paddleSubscriptionId,
@@ -183,7 +196,7 @@ async function upsertBillingSubscription(input: {
 
   await db.insert(billingSubscriptions).values({
     userId: input.userId,
-    plan: "premium",
+    plan: 'premium',
     status: input.status,
     paddleCustomerId: input.paddleCustomerId ?? null,
     paddleSubscriptionId: input.paddleSubscriptionId ?? null,
@@ -204,38 +217,38 @@ export async function POST(request: Request) {
   const rawBody = await request.text();
 
   try {
-    if (!verifyPaddleSignature(rawBody, request.headers.get("paddle-signature"))) {
-      return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
+    if (!verifyPaddleSignature(rawBody, request.headers.get('paddle-signature'))) {
+      return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 401 });
     }
   } catch (error) {
-    console.error("[skaddosh] webhook signature verification failed", error);
-    return NextResponse.json(
-      { error: "Webhook verification failed." },
-      { status: 500 },
-    );
+    console.error('[skaddosh] webhook signature verification failed', error);
+    return NextResponse.json({ error: 'Webhook verification failed.' }, { status: 500 });
   }
 
   let payload: PaddleSubscriptionEvent;
   try {
     payload = JSON.parse(rawBody) as PaddleSubscriptionEvent;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON payload.' }, { status: 400 });
   }
 
   const data = payload.data;
   if (!data?.id) return NextResponse.json({ ok: true });
 
-  if (payload.event_type === "transaction.completed") {
+  if (payload.event_type === 'transaction.completed') {
     await grantKudosForTransaction(data);
     return NextResponse.json({ ok: true });
   }
 
   if (
-    payload.event_type === "transaction.canceled" ||
-    payload.event_type === "transaction.payment_failed" ||
-    payload.event_type === "transaction.past_due"
+    payload.event_type === 'transaction.canceled' ||
+    payload.event_type === 'transaction.payment_failed' ||
+    payload.event_type === 'transaction.past_due'
   ) {
-    await updateKudosPurchaseStatus(data.id, data.status ?? payload.event_type.replace("transaction.", ""));
+    await updateKudosPurchaseStatus(
+      data.id,
+      data.status ?? payload.event_type.replace('transaction.', ''),
+    );
     return NextResponse.json({ ok: true });
   }
 
@@ -244,27 +257,27 @@ export async function POST(request: Request) {
   if (!userId) return NextResponse.json({ ok: true });
 
   if (
-    payload.event_type === "subscription.created" ||
-    payload.event_type === "subscription.updated" ||
-    payload.event_type === "subscription.resumed" ||
-    payload.event_type === "subscription.past_due" ||
-    payload.event_type === "subscription.paused"
+    payload.event_type === 'subscription.created' ||
+    payload.event_type === 'subscription.updated' ||
+    payload.event_type === 'subscription.resumed' ||
+    payload.event_type === 'subscription.past_due' ||
+    payload.event_type === 'subscription.paused'
   ) {
     await upsertBillingSubscription({
       userId,
-      status: data.status ?? "inactive",
+      status: data.status ?? 'inactive',
       paddleCustomerId: data.customer_id ?? null,
       paddleSubscriptionId: data.id,
       paddlePriceId: data.items?.[0]?.price?.id ?? null,
-      cancelAtPeriodEnd: data.scheduled_change?.action === "cancel",
+      cancelAtPeriodEnd: data.scheduled_change?.action === 'cancel',
       currentPeriodEndsAt: parseDate(data.current_billing_period?.ends_at),
     });
   }
 
-  if (payload.event_type === "subscription.canceled") {
+  if (payload.event_type === 'subscription.canceled') {
     await upsertBillingSubscription({
       userId,
-      status: data.status ?? "canceled",
+      status: data.status ?? 'canceled',
       paddleCustomerId: data.customer_id ?? null,
       paddleSubscriptionId: data.id,
       cancelAtPeriodEnd: false,

@@ -11,9 +11,7 @@ export function oklch(l: number, c: number, h: number, alpha?: number): Oklch {
 /** The colour as CSS, for the web. */
 export function css([l, c, h, a]: Oklch): string {
   const base = `${round(l, 3)} ${round(c, 3)} ${round(h, 2)}`;
-  return a === undefined
-    ? `oklch(${base})`
-    : `oklch(${base} / ${round(a * 100, 1)}%)`;
+  return a === undefined ? `oklch(${base})` : `oklch(${base} / ${round(a * 100, 1)}%)`;
 }
 
 /** The colour as #rrggbb, or #rrggbbaa when it has an alpha, clipped into sRGB. */
@@ -38,13 +36,13 @@ export function hex([l, c, h, a]: Oklch): string {
     return byte(g);
   });
   if (a !== undefined) out.push(byte(a));
-  return `#${out.join("")}`;
+  return `#${out.join('')}`;
 }
 
 function byte(v: number): string {
   return Math.round(Math.min(1, Math.max(0, v)) * 255)
     .toString(16)
-    .padStart(2, "0");
+    .padStart(2, '0');
 }
 
 function round(v: number, places: number): number {

@@ -20,8 +20,8 @@ import {
   type Frame,
   type Soil,
   type Tile,
-} from "@skaddosh/bloom";
-import { badgeKey, PLAY_KUDOS, type RunAward } from "@skaddosh/play-core";
+} from '@skaddosh/bloom';
+import { badgeKey, PLAY_KUDOS, type RunAward } from '@skaddosh/play-core';
 import {
   memo,
   useEffect,
@@ -30,19 +30,19 @@ import {
   useRef,
   useState,
   type PointerEvent,
-} from "react";
-import { NewBadges } from "../../components/badges";
-import { KudosAmount, StarRow } from "../../components/kudos";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
-import { href, navigate } from "../../lib/router";
-import { sound } from "../../lib/sound";
-import { BoardFrame, Overlay } from "../shared/arcade-shell";
-import { Shapes } from "../shared/shapes";
+} from 'react';
+import { NewBadges } from '../../components/badges';
+import { KudosAmount, StarRow } from '../../components/kudos';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
+import { href, navigate } from '../../lib/router';
+import { sound } from '../../lib/sound';
+import { BoardFrame, Overlay } from '../shared/arcade-shell';
+import { Shapes } from '../shared/shapes';
 
-const ID = "bloom";
+const ID = 'bloom';
 const EXTRA_MOVES = 5;
-const FONT = { fontFamily: "Sniglet", fontWeight: 800 } as const;
+const FONT = { fontFamily: 'Sniglet', fontWeight: 800 } as const;
 
 interface Snap {
   tiles: Array<Tile | null>;
@@ -67,42 +67,29 @@ export function BloomLevelPage({ level }: { level: number }) {
   // Trying again starts a fresh bed on the same page.
   const [attempt, setAttempt] = useState(0);
   if (level < 1 || level > LEVEL_COUNT) return null;
-  return (
-    <Level
-      key={attempt}
-      level={level}
-      onAgain={() => setAttempt((n) => n + 1)}
-    />
-  );
+  return <Level key={attempt} level={level} onAgain={() => setAttempt((n) => n + 1)} />;
 }
 
 function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
   const { finishRun, spendHint, state: progress } = usePlay();
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<BloomState | null>(null);
   game.current ??= createGame(spec, rng);
   const g = () => game.current!;
   const [view, setView] = useState<Snap>(() => snapOf(g()));
   const [drops, setDrops] = useState<Record<number, number>>(() =>
     Object.fromEntries(
-      g().tiles.flatMap((t, i) =>
-        t ? [[t.id, Math.floor(i / spec.cols) + 2]] : [],
-      ),
+      g().tiles.flatMap((t, i) => (t ? [[t.id, Math.floor(i / spec.cols) + 2]] : [])),
     ),
   );
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [hint, setHint] = useState<[number, number] | null>(null);
   const [fx, setFx] = useState<
-    Array<{ key: string; cell: number; kind: "water" | "root" | "weed" }>
+    Array<{ key: string; cell: number; kind: 'water' | 'root' | 'weed' }>
   >([]);
-  const [ghosts, setGhosts] = useState<
-    Array<{ key: string; tile: Tile; cell: number }>
-  >([]);
+  const [ghosts, setGhosts] = useState<Array<{ key: string; tile: Tile; cell: number }>>([]);
   const [cheer, setCheer] = useState<{
     key: number;
     text: string;
@@ -131,13 +118,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       setSize(
         Math.max(
           28,
-          Math.floor(
-            Math.min(
-              64,
-              (r.width - 16) / spec.cols,
-              (r.height - 16) / spec.rows,
-            ),
-          ),
+          Math.floor(Math.min(64, (r.width - 16) / spec.cols, (r.height - 16) / spec.rows)),
         ),
       );
     };
@@ -161,7 +142,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       gameId: ID,
       score: g().score,
       galaxy: level,
-      stageName: "Beds",
+      stageName: 'Beds',
       clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
       feats: featsOf(g(), won).map((id) => badgeKey(id, ID)),
     });
@@ -182,71 +163,59 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       if (gone.length) {
         setGhosts((list) => [...list, ...gone]);
         setTimeout(
-          () =>
-            alive.current &&
-            setGhosts((list) => list.filter((x) => !gone.includes(x))),
+          () => alive.current && setGhosts((list) => list.filter((x) => !gone.includes(x))),
           260,
         );
       }
-      if (step.type === "fall") setDrops(step.drops);
+      if (step.type === 'fall') setDrops(step.drops);
       const bursts: typeof fx = [];
-      if (step.type === "clear") {
-        for (const cell of step.cells)
-          bursts.push({ key: `${k}-${cell}`, cell, kind: "water" });
-        sound.play(
-          step.fired.length ? "splash" : step.combo > 1 ? "bubble" : "pick",
-        );
+      if (step.type === 'clear') {
+        for (const cell of step.cells) bursts.push({ key: `${k}-${cell}`, cell, kind: 'water' });
+        sound.play(step.fired.length ? 'splash' : step.combo > 1 ? 'bubble' : 'pick');
         buzz(step.fired.length ? 18 : 8);
         const text = cheerOf(step);
         if (text) setCheer({ key: k, text, points: step.points });
       }
-      if (step.type === "roots") {
-        for (const cell of step.cells)
-          bursts.push({ key: `${k}-r${cell}`, cell, kind: "root" });
-        sound.play("pollen");
+      if (step.type === 'roots') {
+        for (const cell of step.cells) bursts.push({ key: `${k}-r${cell}`, cell, kind: 'root' });
+        sound.play('pollen');
       }
-      if (step.type === "weeds") {
-        bursts.push({ key: `${k}-w`, cell: step.to, kind: "weed" });
-        sound.play("wrong");
-        setNote("A weed spread");
+      if (step.type === 'weeds') {
+        bursts.push({ key: `${k}-w`, cell: step.to, kind: 'weed' });
+        sound.play('wrong');
+        setNote('A weed spread');
       }
-      if (step.type === "shuffle")
-        setNote("No moves left, so the flowers swap places");
+      if (step.type === 'shuffle') setNote('No moves left, so the flowers swap places');
       if (bursts.length) {
         setFx((list) => [...list, ...bursts]);
         setTimeout(
-          () =>
-            alive.current &&
-            setFx((list) => list.filter((x) => !bursts.includes(x))),
+          () => alive.current && setFx((list) => list.filter((x) => !bursts.includes(x))),
           520,
         );
       }
-      if (step.type === "swap" && step.back) {
+      if (step.type === 'swap' && step.back) {
         const swapped = [...before.tiles];
-        [swapped[step.a], swapped[step.b]] = [
-          swapped[step.b]!,
-          swapped[step.a]!,
-        ];
+        [swapped[step.a], swapped[step.b]] = [swapped[step.b]!, swapped[step.a]!];
         setView({ ...before, tiles: swapped });
-        sound.play("tap");
+        sound.play('tap');
         await wait(170);
         setView(before);
         await wait(170);
         continue;
       }
-      if (step.type === "swap") sound.play("place");
+      if (step.type === 'swap') sound.play('place');
       setView(next);
       await wait(beatOf(step));
       before = next;
-      if (step.type === "end") {
-        await wait(step.result === "won" ? 500 : 400);
+      if (step.type === 'end') {
+        await wait(step.result === 'won' ? 500 : 400);
         if (!alive.current) return;
-        if (step.result === "won") {
+        if (step.result === 'won') {
           const stars = starsFor(spec, g().spare);
           const award = report(true, stars);
           if (award) setEnd({ won: true, stars, award });
         } else {
-          sound.play("over");
+          sound.play('over');
           setEnd({ won: false });
         }
       }
@@ -272,7 +241,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
     if (selected !== null && selected !== cell && neighbours(selected, cell))
       return trySwap(selected, cell);
     setSelected(selected === cell ? null : cell);
-    sound.play("tap");
+    sound.play('tap');
   };
 
   // A drag swaps with the neighbour it heads toward; a tap selects, a second tap swaps.
@@ -347,10 +316,10 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       background={`repeating-linear-gradient(180deg, ${LOOK.lawn} 0 60px, ${LOOK.lawnDark} 60px 120px)`}
       tone="light"
       mood="garden"
-      back={{ path: "/bloom", label: "Back to the map" }}
+      back={{ path: '/bloom', label: 'Back to the map' }}
       center={
         <div className="text-center leading-none" style={{ color: LOOK.ink }}>
-          <p className="text-sm" style={{ fontFamily: "Sniglet" }}>
+          <p className="text-sm" style={{ fontFamily: 'Sniglet' }}>
             Level {level}
           </p>
           <p className="text-3xl tabular-nums" style={FONT}>
@@ -361,16 +330,13 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       bottom={
         <p
           className="safe-x mx-auto max-w-md pb-1 text-center text-[15px] leading-snug"
-          style={{ fontFamily: "Sniglet", color: LOOK.ink }}
+          style={{ fontFamily: 'Sniglet', color: LOOK.ink }}
         >
           {goalOf(level, view.soil)}
         </p>
       }
     >
-      <div
-        className="flex w-full items-center gap-3"
-        style={{ color: LOOK.ink }}
-      >
+      <div className="flex w-full items-center gap-3" style={{ color: LOOK.ink }}>
         <div
           className="relative h-6 flex-1 overflow-hidden rounded-full border-2"
           style={{ background: LOOK.dry, borderColor: LOOK.ink }}
@@ -386,7 +352,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           />
           <span
             className="relative block text-center text-sm leading-5"
-            style={{ fontFamily: "Sniglet" }}
+            style={{ fontFamily: 'Sniglet' }}
           >
             {share}% green
           </span>
@@ -396,8 +362,8 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           className="animate-pop grid size-16 shrink-0 place-items-center rounded-full border-[3px] leading-none"
           style={{
             borderColor: LOOK.ink,
-            background: low ? "#f6d3c5" : "#fff",
-            color: low ? "#b2381f" : LOOK.ink,
+            background: low ? '#f6d3c5' : '#fff',
+            color: low ? '#b2381f' : LOOK.ink,
           }}
           aria-label={`${view.movesLeft} moves left`}
         >
@@ -405,10 +371,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             <span className="block text-[26px]" style={FONT}>
               {view.movesLeft}
             </span>
-            <span
-              className="block text-[11px]"
-              style={{ fontFamily: "Sniglet" }}
-            >
+            <span className="block text-[11px]" style={{ fontFamily: 'Sniglet' }}>
               moves
             </span>
           </span>
@@ -434,7 +397,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             aria-label="The flower bed"
           >
             {view.soil.map((s, i) =>
-              s === "none" ? null : (
+              s === 'none' ? null : (
                 <svg
                   key={i}
                   viewBox="0 0 40 40"
@@ -460,14 +423,9 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                   top: Math.floor(b.cell / spec.cols) * size,
                   width: size,
                   height: size,
-                  border:
-                    b.kind === "water" ? `4px solid ${LOOK.water}` : undefined,
+                  border: b.kind === 'water' ? `4px solid ${LOOK.water}` : undefined,
                   background:
-                    b.kind === "root"
-                      ? "#e9f7a8"
-                      : b.kind === "weed"
-                        ? "#2c4419"
-                        : undefined,
+                    b.kind === 'root' ? '#e9f7a8' : b.kind === 'weed' ? '#2c4419' : undefined,
                 }}
               />
             ))}
@@ -511,7 +469,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           >
             <span
               className="block text-5xl text-white [text-shadow:0_3px_0_var(--bloom-ink)]"
-              style={{ ["--bloom-ink" as string]: LOOK.ink }}
+              style={{ ['--bloom-ink' as string]: LOOK.ink }}
             >
               {cheer.text}
             </span>
@@ -521,7 +479,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
         {note ? (
           <p
             className="animate-rise absolute bottom-0 rounded-full bg-white/90 px-4 py-1.5"
-            style={{ fontFamily: "Sniglet", color: LOOK.ink }}
+            style={{ fontFamily: 'Sniglet', color: LOOK.ink }}
           >
             {note}
           </p>
@@ -539,7 +497,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             }}
           >
             <h2 className="text-3xl leading-tight" style={FONT}>
-              {end.won ? "The bed's in bloom!" : "Out of moves"}
+              {end.won ? "The bed's in bloom!" : 'Out of moves'}
             </h2>
             {end.won ? (
               <>
@@ -568,17 +526,15 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                       Next level
                     </SheetButton>
                   ) : null}
-                  <SheetButton href={href("/bloom")}>Map</SheetButton>
+                  <SheetButton href={href('/bloom')}>Map</SheetButton>
                 </div>
               </>
             ) : (
               <>
-                <p className="mt-2" style={{ fontFamily: "Sniglet" }}>
+                <p className="mt-2" style={{ fontFamily: 'Sniglet' }}>
                   {(() => {
-                    const left = view.soil.filter(
-                      (s) => s === "dry" || s === "weed",
-                    ).length;
-                    return `${left === 1 ? "One patch is" : `${left} patches are`} still dry.`;
+                    const left = view.soil.filter((s) => s === 'dry' || s === 'weed').length;
+                    return `${left === 1 ? 'One patch is' : `${left} patches are`} still dry.`;
                   })()}
                 </p>
                 <div className="mt-5 grid gap-3">
@@ -588,16 +544,11 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                       onClick={moreMoves}
                       disabled={progress.kudos < PLAY_KUDOS.HINT_COST}
                     >
-                      +{EXTRA_MOVES} moves for{" "}
-                      <KudosAmount value={PLAY_KUDOS.HINT_COST} />
+                      +{EXTRA_MOVES} moves for <KudosAmount value={PLAY_KUDOS.HINT_COST} />
                     </SheetButton>
                   ) : null}
-                  <SheetButton onClick={() => leave(onAgain)}>
-                    Try again
-                  </SheetButton>
-                  <SheetButton onClick={() => leave(() => navigate("/bloom"))}>
-                    Map
-                  </SheetButton>
+                  <SheetButton onClick={() => leave(onAgain)}>Try again</SheetButton>
+                  <SheetButton onClick={() => leave(() => navigate('/bloom'))}>Map</SheetButton>
                 </div>
               </>
             )}
@@ -622,30 +573,19 @@ function SheetButton({
   disabled?: boolean;
 }) {
   const className =
-    "inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 text-xl shadow-[0_4px_0_var(--bloom-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--bloom-ink)] disabled:opacity-50";
+    'inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 text-xl shadow-[0_4px_0_var(--bloom-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--bloom-ink)] disabled:opacity-50';
   const style = {
     ...FONT,
     borderColor: LOOK.ink,
-    background: primary ? LOOK.green : "#fff",
-    ["--bloom-ink" as string]: LOOK.ink,
+    background: primary ? LOOK.green : '#fff',
+    ['--bloom-ink' as string]: LOOK.ink,
   };
   return to ? (
-    <a
-      href={to}
-      className={className}
-      style={style}
-      onClick={() => sound.play("tap")}
-    >
+    <a href={to} className={className} style={style} onClick={() => sound.play('tap')}>
       {children}
     </a>
   ) : (
-    <button
-      type="button"
-      className={className}
-      style={style}
-      onClick={onClick}
-      disabled={disabled}
-    >
+    <button type="button" className={className} style={style} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
@@ -683,9 +623,7 @@ const TileView = memo(function TileView({
   const [placed, setPlaced] = useState(drop === 0);
   useEffect(() => {
     if (placed) return;
-    const id = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setPlaced(true)),
-    );
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setPlaced(true)));
     return () => cancelAnimationFrame(id);
   }, [placed]);
   const last = useRef(row);
@@ -694,9 +632,9 @@ const TileView = memo(function TileView({
   const y = placed ? row : row - drop;
   const ms = fell ? 140 + Math.min(Math.max(drop, 1), 6) * 45 : 160;
   const name =
-    tile.power === "rain"
-      ? "rain cloud"
-      : `${FLOWER_NAMES[tile.kind]}${tile.power ? (tile.power === "bee" ? " bee" : " sprinkler") : ""}`;
+    tile.power === 'rain'
+      ? 'rain cloud'
+      : `${FLOWER_NAMES[tile.kind]}${tile.power ? (tile.power === 'bee' ? ' bee' : ' sprinkler') : ''}`;
   return (
     <div
       role="gridcell"
@@ -707,29 +645,20 @@ const TileView = memo(function TileView({
         width: size,
         height: size,
         transform: `translate(${col * size}px, ${y * size}px)`,
-        transition: placed
-          ? `transform ${ms}ms cubic-bezier(.3,0,.6,${fell ? 1.25 : 1})`
-          : "none",
+        transition: placed ? `transform ${ms}ms cubic-bezier(.3,0,.6,${fell ? 1.25 : 1})` : 'none',
       }}
     >
       <div
-        className={
-          hinted
-            ? "relative animate-[tile-wiggle_440ms_ease-in-out_3]"
-            : "relative"
-        }
+        className={hinted ? 'relative animate-[tile-wiggle_440ms_ease-in-out_3]' : 'relative'}
         style={{
-          transform: selected ? "scale(1.14)" : undefined,
-          transition: "transform 120ms",
+          transform: selected ? 'scale(1.14)' : undefined,
+          transition: 'transform 120ms',
         }}
       >
         {selected ? (
           <span className="absolute inset-0.5 rounded-full border-[3px] border-white bg-white/35" />
         ) : null}
-        <span
-          key={tile.power ?? "plain"}
-          className={tile.power ? "animate-pop block" : "block"}
-        >
+        <span key={tile.power ?? 'plain'} className={tile.power ? 'animate-pop block' : 'block'}>
           <TileSvg tile={tile} size={size * 0.88} />
         </span>
       </div>

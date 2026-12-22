@@ -1,17 +1,17 @@
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
-import { chainOperation, db, project, projectContributor, user } from "@skaddosh/db";
-import { protectedProcedure, publicProcedure, router } from "../trpc";
-import { explorerTxUrl } from "../lib/chain";
-import { enqueueChainOp, processInBackground } from "../lib/chain-ops";
-import { verificationEnforced } from "../lib/identity";
-import { KUDOS, splitFits } from "../lib/kudos-economy";
-import { contributorAgreement } from "../lib/licensing";
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { chainOperation, db, project, projectContributor, user } from '@skaddosh/db';
+import { protectedProcedure, publicProcedure, router } from '../trpc';
+import { explorerTxUrl } from '../lib/chain';
+import { enqueueChainOp, processInBackground } from '../lib/chain-ops';
+import { verificationEnforced } from '../lib/identity';
+import { KUDOS, splitFits } from '../lib/kudos-economy';
+import { contributorAgreement } from '../lib/licensing';
 
 const termsSchema = z.object({
   role: z.string().trim().min(1).max(80),
-  contribution: z.string().trim().max(600).default(""),
+  contribution: z.string().trim().max(600).default(''),
   splitBps: z.number().int().min(0).max(KUDOS.MAX_CONTRIBUTOR_SPLIT_BPS),
   coOwner: z.boolean().default(false),
 });
@@ -20,20 +20,30 @@ async function acceptedSplits(projectId: string, excludeId?: string) {
   const rows = await db
     .select({ id: projectContributor.id, splitBps: projectContributor.splitBps })
     .from(projectContributor)
-    .where(and(eq(projectContributor.projectId, projectId), eq(projectContributor.status, "accepted")));
+    .where(
+      and(eq(projectContributor.projectId, projectId), eq(projectContributor.status, 'accepted')),
+    );
   return rows.filter((r) => r.id !== excludeId).map((r) => r.splitBps);
 }
 
-async function agreementFor(projectId: string, contributorId: string, terms: z.infer<typeof termsSchema>) {
+async function agreementFor(
+  projectId: string,
+  contributorId: string,
+  terms: z.infer<typeof termsSchema>,
+) {
   const [row] = await db
     .select({ title: project.title, creatorId: project.creatorId, creatorName: user.name })
     .from(project)
     .innerJoin(user, eq(user.id, project.creatorId))
     .where(eq(project.id, projectId))
     .limit(1);
-  if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
-  const [contributor] = await db.select({ name: user.name }).from(user).where(eq(user.id, contributorId)).limit(1);
-  if (!contributor) throw new TRPCError({ code: "NOT_FOUND", message: "Person not found." });
+  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Project not found.' });
+  const [contributor] = await db
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, contributorId))
+    .limit(1);
+  if (!contributor) throw new TRPCError({ code: 'NOT_FOUND', message: 'Person not found.' });
   return {
     project: row,
     agreement: contributorAgreement({
@@ -52,7 +62,11 @@ export const contributorsRouter = router({
   /** Accepted contributors (public), plus pending entries the viewer is part of. */
   list: publicProcedure.input(z.object({ projectId: z.string() })).query(async ({ ctx, input }) => {
     const viewerId = ctx.session?.user?.id;
-    const [owner] = await db.select({ creatorId: project.creatorId }).from(project).where(eq(project.id, input.projectId)).limit(1);
+    const [owner] = await db
+      .select({ creatorId: project.creatorId })
+      .from(project)
+      .where(eq(project.id, input.projectId))
+      .limit(1);
     if (!owner) return { contributors: [], pending: [], creatorKeepsBps: 10_000 };
     const isOwner = owner.creatorId === viewerId;
 
@@ -68,12 +82,26 @@ export const contributorsRouter = router({
       })
       .from(projectContributor)
       .innerJoin(user, eq(user.id, projectContributor.userId))
-      .where(and(eq(projectContributor.projectId, input.projectId), inArray(projectContributor.status, ["accepted", "invited", "requested"])))
+      .where(
+        and(
+          eq(projectContributor.projectId, input.projectId),
+          inArray(projectContributor.status, ['accepted', 'invited', 'requested']),
+        ),
+      )
       .orderBy(projectContributor.createdAt);
     const ops = await db
-      .select({ refId: chainOperation.refId, status: chainOperation.status, txHash: chainOperation.txHash })
+      .select({
+        refId: chainOperation.refId,
+        status: chainOperation.status,
+        txHash: chainOperation.txHash,
+      })
       .from(chainOperation)
-      .where(and(eq(chainOperation.kind, "record_contribution"), inArray(chainOperation.refId, rows.map((r) => r.c.id).concat("_"))));
+      .where(
+        and(
+          eq(chainOperation.kind, 'record_contribution'),
+          inArray(chainOperation.refId, rows.map((r) => r.c.id).concat('_')),
+        ),
+      );
 
     const view = (r: (typeof rows)[number]) => {
       const op = ops.find((o) => o.refId === r.c.id);
@@ -87,15 +115,17 @@ export const contributorsRouter = router({
         initiatedBy: r.c.initiatedBy,
         acceptedAt: r.c.acceptedAt,
         agreementHash: r.c.agreementHash,
-        person: { ...r.person, verified: r.person.verified === "verified" },
+        person: { ...r.person, verified: r.person.verified === 'verified' },
         isViewer: r.c.userId === viewerId,
         attestation: op ? { status: op.status, explorerUrl: explorerTxUrl(op.txHash) } : null,
       };
     };
-    const accepted = rows.filter((r) => r.c.status === "accepted");
+    const accepted = rows.filter((r) => r.c.status === 'accepted');
     return {
       contributors: accepted.map(view),
-      pending: rows.filter((r) => r.c.status !== "accepted" && (isOwner || r.c.userId === viewerId)).map(view),
+      pending: rows
+        .filter((r) => r.c.status !== 'accepted' && (isOwner || r.c.userId === viewerId))
+        .map(view),
       creatorKeepsBps: 10_000 - accepted.reduce((sum, r) => sum + r.c.splitBps, 0),
     };
   }),
@@ -105,18 +135,23 @@ export const contributorsRouter = router({
     .input(termsSchema.extend({ projectId: z.string(), username: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
       const [row] = await db.select().from(project).where(eq(project.id, input.projectId)).limit(1);
-      if (!row || row.creatorId !== ctx.session.user.id) throw new TRPCError({ code: "NOT_FOUND" });
+      if (!row || row.creatorId !== ctx.session.user.id) throw new TRPCError({ code: 'NOT_FOUND' });
       const [target] = await db
         .select({ id: user.id })
         .from(user)
-        .where(eq(user.username, input.username.replace(/^@/, "").toLowerCase()))
+        .where(eq(user.username, input.username.replace(/^@/, '').toLowerCase()))
         .limit(1);
-      if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "Nobody with that username." });
-      if (target.id === row.creatorId) throw new TRPCError({ code: "BAD_REQUEST", message: "You're already the creator." });
+      if (!target)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Nobody with that username.' });
+      if (target.id === row.creatorId)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: "You're already the creator." });
       if (!splitFits(await acceptedSplits(row.id), input.splitBps)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Contributor splits can't exceed 90% in total." });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: "Contributor splits can't exceed 90% in total.",
+        });
       }
-      return upsertProposal(row.id, target.id, "creator", input);
+      return upsertProposal(row.id, target.id, 'creator', input);
     }),
 
   /** Someone proposes their own contribution to a project; the creator decides. */
@@ -126,11 +161,12 @@ export const contributorsRouter = router({
       const [row] = await db
         .select()
         .from(project)
-        .where(and(eq(project.id, input.projectId), eq(project.status, "published")))
+        .where(and(eq(project.id, input.projectId), eq(project.status, 'published')))
         .limit(1);
-      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
-      if (row.creatorId === ctx.session.user.id) throw new TRPCError({ code: "BAD_REQUEST", message: "This is your project." });
-      return upsertProposal(row.id, ctx.session.user.id, "contributor", input);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      if (row.creatorId === ctx.session.user.id)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'This is your project.' });
+      return upsertProposal(row.id, ctx.session.user.id, 'contributor', input);
     }),
 
   /** The counterparty accepts or declines. Acceptance is the moment both parties have consented. */
@@ -144,16 +180,18 @@ export const contributorsRouter = router({
         .innerJoin(project, eq(project.id, projectContributor.projectId))
         .where(eq(projectContributor.id, input.id))
         .limit(1);
-      if (!row || !["invited", "requested"].includes(row.c.status)) throw new TRPCError({ code: "NOT_FOUND" });
-      const responder = row.c.initiatedBy === "creator" ? row.c.userId : row.creatorId;
-      if (responder !== viewerId) throw new TRPCError({ code: "FORBIDDEN", message: "Waiting on the other person." });
+      if (!row || !['invited', 'requested'].includes(row.c.status))
+        throw new TRPCError({ code: 'NOT_FOUND' });
+      const responder = row.c.initiatedBy === 'creator' ? row.c.userId : row.creatorId;
+      if (responder !== viewerId)
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Waiting on the other person.' });
 
       if (!input.accept) {
         await db
           .update(projectContributor)
-          .set({ status: "declined", updatedAt: new Date() })
+          .set({ status: 'declined', updatedAt: new Date() })
           .where(eq(projectContributor.id, row.c.id));
-        return { ok: true, status: "declined" as const };
+        return { ok: true, status: 'declined' as const };
       }
 
       if (row.c.splitBps > 0 && verificationEnforced()) {
@@ -162,27 +200,30 @@ export const contributorsRouter = router({
           .from(user)
           .where(eq(user.id, row.c.userId))
           .limit(1);
-        if (person?.status !== "verified") {
+        if (person?.status !== 'verified') {
           throw new TRPCError({
-            code: "PRECONDITION_FAILED",
+            code: 'PRECONDITION_FAILED',
             message:
               row.c.userId === viewerId
-                ? "Verify your identity to accept a revenue share."
-                : "This person needs to verify their identity before a revenue share can start.",
+                ? 'Verify your identity to accept a revenue share.'
+                : 'This person needs to verify their identity before a revenue share can start.',
           });
         }
       }
       if (!splitFits(await acceptedSplits(row.c.projectId, row.c.id), row.c.splitBps)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Contributor splits can't exceed 90% in total." });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: "Contributor splits can't exceed 90% in total.",
+        });
       }
 
       const opId = await db.transaction(async (tx) => {
         await tx
           .update(projectContributor)
-          .set({ status: "accepted", acceptedAt: new Date(), updatedAt: new Date() })
+          .set({ status: 'accepted', acceptedAt: new Date(), updatedAt: new Date() })
           .where(eq(projectContributor.id, row.c.id));
         return enqueueChainOp(tx, {
-          kind: "record_contribution",
+          kind: 'record_contribution',
           refId: row.c.id,
           userId: row.c.userId,
           payload: {
@@ -194,36 +235,38 @@ export const contributorsRouter = router({
         });
       });
       processInBackground(opId);
-      return { ok: true, status: "accepted" as const };
+      return { ok: true, status: 'accepted' as const };
     }),
 
   /** Either party ends the arrangement. Future revenue sharing stops; past shares stay paid. */
-  remove: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    const [row] = await db
-      .select({ c: projectContributor, creatorId: project.creatorId })
-      .from(projectContributor)
-      .innerJoin(project, eq(project.id, projectContributor.projectId))
-      .where(eq(projectContributor.id, input.id))
-      .limit(1);
-    if (!row || (row.creatorId !== ctx.session.user.id && row.c.userId !== ctx.session.user.id)) {
-      throw new TRPCError({ code: "NOT_FOUND" });
-    }
-    const wasAccepted = row.c.status === "accepted";
-    const opId = await db.transaction(async (tx) => {
-      await tx
-        .update(projectContributor)
-        .set({ status: "removed", updatedAt: new Date() })
-        .where(eq(projectContributor.id, row.c.id));
-      if (!wasAccepted) return null;
-      return enqueueChainOp(tx, {
-        kind: "revoke_contribution",
-        refId: `${row.c.id}:revoke`,
-        payload: { contributionId: row.c.id },
+  remove: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const [row] = await db
+        .select({ c: projectContributor, creatorId: project.creatorId })
+        .from(projectContributor)
+        .innerJoin(project, eq(project.id, projectContributor.projectId))
+        .where(eq(projectContributor.id, input.id))
+        .limit(1);
+      if (!row || (row.creatorId !== ctx.session.user.id && row.c.userId !== ctx.session.user.id)) {
+        throw new TRPCError({ code: 'NOT_FOUND' });
+      }
+      const wasAccepted = row.c.status === 'accepted';
+      const opId = await db.transaction(async (tx) => {
+        await tx
+          .update(projectContributor)
+          .set({ status: 'removed', updatedAt: new Date() })
+          .where(eq(projectContributor.id, row.c.id));
+        if (!wasAccepted) return null;
+        return enqueueChainOp(tx, {
+          kind: 'revoke_contribution',
+          refId: `${row.c.id}:revoke`,
+          payload: { contributionId: row.c.id },
+        });
       });
-    });
-    if (opId) processInBackground(opId);
-    return { ok: true };
-  }),
+      if (opId) processInBackground(opId);
+      return { ok: true };
+    }),
 
   /** The exact agreement text, for either party or anyone checking an accepted contribution. */
   agreement: publicProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
@@ -236,7 +279,7 @@ export const contributorsRouter = router({
     if (!row) return null;
     const viewerId = ctx.session?.user?.id;
     const party = viewerId === row.creatorId || viewerId === row.c.userId;
-    if (row.c.status !== "accepted" && !party) return null;
+    if (row.c.status !== 'accepted' && !party) return null;
     return {
       text: row.c.agreementText,
       hash: row.c.agreementHash,
@@ -249,10 +292,13 @@ export const contributorsRouter = router({
   mine: protectedProcedure.query(async ({ ctx }) => {
     const viewerId = ctx.session.user.id;
     const asContributor = await db
-      .select({ c: projectContributor, project: { id: project.id, title: project.title, creatorId: project.creatorId } })
+      .select({
+        c: projectContributor,
+        project: { id: project.id, title: project.title, creatorId: project.creatorId },
+      })
       .from(projectContributor)
       .innerJoin(project, eq(project.id, projectContributor.projectId))
-      .where(and(eq(projectContributor.userId, viewerId), ne(projectContributor.status, "removed")))
+      .where(and(eq(projectContributor.userId, viewerId), ne(projectContributor.status, 'removed')))
       .orderBy(desc(projectContributor.updatedAt));
     const onMyProjects = await db
       .select({
@@ -263,7 +309,7 @@ export const contributorsRouter = router({
       .from(projectContributor)
       .innerJoin(project, eq(project.id, projectContributor.projectId))
       .innerJoin(user, eq(user.id, projectContributor.userId))
-      .where(and(eq(project.creatorId, viewerId), eq(projectContributor.status, "requested")))
+      .where(and(eq(project.creatorId, viewerId), eq(projectContributor.status, 'requested')))
       .orderBy(desc(projectContributor.createdAt));
     return {
       contributions: asContributor.map((r) => ({
@@ -272,7 +318,7 @@ export const contributorsRouter = router({
         role: r.c.role,
         splitBps: r.c.splitBps,
         status: r.c.status,
-        awaitingMe: r.c.status === "invited",
+        awaitingMe: r.c.status === 'invited',
       })),
       requests: onMyProjects.map((r) => ({
         id: r.c.id,
@@ -290,16 +336,24 @@ export const contributorsRouter = router({
 async function upsertProposal(
   projectId: string,
   contributorId: string,
-  initiatedBy: "creator" | "contributor",
+  initiatedBy: 'creator' | 'contributor',
   terms: z.infer<typeof termsSchema>,
 ) {
   const [existing] = await db
     .select()
     .from(projectContributor)
-    .where(and(eq(projectContributor.projectId, projectId), eq(projectContributor.userId, contributorId)))
+    .where(
+      and(
+        eq(projectContributor.projectId, projectId),
+        eq(projectContributor.userId, contributorId),
+      ),
+    )
     .limit(1);
-  if (existing?.status === "accepted") {
-    throw new TRPCError({ code: "CONFLICT", message: "Already a contributor. Remove the current agreement to change it." });
+  if (existing?.status === 'accepted') {
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: 'Already a contributor. Remove the current agreement to change it.',
+    });
   }
   const { agreement } = await agreementFor(projectId, contributorId, terms);
   const values = {
@@ -307,7 +361,7 @@ async function upsertProposal(
     contribution: terms.contribution,
     splitBps: terms.splitBps,
     coOwner: terms.coOwner,
-    status: initiatedBy === "creator" ? ("invited" as const) : ("requested" as const),
+    status: initiatedBy === 'creator' ? ('invited' as const) : ('requested' as const),
     initiatedBy,
     agreementVersion: agreement.version,
     agreementText: agreement.text,

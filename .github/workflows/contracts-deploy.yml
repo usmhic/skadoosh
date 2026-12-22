@@ -27,8 +27,8 @@ on:
   push:
     branches: [dev]
     paths:
-      - "packages/contracts/src/**"
-      - "packages/contracts/script/**"
+      - 'packages/contracts/src/**'
+      - 'packages/contracts/script/**'
 
 permissions:
   contents: read

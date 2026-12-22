@@ -1,5 +1,5 @@
-import { grantBadges } from "./achievements";
-import { rankOf, type Rank } from "./rank";
+import { grantBadges } from './achievements';
+import { rankOf, type Rank } from './rank';
 
 /**
  * Progress for skadoosh play, kept on the player's device. No account, no server.
@@ -41,14 +41,14 @@ export const PLAY_KUDOS = {
 export type Stars = 0 | 1 | 2 | 3;
 
 export type LedgerReason =
-  | "starter"
-  | "stars"
-  | "daily"
-  | "streak"
-  | "supernova"
-  | "hint"
-  | "run"
-  | "badge";
+  | 'starter'
+  | 'stars'
+  | 'daily'
+  | 'streak'
+  | 'supernova'
+  | 'hint'
+  | 'run'
+  | 'badge';
 
 export interface LedgerEntry {
   at: string;
@@ -101,7 +101,7 @@ export function createState(now: Date = new Date()): PlayState {
       {
         at: now.toISOString(),
         amount: PLAY_KUDOS.STARTER_GRANT,
-        reason: "starter",
+        reason: 'starter',
       },
     ],
     games: {},
@@ -122,13 +122,7 @@ export function gameOf(state: PlayState, gameId: string): GameProgress {
 }
 
 /** Three stars for a first-try solve with no hints, two for a quick one, one for any solve. */
-export function starsFor({
-  checks,
-  hints,
-}: {
-  checks: number;
-  hints: number;
-}): Exclude<Stars, 0> {
+export function starsFor({ checks, hints }: { checks: number; hints: number }): Exclude<Stars, 0> {
   if (checks <= 1 && hints === 0) return 3;
   if (checks <= 3 && hints <= 1) return 2;
   return 1;
@@ -180,10 +174,7 @@ function write(state: PlayState, entry: LedgerEntry): PlayState {
 }
 
 /** The new rank when `after` sits higher on the ladder than `before`, else null. */
-export function rankUpBetween(
-  before: PlayState,
-  after: PlayState,
-): Rank | null {
+export function rankUpBetween(before: PlayState, after: PlayState): Rank | null {
   const a = rankOf(before);
   const b = rankOf(after);
   return b.level > a.level ? b.rank : null;
@@ -198,7 +189,7 @@ export function recordSolve(
   const stars = starsFor(input);
   let game = gameOf(state, input.gameId);
   let next = state;
-  const lines: Award["lines"] = [];
+  const lines: Award['lines'] = [];
   const pay = (reason: LedgerReason, amount: number, ref?: string) => {
     if (amount <= 0) return;
     next = write(next, { at, amount, reason, gameId: input.gameId, ref });
@@ -218,17 +209,13 @@ export function recordSolve(
       },
     },
   };
-  pay("stars", newStars * PLAY_KUDOS.PER_STAR, input.roomId);
+  pay('stars', newStars * PLAY_KUDOS.PER_STAR, input.roomId);
 
   let streak: number | null = null;
   if (input.dailyKey && !game.daily[input.dailyKey]) {
     const continues = game.streak.lastDate === previousDay(input.dailyKey);
     const sameDay = game.streak.lastDate === input.dailyKey;
-    const count = sameDay
-      ? game.streak.count
-      : continues
-        ? game.streak.count + 1
-        : 1;
+    const count = sameDay ? game.streak.count : continues ? game.streak.count + 1 : 1;
     streak = count;
     game = {
       ...game,
@@ -247,11 +234,10 @@ export function recordSolve(
         best: Math.max(game.streak.best, count),
       },
     };
-    pay("daily", PLAY_KUDOS.DAILY_BONUS, input.dailyKey);
+    pay('daily', PLAY_KUDOS.DAILY_BONUS, input.dailyKey);
     pay(
-      "streak",
-      Math.min(count, PLAY_KUDOS.STREAK_BONUS_MAX) *
-        PLAY_KUDOS.STREAK_BONUS_PER_DAY,
+      'streak',
+      Math.min(count, PLAY_KUDOS.STREAK_BONUS_MAX) * PLAY_KUDOS.STREAK_BONUS_PER_DAY,
       input.dailyKey,
     );
   }
@@ -262,14 +248,13 @@ export function recordSolve(
     if (full) {
       supernova = input.group.id;
       game = { ...game, supernovas: [...game.supernovas, input.group.id] };
-      pay("supernova", PLAY_KUDOS.SUPERNOVA_BONUS, input.group.id);
+      pay('supernova', PLAY_KUDOS.SUPERNOVA_BONUS, input.group.id);
     }
   }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
   const earned = grantBadges(next, input.feats ?? [], at);
-  for (const _ of earned.granted)
-    lines.push({ reason: "badge", amount: PLAY_KUDOS.BADGE_KUDOS });
+  for (const _ of earned.granted) lines.push({ reason: 'badge', amount: PLAY_KUDOS.BADGE_KUDOS });
   next = earned.state;
   return {
     state: next,
@@ -351,7 +336,7 @@ export function recordRun(
   const at = now.toISOString();
   let game = gameOf(state, input.gameId);
   let next = state;
-  const lines: RunAward["lines"] = [];
+  const lines: RunAward['lines'] = [];
   const pay = (reason: LedgerReason, amount: number, ref?: string) => {
     if (amount <= 0) return;
     next = write(next, { at, amount, reason, gameId: input.gameId, ref });
@@ -372,7 +357,7 @@ export function recordRun(
   }
   const previous = game.best?.score ?? 0;
   const isBest = input.score > previous;
-  const supernovas: RunAward["supernovas"] = [];
+  const supernovas: RunAward['supernovas'] = [];
   const known = new Set(game.supernovas);
   for (const clear of input.clears) {
     const group = runGroupOf(clear.id, input.stageName);
@@ -389,21 +374,17 @@ export function recordRun(
     best: isBest ? { score: input.score, galaxy: input.galaxy, at } : game.best,
   };
   pay(
-    "run",
-    Math.min(
-      PLAY_KUDOS.RUN_KUDOS_MAX,
-      Math.floor(input.score / PLAY_KUDOS.RUN_POINTS_PER_KUDOS),
-    ),
+    'run',
+    Math.min(PLAY_KUDOS.RUN_KUDOS_MAX, Math.floor(input.score / PLAY_KUDOS.RUN_POINTS_PER_KUDOS)),
   );
-  pay("stars", newStars * PLAY_KUDOS.PER_STAR);
+  pay('stars', newStars * PLAY_KUDOS.PER_STAR);
   for (const group of supernovas) {
-    pay("supernova", PLAY_KUDOS.SUPERNOVA_BONUS, group.id);
+    pay('supernova', PLAY_KUDOS.SUPERNOVA_BONUS, group.id);
   }
 
   next = { ...next, games: { ...next.games, [input.gameId]: game } };
   const earned = grantBadges(next, input.feats ?? [], at);
-  for (const _ of earned.granted)
-    lines.push({ reason: "badge", amount: PLAY_KUDOS.BADGE_KUDOS });
+  for (const _ of earned.granted) lines.push({ reason: 'badge', amount: PLAY_KUDOS.BADGE_KUDOS });
   next = earned.state;
   return {
     state: next,
@@ -421,11 +402,7 @@ export function recordRun(
 }
 
 /** Notes that the player opened a game, so the gallery can show it first. */
-export function recordOpen(
-  state: PlayState,
-  gameId: string,
-  now: Date = new Date(),
-): PlayState {
+export function recordOpen(state: PlayState, gameId: string, now: Date = new Date()): PlayState {
   const game = gameOf(state, gameId);
   return {
     ...state,
@@ -440,11 +417,8 @@ export function recordOpen(
  * Orders games with the most recently opened first. Games never opened keep their order,
  * after the opened ones.
  */
-export function byRecent<T extends { id: string }>(
-  games: T[],
-  state: PlayState,
-): T[] {
-  const opened = (id: string) => state.games[id]?.openedAt ?? "";
+export function byRecent<T extends { id: string }>(games: T[], state: PlayState): T[] {
+  const opened = (id: string) => state.games[id]?.openedAt ?? '';
   return games
     .map((game, index) => ({ game, index }))
     .sort((a, b) => {
@@ -467,7 +441,7 @@ export function spendOnHint(
   return write(state, {
     at: now.toISOString(),
     amount: -PLAY_KUDOS.HINT_COST,
-    reason: "hint",
+    reason: 'hint',
     gameId,
     ref,
   });
@@ -475,10 +449,7 @@ export function spendOnHint(
 
 export function totalStars(state: PlayState, gameId?: string): number {
   const games = gameId ? [gameOf(state, gameId)] : Object.values(state.games);
-  return games.reduce(
-    (sum, g) => sum + Object.values(g.rooms).reduce((s, r) => s + r.stars, 0),
-    0,
-  );
+  return games.reduce((sum, g) => sum + Object.values(g.rooms).reduce((s, r) => s + r.stars, 0), 0);
 }
 
 export function supernovaCount(state: PlayState, gameId?: string): number {
@@ -494,27 +465,24 @@ export function ledgerBalances(state: PlayState): boolean {
 
 // ── Storage ──────────────────────────────────────────────────────────────────
 
-export const STORAGE_KEY = "skaddosh.play.v1";
+export const STORAGE_KEY = 'skaddosh.play.v1';
 
-export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
+export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
 function isState(value: unknown): value is PlayState {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== 'object') return false;
   const v = value as Partial<PlayState>;
   return (
     v.version === 1 &&
-    typeof v.kudos === "number" &&
+    typeof v.kudos === 'number' &&
     Array.isArray(v.ledger) &&
     !!v.games &&
-    typeof v.games === "object"
+    typeof v.games === 'object'
   );
 }
 
 /** Loads saved progress, or starts fresh (with the starter grant) when there's none or it's unreadable. */
-export function loadState(
-  store: KeyValueStore | undefined,
-  now: Date = new Date(),
-): PlayState {
+export function loadState(store: KeyValueStore | undefined, now: Date = new Date()): PlayState {
   try {
     const raw = store?.getItem(STORAGE_KEY);
     if (raw) {
@@ -527,10 +495,7 @@ export function loadState(
   return createState(now);
 }
 
-export function saveState(
-  store: KeyValueStore | undefined,
-  state: PlayState,
-): void {
+export function saveState(store: KeyValueStore | undefined, state: PlayState): void {
   try {
     store?.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -542,11 +507,7 @@ export function saveState(
  * Games with a level map (Bloom and the other phone games) keep each level as a stage called
  * `level-<n>`. These read it back.
  */
-export function levelStars(
-  state: PlayState,
-  gameId: string,
-  level: number,
-): Stars {
+export function levelStars(state: PlayState, gameId: string, level: number): Stars {
   return state.games[gameId]?.rooms[`level-${level}`]?.stars ?? 0;
 }
 

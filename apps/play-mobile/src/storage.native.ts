@@ -1,8 +1,8 @@
-import Storage from "expo-sqlite/kv-store";
-import * as SecureStore from "expo-secure-store";
-import type { KeyValue } from "./storage";
+import Storage from 'expo-sqlite/kv-store';
+import * as SecureStore from 'expo-secure-store';
+import type { KeyValue } from './storage';
 
-export type { KeyValue } from "./storage";
+export type { KeyValue } from './storage';
 
 /** Small values read at once: progress, the guest's name. Kept in an on-device database. */
 export const kv: KeyValue = {

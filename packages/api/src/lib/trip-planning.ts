@@ -4,13 +4,13 @@
  */
 
 export const TRAVEL_MODE_INFO = {
-  "driving-car": { label: "Drive", verb: "drive", maxKm: 6000 },
-  "cycling-regular": { label: "Cycle", verb: "ride", maxKm: 6000 },
-  "cycling-electric": { label: "E-bike", verb: "ride", maxKm: 6000 },
-  "cycling-mountain": { label: "Mountain bike", verb: "ride", maxKm: 6000 },
-  "foot-walking": { label: "Walk", verb: "walk", maxKm: 6000 },
-  "foot-hiking": { label: "Hike", verb: "hike", maxKm: 6000 },
-  wheelchair: { label: "Wheelchair", verb: "go", maxKm: 300 },
+  'driving-car': { label: 'Drive', verb: 'drive', maxKm: 6000 },
+  'cycling-regular': { label: 'Cycle', verb: 'ride', maxKm: 6000 },
+  'cycling-electric': { label: 'E-bike', verb: 'ride', maxKm: 6000 },
+  'cycling-mountain': { label: 'Mountain bike', verb: 'ride', maxKm: 6000 },
+  'foot-walking': { label: 'Walk', verb: 'walk', maxKm: 6000 },
+  'foot-hiking': { label: 'Hike', verb: 'hike', maxKm: 6000 },
+  wheelchair: { label: 'Wheelchair', verb: 'go', maxKm: 300 },
 } as const;
 export type TravelModeKey = keyof typeof TRAVEL_MODE_INFO;
 
@@ -30,7 +30,8 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 export function haversineMeters(a: LatLng, b: LatLng): number {
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -46,7 +47,7 @@ export function straightLineMeters(stops: LatLng[]): number {
  * mode and the rounded coordinates of its stops, in order, still produce the same key.
  */
 export function routeKey(mode: string, stops: LatLng[]): string {
-  const input = `${mode}|${stops.map((s) => `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`).join(";")}`;
+  const input = `${mode}|${stops.map((s) => `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`).join(';')}`;
   // FNV-1a, two seeds: deterministic, dependency-free, and plenty for cache invalidation.
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
@@ -55,18 +56,18 @@ export function routeKey(mode: string, stops: LatLng[]): string {
     h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
     h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
   }
-  return `${h1.toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}:${stops.length}`;
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}:${stops.length}`;
 }
 
 export function formatDistance(meters: number | null | undefined): string {
-  if (meters == null) return "–";
+  if (meters == null) return '–';
   if (meters < 1000) return `${Math.round(meters)} m`;
   const km = meters / 1000;
-  return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en")} km`;
+  return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en')} km`;
 }
 
 export function formatDuration(seconds: number | null | undefined): string {
-  if (seconds == null) return "–";
+  if (seconds == null) return '–';
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${Math.max(1, minutes)} min`;
   const h = Math.floor(minutes / 60);

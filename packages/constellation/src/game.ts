@@ -1,4 +1,4 @@
-import { createRandom, type Random } from "./random";
+import { createRandom, type Random } from './random';
 
 /**
  * Constellation: a field of stars on a small grid. Draw one line through every star, moving
@@ -49,11 +49,11 @@ export interface RunStats {
 }
 
 export type ConstellationEvent =
-  | { type: "link"; cell: number; length: number }
-  | { type: "undo"; cell: number }
-  | { type: "start"; cell: number }
+  | { type: 'link'; cell: number; length: number }
+  | { type: 'undo'; cell: number }
+  | { type: 'start'; cell: number }
   | {
-      type: "solve";
+      type: 'solve';
       level: number;
       points: number;
       bonusTime: number;
@@ -61,9 +61,9 @@ export type ConstellationEvent =
       clean: boolean;
       stars: 1 | 2 | 3;
     }
-  | { type: "next"; level: number }
-  | { type: "warning" }
-  | { type: "over"; stats: RunStats };
+  | { type: 'next'; level: number }
+  | { type: 'warning' }
+  | { type: 'over'; stats: RunStats };
 
 export interface Game {
   rng: Random;
@@ -86,10 +86,7 @@ export interface Game {
 }
 
 /** Grid size for each puzzle in a run: they grow quickly, then slowly. */
-export function sizeFor(
-  level: number,
-  tall = false,
-): { cols: number; rows: number } {
+export function sizeFor(level: number, tall = false): { cols: number; rows: number } {
   const size = squareSizeFor(level);
   // A tall phone gets taller lawns, so the board fills the screen instead of a band in the middle.
   if (!tall) return size;
@@ -165,9 +162,7 @@ export function generate(level: number, rng: Random, tall = false): Puzzle {
       if (!options.length) break;
       const scored = options.map((c) => ({
         c,
-        score:
-          neighbours(shape, c).filter((n) => !seen[n]).length +
-          rng.next() * 1.6,
+        score: neighbours(shape, c).filter((n) => !seen[n]).length + rng.next() * 1.6,
       }));
       scored.sort((a, b) => a.score - b.score);
       const next = scored[0]!.c;
@@ -188,9 +183,7 @@ export function generate(level: number, rng: Random, tall = false): Puzzle {
   return { cols, rows, holes, solution: best };
 }
 
-export function createGame(
-  options: { seed?: number; tall?: boolean } = {},
-): Game {
+export function createGame(options: { seed?: number; tall?: boolean } = {}): Game {
   const rng = createRandom(options.seed ?? Date.now());
   const tall = options.tall ?? false;
   return {
@@ -225,11 +218,11 @@ export function press(game: Game, cell: number): ConstellationEvent[] {
   if (at >= 0) {
     game.path.length = at + 1;
     game.fumbles++;
-    return [{ type: "undo", cell }];
+    return [{ type: 'undo', cell }];
   }
   if (game.path.length > 0) game.fumbles++;
   game.path = [cell];
-  return [{ type: "start", cell }];
+  return [{ type: 'start', cell }];
 }
 
 /**
@@ -244,14 +237,12 @@ export function drag(game: Game, cell: number): ConstellationEvent[] {
   if (path.length >= 2 && cell === path[path.length - 2]) {
     path.pop();
     game.fumbles++;
-    return [{ type: "undo", cell: last }];
+    return [{ type: 'undo', cell: last }];
   }
   if (puzzle.holes[cell] !== false || path.includes(cell)) return [];
   if (!neighbours(puzzle, last).includes(cell)) return [];
   path.push(cell);
-  const events: ConstellationEvent[] = [
-    { type: "link", cell, length: path.length },
-  ];
+  const events: ConstellationEvent[] = [{ type: 'link', cell, length: path.length }];
   if (path.length === starCount(puzzle)) events.push(solve(game));
   return events;
 }
@@ -260,16 +251,11 @@ function solve(game: Game): ConstellationEvent {
   const stars = starCount(game.puzzle);
   const seconds = game.elapsed - game.levelStart;
   const clean = game.fumbles === 0;
-  const quick =
-    1 + Math.max(0, CONSTELLATION.QUICK - seconds) / CONSTELLATION.QUICK;
+  const quick = 1 + Math.max(0, CONSTELLATION.QUICK - seconds) / CONSTELLATION.QUICK;
   const points = Math.round(
-    stars *
-      CONSTELLATION.POINTS_PER_STAR *
-      quick *
-      (clean ? 1 + CONSTELLATION.CLEAN_BONUS : 1),
+    stars * CONSTELLATION.POINTS_PER_STAR * quick * (clean ? 1 + CONSTELLATION.CLEAN_BONUS : 1),
   );
-  const bonusTime =
-    CONSTELLATION.TIME_BASE + stars * CONSTELLATION.TIME_PER_STAR;
+  const bonusTime = CONSTELLATION.TIME_BASE + stars * CONSTELLATION.TIME_PER_STAR;
   game.time = Math.min(CONSTELLATION.MAX_TIME, game.time + bonusTime);
   game.stats.score += points;
   game.stats.solved++;
@@ -279,7 +265,7 @@ function solve(game: Game): ConstellationEvent {
   game.breakLeft = CONSTELLATION.BREAK;
   if (game.time > 10) game.warned = false;
   return {
-    type: "solve",
+    type: 'solve',
     level: game.level,
     points,
     bonusTime,
@@ -302,7 +288,7 @@ export function step(game: Game, dt: number): ConstellationEvent[] {
       game.path = [];
       game.fumbles = 0;
       game.levelStart = game.elapsed;
-      events.push({ type: "next", level: game.level });
+      events.push({ type: 'next', level: game.level });
     }
     return events;
   }
@@ -310,12 +296,12 @@ export function step(game: Game, dt: number): ConstellationEvent[] {
   game.time -= dt;
   if (game.time <= 10 && !game.warned) {
     game.warned = true;
-    events.push({ type: "warning" });
+    events.push({ type: 'warning' });
   }
   if (game.time <= 0) {
     game.time = 0;
     game.over = true;
-    events.push({ type: "over", stats: game.stats });
+    events.push({ type: 'over', stats: game.stats });
   }
   return events;
 }

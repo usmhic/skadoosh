@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import dynamic from "next/dynamic";
+import dynamic from 'next/dynamic';
 
 export const PortfolioEditorShell = dynamic(
-  () => import("./portfolio-editor-page").then((module) => module.PortfolioEditorPage),
+  () => import('./portfolio-editor-page').then((module) => module.PortfolioEditorPage),
   {
     ssr: false,
     loading: () => (

@@ -23,28 +23,28 @@ on:
   push:
     branches: [main]
     paths:
-      - "apps/play/**"
-      - "apps/play-server/**"
-      - "packages/frames/**"
-      - "packages/nova/**"
-      - "packages/pulsar/**"
-      - "packages/orbit/**"
-      - "packages/constellation/**"
-      - "packages/wormhole/**"
-      - "packages/sound/**"
-      - "packages/brain/**"
-      - "packages/moonbase/**"
-      - "packages/conveyor/**"
-      - "packages/lastdrop/**"
-      - "packages/bluff/**"
-      - "packages/play-core/**"
-      - "packages/design/**"
-      - "packages/bloom/**"
-      - "packages/fizz/**"
-      - "packages/rally/**"
-      - "packages/typescript-config/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/play-deploy.yml"
+      - 'apps/play/**'
+      - 'apps/play-server/**'
+      - 'packages/frames/**'
+      - 'packages/nova/**'
+      - 'packages/pulsar/**'
+      - 'packages/orbit/**'
+      - 'packages/constellation/**'
+      - 'packages/wormhole/**'
+      - 'packages/sound/**'
+      - 'packages/brain/**'
+      - 'packages/moonbase/**'
+      - 'packages/conveyor/**'
+      - 'packages/lastdrop/**'
+      - 'packages/bluff/**'
+      - 'packages/play-core/**'
+      - 'packages/design/**'
+      - 'packages/bloom/**'
+      - 'packages/fizz/**'
+      - 'packages/rally/**'
+      - 'packages/typescript-config/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/play-deploy.yml'
   workflow_dispatch:
 
 permissions:

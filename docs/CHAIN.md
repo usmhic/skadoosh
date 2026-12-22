@@ -22,13 +22,13 @@ One token equals one app Kudo. The off-chain ledger stays the source of truth: s
 because a member exported Kudos, and every mint or burn has a matching `export_onchain`,
 `export_refund`, or `import_onchain` row in `kudos_ledger`.
 
-| Role | Holder | Can do |
-| --- | --- | --- |
-| `DEFAULT_ADMIN_ROLE` | A Safe multisig | Grant and revoke roles, unpause, `openTransfers()`. Handover needs a 2-day (at least 1-day) delay via `AccessControlDefaultAdminRules`. |
-| `MINTER_ROLE` | Operator (server hot key) | `mint(to, amount, ref)` when a member exports. |
-| `REDEEMER_ROLE` | Operator | `redeemWithPermit` / `redeem` to burn Kudos a member brings back. |
-| `PAUSER_ROLE` | Operator | `pause()` in an incident. Only the admin can unpause. |
-| `VAULT_ROLE` | Optional, admin-granted | An address members may transfer to and from while transfers are restricted. |
+| Role                 | Holder                    | Can do                                                                                                                                  |
+| -------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_ADMIN_ROLE` | A Safe multisig           | Grant and revoke roles, unpause, `openTransfers()`. Handover needs a 2-day (at least 1-day) delay via `AccessControlDefaultAdminRules`. |
+| `MINTER_ROLE`        | Operator (server hot key) | `mint(to, amount, ref)` when a member exports.                                                                                          |
+| `REDEEMER_ROLE`      | Operator                  | `redeemWithPermit` / `redeem` to burn Kudos a member brings back.                                                                       |
+| `PAUSER_ROLE`        | Operator                  | `pause()` in an incident. Only the admin can unpause.                                                                                   |
+| `VAULT_ROLE`         | Optional, admin-granted   | An address members may transfer to and from while transfers are restricted.                                                             |
 
 Other properties:
 
@@ -45,11 +45,11 @@ Other properties:
 
 Hash-only attestations, written by the operator (`REGISTRAR_ROLE`):
 
-| Record | Written when | Stored |
-| --- | --- | --- |
-| Work | A project is first published | `workId`, SHA-256 of a manifest (title, creator, medium, created date), `creatorRef` |
-| Contribution | Both people accept a contributor agreement | Work, `contributorRef`, split in bps, co-owner flag, SHA-256 of the agreement text |
-| Licence | A licence is bought | Work, tier, `licenseeRef`, SHA-256 of the rendered terms |
+| Record       | Written when                               | Stored                                                                               |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Work         | A project is first published               | `workId`, SHA-256 of a manifest (title, creator, medium, created date), `creatorRef` |
+| Contribution | Both people accept a contributor agreement | Work, `contributorRef`, split in bps, co-owner flag, SHA-256 of the agreement text   |
+| Licence      | A licence is bought                        | Work, tier, `licenseeRef`, SHA-256 of the rendered terms                             |
 
 `creatorRef`, `contributorRef`, and `licenseeRef` are `HMAC-SHA256(CHAIN_REF_SALT, userId)`. They're
 stable per person, but can't be linked to an account without the salt. Revocations (an ended
@@ -108,16 +108,16 @@ countries on purpose. Before listing a country, check local rules on virtual ass
 
 App (server-only, never `NEXT_PUBLIC_*`):
 
-| Variable | Meaning |
-| --- | --- |
-| `CHAIN_ENABLED` | `true` to switch on. Anything else keeps it off. |
-| `CHAIN_ID` | `8453` Base, `84532` Base Sepolia, `31337` Anvil |
-| `CHAIN_RPC_URL` | An RPC endpoint you trust. Use a paid provider in production. |
-| `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS` | From `packages/contracts/deployments/<chainId>.json` |
-| `CHAIN_OPERATOR_PRIVATE_KEY` | Hot key holding MINTER, REDEEMER, PAUSER, and REGISTRAR. Keep it funded with a little ETH on Base. |
-| `CHAIN_REF_SALT` | 32+ random bytes. Never change it after launch, or account references stop matching. |
-| `CHAIN_ALLOWED_COUNTRIES` | Comma-separated ISO codes, for example `FR,DE,NL` |
-| `CRON_SECRET` | Bearer token for the reconcile route |
+| Variable                                           | Meaning                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `CHAIN_ENABLED`                                    | `true` to switch on. Anything else keeps it off.                                                   |
+| `CHAIN_ID`                                         | `8453` Base, `84532` Base Sepolia, `31337` Anvil                                                   |
+| `CHAIN_RPC_URL`                                    | An RPC endpoint you trust. Use a paid provider in production.                                      |
+| `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS` | From `packages/contracts/deployments/<chainId>.json`                                               |
+| `CHAIN_OPERATOR_PRIVATE_KEY`                       | Hot key holding MINTER, REDEEMER, PAUSER, and REGISTRAR. Keep it funded with a little ETH on Base. |
+| `CHAIN_REF_SALT`                                   | 32+ random bytes. Never change it after launch, or account references stop matching.               |
+| `CHAIN_ALLOWED_COUNTRIES`                          | Comma-separated ISO codes, for example `FR,DE,NL`                                                  |
+| `CRON_SECRET`                                      | Bearer token for the reconcile route                                                               |
 
 Deployment (`script/Deploy.s.sol`): `KUDOS_ADMIN_ADDRESS` (the Safe), `CHAIN_OPERATOR_ADDRESS`
 (the address of the operator key; it must differ from the admin), and optionally

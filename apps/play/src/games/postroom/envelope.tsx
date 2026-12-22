@@ -1,33 +1,29 @@
-import type { postRoom } from "@skaddosh/brain";
+import type { postRoom } from '@skaddosh/brain';
 
 export const RULE_WORD: Record<postRoom.SortRule, string> = {
-  stamp: "stamp",
-  number: "house number",
-  town: "town",
+  stamp: 'stamp',
+  number: 'house number',
+  town: 'town',
 };
 
 const STREETS = [
-  "Mill Lane",
-  "Church Row",
-  "Orchard Way",
-  "Quay Street",
-  "Fox Hill",
-  "Bell Yard",
-  "Station Road",
+  'Mill Lane',
+  'Church Row',
+  'Orchard Way',
+  'Quay Street',
+  'Fox Hill',
+  'Bell Yard',
+  'Station Road',
 ];
 
-export const STAMP = { red: "#d4573f", blue: "#3f6fa8" } as const;
+export const STAMP = { red: '#d4573f', blue: '#3f6fa8' } as const;
 
 /** A letter: a cream envelope with a stamp, a postmark and a handwritten address. */
 export function Envelope({ letter }: { letter: postRoom.Letter }) {
   const street = STREETS[(letter.id * 3 + letter.number) % STREETS.length];
   return (
     <div className="relative aspect-[8/5] w-full rounded-md border-2 border-[var(--ink)] bg-[#f7f0de] shadow-[0_4px_0_var(--ink)]">
-      <svg
-        viewBox="0 0 160 100"
-        className="absolute inset-0 size-full"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 160 100" className="absolute inset-0 size-full" aria-hidden="true">
         <path
           d="M2 2 L80 52 L158 2"
           fill="none"

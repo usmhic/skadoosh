@@ -1,25 +1,34 @@
-import type { UserRole, WorkType } from "./schema";
+import type { UserRole, WorkType } from './schema';
 
 export const SEED_CREATOR = {
-  id:       "user_al_hishu",
-  name:     "محمد الهيشو",
-  username: "al-hishu",
-  email:    "mohammed@alhishu.com",
-  role:     "creator" as UserRole,
-  bio:      "Moroccan writer. In my writing I explore the relationship between identity and belonging, and life between the two shores of the Mediterranean.",
+  id: 'user_al_hishu',
+  name: 'محمد الهيشو',
+  username: 'al-hishu',
+  email: 'mohammed@alhishu.com',
+  role: 'creator' as UserRole,
+  bio: 'Moroccan writer. In my writing I explore the relationship between identity and belonging, and life between the two shores of the Mediterranean.',
 };
 
 export const SEED_WORKS: Array<{
-  id: string; type: WorkType; accentColor: string; readingTime: number; published: boolean;
-  title: Record<string, string>; tag: Record<string, string>;
-  bodyAr: string; bodyEn: string;
+  id: string;
+  type: WorkType;
+  accentColor: string;
+  readingTime: number;
+  published: boolean;
+  title: Record<string, string>;
+  tag: Record<string, string>;
+  bodyAr: string;
+  bodyEn: string;
 }> = [
-
   // ─── 1. B78 (Short Story Collection) ────────────────────────────────────────
   {
-    id: "work_b78_collection", type: "story", accentColor: "#1a1a2e", readingTime: 25, published: true,
-    title: { ar: "B78 — مجموعة قصصية", en: "B78 — Short Story Collection" },
-    tag:   { ar: "مجموعة قصصية · ساخرة", en: "Short Stories · Satirical" },
+    id: 'work_b78_collection',
+    type: 'story',
+    accentColor: '#1a1a2e',
+    readingTime: 25,
+    published: true,
+    title: { ar: 'B78 — مجموعة قصصية', en: 'B78 — Short Story Collection' },
+    tag: { ar: 'مجموعة قصصية · ساخرة', en: 'Short Stories · Satirical' },
     bodyAr: `B78
 مجموعة قصصية
 محمد الهيشو
@@ -387,9 +396,13 @@ His soul offered condolences to his family and settled into their dreams, whereu
 
   // ─── 2. The City of Two Phases ───────────────────────────────────────────────
   {
-    id: "work_city_two_phases", type: "story", accentColor: "#c0392b", readingTime: 10, published: true,
-    title: { ar: "مدينة المرحلتين", en: "The City of Two Phases" },
-    tag:   { ar: "فانتازيا سياسية", en: "Political Fantasy" },
+    id: 'work_city_two_phases',
+    type: 'story',
+    accentColor: '#c0392b',
+    readingTime: 10,
+    published: true,
+    title: { ar: 'مدينة المرحلتين', en: 'The City of Two Phases' },
+    tag: { ar: 'فانتازيا سياسية', en: 'Political Fantasy' },
     bodyAr: `مدينة المرحلتين
 محمد الهيشو
 
@@ -512,9 +525,13 @@ As for Momu — he was no longer a minister. He walked the streets. He looked at
 
   // ─── 3. The Purgatory (Al-Barzakh) ──────────────────────────────────────────
   {
-    id: "work_barzakh", type: "story", accentColor: "#2c3e50", readingTime: 20, published: true,
-    title: { ar: "البرزخ", en: "Purgatory" },
-    tag:   { ar: "سردية اجتماعية · ساخرة", en: "Social Narrative · Satirical" },
+    id: 'work_barzakh',
+    type: 'story',
+    accentColor: '#2c3e50',
+    readingTime: 20,
+    published: true,
+    title: { ar: 'البرزخ', en: 'Purgatory' },
+    tag: { ar: 'سردية اجتماعية · ساخرة', en: 'Social Narrative · Satirical' },
     bodyAr: `البرزخ
 محمد الهيشو
 
@@ -725,9 +742,13 @@ And no one knows whether the sea is a cemetery… or a mirror.`,
 
   // ─── 4. The Sea That Does Not Close ─────────────────────────────────────────
   {
-    id: "work_sea_no_close", type: "novel", accentColor: "#1a5276", readingTime: 30, published: true,
-    title: { ar: "البحر الذي لا يُغلق", en: "The Sea That Does Not Close" },
-    tag:   { ar: "رواية تأملية", en: "Meditative Novel" },
+    id: 'work_sea_no_close',
+    type: 'novel',
+    accentColor: '#1a5276',
+    readingTime: 30,
+    published: true,
+    title: { ar: 'البحر الذي لا يُغلق', en: 'The Sea That Does Not Close' },
+    tag: { ar: 'رواية تأملية', en: 'Meditative Novel' },
     bodyAr: `البحر الذي لا يُغلق
 رواية
 محمد الهيشو
@@ -1082,9 +1103,13 @@ And the sea, as always, did not answer. But it did not close.`,
 
   // ─── 5. Akhimido (Historical Novel) ─────────────────────────────────────────
   {
-    id: "work_akhimido", type: "novel", accentColor: "#7a3b1e", readingTime: 40, published: true,
-    title: { ar: "أخيميدو", en: "Akhimido" },
-    tag:   { ar: "رواية تاريخية", en: "Historical Novel" },
+    id: 'work_akhimido',
+    type: 'novel',
+    accentColor: '#7a3b1e',
+    readingTime: 40,
+    published: true,
+    title: { ar: 'أخيميدو', en: 'Akhimido' },
+    tag: { ar: 'رواية تاريخية', en: 'Historical Novel' },
     bodyAr: `أخيميدو
 رواية
 محمد الهيشو

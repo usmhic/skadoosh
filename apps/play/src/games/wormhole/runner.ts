@@ -9,10 +9,10 @@ import {
   type Game,
   type RunStats,
   type WormholeEvent,
-} from "@skaddosh/wormhole";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
-import { ArcadeRunner } from "../shared/arcade-runner";
+} from '@skaddosh/wormhole';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
+import { ArcadeRunner } from '../shared/arcade-runner';
 
 /**
  * Draws Magnet Golf and runs its loop. The engine (packages/wormhole) is a ball bent by
@@ -34,16 +34,16 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-const PLANET_COLORS = ["#e2583e", "#f2b33d", "#9db8e3", "#c9a3d8"];
-const INK = "#2b2620";
-const PAPER = "#fbf6ea";
-const FELT = "#2f6b68";
-const FELT_LIGHT = "#367874";
-const WOOD = "#8a6142";
-const HOLE = "#1d1a16";
-const COMET = "#e9e6df";
-const GOLD = "#f2b33d";
-const DANGER = "#e2583e";
+const PLANET_COLORS = ['#e2583e', '#f2b33d', '#9db8e3', '#c9a3d8'];
+const INK = '#2b2620';
+const PAPER = '#fbf6ea';
+const FELT = '#2f6b68';
+const FELT_LIGHT = '#367874';
+const WOOD = '#8a6142';
+const HOLE = '#1d1a16';
+const COMET = '#e9e6df';
+const GOLD = '#f2b33d';
+const DANGER = '#e2583e';
 
 export class WormholeRunner extends ArcadeRunner {
   private game: Game;
@@ -65,7 +65,7 @@ export class WormholeRunner extends ArcadeRunner {
 
   start(): void {
     this.game = createGame();
-    this.mode = "play";
+    this.mode = 'play';
     this.aimFrom = null;
     this.aimTo = null;
     this.resetEffects();
@@ -85,10 +85,7 @@ export class WormholeRunner extends ArcadeRunner {
     const bottom = 52;
     const side = 12;
     const room = this.height - top - bottom;
-    const s = Math.min(
-      (this.width - side * 2) / WORMHOLE.SIZE,
-      room / WORMHOLE.SIZE,
-    );
+    const s = Math.min((this.width - side * 2) / WORMHOLE.SIZE, room / WORMHOLE.SIZE);
     // On a tall phone the felt runs on above and below the course, up to where a shot counts
     // as lost, so the table fills the screen instead of floating in a band.
     const ext = Math.max(0, Math.min(24, (room / s - WORMHOLE.SIZE) / 2 - 4));
@@ -117,21 +114,17 @@ export class WormholeRunner extends ArcadeRunner {
 
   // ── Input ──────────────────────────────────────────────────────────────
 
-  protected onPointer(
-    type: "down" | "move" | "up",
-    x: number,
-    y: number,
-  ): void {
-    if (this.mode !== "play") return;
-    if (type === "down") {
-      if (this.game.state !== "aim") return;
+  protected onPointer(type: 'down' | 'move' | 'up', x: number, y: number): void {
+    if (this.mode !== 'play') return;
+    if (type === 'down') {
+      if (this.game.state !== 'aim') return;
       this.aimFrom = [x, y];
       this.aimTo = [x, y];
       return;
     }
     if (!this.aimFrom) return;
     this.aimTo = [x, y];
-    if (type === "move") return;
+    if (type === 'move') return;
     const v = this.aimVelocity();
     this.aimFrom = null;
     this.aimTo = null;
@@ -139,7 +132,7 @@ export class WormholeRunner extends ArcadeRunner {
   }
 
   protected onKey(e: KeyboardEvent, down: boolean): void {
-    if (!down || this.mode !== "play" || e.key !== "Escape") return;
+    if (!down || this.mode !== 'play' || e.key !== 'Escape') return;
     this.aimFrom = null;
     this.aimTo = null;
   }
@@ -148,17 +141,17 @@ export class WormholeRunner extends ArcadeRunner {
     const [x, y] = this.px(this.game.level.start.x, this.game.level.start.y);
     this.ring(x, y, COMET, this.unit * 2, 0.35, 0.8, 2);
     buzz(10);
-    sound.play("putt");
+    sound.play('putt');
   }
 
   // ── Loop ───────────────────────────────────────────────────────────────
 
   protected tick(dt: number): void {
     this.clock += dt;
-    if (this.mode === "attract") this.autoplay();
+    if (this.mode === 'attract') this.autoplay();
     for (const e of step(this.game, dt)) this.react(e);
     const c = this.game.comet;
-    if (this.game.state === "fly" && c && this.clock - this.trailAt > 0.012) {
+    if (this.game.state === 'fly' && c && this.clock - this.trailAt > 0.012) {
       this.trailAt = this.clock;
       const [x, y] = this.px(c.x, c.y);
       this.spark(x, y, 0, 0, COMET, 0.35);
@@ -166,7 +159,7 @@ export class WormholeRunner extends ArcadeRunner {
   }
 
   protected afterFrame(now: number): void {
-    if (this.mode === "play" && now - this.hudAt > 90) {
+    if (this.mode === 'play' && now - this.hudAt > 90) {
       this.hudAt = now;
       this.pushHud();
     }
@@ -179,13 +172,13 @@ export class WormholeRunner extends ArcadeRunner {
   /** Behind the start screen the comet sinks each level with the shot it was checked with. */
   private autoplay(): void {
     const g = this.game;
-    if (g.state !== "aim" || this.clock - this.autoAt < 0.8) return;
+    if (g.state !== 'aim' || this.clock - this.autoAt < 0.8) return;
     this.autoAt = this.clock;
     if (shoot(g, g.level.solution.vx, g.level.solution.vy)) this.fired();
   }
 
   private pushHud(force = false): void {
-    if (this.mode !== "play" && !force) return;
+    if (this.mode !== 'play' && !force) return;
     this.options.onHud({
       score: this.game.stats.score,
       level: this.game.level.number,
@@ -195,43 +188,43 @@ export class WormholeRunner extends ArcadeRunner {
   }
 
   private react(e: WormholeEvent): void {
-    const playing = this.mode === "play";
+    const playing = this.mode === 'play';
     const u = this.unit;
     switch (e.type) {
-      case "dust": {
+      case 'dust': {
         const [x, y] = this.px(e.x, e.y);
         this.shards(x, y, GOLD, 8, 0.4);
         this.floater(x, y - u * 3, `+${WORMHOLE.POINTS_DUST}`, GOLD, 2.6, 0.6);
         if (playing) {
           buzz(4);
-          sound.play("coin");
+          sound.play('coin');
         }
         return;
       }
-      case "sink": {
+      case 'sink': {
         const [x, y] = this.px(this.game.level.hole.x, this.game.level.hole.y);
         this.ring(x, y, GOLD, u, 0.6, 1.2, 4);
         this.ring(x, y, PAPER, u, 0.4, 0.7, 2);
         this.shards(x, y, PAPER, playing ? 40 : 14, 0.8);
         if (!playing) return;
-        this.floater(x, y + u * 8, `+${e.points}`, "#ffffff", 4.4, 1);
+        this.floater(x, y + u * 8, `+${e.points}`, '#ffffff', 4.4, 1);
         if (e.holeInOne) {
-          this.floater(x, y - u * 7, "hole in one!", PAPER, 4.6, 1.2);
+          this.floater(x, y - u * 7, 'hole in one!', PAPER, 4.6, 1.2);
           this.flashWith(GOLD, 0.25);
           buzz([10, 40, 10, 40, 24]);
-          sound.play("clear");
+          sound.play('clear');
         } else {
           buzz([10, 40, 16]);
-          sound.play("cup");
+          sound.play('cup');
         }
         this.pause(0.06);
         this.shake(0.2);
         return;
       }
-      case "crash":
-      case "lost": {
+      case 'crash':
+      case 'lost': {
         const [x, y] = this.px(e.x, e.y);
-        if (e.type === "crash") {
+        if (e.type === 'crash') {
           this.shards(x, y, DANGER, playing ? 36 : 12, 0.8);
           this.shake(0.35);
         }
@@ -239,27 +232,20 @@ export class WormholeRunner extends ArcadeRunner {
         this.floater(
           this.width / 2,
           this.height / 2,
-          e.type === "crash" ? "clunk!" : "off the table",
-          "#ffffffcc",
+          e.type === 'crash' ? 'clunk!' : 'off the table',
+          '#ffffffcc',
           3.6,
           0.9,
         );
         buzz([20, 40, 20]);
-        sound.play(e.type === "crash" ? "clunk" : "whoosh");
+        sound.play(e.type === 'crash' ? 'clunk' : 'whoosh');
         return;
       }
-      case "level":
+      case 'level':
         if (playing)
-          this.floater(
-            this.width / 2,
-            this.height * 0.45,
-            `Hole ${e.number}`,
-            "#ffffff",
-            5,
-            1,
-          );
+          this.floater(this.width / 2, this.height * 0.45, `Hole ${e.number}`, '#ffffff', 5, 1);
         return;
-      case "over":
+      case 'over':
         if (!playing) return;
         this.flashWith(DANGER, 0.35);
         this.die(0.8);
@@ -274,9 +260,9 @@ export class WormholeRunner extends ArcadeRunner {
   /** The room round the table: a warm floor with a faint board pattern. */
   protected drawBackdrop(): void {
     const { ctx } = this;
-    ctx.fillStyle = "#3a332b";
+    ctx.fillStyle = '#3a332b';
     ctx.fillRect(0, 0, this.width, this.height);
-    ctx.strokeStyle = "rgba(255,255,255,0.04)";
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
     ctx.lineWidth = 2;
     const board = Math.max(40, this.unit * 9);
     for (let y = 0; y < this.height; y += board) {
@@ -334,17 +320,17 @@ export class WormholeRunner extends ArcadeRunner {
       if (p.orbit) {
         const [cx, cy] = this.px(p.orbit.cx, p.orbit.cy);
         ctx.save();
-        ctx.strokeStyle = "rgba(251,246,234,0.22)";
+        ctx.strokeStyle = 'rgba(251,246,234,0.22)';
         ctx.setLineDash([s * 0.8, s * 1.4]);
         ctx.beginPath();
         ctx.arc(cx, cy, p.orbit.radius * s, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
-      const at = planetAt(p, game.state === "fly" ? t : 0);
+      const at = planetAt(p, game.state === 'fly' ? t : 0);
       const [x, y] = this.px(at.x, at.y);
       const reach = Math.sqrt(p.mass) * s * 2.6;
-      ctx.strokeStyle = "rgba(251,246,234,0.1)";
+      ctx.strokeStyle = 'rgba(251,246,234,0.1)';
       ctx.lineWidth = Math.max(1, s * 0.3);
       for (let k = 1; k <= 3; k++) {
         const pulse = ((clock * 0.5 + k / 3) % 1) * reach;
@@ -353,7 +339,7 @@ export class WormholeRunner extends ArcadeRunner {
         ctx.stroke();
       }
       const r = p.r * s;
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath();
       ctx.arc(x + r * 0.12, y + r * 0.18, r, 0, Math.PI * 2);
       ctx.fill();
@@ -375,16 +361,16 @@ export class WormholeRunner extends ArcadeRunner {
       ctx.stroke();
       ctx.fillStyle = INK;
       ctx.font = `700 ${Math.round(r * 0.75)}px "Fraunces Variable", Georgia, serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("N", x, y - r * 0.45);
-      ctx.fillText("S", x, y + r * 0.48);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', x, y - r * 0.45);
+      ctx.fillText('S', x, y + r * 0.48);
     });
 
     // The cup, with its flag.
     const [hx, hy] = this.px(level.hole.x, level.hole.y);
     const hr = WORMHOLE.HOLE_R * s;
-    ctx.fillStyle = "rgba(251,246,234,0.16)";
+    ctx.fillStyle = 'rgba(251,246,234,0.16)';
     ctx.beginPath();
     ctx.arc(hx, hy, hr * 1.25, 0, Math.PI * 2);
     ctx.fill();
@@ -422,22 +408,14 @@ export class WormholeRunner extends ArcadeRunner {
       ctx.strokeStyle = INK;
       ctx.lineWidth = Math.max(1, s * 0.25);
       ctx.beginPath();
-      ctx.ellipse(
-        x,
-        y,
-        s * 1.2 * (0.3 + 0.7 * turn),
-        s * 1.2,
-        0,
-        0,
-        Math.PI * 2,
-      );
+      ctx.ellipse(x, y, s * 1.2 * (0.3 + 0.7 * turn), s * 1.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
     // The tee.
     const [sx, sy] = this.px(level.start.x, level.start.y);
-    ctx.strokeStyle = "rgba(251,246,234,0.5)";
+    ctx.strokeStyle = 'rgba(251,246,234,0.5)';
     ctx.lineWidth = Math.max(1, s * 0.3);
     ctx.setLineDash([s * 0.8, s * 0.8]);
     ctx.beginPath();
@@ -447,10 +425,10 @@ export class WormholeRunner extends ArcadeRunner {
 
     // The ball, on the tee or rolling.
     const c = game.comet;
-    if (game.state === "aim" || (game.state === "fly" && c)) {
-      const [x, y] = c && game.state === "fly" ? this.px(c.x, c.y) : [sx, sy];
+    if (game.state === 'aim' || (game.state === 'fly' && c)) {
+      const [x, y] = c && game.state === 'fly' ? this.px(c.x, c.y) : [sx, sy];
       const r = WORMHOLE.COMET_R * s * 1.15;
-      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.beginPath();
       ctx.arc(x + r * 0.2, y + r * 0.3, r, 0, Math.PI * 2);
       ctx.fill();
@@ -461,7 +439,7 @@ export class WormholeRunner extends ArcadeRunner {
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.28, 0, Math.PI * 2);
       ctx.fill();
@@ -470,13 +448,12 @@ export class WormholeRunner extends ArcadeRunner {
 
   protected drawOverlay(clock: number): void {
     const v = this.aimVelocity();
-    if (!v || !this.aimFrom || !this.aimTo || this.game.state !== "aim") return;
+    if (!v || !this.aimFrom || !this.aimTo || this.game.state !== 'aim') return;
     const { ctx, game } = this;
     const s = this.view.s;
     const [sx, sy] = this.px(game.level.start.x, game.level.start.y);
     const power =
-      (Math.hypot(v.vx, v.vy) - WORMHOLE.SPEED_MIN) /
-      (WORMHOLE.SPEED_MAX - WORMHOLE.SPEED_MIN);
+      (Math.hypot(v.vx, v.vy) - WORMHOLE.SPEED_MIN) / (WORMHOLE.SPEED_MAX - WORMHOLE.SPEED_MIN);
 
     // The rubber band: from the comet back along the pull.
     const dx = this.aimTo[0] - this.aimFrom[0];
@@ -486,7 +463,7 @@ export class WormholeRunner extends ArcadeRunner {
     ctx.save();
     ctx.strokeStyle = `rgba(251,246,234,${0.45 + power * 0.45})`;
     ctx.lineWidth = Math.max(2, s * 0.5);
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.lineTo(sx + dx * k, sy + dy * k);

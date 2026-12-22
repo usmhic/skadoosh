@@ -11,52 +11,52 @@ name: CI - Play
 on:
   push:
     paths:
-      - "apps/play/**"
-      - "apps/play-server/**"
-      - "packages/frames/**"
-      - "packages/nova/**"
-      - "packages/pulsar/**"
-      - "packages/orbit/**"
-      - "packages/constellation/**"
-      - "packages/wormhole/**"
-      - "packages/sound/**"
-      - "packages/brain/**"
-      - "packages/moonbase/**"
-      - "packages/conveyor/**"
-      - "packages/lastdrop/**"
-      - "packages/bluff/**"
-      - "packages/play-core/**"
-      - "packages/design/**"
-      - "packages/bloom/**"
-      - "packages/fizz/**"
-      - "packages/rally/**"
-      - "packages/typescript-config/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/play-ci.yml"
+      - 'apps/play/**'
+      - 'apps/play-server/**'
+      - 'packages/frames/**'
+      - 'packages/nova/**'
+      - 'packages/pulsar/**'
+      - 'packages/orbit/**'
+      - 'packages/constellation/**'
+      - 'packages/wormhole/**'
+      - 'packages/sound/**'
+      - 'packages/brain/**'
+      - 'packages/moonbase/**'
+      - 'packages/conveyor/**'
+      - 'packages/lastdrop/**'
+      - 'packages/bluff/**'
+      - 'packages/play-core/**'
+      - 'packages/design/**'
+      - 'packages/bloom/**'
+      - 'packages/fizz/**'
+      - 'packages/rally/**'
+      - 'packages/typescript-config/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/play-ci.yml'
   pull_request:
     paths:
-      - "apps/play/**"
-      - "apps/play-server/**"
-      - "packages/frames/**"
-      - "packages/nova/**"
-      - "packages/pulsar/**"
-      - "packages/orbit/**"
-      - "packages/constellation/**"
-      - "packages/wormhole/**"
-      - "packages/sound/**"
-      - "packages/brain/**"
-      - "packages/moonbase/**"
-      - "packages/conveyor/**"
-      - "packages/lastdrop/**"
-      - "packages/bluff/**"
-      - "packages/play-core/**"
-      - "packages/design/**"
-      - "packages/bloom/**"
-      - "packages/fizz/**"
-      - "packages/rally/**"
-      - "packages/typescript-config/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/play-ci.yml"
+      - 'apps/play/**'
+      - 'apps/play-server/**'
+      - 'packages/frames/**'
+      - 'packages/nova/**'
+      - 'packages/pulsar/**'
+      - 'packages/orbit/**'
+      - 'packages/constellation/**'
+      - 'packages/wormhole/**'
+      - 'packages/sound/**'
+      - 'packages/brain/**'
+      - 'packages/moonbase/**'
+      - 'packages/conveyor/**'
+      - 'packages/lastdrop/**'
+      - 'packages/bluff/**'
+      - 'packages/play-core/**'
+      - 'packages/design/**'
+      - 'packages/bloom/**'
+      - 'packages/fizz/**'
+      - 'packages/rally/**'
+      - 'packages/typescript-config/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/play-ci.yml'
   workflow_dispatch:
 
 permissions:
@@ -91,7 +91,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..." --filter "@skaddosh/play-server..."

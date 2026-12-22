@@ -1,47 +1,47 @@
-import type { pantry } from "@skaddosh/brain";
-import { useId } from "react";
+import type { pantry } from '@skaddosh/brain';
+import { useId } from 'react';
 
-const INK = "#2b2620";
+const INK = '#2b2620';
 
 interface Look {
   /** What shows through the glass. */
   fill: string;
   lid: string;
-  shape: "tall" | "squat" | "round" | "tin";
+  shape: 'tall' | 'squat' | 'round' | 'tin';
   /** Small shapes inside: seeds, slices, beans. */
-  bits?: { colour: string; kind: "dot" | "slice" | "bean" };
+  bits?: { colour: string; kind: 'dot' | 'slice' | 'bean' };
   label?: string;
 }
 
 const LOOKS: Record<pantry.Jar, Look> = {
-  jam: { fill: "#c0392b", lid: "#e2583e", shape: "squat", label: "#fbf6ea" },
-  honey: { fill: "#f2b33d", lid: "#8a5f37", shape: "round" },
+  jam: { fill: '#c0392b', lid: '#e2583e', shape: 'squat', label: '#fbf6ea' },
+  honey: { fill: '#f2b33d', lid: '#8a5f37', shape: 'round' },
   pickles: {
-    fill: "#b6c77a",
-    lid: "#6f9e4c",
-    shape: "tall",
-    bits: { colour: "#5d7f2f", kind: "slice" },
+    fill: '#b6c77a',
+    lid: '#6f9e4c',
+    shape: 'tall',
+    bits: { colour: '#5d7f2f', kind: 'slice' },
   },
-  flour: { fill: "#f4ecd8", lid: "#c9b48a", shape: "tall", label: "#3f6fa8" },
+  flour: { fill: '#f4ecd8', lid: '#c9b48a', shape: 'tall', label: '#3f6fa8' },
   beans: {
-    fill: "#e9d9b8",
-    lid: "#8a5f37",
-    shape: "squat",
-    bits: { colour: "#7a3b26", kind: "bean" },
+    fill: '#e9d9b8',
+    lid: '#8a5f37',
+    shape: 'squat',
+    bits: { colour: '#7a3b26', kind: 'bean' },
   },
-  tea: { fill: "#2f6b68", lid: "#2f6b68", shape: "tin", label: "#f2c14e" },
-  salt: { fill: "#fbf6ea", lid: "#9aa3a8", shape: "tin", label: "#3f6fa8" },
+  tea: { fill: '#2f6b68', lid: '#2f6b68', shape: 'tin', label: '#f2c14e' },
+  salt: { fill: '#fbf6ea', lid: '#9aa3a8', shape: 'tin', label: '#3f6fa8' },
   olives: {
-    fill: "#d9d2a8",
-    lid: "#3a332b",
-    shape: "round",
-    bits: { colour: "#4b5320", kind: "dot" },
+    fill: '#d9d2a8',
+    lid: '#3a332b',
+    shape: 'round',
+    bits: { colour: '#4b5320', kind: 'dot' },
   },
   lemons: {
-    fill: "#fbf1c6",
-    lid: "#f2b33d",
-    shape: "tall",
-    bits: { colour: "#f2c14e", kind: "slice" },
+    fill: '#fbf1c6',
+    lid: '#f2b33d',
+    shape: 'tall',
+    bits: { colour: '#f2c14e', kind: 'slice' },
   },
 };
 
@@ -56,7 +56,7 @@ const BODIES = {
 export function Jar({ jar }: { jar: pantry.Jar }) {
   const look = LOOKS[jar];
   const b = BODIES[look.shape];
-  const isTin = look.shape === "tin";
+  const isTin = look.shape === 'tin';
   const bits = look.bits;
   const clip = useId();
   return (
@@ -79,7 +79,7 @@ export function Jar({ jar }: { jar: pantry.Jar }) {
           ? [0, 1, 2, 3, 4].map((i) => {
               const cx = b.x + 6 + ((i * 7) % (b.w - 10));
               const cy = b.y + b.h - 7 - ((i * 5) % (b.h - 14));
-              return bits.kind === "dot" ? (
+              return bits.kind === 'dot' ? (
                 <circle
                   key={i}
                   cx={cx}
@@ -89,15 +89,8 @@ export function Jar({ jar }: { jar: pantry.Jar }) {
                   stroke={INK}
                   strokeWidth={0.7}
                 />
-              ) : bits.kind === "bean" ? (
-                <ellipse
-                  key={i}
-                  cx={cx}
-                  cy={cy}
-                  rx={2.8}
-                  ry={1.7}
-                  fill={bits.colour}
-                />
+              ) : bits.kind === 'bean' ? (
+                <ellipse key={i} cx={cx} cy={cy} rx={2.8} ry={1.7} fill={bits.colour} />
               ) : (
                 <circle
                   key={i}

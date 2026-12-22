@@ -2,25 +2,26 @@
  * @skaddosh/auth/server
  * Import ONLY in server-side code (API routes, server components, middleware).
  */
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { expo } from "@better-auth/expo";
-import { db, user, session, account, verification, kudosLedger } from "@skaddosh/db";
-import {
-  sendPasswordResetEmail,
-  sendVerificationEmail,
-} from "./mailer";
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { expo } from '@better-auth/expo';
+import { db, user, session, account, verification, kudosLedger } from '@skaddosh/db';
+import { sendPasswordResetEmail, sendVerificationEmail } from './mailer';
 
 const configuredSecret = process.env.AUTH_SECRET;
-const isBetterAuthDefaultSecret = configuredSecret === "better-auth-secret-12345678901234567890";
-const isNextBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
-const buildPlaceholder = ["build", "only", "placeholder", "not", "a", "credential"].join("-");
+const isBetterAuthDefaultSecret = configuredSecret === 'better-auth-secret-12345678901234567890';
+const isNextBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+const buildPlaceholder = ['build', 'only', 'placeholder', 'not', 'a', 'credential'].join('-');
 const hasUsableSecret = Boolean(configuredSecret) && !isBetterAuthDefaultSecret;
 // Fail closed: a production server must never sign sessions with a missing or well-known secret.
-if (!hasUsableSecret && !isNextBuildPhase && process.env.NODE_ENV === "production") {
-  throw new Error("AUTH_SECRET must be set to a unique random value in production.");
+if (!hasUsableSecret && !isNextBuildPhase && process.env.NODE_ENV === 'production') {
+  throw new Error('AUTH_SECRET must be set to a unique random value in production.');
 }
-const authSecret = hasUsableSecret ? configuredSecret : isNextBuildPhase ? buildPlaceholder : configuredSecret;
+const authSecret = hasUsableSecret
+  ? configuredSecret
+  : isNextBuildPhase
+    ? buildPlaceholder
+    : configuredSecret;
 
 /** Register a social provider only when both of its credentials are configured. */
 function socialProvider(clientId?: string, clientSecret?: string) {
@@ -34,14 +35,14 @@ export const auth = betterAuth({
   baseURL: process.env.APP_URL,
 
   database: drizzleAdapter(db, {
-    provider: "pg",
+    provider: 'pg',
     schema: { user, session, account, verification },
   }),
 
   plugins: [expo()],
 
   emailAndPassword: {
-    enabled:                  true,
+    enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       await sendPasswordResetEmail({ to: user.email, name: user.name, url });
@@ -66,9 +67,9 @@ export const auth = betterAuth({
   // which enforces the format, reserved names, and uniqueness.
   user: {
     additionalFields: {
-      role:     { type: "string", defaultValue: "reader", input: false },
-      username: { type: "string", required: false,        input: false },
-      bio:      { type: "string", required: false,        input: false },
+      role: { type: 'string', defaultValue: 'reader', input: false },
+      username: { type: 'string', required: false, input: false },
+      bio: { type: 'string', required: false, input: false },
     },
   },
 
@@ -84,9 +85,9 @@ export const auth = betterAuth({
           if (!row || row.kudosBalance <= 0) return;
           await db.insert(kudosLedger).values({
             userId: created.id,
-            currency: "hot",
+            currency: 'hot',
             delta: row.kudosBalance,
-            kind: "signup_grant",
+            kind: 'signup_grant',
           });
         },
       },
@@ -94,17 +95,17 @@ export const auth = betterAuth({
   },
 
   session: {
-    expiresIn:   60 * 60 * 24 * 30,  // 30 days
-    updateAge:   60 * 60 * 24,        // refresh daily
+    expiresIn: 60 * 60 * 24 * 30, // 30 days
+    updateAge: 60 * 60 * 24, // refresh daily
     cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
 
   trustedOrigins: [
-    process.env.APP_URL ?? "https://skadoosh.osas.cloud",
+    process.env.APP_URL ?? 'https://skadoosh.osas.cloud',
     process.env.EXPO_PUBLIC_API_URL,
-    "skaddosh://",
+    'skaddosh://',
   ].filter((v): v is string => Boolean(v)),
 });
 
-export type Session  = typeof auth.$Infer.Session;
+export type Session = typeof auth.$Infer.Session;
 export type AuthUser = typeof auth.$Infer.Session.user;

@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
-import { BadgeCheckIcon, HandHeartIcon, MapIcon } from "lucide-react";
-import { BrandMark } from "@/components/brand-mark";
+import type { ReactNode } from 'react';
+import { BadgeCheckIcon, HandHeartIcon, MapIcon } from 'lucide-react';
+import { BrandMark } from '@/components/brand-mark';
 
 const POINTS = [
-  { icon: BadgeCheckIcon, text: "Original work by verified people" },
-  { icon: HandHeartIcon, text: "Appreciate, back, license, or contribute" },
-  { icon: MapIcon, text: "Plan the journeys behind your work" },
+  { icon: BadgeCheckIcon, text: 'Original work by verified people' },
+  { icon: HandHeartIcon, text: 'Appreciate, back, license, or contribute' },
+  { icon: MapIcon, text: 'Plan the journeys behind your work' },
 ];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -15,7 +15,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden className="bg-dots absolute inset-0 opacity-25 mix-blend-overlay" />
         <BrandMark className="relative [&_span]:text-white" />
         <div className="relative max-w-md">
-          <h2 className="text-balance font-display text-5xl leading-[1.05]">Where original work finds its people.</h2>
+          <h2 className="text-balance font-display text-5xl leading-[1.05]">
+            Where original work finds its people.
+          </h2>
           <ul className="mt-10 space-y-4 text-white/90">
             {POINTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3">

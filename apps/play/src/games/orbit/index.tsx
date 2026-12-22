@@ -1,11 +1,11 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK, Flower } from "../shared/cover-kit";
-import { OrbitPage } from "./orbit-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK, Flower } from '../shared/cover-kit';
+import { OrbitPage } from './orbit-page';
 
 export const bumble = onePageGame(
-  gameInfo("orbit"),
-  { background: "#dfe6bf", Cover: BumbleCover },
+  gameInfo('orbit'),
+  { background: '#dfe6bf', Cover: BumbleCover },
   OrbitPage,
 );
 
@@ -52,24 +52,10 @@ function BumbleCover() {
         strokeLinecap="round"
       />
       <g className="origin-[30px_52px] transition-transform duration-700 group-hover:rotate-12">
-        <Flower
-          x={30}
-          y={52}
-          r={9}
-          petal="#fbf6ea"
-          heart="#f2b33d"
-          petals={7}
-        />
+        <Flower x={30} y={52} r={9} petal="#fbf6ea" heart="#f2b33d" petals={7} />
       </g>
       <Flower x={70} y={24} r={7} petal="#f4a3ad" heart="#e2583e" turn={15} />
-      <Flower
-        x={84}
-        y={64}
-        r={4.5}
-        petal="#9db8e3"
-        heart="#f2b33d"
-        petals={5}
-      />
+      <Flower x={84} y={64} r={4.5} petal="#9db8e3" heart="#f2b33d" petals={5} />
       <g transform="translate(45 43) rotate(-38)">
         <ellipse
           cx={-1}
@@ -91,13 +77,7 @@ function BumbleCover() {
           strokeWidth={0.8}
           transform="rotate(25)"
         />
-        <ellipse
-          rx={5.2}
-          ry={3.8}
-          fill="#f2c14e"
-          stroke={INK}
-          strokeWidth={1}
-        />
+        <ellipse rx={5.2} ry={3.8} fill="#f2c14e" stroke={INK} strokeWidth={1} />
         <rect x={-2.6} y={-3.6} width={1.5} height={7.2} fill={INK} />
         <rect x={0.6} y={-3.6} width={1.5} height={7.2} fill={INK} />
         <circle cx={5} r={1.8} fill={INK} />

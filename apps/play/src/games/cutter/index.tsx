@@ -1,12 +1,12 @@
-import { gameInfo } from "@skaddosh/play-core";
-import type { cutter } from "@skaddosh/brain";
-import { onePageGame } from "../types";
-import { INK } from "../shared/cover-kit";
-import { COUNTER, CutterPage, DOUGH } from "./cutter-page";
-import { ShapeArt } from "./shape";
+import { gameInfo } from '@skaddosh/play-core';
+import type { cutter } from '@skaddosh/brain';
+import { onePageGame } from '../types';
+import { INK } from '../shared/cover-kit';
+import { COUNTER, CutterPage, DOUGH } from './cutter-page';
+import { ShapeArt } from './shape';
 
 export const cutterGame = onePageGame(
-  gameInfo("cutter"),
+  gameInfo('cutter'),
   { background: COUNTER, Cover: CutterCover },
   CutterPage,
 );

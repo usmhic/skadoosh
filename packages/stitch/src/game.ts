@@ -78,7 +78,7 @@ export interface StitchState extends Cloth {
   nextId: number;
   sewn: number[];
   buttonsCleared: number;
-  result: "won" | "lost" | null;
+  result: 'won' | 'lost' | null;
   spare: number;
   /** For feats: loops closed, the longest thread, and needles used. */
   loops: number;
@@ -87,9 +87,9 @@ export interface StitchState extends Cloth {
 }
 
 export type Step =
-  | { type: "thread"; path: number[]; loop: boolean }
+  | { type: 'thread'; path: number[]; loop: boolean }
   | {
-      type: "sew";
+      type: 'sew';
       cells: number[];
       /** Needles that went, where they were. */
       needles: number[];
@@ -102,9 +102,9 @@ export type Step =
       points: number;
       loop: boolean;
     }
-  | { type: "fall"; drops: Record<number, number> }
-  | { type: "shuffle" }
-  | { type: "end"; result: "won" | "lost" };
+  | { type: 'fall'; drops: Record<number, number> }
+  | { type: 'shuffle' }
+  | { type: 'end'; result: 'won' | 'lost' };
 
 export interface Frame {
   step: Step;
@@ -121,34 +121,25 @@ export interface Frame {
 /** Cloths by number, each used for a stretch of levels. */
 const CLOTHS: string[][] = [
   // 0: a plain square.
-  ["......", "......", "......", "......", "......", "......"],
+  ['......', '......', '......', '......', '......', '......'],
   // 1: a tear across the middle.
-  [".......", ".......", ".......", "ttttttt", ".......", ".......", "......."],
+  ['.......', '.......', '.......', 'ttttttt', '.......', '.......', '.......'],
   // 2: buttons in the corners.
-  ["b.....b", ".......", ".......", ".......", ".......", ".......", "b.....b"],
+  ['b.....b', '.......', '.......', '.......', '.......', '.......', 'b.....b'],
   // 3: a torn diamond.
-  [".......", "...t...", "..ttt..", ".ttTtt.", "..ttt..", "...t...", "......."],
+  ['.......', '...t...', '..ttt..', '.ttTtt.', '..ttt..', '...t...', '.......'],
   // 4: a row of buttons.
-  [".......", ".......", ".......", ".b.b.b.", ".......", ".......", "......."],
+  ['.......', '.......', '.......', '.b.b.b.', '.......', '.......', '.......'],
   // 5: torn edges.
-  ["ttttttt", "t.....t", "t.....t", "t.....t", "t.....t", "t.....t", "ttttttt"],
+  ['ttttttt', 't.....t', 't.....t', 't.....t', 't.....t', 't.....t', 'ttttttt'],
   // 6: a big button in the middle.
-  [".......", ".......", ".......", "...B...", ".......", ".......", "......."],
+  ['.......', '.......', '.......', '...B...', '.......', '.......', '.......'],
   // 7: patches and buttons.
-  ["tt...tt", "tt...tt", "...b...", "..b.b..", "...b...", "tt...tt", "tt...tt"],
+  ['tt...tt', 'tt...tt', '...b...', '..b.b..', '...b...', 'tt...tt', 'tt...tt'],
   // 8: a tall cloth with deep tears.
-  [
-    "......",
-    ".TTTT.",
-    "......",
-    "......",
-    ".TTTT.",
-    "......",
-    "......",
-    "......",
-  ],
+  ['......', '.TTTT.', '......', '......', '.TTTT.', '......', '......', '......'],
   // 9: everything.
-  ["B.....B", ".ttttt.", ".t...t.", ".t.b.t.", ".t...t.", ".ttttt.", "B.....B"],
+  ['B.....B', '.ttttt.', '.t...t.', '.t.b.t.', '.t...t.', '.ttttt.', 'B.....B'],
 ];
 
 /** [cloth, colours, orders as colour:count] for levels 1 to 20; 21 to 40 repeat them harder. */
@@ -204,9 +195,8 @@ export const LEVEL_COUNT = 40;
  * about 1.8 times the moves it needs on the first half, 1.5 times on the second.
  */
 const MOVES = [
-  24, 27, 15, 33, 13, 26, 22, 36, 17, 30, 20, 15, 20, 26, 33, 20, 22, 24, 26,
-  35, 20, 30, 15, 42, 14, 32, 18, 36, 26, 38, 23, 18, 23, 29, 33, 33, 15, 29,
-  42, 24,
+  24, 27, 15, 33, 13, 26, 22, 36, 17, 30, 20, 15, 20, 26, 33, 20, 22, 24, 26, 35, 20, 30, 15, 42,
+  14, 32, 18, 36, 26, 38, 23, 18, 23, 29, 33, 33, 15, 29, 42, 24,
 ];
 
 /** The spec of a level, 1-based. */
@@ -215,8 +205,7 @@ export function levelSpec(level: number): LevelSpec {
   const [cloth, kinds, orderList] = PLAN[(n - 1) % PLAN.length]!;
   const hard = n > PLAN.length;
   let layout = CLOTHS[cloth]!;
-  if (hard)
-    layout = layout.map((row) => row.replace(/t/g, "T").replace(/b/g, "B"));
+  if (hard) layout = layout.map((row) => row.replace(/t/g, 'T').replace(/b/g, 'B'));
   const orders = Array.from({ length: STITCH.KINDS }, () => 0);
   for (const [kind, count] of orderList)
     orders[kind] = hard ? Math.round((count * 1.3) / 5) * 5 : count;
@@ -235,13 +224,13 @@ export function levelSpec(level: number): LevelSpec {
 // Setting up
 
 export function createGame(spec: LevelSpec, rng: Rng): StitchState {
-  const letters = spec.layout.join("").split("");
+  const letters = spec.layout.join('').split('');
   const state: StitchState = {
     spec,
     cols: spec.cols,
     rows: spec.rows,
     tiles: [],
-    tears: letters.map((c) => (c === "T" ? 2 : c === "t" ? 1 : 0)),
+    tears: letters.map((c) => (c === 'T' ? 2 : c === 't' ? 1 : 0)),
     movesLeft: spec.moves,
     score: 0,
     nextId: 1,
@@ -254,8 +243,8 @@ export function createGame(spec: LevelSpec, rng: Rng): StitchState {
     needles: 0,
   };
   state.tiles = letters.map((c) =>
-    c === "b" || c === "B"
-      ? { id: state.nextId++, kind: -1, button: c === "B" ? 2 : 1 }
+    c === 'b' || c === 'B'
+      ? { id: state.nextId++, kind: -1, button: c === 'B' ? 2 : 1 }
       : bead(state, rng),
   );
   if (!hasMove(state)) shuffle(state, rng);
@@ -277,10 +266,7 @@ export function isBead(t: Tile | null | undefined): t is Tile {
 }
 
 /** The cells up, down, left and right of a cell. */
-export function around(
-  cloth: Pick<Cloth, "cols" | "rows">,
-  cell: number,
-): number[] {
+export function around(cloth: Pick<Cloth, 'cols' | 'rows'>, cell: number): number[] {
   const { cols, rows } = cloth;
   const r = Math.floor(cell / cols);
   const c = cell % cols;
@@ -292,11 +278,7 @@ export function around(
   return out;
 }
 
-export function touching(
-  cloth: Pick<Cloth, "cols" | "rows">,
-  a: number,
-  b: number,
-): boolean {
+export function touching(cloth: Pick<Cloth, 'cols' | 'rows'>, a: number, b: number): boolean {
   return around(cloth, a).includes(b);
 }
 
@@ -304,30 +286,24 @@ export function touching(
  * Whether a thread can go on to a cell: the next bead along, of the same colour, not already on
  * it unless it closes a loop. Returns "loop" when it closes one.
  */
-export function canGo(
-  state: Cloth,
-  path: number[],
-  cell: number,
-): "yes" | "loop" | "no" {
+export function canGo(state: Cloth, path: number[], cell: number): 'yes' | 'loop' | 'no' {
   const t = state.tiles[cell];
-  if (!isBead(t)) return "no";
-  if (!path.length) return "yes";
+  if (!isBead(t)) return 'no';
+  if (!path.length) return 'yes';
   const last = path[path.length - 1]!;
-  if (isLoop(path)) return "no";
-  if (t.kind !== state.tiles[path[0]!]!.kind) return "no";
-  if (!touching(state, last, cell)) return "no";
+  if (isLoop(path)) return 'no';
+  if (t.kind !== state.tiles[path[0]!]!.kind) return 'no';
+  if (!touching(state, last, cell)) return 'no';
   const at = path.indexOf(cell);
-  if (at === -1) return "yes";
+  if (at === -1) return 'yes';
   // Going back over the last step isn't a loop; closing round on an earlier bead is.
-  if (at === path.length - 2) return "no";
-  return path.length - at >= 3 ? "loop" : "no";
+  if (at === path.length - 2) return 'no';
+  return path.length - at >= 3 ? 'loop' : 'no';
 }
 
 /** A thread that ends on a bead it already went through. */
 export function isLoop(path: number[]): boolean {
-  return (
-    path.length >= 5 && path.indexOf(path[path.length - 1]!) < path.length - 1
-  );
+  return path.length >= 5 && path.indexOf(path[path.length - 1]!) < path.length - 1;
 }
 
 /** Whether a whole thread is one a player could sew. */
@@ -335,8 +311,8 @@ export function isThread(state: Cloth, path: number[]): boolean {
   if (path.length < 2) return false;
   for (let i = 0; i < path.length; i++) {
     const ok = canGo(state, path.slice(0, i), path[i]!);
-    if (ok === "no") return false;
-    if (ok === "loop" && i !== path.length - 1) return false;
+    if (ok === 'no') return false;
+    if (ok === 'loop' && i !== path.length - 1) return false;
   }
   return true;
 }
@@ -345,18 +321,14 @@ export function isThread(state: Cloth, path: number[]): boolean {
 export function threadCells(state: Cloth, path: number[]): number[] {
   if (!isLoop(path)) return [...new Set(path)];
   const kind = state.tiles[path[0]!]!.kind;
-  return state.tiles.flatMap((t, i) =>
-    isBead(t) && t.kind === kind ? [i] : [],
-  );
+  return state.tiles.flatMap((t, i) => (isBead(t) && t.kind === kind ? [i] : []));
 }
 
 export function hasMove(state: Cloth): boolean {
   return state.tiles.some(
     (t, i) =>
       isBead(t) &&
-      around(state, i).some(
-        (j) => isBead(state.tiles[j]) && state.tiles[j]!.kind === t.kind,
-      ),
+      around(state, i).some((j) => isBead(state.tiles[j]) && state.tiles[j]!.kind === t.kind),
   );
 }
 
@@ -376,18 +348,14 @@ export function squareLoops(state: Cloth): number[][] {
 }
 
 /** The longest thread from a bead it can find, looking a bounded way. */
-export function longestFrom(
-  state: Cloth,
-  start: number,
-  budget = 400,
-): number[] {
+export function longestFrom(state: Cloth, start: number, budget = 400): number[] {
   let best: number[] = [start];
   let left = budget;
   const walk = (path: number[]) => {
     if (left-- <= 0) return;
     if (path.length > best.length) best = [...path];
     for (const j of around(state, path[path.length - 1]!)) {
-      if (canGo(state, path, j) !== "yes") continue;
+      if (canGo(state, path, j) !== 'yes') continue;
       path.push(j);
       walk(path);
       path.pop();
@@ -422,12 +390,10 @@ export interface GoalsLeft {
 }
 
 export function goalsLeft(
-  state: Pick<StitchState, "spec" | "sewn" | "tears" | "tiles">,
+  state: Pick<StitchState, 'spec' | 'sewn' | 'tears' | 'tiles'>,
 ): GoalsLeft {
   return {
-    orders: state.spec.orders.map((n, k) =>
-      Math.max(0, n - (state.sewn[k] ?? 0)),
-    ),
+    orders: state.spec.orders.map((n, k) => Math.max(0, n - (state.sewn[k] ?? 0))),
     tears: state.tears.reduce((a, b) => a + b, 0),
     buttons: state.tiles.reduce((a, t) => a + (t?.button ?? 0), 0),
   };
@@ -435,9 +401,7 @@ export function goalsLeft(
 
 export function workLeft(state: StitchState): number {
   const left = goalsLeft(state);
-  return (
-    left.orders.reduce((a, b) => a + b, 0) + left.tears * 3 + left.buttons * 5
-  );
+  return left.orders.reduce((a, b) => a + b, 0) + left.tears * 3 + left.buttons * 5;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -462,7 +426,7 @@ export function stitch(state: StitchState, path: number[], rng: Rng): Frame[] {
   if (state.result || !isThread(state, path)) return [];
   const loop = isLoop(path);
   state.movesLeft--;
-  const frames: Frame[] = [frameOf(state, { type: "thread", path, loop })];
+  const frames: Frame[] = [frameOf(state, { type: 'thread', path, loop })];
   frames.push(sew(state, path, loop));
   frames.push(fall(state, rng));
   frames.push(...endOfMove(state, rng));
@@ -477,10 +441,7 @@ function sew(state: StitchState, path: number[], loop: boolean): Frame {
   if (loop) state.loops++;
   // A long thread leaves a needle on its last bead, which stays on the cloth.
   const last = path[path.length - 1]!;
-  const made =
-    !loop && unique >= STITCH.NEEDLE_AT && !state.tiles[last]!.needle
-      ? last
-      : null;
+  const made = !loop && unique >= STITCH.NEEDLE_AT && !state.tiles[last]!.needle ? last : null;
   // Needles take their row, and can set off others.
   const needles: number[] = [];
   const queue = [...gone];
@@ -537,13 +498,12 @@ function sew(state: StitchState, path: number[], loop: boolean): Frame {
   state.score += points;
   const tiles = state.tiles as Array<Tile | null>;
   for (const i of gone) {
-    if (i === made)
-      tiles[i] = { id: state.nextId++, kind: tiles[i]!.kind, needle: true };
+    if (i === made) tiles[i] = { id: state.nextId++, kind: tiles[i]!.kind, needle: true };
     else tiles[i] = null;
   }
   for (const j of cleared) tiles[j] = null;
   return frameOf(state, {
-    type: "sew",
+    type: 'sew',
     cells: [...gone].filter((i) => i !== made),
     needles,
     made,
@@ -579,30 +539,28 @@ function fall(state: StitchState, rng: Rng): Frame {
       drops[t.id] = empty;
     }
   }
-  return frameOf(state, { type: "fall", drops });
+  return frameOf(state, { type: 'fall', drops });
 }
 
 export function isWon(state: StitchState): boolean {
   const left = goalsLeft(state);
-  return (
-    left.orders.every((n) => n === 0) && left.tears === 0 && left.buttons === 0
-  );
+  return left.orders.every((n) => n === 0) && left.tears === 0 && left.buttons === 0;
 }
 
 function endOfMove(state: StitchState, rng: Rng): Frame[] {
   if (isWon(state)) {
-    state.result = "won";
+    state.result = 'won';
     state.spare = state.movesLeft;
     state.score += state.movesLeft * STITCH.POINTS_SPARE_MOVE;
-    return [frameOf(state, { type: "end", result: "won" })];
+    return [frameOf(state, { type: 'end', result: 'won' })];
   }
   if (state.movesLeft <= 0) {
-    state.result = "lost";
-    return [frameOf(state, { type: "end", result: "lost" })];
+    state.result = 'lost';
+    return [frameOf(state, { type: 'end', result: 'lost' })];
   }
   if (!hasMove(state)) {
     shuffle(state, rng);
-    return [frameOf(state, { type: "shuffle" })];
+    return [frameOf(state, { type: 'shuffle' })];
   }
   return [];
 }

@@ -12,9 +12,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skaddosh"]
+      test: ['CMD-SHELL', 'pg_isready -U skaddosh']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,10 +30,10 @@ services:
     volumes:
       - minio_data:/data
     ports:
-      - "127.0.0.1:${MINIO_PORT:-9000}:9000"   # S3 API
-      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"   # MinIO console UI
+      - '127.0.0.1:${MINIO_PORT:-9000}:9000' # S3 API
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001' # MinIO console UI
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ['CMD', 'mc', 'ready', 'local']
       interval: 15s
       timeout: 5s
       retries: 5
@@ -59,9 +59,9 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3000}
       MINIO_ENDPOINT: http://minio:9000
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      - '${WEB_PORT:-3000}:3000'
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/']
       interval: 30s
       timeout: 10s
       start_period: 20s

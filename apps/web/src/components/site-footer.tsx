@@ -1,29 +1,29 @@
-import Link from "next/link";
-import { BrandMark } from "@/components/brand-mark";
+import Link from 'next/link';
+import { BrandMark } from '@/components/brand-mark';
 
 const COLUMNS = [
   {
-    title: "Discover",
+    title: 'Discover',
     links: [
-      { href: "/explore", label: "Explore" },
-      { href: "/travel", label: "Travel" },
-      { href: "/read", label: "Read" },
+      { href: '/explore', label: 'Explore' },
+      { href: '/travel', label: 'Travel' },
+      { href: '/read', label: 'Read' },
     ],
   },
   {
-    title: "Create",
+    title: 'Create',
     links: [
-      { href: "/studio", label: "Studio" },
-      { href: "/travel", label: "Travel collections" },
-      { href: "/portfolio/edit", label: "Portfolio" },
+      { href: '/studio', label: 'Studio' },
+      { href: '/travel', label: 'Travel collections' },
+      { href: '/portfolio/edit', label: 'Portfolio' },
     ],
   },
   {
-    title: "skaddosh",
+    title: 'skaddosh',
     links: [
-      { href: "/how-it-works", label: "How it works" },
-      { href: "/auth/signup", label: "Join" },
-      { href: "/auth/login", label: "Sign in" },
+      { href: '/how-it-works', label: 'How it works' },
+      { href: '/auth/signup', label: 'Join' },
+      { href: '/auth/login', label: 'Sign in' },
     ],
   },
 ];
@@ -40,11 +40,16 @@ export function SiteFooter() {
         </div>
         {COLUMNS.map((column) => (
           <div key={column.title}>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{column.title}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {column.title}
+            </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="text-foreground/80 transition-colors hover:text-foreground">
+                  <Link
+                    href={link.href}
+                    className="text-foreground/80 transition-colors hover:text-foreground"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -57,8 +62,18 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-[90rem] flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} skaddosh</p>
           <p>
-            Maps © <a href="https://www.openstreetmap.org/copyright" className="underline-offset-2 hover:underline">OpenStreetMap contributors</a>.
-            Routing by <a href="https://openrouteservice.org" className="underline-offset-2 hover:underline">openrouteservice</a>.
+            Maps ©{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              className="underline-offset-2 hover:underline"
+            >
+              OpenStreetMap contributors
+            </a>
+            . Routing by{' '}
+            <a href="https://openrouteservice.org" className="underline-offset-2 hover:underline">
+              openrouteservice
+            </a>
+            .
           </p>
         </div>
       </div>

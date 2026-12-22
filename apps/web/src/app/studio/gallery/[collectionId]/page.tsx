@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { use, useState, useEffect, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { ConfirmDialog } from "@skaddosh/ui/components/confirm-dialog";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
-import { cn } from "@skaddosh/ui/lib/utils";
+import { use, useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { ConfirmDialog } from '@skaddosh/ui/components/confirm-dialog';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   AccessControlFields,
   type AccessControlValue,
-} from "@/components/studio/access-control-fields";
-import Link from "next/link";
+} from '@/components/studio/access-control-fields';
+import Link from 'next/link';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -24,7 +24,7 @@ import {
   SaveIcon,
   TrashIcon,
   XIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 interface GalleryImage {
   url: string;
@@ -32,14 +32,7 @@ interface GalleryImage {
   alt?: string;
 }
 
-const ACCENT_PRESETS = [
-  "#6366f1",
-  "#ec4899",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#8b5cf6",
-];
+const ACCENT_PRESETS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
 
 export default function GalleryEditorPage({
   params,
@@ -55,14 +48,14 @@ export default function GalleryEditorPage({
     id: collectionId,
   });
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [images, setImages] = useState<GalleryImage[]>([]);
-  const [accentColor, setAccentColor] = useState("#6366f1");
+  const [accentColor, setAccentColor] = useState('#6366f1');
   const [access, setAccess] = useState<AccessControlValue>({
-    visibility: "public",
-    unlockMethod: "request",
+    visibility: 'public',
+    unlockMethod: 'request',
     kudosPrice: 0,
   });
   const [published, setPublished] = useState(false);
@@ -71,7 +64,7 @@ export default function GalleryEditorPage({
   const [uploading, setUploading] = useState(false);
   const [editCaption, setEditCaption] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState("");
+  const [saveError, setSaveError] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
@@ -86,7 +79,7 @@ export default function GalleryEditorPage({
       unlockMethod: collection.unlockMethod,
       kudosPrice: collection.kudosPrice,
     });
-    setPublished(collection.status === "published");
+    setPublished(collection.status === 'published');
   }, [collection]);
 
   const update = trpc.gallery.update.useMutation({
@@ -98,20 +91,20 @@ export default function GalleryEditorPage({
   });
 
   const deleteMutation = trpc.gallery.delete.useMutation({
-    onSuccess: () => router.push("/studio"),
+    onSuccess: () => router.push('/studio'),
     onError: (error) => setSaveError(error.message),
   });
 
   const save = useCallback(
     async (nextPublished?: boolean) => {
       setSaving(true);
-      setSaveError("");
+      setSaveError('');
       try {
         await update.mutateAsync({
           id: collectionId,
           name: name.trim(),
           description,
-          status: (nextPublished ?? published) ? "published" : "draft",
+          status: (nextPublished ?? published) ? 'published' : 'draft',
           coverImage: coverImage ?? null,
           images,
           accentColor,
@@ -121,26 +114,12 @@ export default function GalleryEditorPage({
         });
         if (nextPublished !== undefined) setPublished(nextPublished);
       } catch (error) {
-        setSaveError(
-          error instanceof Error
-            ? error.message
-            : "Could not save this collection.",
-        );
+        setSaveError(error instanceof Error ? error.message : 'Could not save this collection.');
       } finally {
         setSaving(false);
       }
     },
-    [
-      collectionId,
-      name,
-      description,
-      published,
-      coverImage,
-      images,
-      accentColor,
-      access,
-      update,
-    ],
+    [collectionId, name, description, published, coverImage, images, accentColor, access, update],
   );
 
   async function uploadFiles(files: FileList) {
@@ -149,33 +128,31 @@ export default function GalleryEditorPage({
     const newImages: GalleryImage[] = [];
     let failCount = 0;
     for (const file of Array.from(files)) {
-      if (!file.type.startsWith("image/")) continue;
+      if (!file.type.startsWith('image/')) continue;
       if (images.length + newImages.length >= 80) break;
       const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", "gallery");
+      fd.append('file', file);
+      fd.append('folder', 'gallery');
       try {
-        const res = await fetch("/api/uploads/images", {
-          method: "POST",
+        const res = await fetch('/api/uploads/images', {
+          method: 'POST',
           body: fd,
         });
         const data = (await res.json()) as { url?: string; error?: string };
         if (data.url) {
-          newImages.push({ url: data.url, caption: "", alt: file.name });
+          newImages.push({ url: data.url, caption: '', alt: file.name });
         } else {
           failCount++;
-          if (!newImages.length) setUploadError(data.error ?? "Upload failed.");
+          if (!newImages.length) setUploadError(data.error ?? 'Upload failed.');
         }
       } catch {
         failCount++;
       }
     }
     if (failCount > 0 && newImages.length > 0) {
-      setUploadError(
-        `${failCount} file${failCount > 1 ? "s" : ""} failed to upload.`,
-      );
+      setUploadError(`${failCount} file${failCount > 1 ? 's' : ''} failed to upload.`);
     } else if (failCount > 0) {
-      setUploadError("Upload failed. Check your connection and try again.");
+      setUploadError('Upload failed. Check your connection and try again.');
     }
     setImages((prev) => [...prev, ...newImages]);
     setUploading(false);
@@ -187,9 +164,7 @@ export default function GalleryEditorPage({
   }
 
   function updateCaption(idx: number, caption: string) {
-    setImages((prev) =>
-      prev.map((img, i) => (i === idx ? { ...img, caption } : img)),
-    );
+    setImages((prev) => prev.map((img, i) => (i === idx ? { ...img, caption } : img)));
   }
 
   function setCover(url: string) {
@@ -212,7 +187,7 @@ export default function GalleryEditorPage({
           variant="ghost"
           size="icon"
           className="size-8 text-muted-foreground"
-          onClick={() => router.push("/studio")}
+          onClick={() => router.push('/studio')}
         >
           <ArrowLeftIcon className="size-4" />
         </Button>
@@ -225,19 +200,14 @@ export default function GalleryEditorPage({
         />
 
         <div className="hidden items-center gap-2 sm:flex">
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="text-muted-foreground"
-          >
+          <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
             <Link href="/portfolio/edit">
               <ExternalLinkIcon className="size-3.5 mr-1.5" />
               Portfolio
             </Link>
           </Button>
           <Button
-            variant={published ? "outline" : "default"}
+            variant={published ? 'outline' : 'default'}
             size="sm"
             onClick={() => save(!published)}
             disabled={saving}
@@ -247,13 +217,13 @@ export default function GalleryEditorPage({
             ) : (
               <EyeIcon className="size-3.5 mr-1.5" />
             )}
-            {published ? "Unpublish" : "Publish"}
+            {published ? 'Unpublish' : 'Publish'}
           </Button>
           <Button
             size="sm"
             onClick={() => save()}
             disabled={saving}
-            className={cn(saved && "bg-green-600 hover:bg-green-600")}
+            className={cn(saved && 'bg-green-600 hover:bg-green-600')}
           >
             {saving ? (
               <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />
@@ -262,7 +232,7 @@ export default function GalleryEditorPage({
             ) : (
               <SaveIcon className="size-3.5 mr-1.5" />
             )}
-            {saved ? "Saved" : "Save"}
+            {saved ? 'Saved' : 'Save'}
           </Button>
         </div>
       </div>
@@ -301,10 +271,8 @@ export default function GalleryEditorPage({
                   type="button"
                   onClick={() => setAccentColor(c)}
                   className={cn(
-                    "size-6 rounded-full border-2 transition-transform",
-                    accentColor === c
-                      ? "scale-125 border-foreground"
-                      : "border-transparent",
+                    'size-6 rounded-full border-2 transition-transform',
+                    accentColor === c ? 'scale-125 border-foreground' : 'border-transparent',
                   )}
                   style={{ background: c }}
                 />
@@ -328,9 +296,7 @@ export default function GalleryEditorPage({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>Photos</Label>
-              <span className="text-xs text-muted-foreground">
-                {images.length} / 80
-              </span>
+              <span className="text-xs text-muted-foreground">{images.length} / 80</span>
             </div>
 
             {/* Drop zone / upload button */}
@@ -338,8 +304,7 @@ export default function GalleryEditorPage({
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
-                if (e.dataTransfer.files.length)
-                  uploadFiles(e.dataTransfer.files);
+                if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
               }}
               className="flex items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 px-6 py-8 transition hover:border-foreground/20 hover:bg-muted/50"
             >
@@ -352,7 +317,7 @@ export default function GalleryEditorPage({
                 <div className="flex flex-col items-center gap-2 text-center">
                   <ImagePlusIcon className="size-7 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
-                    Drag photos here or{" "}
+                    Drag photos here or{' '}
                     <button
                       type="button"
                       className="font-medium text-foreground underline-offset-2 hover:underline"
@@ -361,12 +326,8 @@ export default function GalleryEditorPage({
                       browse
                     </button>
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    Up to 80 images, max 10 MB each
-                  </p>
-                  {uploadError && (
-                    <p className="text-xs text-destructive">{uploadError}</p>
-                  )}
+                  <p className="text-xs text-muted-foreground">Up to 80 images, max 10 MB each</p>
+                  {uploadError && <p className="text-xs text-destructive">{uploadError}</p>}
                 </div>
               )}
             </div>
@@ -379,7 +340,7 @@ export default function GalleryEditorPage({
               className="sr-only"
               onChange={(e) => {
                 if (e.target.files?.length) uploadFiles(e.target.files);
-                e.target.value = "";
+                e.target.value = '';
               }}
             />
 
@@ -390,16 +351,14 @@ export default function GalleryEditorPage({
                   <div
                     key={idx}
                     className={cn(
-                      "group relative overflow-hidden rounded-xl border-2 bg-muted transition",
-                      coverImage === img.url
-                        ? "border-primary"
-                        : "border-transparent",
+                      'group relative overflow-hidden rounded-xl border-2 bg-muted transition',
+                      coverImage === img.url ? 'border-primary' : 'border-transparent',
                     )}
                   >
-                    { }
+                    {}
                     <img
                       src={img.url}
-                      alt={img.alt ?? ""}
+                      alt={img.alt ?? ''}
                       className="aspect-square w-full object-cover"
                     />
 
@@ -414,16 +373,12 @@ export default function GalleryEditorPage({
                               ? `Remove image ${idx + 1} as cover`
                               : `Set image ${idx + 1} as cover`
                           }
-                          title={
-                            coverImage === img.url
-                              ? "Remove cover"
-                              : "Set as cover"
-                          }
+                          title={coverImage === img.url ? 'Remove cover' : 'Set as cover'}
                           className={cn(
-                            "flex items-center gap-1 rounded-full px-2 py-1 text-[0.65rem] font-semibold transition",
+                            'flex items-center gap-1 rounded-full px-2 py-1 text-[0.65rem] font-semibold transition',
                             coverImage === img.url
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-background/80 text-foreground",
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-background/80 text-foreground',
                           )}
                         >
                           Cover
@@ -441,12 +396,10 @@ export default function GalleryEditorPage({
                       {/* Caption */}
                       {editCaption === idx ? (
                         <Input
-                          value={img.caption ?? ""}
+                          value={img.caption ?? ''}
                           onChange={(e) => updateCaption(idx, e.target.value)}
                           onBlur={() => setEditCaption(null)}
-                          onKeyDown={(e) =>
-                            e.key === "Enter" && setEditCaption(null)
-                          }
+                          onKeyDown={(e) => e.key === 'Enter' && setEditCaption(null)}
                           autoFocus
                           placeholder="Caption…"
                           className="h-7 text-xs"
@@ -457,7 +410,7 @@ export default function GalleryEditorPage({
                           onClick={() => setEditCaption(idx)}
                           className="w-full truncate rounded bg-background/60 px-2 py-1 text-left text-[0.65rem] text-foreground/80"
                         >
-                          {img.caption || "Add caption…"}
+                          {img.caption || 'Add caption…'}
                         </button>
                       )}
                     </div>
@@ -492,18 +445,18 @@ export default function GalleryEditorPage({
       {/* Mobile bottom bar */}
       <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-3 sm:hidden">
         <Button
-          variant={published ? "outline" : "default"}
+          variant={published ? 'outline' : 'default'}
           size="sm"
           onClick={() => save(!published)}
           disabled={saving}
         >
-          {published ? "Unpublish" : "Publish"}
+          {published ? 'Unpublish' : 'Publish'}
         </Button>
         <Button
           size="sm"
           onClick={() => save()}
           disabled={saving}
-          className={cn(saved && "bg-green-600 hover:bg-green-600")}
+          className={cn(saved && 'bg-green-600 hover:bg-green-600')}
         >
           {saving ? (
             <Loader2Icon className="size-4 mr-1.5 animate-spin" />
@@ -512,14 +465,14 @@ export default function GalleryEditorPage({
           ) : (
             <SaveIcon className="size-4 mr-1.5" />
           )}
-          {saved ? "Saved" : "Save"}
+          {saved ? 'Saved' : 'Save'}
         </Button>
       </div>
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete this collection?"
-        description={`“${name || "Untitled collection"}” and its gallery content will be permanently removed. This cannot be undone.`}
+        description={`“${name || 'Untitled collection'}” and its gallery content will be permanently removed. This cannot be undone.`}
         confirmLabel="Delete collection"
         destructive
         pending={deleteMutation.isPending}

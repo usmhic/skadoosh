@@ -1,11 +1,11 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK, PAPER } from "../shared/cover-kit";
-import { MoonBasePage } from "./moonbase-page";
-import { NIGHT } from "./runner";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK, PAPER } from '../shared/cover-kit';
+import { MoonBasePage } from './moonbase-page';
+import { NIGHT } from './runner';
 
 export const moonBase = onePageGame(
-  gameInfo("moonbase"),
+  gameInfo('moonbase'),
   { background: NIGHT, Cover: MoonBaseCover },
   MoonBasePage,
 );
@@ -13,8 +13,8 @@ export const moonBase = onePageGame(
 function MoonBaseCover() {
   const stack = [
     { x: 50, w: 30, fill: PAPER },
-    { x: 53, w: 24, fill: "#e2583e" },
-    { x: 49, w: 20, fill: "#3f8f8a" },
+    { x: 53, w: 24, fill: '#e2583e' },
+    { x: 49, w: 20, fill: '#3f8f8a' },
   ];
   return (
     <svg
@@ -38,14 +38,7 @@ function MoonBaseCover() {
           opacity={0.7}
         />
       ))}
-      <circle
-        cx={82}
-        cy={18}
-        r={9}
-        fill="#e9b949"
-        stroke={INK}
-        strokeWidth={1.2}
-      />
+      <circle cx={82} cy={18} r={9} fill="#e9b949" stroke={INK} strokeWidth={1.2} />
       <ellipse
         cx={82}
         cy={18}
@@ -56,21 +49,8 @@ function MoonBaseCover() {
         strokeWidth={1.6}
         transform="rotate(-20 82 18)"
       />
-      <path
-        d="M0 70 Q30 64 55 68 T100 66 V80 H0 Z"
-        fill="#cfc8b8"
-        stroke={INK}
-        strokeWidth={1.2}
-      />
-      <rect
-        x={32}
-        y={64}
-        width={36}
-        height={3}
-        fill="#a39d90"
-        stroke={INK}
-        strokeWidth={1}
-      />
+      <path d="M0 70 Q30 64 55 68 T100 66 V80 H0 Z" fill="#cfc8b8" stroke={INK} strokeWidth={1.2} />
+      <rect x={32} y={64} width={36} height={3} fill="#a39d90" stroke={INK} strokeWidth={1} />
       {stack.map((m, i) => (
         <rect
           key={i}

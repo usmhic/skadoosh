@@ -2,8 +2,8 @@
  * Database side of the Kudos economy. Every helper takes a transaction so balance changes,
  * counters, and ledger rows commit together. The rules themselves live in kudos-economy.ts.
  */
-import { TRPCError } from "@trpc/server";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { TRPCError } from '@trpc/server';
+import { and, eq, gte, sql } from 'drizzle-orm';
 import {
   kudosLedger,
   project,
@@ -15,7 +15,7 @@ import {
   type KudosCurrency,
   type KudosLedgerKind,
   type Project,
-} from "@skaddosh/db";
+} from '@skaddosh/db';
 import {
   computeReleases,
   deliveredPercent,
@@ -23,9 +23,9 @@ import {
   splitCreatorShare,
   splitIncomingKudos,
   weightAfterRefund,
-} from "./kudos-economy";
+} from './kudos-economy';
 
-export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<DB['transaction']>[0]>[0];
 
 type LedgerRef = {
   kind: KudosLedgerKind;
@@ -62,9 +62,9 @@ export async function debitHot(tx: Tx, userId: string, amount: number, ref: Ledg
     .where(and(eq(user.id, userId), gte(user.kudosBalance, amount)))
     .returning({ id: user.id });
   if (updated.length === 0) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Not enough Hot Kudos." });
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Not enough Hot Kudos.' });
   }
-  await recordLedger(tx, userId, "hot", -amount, ref);
+  await recordLedger(tx, userId, 'hot', -amount, ref);
 }
 
 export async function creditHot(tx: Tx, userId: string, amount: number, ref: LedgerRef) {
@@ -73,13 +73,18 @@ export async function creditHot(tx: Tx, userId: string, amount: number, ref: Led
     .update(user)
     .set({ kudosBalance: sql`${user.kudosBalance} + ${amount}`, updatedAt: new Date() })
     .where(eq(user.id, userId));
-  await recordLedger(tx, userId, "hot", amount, ref);
+  await recordLedger(tx, userId, 'hot', amount, ref);
 }
 
 /** Lock a project row for the rest of the transaction so concurrent backings/releases serialize. */
 export async function lockProject(tx: Tx, projectId: string): Promise<Project> {
-  const [row] = await tx.select().from(project).where(eq(project.id, projectId)).for("update").limit(1);
-  if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
+  const [row] = await tx
+    .select()
+    .from(project)
+    .where(eq(project.id, projectId))
+    .for('update')
+    .limit(1);
+  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Project not found.' });
   return row;
 }
 
@@ -92,18 +97,28 @@ export async function payCreatorSide(
   row: Project,
   amount: number,
   fromUserId: string,
-  creatorKind: "receive" | "unlock_earn" | "license_earn",
+  creatorKind: 'receive' | 'unlock_earn' | 'license_earn',
 ) {
   const contributors = await tx
-    .select({ id: projectContributor.id, userId: projectContributor.userId, splitBps: projectContributor.splitBps })
+    .select({
+      id: projectContributor.id,
+      userId: projectContributor.userId,
+      splitBps: projectContributor.splitBps,
+    })
     .from(projectContributor)
-    .where(and(eq(projectContributor.projectId, row.id), eq(projectContributor.status, "accepted"), gte(projectContributor.splitBps, 1)))
+    .where(
+      and(
+        eq(projectContributor.projectId, row.id),
+        eq(projectContributor.status, 'accepted'),
+        gte(projectContributor.splitBps, 1),
+      ),
+    )
     .orderBy(projectContributor.acceptedAt);
   const split = splitCreatorShare(amount, contributors);
   for (const portion of split.portions) {
     const c = contributors.find((item) => item.id === portion.id)!;
     await creditHot(tx, c.userId, portion.amount, {
-      kind: "contributor_share",
+      kind: 'contributor_share',
       projectId: row.id,
       counterpartyId: fromUserId,
     });
@@ -125,11 +140,19 @@ export async function distributeProjectIncome(
   row: Project,
   incoming: number,
   fromUserId: string,
-  creatorKind: "receive" | "unlock_earn" | "license_earn",
+  creatorKind: 'receive' | 'unlock_earn' | 'license_earn',
   options: { countAsReceived?: boolean } = {},
 ) {
-  const backings = await tx.select().from(projectBacking).where(eq(projectBacking.projectId, row.id));
-  const split = splitIncomingKudos(incoming, backings, row.backerSharePercent, row.returnCapPercent);
+  const backings = await tx
+    .select()
+    .from(projectBacking)
+    .where(eq(projectBacking.projectId, row.id));
+  const split = splitIncomingKudos(
+    incoming,
+    backings,
+    row.backerSharePercent,
+    row.returnCapPercent,
+  );
 
   for (const portion of split.portions) {
     const b = backings.find((item) => item.id === portion.id)!;
@@ -138,7 +161,7 @@ export async function distributeProjectIncome(
       .set({ returned: sql`${projectBacking.returned} + ${portion.amount}` })
       .where(eq(projectBacking.id, b.id));
     await creditHot(tx, b.backerId, portion.amount, {
-      kind: "return",
+      kind: 'return',
       projectId: row.id,
       counterpartyId: fromUserId,
     });
@@ -158,7 +181,10 @@ export async function distributeProjectIncome(
 
 /** Release Cold Kudos to the creator up to `percent` (cumulative, 0–100). Returns the total released. */
 export async function releaseColdKudos(tx: Tx, row: Project, percent: number) {
-  const backings = await tx.select().from(projectBacking).where(eq(projectBacking.projectId, row.id));
+  const backings = await tx
+    .select()
+    .from(projectBacking)
+    .where(eq(projectBacking.projectId, row.id));
   const releases = computeReleases(backings, percent);
   let total = 0;
 
@@ -168,21 +194,24 @@ export async function releaseColdKudos(tx: Tx, row: Project, percent: number) {
       .update(projectBacking)
       .set({ released: sql`${projectBacking.released} + ${release}` })
       .where(eq(projectBacking.id, id));
-    await recordLedger(tx, b.backerId, "cold", -release, {
-      kind: "release",
+    await recordLedger(tx, b.backerId, 'cold', -release, {
+      kind: 'release',
       projectId: row.id,
       counterpartyId: row.creatorId,
     });
     total += release;
   }
 
-  await creditHot(tx, row.creatorId, total, { kind: "release", projectId: row.id });
+  await creditHot(tx, row.creatorId, total, { kind: 'release', projectId: row.id });
   return total;
 }
 
 /** Release according to the project's delivered milestones. */
 export async function releaseForDeliveredMilestones(tx: Tx, row: Project) {
-  const milestones = await tx.select().from(projectMilestone).where(eq(projectMilestone.projectId, row.id));
+  const milestones = await tx
+    .select()
+    .from(projectMilestone)
+    .where(eq(projectMilestone.projectId, row.id));
   return releaseColdKudos(tx, row, deliveredPercent(milestones));
 }
 
@@ -203,10 +232,13 @@ export async function thawColdKudos(tx: Tx, row: Project, onlyBackerId?: string)
     if (locked <= 0) continue;
     await tx
       .update(projectBacking)
-      .set({ refunded: sql`${projectBacking.refunded} + ${locked}`, weightedAmount: weightAfterRefund(b, locked) })
+      .set({
+        refunded: sql`${projectBacking.refunded} + ${locked}`,
+        weightedAmount: weightAfterRefund(b, locked),
+      })
       .where(eq(projectBacking.id, b.id));
-    await recordLedger(tx, b.backerId, "cold", -locked, { kind: "refund", projectId: row.id });
-    await creditHot(tx, b.backerId, locked, { kind: "refund", projectId: row.id });
+    await recordLedger(tx, b.backerId, 'cold', -locked, { kind: 'refund', projectId: row.id });
+    await creditHot(tx, b.backerId, locked, { kind: 'refund', projectId: row.id });
     total += locked;
   }
 

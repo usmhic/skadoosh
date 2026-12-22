@@ -6,7 +6,7 @@ import {
   workLeft,
   type Rng,
   type StitchState,
-} from "./game";
+} from './game';
 
 /** Threads worth trying: every square loop, and the longest thread from each bead. */
 export function candidates(state: StitchState): number[][] {
@@ -16,7 +16,7 @@ export function candidates(state: StitchState): number[][] {
     if (!isBead(t)) return;
     const path = longestFrom(state, i, 120);
     if (path.length < 2) return;
-    const key = [...path].sort((a, b) => a - b).join(",");
+    const key = [...path].sort((a, b) => a - b).join(',');
     if (seen.has(key)) return;
     seen.add(key);
     out.push(path);
@@ -32,8 +32,7 @@ export function botThread(state: StitchState, rng: Rng): number[] | null {
   for (const path of candidates(state)) {
     const copy = structuredClone(state);
     stitch(copy, path, rng);
-    const value =
-      (before - workLeft(copy)) * 10 + copy.score / 100 + rng() * 0.5;
+    const value = (before - workLeft(copy)) * 10 + copy.score / 100 + rng() * 0.5;
     if (value > bestValue) {
       bestValue = value;
       best = path;
@@ -51,5 +50,5 @@ export function botPlay(state: StitchState, rng: Rng): number | null {
     stitch(state, path, rng);
     used++;
   }
-  return state.result === "won" ? used : null;
+  return state.result === 'won' ? used : null;
 }

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { Header } from "@/components/header";
-import { useSession } from "@/lib/auth";
+import { useEffect, type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Header } from '@/components/header';
+import { useSession } from '@/lib/auth';
 
 export function AuthenticatedShell({ children }: { children: ReactNode }) {
   const { data: session, isPending } = useSession();
@@ -12,9 +12,7 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isPending && !session) {
-      const callback = pathname
-        ? `?callbackURL=${encodeURIComponent(pathname)}`
-        : "";
+      const callback = pathname ? `?callbackURL=${encodeURIComponent(pathname)}` : '';
       router.replace(`/auth/login${callback}`);
     }
   }, [isPending, pathname, router, session]);
@@ -32,9 +30,7 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
             <div className="mx-auto size-9 animate-spin rounded-full border-2 border-border border-t-primary" />
             <div>
               <p className="text-sm font-medium">Opening your workspace</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                This should only take a moment.
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">This should only take a moment.</p>
             </div>
           </div>
         </main>

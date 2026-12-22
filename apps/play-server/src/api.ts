@@ -1,9 +1,9 @@
-import type { IncomingMessage } from "node:http";
-import { fromNodeHeaders } from "better-auth/node";
-import COUNTRY_LIST from "@skaddosh/play-core/countries.json";
-import type { Auth } from "./auth";
-import type { Sql } from "./db";
-import { mergePlayer } from "./players";
+import type { IncomingMessage } from 'node:http';
+import { fromNodeHeaders } from 'better-auth/node';
+import COUNTRY_LIST from '@skaddosh/play-core/countries.json';
+import type { Auth } from './auth';
+import type { Sql } from './db';
+import { mergePlayer } from './players';
 
 const COUNTRIES = new Set<string>(COUNTRY_LIST);
 
@@ -37,19 +37,17 @@ export class HttpError extends Error {
 
 /** A tidy display name: letters, digits, spaces and a few marks, 2 to 20 long. */
 export function cleanName(value: unknown): string | null {
-  if (typeof value !== "string") return null;
+  if (typeof value !== 'string') return null;
   const name = value
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N} .'_-]/gu, "")
-    .replace(/\s+/g, " ")
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N} .'_-]/gu, '')
+    .replace(/\s+/g, ' ')
     .trim();
-  return name.length >= LIMITS.NAME_MIN && name.length <= LIMITS.NAME_MAX
-    ? name
-    : null;
+  return name.length >= LIMITS.NAME_MIN && name.length <= LIMITS.NAME_MAX ? name : null;
 }
 
 export function cleanCountry(value: unknown): string | null {
-  return typeof value === "string" && COUNTRIES.has(value.toUpperCase())
+  return typeof value === 'string' && COUNTRIES.has(value.toUpperCase())
     ? value.toUpperCase()
     : null;
 }
@@ -81,7 +79,7 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
 
   async function signedIn(req: IncomingMessage): Promise<Player> {
     const me = await player(req);
-    if (!me) throw new HttpError(401, "Not signed in");
+    if (!me) throw new HttpError(401, 'Not signed in');
     return me;
   }
 
@@ -109,10 +107,9 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
   async function updateMe(req: IncomingMessage, body: Record<string, unknown>) {
     const p = await signedIn(req);
     const name = body.name === undefined ? p.nickname : cleanName(body.name);
-    const country =
-      body.country === undefined ? p.country : cleanCountry(body.country);
-    if (!name) throw new HttpError(400, "Names are 2 to 20 letters or digits");
-    if (!country) throw new HttpError(400, "Pick a country from the list");
+    const country = body.country === undefined ? p.country : cleanCountry(body.country);
+    if (!name) throw new HttpError(400, 'Names are 2 to 20 letters or digits');
+    if (!country) throw new HttpError(400, 'Pick a country from the list');
     await sql`update "user" set nickname = ${name}, country = ${country}, updated_at = now()
               where id = ${p.id}`;
     return { player: await view({ ...p, nickname: name, country }) };
@@ -132,10 +129,8 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
    */
   async function claim(req: IncomingMessage, body: Record<string, unknown>) {
     const p = await signedIn(req);
-    if (p.isAnonymous)
-      throw new HttpError(400, "Sign in with Google or Apple first");
-    const token =
-      typeof body.guestToken === "string" ? body.guestToken.split(".")[0] : "";
+    if (p.isAnonymous) throw new HttpError(400, 'Sign in with Google or Apple first');
+    const token = typeof body.guestToken === 'string' ? body.guestToken.split('.')[0] : '';
     if (!token) throw new HttpError(400, "Send the guest's token");
     const [guest] = await sql<{ id: string }[]>`
       select u.id from session s join "user" u on u.id = s.user_id
@@ -152,33 +147,23 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
   async function addRun(req: IncomingMessage, body: Record<string, unknown>) {
     const p = await signedIn(req);
     const { game, score, level, points, rank } = body;
-    if (typeof game !== "string" || !GAME_ID.test(game))
-      throw new HttpError(400, "Unknown game");
-    if (!wholeIn(score, LIMITS.SCORE_MAX))
-      throw new HttpError(400, "Bad score");
-    if (!wholeIn(level, LIMITS.LEVEL_MAX))
-      throw new HttpError(400, "Bad level");
-    if (!wholeIn(points, LIMITS.POINTS_MAX))
-      throw new HttpError(400, "Bad points");
-    if (!p.nickname) throw new HttpError(400, "Pick a name first");
+    if (typeof game !== 'string' || !GAME_ID.test(game)) throw new HttpError(400, 'Unknown game');
+    if (!wholeIn(score, LIMITS.SCORE_MAX)) throw new HttpError(400, 'Bad score');
+    if (!wholeIn(level, LIMITS.LEVEL_MAX)) throw new HttpError(400, 'Bad level');
+    if (!wholeIn(points, LIMITS.POINTS_MAX)) throw new HttpError(400, 'Bad points');
+    if (!p.nickname) throw new HttpError(400, 'Pick a name first');
     const at = new Date(now());
     // Drizzle's driver hands timestamps back as text, so read them through Date.
     const [last] = await sql<{ at: string | null }[]>`
       select max(at) as at from run where user_id = ${p.id}`;
-    if (
-      last?.at &&
-      at.getTime() - new Date(last.at).getTime() < LIMITS.RUN_GAP * 1000
-    )
-      throw new HttpError(429, "Slow down a little");
+    if (last?.at && at.getTime() - new Date(last.at).getTime() < LIMITS.RUN_GAP * 1000)
+      throw new HttpError(429, 'Slow down a little');
     await sql`insert into run (user_id, game, score, level, at)
               values (${p.id}, ${game}, ${score}, ${level}, ${at.toISOString()})`;
     // Rank points only go up, and only so far per run, however much the device claims.
-    const nextPoints = Math.max(
-      p.points,
-      Math.min(points, p.points + LIMITS.POINTS_STEP),
-    );
+    const nextPoints = Math.max(p.points, Math.min(points, p.points + LIMITS.POINTS_STEP));
     await sql`update "user" set points = ${nextPoints},
-              rank = ${typeof rank === "string" ? rank.slice(0, 24) : p.rank},
+              rank = ${typeof rank === 'string' ? rank.slice(0, 24) : p.rank},
               active_at = ${at.toISOString()} where id = ${p.id}`;
     const [best] = await sql<{ best: number }[]>`
       select max(score) as best from run where user_id = ${p.id} and game = ${game}`;
@@ -186,24 +171,21 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
   }
 
   async function board(url: URL, req: IncomingMessage) {
-    const game = url.searchParams.get("game") ?? "all";
-    const country = url.searchParams.get("country") ?? "all";
-    const range = url.searchParams.get("range") ?? "all";
-    if (game !== "all" && !GAME_ID.test(game))
-      throw new HttpError(400, "Unknown game");
+    const game = url.searchParams.get('game') ?? 'all';
+    const country = url.searchParams.get('country') ?? 'all';
+    const range = url.searchParams.get('range') ?? 'all';
+    if (game !== 'all' && !GAME_ID.test(game)) throw new HttpError(400, 'Unknown game');
     let cc: string | null = null;
-    if (country !== "all") {
+    if (country !== 'all') {
       cc = cleanCountry(country);
-      if (!cc) throw new HttpError(400, "Unknown country");
+      if (!cc) throw new HttpError(400, 'Unknown country');
     }
-    const since = new Date(
-      range === "day" ? now() - DAY : range === "week" ? now() - 7 * DAY : 0,
-    );
+    const since = new Date(range === 'day' ? now() - DAY : range === 'week' ? now() - 7 * DAY : 0);
     const me = await player(req).catch(() => null);
 
     // One row per player: their best score in the game, or their rank points overall.
     const base =
-      game === "all"
+      game === 'all'
         ? sql`select u.id, u.nickname as name, u.country, u.rank, u.points as value
               from "user" u
               where u.points > 0 and u.nickname is not null and u.active_at >= ${since.toISOString()}
@@ -226,9 +208,7 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
       select * from (${ranked}) x order by place, name limit ${LIMITS.BOARD_ROWS}`;
     const [{ total } = { total: 0 }] = await sql<{ total: number }[]>`
       select count(*)::int as total from (${base}) b`;
-    const [mine] = me
-      ? await sql<Row[]>`select * from (${ranked}) x where id = ${me.id}`
-      : [];
+    const [mine] = me ? await sql<Row[]>`select * from (${ranked}) x where id = ${me.id}` : [];
     const shape = (r: Row) => ({
       place: r.place,
       name: r.name,
@@ -253,16 +233,15 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
 
   async function putProgress(req: IncomingMessage, raw: string) {
     const p = await signedIn(req);
-    if (p.isAnonymous)
-      throw new HttpError(400, "Guests keep progress on their device");
+    if (p.isAnonymous) throw new HttpError(400, 'Guests keep progress on their device');
     let body: { state?: unknown; points?: unknown };
     try {
       body = JSON.parse(raw) as typeof body;
     } catch {
-      throw new HttpError(400, "Send JSON");
+      throw new HttpError(400, 'Send JSON');
     }
-    if (!body.state || typeof body.state !== "object")
-      throw new HttpError(400, "Send the progress as state");
+    if (!body.state || typeof body.state !== 'object')
+      throw new HttpError(400, 'Send the progress as state');
     const points = wholeIn(body.points, LIMITS.POINTS_MAX) ? body.points : 0;
     const state = JSON.stringify(body.state);
     await sql`insert into progress (user_id, state, points, updated_at)

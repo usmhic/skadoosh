@@ -11,7 +11,12 @@
     { "slug": "staging", "name": "Staging", "kind": "staging", "protected": false }
   ],
   "databases": [
-    { "slug": "postgres", "engine": "postgres", "version": "16", "environments": ["production", "staging"] }
+    {
+      "slug": "postgres",
+      "engine": "postgres",
+      "version": "16",
+      "environments": ["production", "staging"]
+    }
   ],
   "services": [
     {

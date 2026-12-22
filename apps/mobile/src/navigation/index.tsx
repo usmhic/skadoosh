@@ -1,34 +1,31 @@
-import React, { useRef, useEffect } from "react";
-import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import {
-  createBottomTabNavigator,
-  type BottomTabBarProps,
-} from "@react-navigation/bottom-tabs";
-import { View, Text, TouchableOpacity, Animated } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
-import { ExploreScreen } from "@/screens/ExploreScreen";
-import { ProjectScreen } from "@/screens/ProjectScreen";
-import { KudosScreen } from "@/screens/KudosScreen";
-import { VerifyScreen } from "@/screens/VerifyScreen";
-import { TravelScreen } from "@/screens/TravelScreen";
-import { TripScreen } from "@/screens/TripScreen";
-import { ReadScreen } from "@/screens/ReadScreen";
-import { ProfileScreen } from "@/screens/ProfileScreen";
-import { LoginScreen } from "@/screens/LoginScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
-import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen";
-import { StudioScreen } from "@/screens/StudioScreen";
-import { EditorScreen } from "@/screens/EditorScreen";
-import { SettingsScreen } from "@/screens/SettingsScreen";
-import { WelcomeScreen } from "@/screens/WelcomeScreen";
-import { VerifyEmailScreen } from "@/screens/VerifyEmailScreen";
-import { PortfolioScreen } from "@/screens/PortfolioScreen";
-import { EditPortfolioScreen } from "@/screens/EditPortfolioScreen";
-import { InboxScreen } from "@/screens/InboxScreen";
-import { NewContentScreen } from "@/screens/NewContentScreen";
-import { theme as T } from "@/lib/theme";
+import React, { useRef, useEffect } from 'react';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { View, Text, TouchableOpacity, Animated } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { ExploreScreen } from '@/screens/ExploreScreen';
+import { ProjectScreen } from '@/screens/ProjectScreen';
+import { KudosScreen } from '@/screens/KudosScreen';
+import { VerifyScreen } from '@/screens/VerifyScreen';
+import { TravelScreen } from '@/screens/TravelScreen';
+import { TripScreen } from '@/screens/TripScreen';
+import { ReadScreen } from '@/screens/ReadScreen';
+import { ProfileScreen } from '@/screens/ProfileScreen';
+import { LoginScreen } from '@/screens/LoginScreen';
+import { SignupScreen } from '@/screens/SignupScreen';
+import { ForgotPasswordScreen } from '@/screens/ForgotPasswordScreen';
+import { StudioScreen } from '@/screens/StudioScreen';
+import { EditorScreen } from '@/screens/EditorScreen';
+import { SettingsScreen } from '@/screens/SettingsScreen';
+import { WelcomeScreen } from '@/screens/WelcomeScreen';
+import { VerifyEmailScreen } from '@/screens/VerifyEmailScreen';
+import { PortfolioScreen } from '@/screens/PortfolioScreen';
+import { EditPortfolioScreen } from '@/screens/EditPortfolioScreen';
+import { InboxScreen } from '@/screens/InboxScreen';
+import { NewContentScreen } from '@/screens/NewContentScreen';
+import { theme as T } from '@/lib/theme';
 
 export type RootStackParams = {
   Welcome: undefined;
@@ -76,11 +73,11 @@ const SKADDOSH_NAV_THEME = {
 };
 
 const TAB_ICONS: Record<string, { active: string; inactive: string }> = {
-  Explore: { active: "◐", inactive: "◑" },
-  Travel: { active: "⌖", inactive: "⌖" },
-  Kudos: { active: "Ⓚ", inactive: "Ⓚ" },
-  Studio: { active: "\u2726", inactive: "\u2727" },
-  Profile: { active: "◎", inactive: "◎" },
+  Explore: { active: '◐', inactive: '◑' },
+  Travel: { active: '⌖', inactive: '⌖' },
+  Kudos: { active: 'Ⓚ', inactive: 'Ⓚ' },
+  Studio: { active: '\u2726', inactive: '\u2727' },
+  Profile: { active: '◎', inactive: '◎' },
 };
 
 function TabItem({
@@ -122,14 +119,14 @@ function TabItem({
       style={{
         flex: 1,
         minHeight: 52,
-        alignItems: "center",
-        justifyContent: "center",
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
       activeOpacity={0.7}
     >
       <Animated.View
         style={{
-          alignItems: "center",
+          alignItems: 'center',
           gap: 4,
           transform: [{ scale }],
           opacity,
@@ -140,11 +137,11 @@ function TabItem({
             width: 34,
             height: 28,
             borderRadius: T.radius.md,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: focused ? T.colors.accent : "transparent",
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: focused ? T.colors.accent : 'transparent',
             borderWidth: focused ? 1 : 0,
-            borderColor: focused ? T.colors.border : "transparent",
+            borderColor: focused ? T.colors.border : 'transparent',
           }}
         >
           <Text
@@ -153,13 +150,13 @@ function TabItem({
               color: focused ? T.colors.accentText : T.colors.textMuted,
             }}
           >
-            {TAB_ICONS[route]?.[focused ? "active" : "inactive"] ?? "●"}
+            {TAB_ICONS[route]?.[focused ? 'active' : 'inactive'] ?? '●'}
           </Text>
         </View>
         <Text
           style={{
             fontSize: 10,
-            fontWeight: focused ? "800" : "600",
+            fontWeight: focused ? '800' : '600',
             color: focused ? T.colors.text : T.colors.textMuted,
             letterSpacing: 0,
           }}
@@ -176,7 +173,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   return (
     <View
       style={{
-        flexDirection: "row",
+        flexDirection: 'row',
         backgroundColor: T.colors.card,
         borderTopWidth: 1,
         borderTopColor: T.colors.border,
@@ -187,10 +184,7 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]!;
         const focused = state.index === index;
-        const label =
-          (options.tabBarLabel as string | undefined) ??
-          options.title ??
-          route.name;
+        const label = (options.tabBarLabel as string | undefined) ?? options.title ?? route.name;
         return (
           <TabItem
             key={route.key}
@@ -199,12 +193,11 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             label={label}
             onPress={() => {
               const event = navigation.emit({
-                type: "tabPress",
+                type: 'tabPress',
                 target: route.key,
                 canPreventDefault: true,
               });
-              if (!focused && !event.defaultPrevented)
-                navigation.navigate(route.name);
+              if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
             }}
           />
         );
@@ -216,22 +209,19 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 function Tabs() {
   const { t } = useTranslation();
   return (
-    <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false }}
-    >
-      <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarLabel: "Explore" }} />
-      <Tab.Screen name="Travel" component={TravelScreen} options={{ tabBarLabel: "Travel" }} />
-      <Tab.Screen name="Kudos" component={KudosScreen} options={{ tabBarLabel: "Kudos" }} />
+    <Tab.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+      <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarLabel: 'Explore' }} />
+      <Tab.Screen name="Travel" component={TravelScreen} options={{ tabBarLabel: 'Travel' }} />
+      <Tab.Screen name="Kudos" component={KudosScreen} options={{ tabBarLabel: 'Kudos' }} />
       <Tab.Screen
         name="Studio"
         component={StudioScreen as React.ComponentType<object>}
-        options={{ tabBarLabel: "Studio" }}
+        options={{ tabBarLabel: 'Studio' }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen as React.ComponentType<object>}
-        options={{ tabBarLabel: t("common.profile") }}
+        options={{ tabBarLabel: t('common.profile') }}
       />
     </Tab.Navigator>
   );
@@ -247,36 +237,24 @@ export function AppNavigator() {
           headerTintColor: T.colors.text,
           headerShadowVisible: false,
           contentStyle: { backgroundColor: T.colors.background },
-          animation: "default",
+          animation: 'default',
         }}
       >
-        <Stack.Screen
-          name="Welcome"
-          component={WelcomeScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Tabs"
-          component={Tabs}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Read"
-          component={ReadScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="Project" component={ProjectScreen} options={{ title: "" }} />
-        <Stack.Screen name="Verify" component={VerifyScreen} options={{ title: "Verify" }} />
-        <Stack.Screen name="Trip" component={TripScreen} options={{ title: "" }} />
+        <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+        <Stack.Screen name="Read" component={ReadScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Project" component={ProjectScreen} options={{ title: '' }} />
+        <Stack.Screen name="Verify" component={VerifyScreen} options={{ title: 'Verify' }} />
+        <Stack.Screen name="Trip" component={TripScreen} options={{ title: '' }} />
         <Stack.Screen
           name="Login"
           component={LoginScreen}
-          options={{ headerShown: false, animation: "slide_from_bottom" }}
+          options={{ headerShown: false, animation: 'slide_from_bottom' }}
         />
         <Stack.Screen
           name="Signup"
           component={SignupScreen}
-          options={{ headerShown: false, animation: "slide_from_bottom" }}
+          options={{ headerShown: false, animation: 'slide_from_bottom' }}
         />
         <Stack.Screen
           name="ForgotPassword"
@@ -286,23 +264,15 @@ export function AppNavigator() {
         <Stack.Screen
           name="VerifyEmail"
           component={VerifyEmailScreen}
-          options={{ headerShown: false, animation: "fade" }}
+          options={{ headerShown: false, animation: 'fade' }}
         />
-        <Stack.Screen
-          name="Studio"
-          component={StudioScreen}
-          options={{ headerShown: false }}
-        />
+        <Stack.Screen name="Studio" component={StudioScreen} options={{ headerShown: false }} />
         <Stack.Screen
           name="NewContent"
           component={NewContentScreen}
           options={{ headerShown: false }}
         />
-        <Stack.Screen
-          name="Editor"
-          component={EditorScreen}
-          options={{ title: "Edit" }}
-        />
+        <Stack.Screen name="Editor" component={EditorScreen} options={{ title: 'Edit' }} />
         <Stack.Screen
           name="Portfolio"
           component={PortfolioScreen}
@@ -313,16 +283,8 @@ export function AppNavigator() {
           component={EditPortfolioScreen}
           options={{ headerShown: false }}
         />
-        <Stack.Screen
-          name="Inbox"
-          component={InboxScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={{ headerShown: false }}
-        />
+        <Stack.Screen name="Inbox" component={InboxScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Settings" component={SettingsScreen} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

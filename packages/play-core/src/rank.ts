@@ -12,9 +12,9 @@
  * A shared leaderboard can plug in later through `LeaderboardSource`; `rankEntry` builds the
  * row a player would submit.
  */
-import type { PlayState } from "./progress";
+import type { PlayState } from './progress';
 
-export type StarType = "red-dwarf" | "yellow-sun" | "blue-giant" | "supernova";
+export type StarType = 'red-dwarf' | 'yellow-sun' | 'blue-giant' | 'supernova';
 
 export const STAR_TYPES: Array<{
   id: StarType;
@@ -26,32 +26,32 @@ export const STAR_TYPES: Array<{
   how: string;
 }> = [
   {
-    id: "red-dwarf",
-    name: "Red dwarf",
+    id: 'red-dwarf',
+    name: 'Red dwarf',
     worth: 5,
-    colour: "#ff7a6b",
-    how: "Clear a stage with one star",
+    colour: '#ff7a6b',
+    how: 'Clear a stage with one star',
   },
   {
-    id: "yellow-sun",
-    name: "Yellow sun",
+    id: 'yellow-sun',
+    name: 'Yellow sun',
     worth: 15,
-    colour: "#ffd36b",
-    how: "Clear a stage with two stars",
+    colour: '#ffd36b',
+    how: 'Clear a stage with two stars',
   },
   {
-    id: "blue-giant",
-    name: "Blue giant",
+    id: 'blue-giant',
+    name: 'Blue giant',
     worth: 30,
-    colour: "#6bb8ff",
-    how: "Clear a stage with three stars",
+    colour: '#6bb8ff',
+    how: 'Clear a stage with three stars',
   },
   {
-    id: "supernova",
-    name: "Supernova",
+    id: 'supernova',
+    name: 'Supernova',
     worth: 100,
-    colour: "#c79bff",
-    how: "Three-star a whole group of stages",
+    colour: '#c79bff',
+    how: 'Three-star a whole group of stages',
   },
 ];
 
@@ -68,78 +68,76 @@ export interface Rank {
 }
 
 export const RANKS: Rank[] = [
-  { id: "stardust", name: "Stardust", points: 0, colour: "#9aa3b8" },
-  { id: "comet", name: "Comet", points: 50, colour: "#7cf5c8" },
+  { id: 'stardust', name: 'Stardust', points: 0, colour: '#9aa3b8' },
+  { id: 'comet', name: 'Comet', points: 50, colour: '#7cf5c8' },
   {
-    id: "moon",
-    name: "Moon",
+    id: 'moon',
+    name: 'Moon',
     points: 150,
-    needs: { type: "blue-giant", count: 1 },
-    colour: "#d9dde8",
+    needs: { type: 'blue-giant', count: 1 },
+    colour: '#d9dde8',
   },
   {
-    id: "planet",
-    name: "Planet",
+    id: 'planet',
+    name: 'Planet',
     points: 400,
-    needs: { type: "blue-giant", count: 5 },
-    colour: "#5ad1c8",
+    needs: { type: 'blue-giant', count: 5 },
+    colour: '#5ad1c8',
   },
   {
-    id: "sun",
-    name: "Sun",
+    id: 'sun',
+    name: 'Sun',
     points: 900,
-    needs: { type: "blue-giant", count: 12 },
-    colour: "#ffd36b",
+    needs: { type: 'blue-giant', count: 12 },
+    colour: '#ffd36b',
   },
   {
-    id: "nova",
-    name: "Nova",
+    id: 'nova',
+    name: 'Nova',
     points: 1800,
-    needs: { type: "supernova", count: 1 },
-    colour: "#ff9e7a",
+    needs: { type: 'supernova', count: 1 },
+    colour: '#ff9e7a',
   },
   {
-    id: "neutron-star",
-    name: "Neutron star",
+    id: 'neutron-star',
+    name: 'Neutron star',
     points: 3500,
-    needs: { type: "supernova", count: 3 },
-    colour: "#6bb8ff",
+    needs: { type: 'supernova', count: 3 },
+    colour: '#6bb8ff',
   },
   {
-    id: "quasar",
-    name: "Quasar",
+    id: 'quasar',
+    name: 'Quasar',
     points: 6000,
-    needs: { type: "supernova", count: 6 },
-    colour: "#c79bff",
+    needs: { type: 'supernova', count: 6 },
+    colour: '#c79bff',
   },
   {
-    id: "black-hole",
-    name: "Black hole",
+    id: 'black-hole',
+    name: 'Black hole',
     points: 10000,
-    needs: { type: "supernova", count: 12 },
-    colour: "#ff6bd6",
+    needs: { type: 'supernova', count: 12 },
+    colour: '#ff6bd6',
   },
 ];
 
 /** A star's type from the best stars earned on its stage. */
 export function starTypeFor(stars: number): StarType | null {
-  if (stars >= 3) return "blue-giant";
-  if (stars === 2) return "yellow-sun";
-  if (stars === 1) return "red-dwarf";
+  if (stars >= 3) return 'blue-giant';
+  if (stars === 2) return 'yellow-sun';
+  if (stars === 1) return 'red-dwarf';
   return null;
 }
 
 /** How many stars of each type the player holds, in one game or across all of them. */
 export function starCensus(state: PlayState, gameId?: string): StarCensus {
   const census: StarCensus = {
-    "red-dwarf": 0,
-    "yellow-sun": 0,
-    "blue-giant": 0,
+    'red-dwarf': 0,
+    'yellow-sun': 0,
+    'blue-giant': 0,
     supernova: 0,
   };
-  const games = gameId
-    ? [state.games[gameId]].filter((g) => !!g)
-    : Object.values(state.games);
+  const games = gameId ? [state.games[gameId]].filter((g) => !!g) : Object.values(state.games);
   for (const game of games) {
     for (const room of Object.values(game.rooms)) {
       const type = starTypeFor(room.stars);
@@ -194,12 +192,12 @@ export function rankOf(state: PlayState): RankInfo {
   const rank = RANKS[index]!;
   const next = RANKS[index + 1] ?? null;
   let progress = 1;
-  let missing: RankInfo["missing"] = { points: 0, stars: null };
+  let missing: RankInfo['missing'] = { points: 0, stars: null };
   if (next) {
     const span = next.points - rank.points;
     const pointShare = Math.min(1, Math.max(0, (points - rank.points) / span));
     let starShare = 1;
-    let starsMissing: RankInfo["missing"]["stars"] = null;
+    let starsMissing: RankInfo['missing']['stars'] = null;
     if (next.needs) {
       const have = census[next.needs.type];
       starShare = Math.min(1, have / next.needs.count);
@@ -241,11 +239,7 @@ export interface LeaderboardSource {
   top(limit: number): Promise<RankEntry[]>;
 }
 
-export function rankEntry(
-  state: PlayState,
-  name: string,
-  now: Date = new Date(),
-): RankEntry {
+export function rankEntry(state: PlayState, name: string, now: Date = new Date()): RankEntry {
   const info = rankOf(state);
   const bests: Record<string, number> = {};
   for (const [id, game] of Object.entries(state.games)) {
@@ -263,8 +257,8 @@ export function rankEntry(
 
 /** A leaderboard of one: this device's own entry, kept in the given store. */
 export function localLeaderboard(
-  store: Pick<Storage, "getItem" | "setItem"> | undefined,
-  key = "skaddosh.play.board",
+  store: Pick<Storage, 'getItem' | 'setItem'> | undefined,
+  key = 'skaddosh.play.board',
 ): LeaderboardSource {
   const read = (): RankEntry[] => {
     try {

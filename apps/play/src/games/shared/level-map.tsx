@@ -1,12 +1,12 @@
-import type { Shape } from "@skaddosh/design";
-import { levelStars, totalStars, unlockedLevel } from "@skaddosh/play-core";
-import { ArrowLeftIcon, LockIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { StarRow } from "../../components/kudos";
-import { usePlay } from "../../lib/play-store";
-import { href } from "../../lib/router";
-import { sound } from "../../lib/sound";
-import { Shapes } from "./shapes";
+import type { Shape } from '@skaddosh/design';
+import { levelStars, totalStars, unlockedLevel } from '@skaddosh/play-core';
+import { ArrowLeftIcon, LockIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { StarRow } from '../../components/kudos';
+import { usePlay } from '../../lib/play-store';
+import { href } from '../../lib/router';
+import { sound } from '../../lib/sound';
+import { Shapes } from './shapes';
 
 const W = 400;
 const STEP = 100;
@@ -56,9 +56,9 @@ export function LevelMap({
   }
   const current = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
-    current.current?.scrollIntoView({ block: "center" });
+    current.current?.scrollIntoView({ block: 'center' });
   }, []);
-  const shadow = { ["--map-ink" as string]: look.ink };
+  const shadow = { ['--map-ink' as string]: look.ink };
 
   return (
     <div
@@ -67,7 +67,7 @@ export function LevelMap({
     >
       <div className="sticky top-[var(--header-h)] z-10 flex items-center justify-between gap-2 px-4 py-3">
         <a
-          href={href("/")}
+          href={href('/')}
           aria-label="All games"
           className="grid size-11 place-items-center rounded-full bg-white/85 backdrop-blur"
         >
@@ -100,20 +100,8 @@ export function LevelMap({
           className="absolute inset-0 size-full"
           aria-hidden="true"
         >
-          <path
-            d={d}
-            stroke={look.pathEdge}
-            strokeWidth={34}
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path
-            d={d}
-            stroke={look.path}
-            strokeWidth={26}
-            fill="none"
-            strokeLinecap="round"
-          />
+          <path d={d} stroke={look.pathEdge} strokeWidth={34} fill="none" strokeLinecap="round" />
+          <path d={d} stroke={look.path} strokeWidth={26} fill="none" strokeLinecap="round" />
           <path
             d={d}
             stroke={look.pathEdge}
@@ -165,9 +153,9 @@ export function LevelMap({
                   <a
                     ref={next ? current : undefined}
                     href={href(`/${gameId}/${level}`)}
-                    onClick={() => sound.play("tap")}
+                    onClick={() => sound.play('tap')}
                     aria-label={`Level ${level}, ${stars} stars`}
-                    className={`grid size-14 place-items-center rounded-full border-[3px] text-2xl shadow-[0_5px_0_var(--map-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--map-ink)] ${next ? "animate-[tile-pulse_1.3s_ease-in-out_infinite]" : ""}`}
+                    className={`grid size-14 place-items-center rounded-full border-[3px] text-2xl shadow-[0_5px_0_var(--map-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--map-ink)] ${next ? 'animate-[tile-pulse_1.3s_ease-in-out_infinite]' : ''}`}
                     style={{
                       background: disc,
                       borderColor: look.ink,

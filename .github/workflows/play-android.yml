@@ -31,24 +31,24 @@ on:
   push:
     branches: [main]
     paths:
-      - "apps/play-mobile/**"
-      - "packages/play-core/**"
-      - "packages/design/**"
-      - "packages/bloom/**"
-      - "packages/fizz/**"
-      - "packages/sushi/**"
-      - "packages/stitch/**"
-      - ".github/workflows/play-android.yml"
+      - 'apps/play-mobile/**'
+      - 'packages/play-core/**'
+      - 'packages/design/**'
+      - 'packages/bloom/**'
+      - 'packages/fizz/**'
+      - 'packages/sushi/**'
+      - 'packages/stitch/**'
+      - '.github/workflows/play-android.yml'
   pull_request:
     paths:
-      - "apps/play-mobile/**"
-      - "packages/play-core/**"
-      - "packages/design/**"
-      - "packages/bloom/**"
-      - "packages/fizz/**"
-      - "packages/sushi/**"
-      - "packages/stitch/**"
-      - ".github/workflows/play-android.yml"
+      - 'apps/play-mobile/**'
+      - 'packages/play-core/**'
+      - 'packages/design/**'
+      - 'packages/bloom/**'
+      - 'packages/fizz/**'
+      - 'packages/sushi/**'
+      - 'packages/stitch/**'
+      - '.github/workflows/play-android.yml'
   workflow_dispatch:
     inputs:
       upload:
@@ -83,7 +83,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
 
       - name: Install
@@ -107,11 +107,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: '3.3'
           bundler-cache: true
           working-directory: apps/play-mobile
 

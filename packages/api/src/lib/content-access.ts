@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
-import { db, contentAccess } from "@skaddosh/db";
+import { and, eq } from 'drizzle-orm';
+import { db, contentAccess } from '@skaddosh/db';
 
-export type LockableContentType = "work" | "project" | "gallery";
+export type LockableContentType = 'work' | 'project' | 'gallery';
 
 export async function hasContentAccess(
   contentType: LockableContentType,
@@ -20,14 +20,14 @@ export async function hasContentAccess(
       ),
     )
     .limit(1);
-  return grant?.status === "granted" || grant?.status === "approved";
+  return grant?.status === 'granted' || grant?.status === 'approved';
 }
 
 export function canViewFull(
   row: { visibility: string; creatorId: string },
   viewerId: string | null | undefined,
 ): boolean {
-  return row.visibility !== "confidential" || row.creatorId === viewerId;
+  return row.visibility !== 'confidential' || row.creatorId === viewerId;
 }
 
 /** Whether the viewer may read the full content: it isn't confidential, it's theirs, or they were granted access. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Full screen play. Uses the Fullscreen API where the browser has it (with the webkit-prefixed
@@ -7,16 +7,14 @@ import { useCallback, useEffect, useState } from "react";
  * video, so there the game covers the page edge to edge, and players who want the browser bars
  * gone too can add the site to their Home Screen, which opens it as a full-screen app.
  */
-const ATTR = "data-immersive";
+const ATTR = 'data-immersive';
 
 type FullscreenDocument = Document & {
   webkitFullscreenElement?: Element | null;
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 type FullscreenElement = HTMLElement & {
-  webkitRequestFullscreen?: (
-    options?: FullscreenOptions,
-  ) => Promise<void> | void;
+  webkitRequestFullscreen?: (options?: FullscreenOptions) => Promise<void> | void;
 };
 
 function fullscreenElement(): Element | null {
@@ -33,8 +31,8 @@ export function canFullscreen(): boolean {
 /** True when the site runs from the Home Screen as an app, where there are no browser bars. */
 export function isStandalone(): boolean {
   return (
-    matchMedia("(display-mode: standalone)").matches ||
-    matchMedia("(display-mode: fullscreen)").matches ||
+    matchMedia('(display-mode: standalone)').matches ||
+    matchMedia('(display-mode: fullscreen)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
@@ -44,9 +42,9 @@ function isOn(): boolean {
 }
 
 function setOn(on: boolean) {
-  if (on) document.documentElement.setAttribute(ATTR, "");
+  if (on) document.documentElement.setAttribute(ATTR, '');
   else document.documentElement.removeAttribute(ATTR);
-  window.dispatchEvent(new Event("immersivechange"));
+  window.dispatchEvent(new Event('immersivechange'));
 }
 
 export function enterImmersive() {
@@ -55,7 +53,7 @@ export function enterImmersive() {
   const el = document.documentElement as FullscreenElement;
   try {
     const request = el.requestFullscreen
-      ? el.requestFullscreen({ navigationUI: "hide" })
+      ? el.requestFullscreen({ navigationUI: 'hide' })
       : el.webkitRequestFullscreen?.();
     Promise.resolve(request).catch(() => {
       // Not allowed here; the immersive layout still fills the window.
@@ -71,9 +69,7 @@ export function exitImmersive() {
   if (!fullscreenElement()) return;
   const doc = document as FullscreenDocument;
   try {
-    const exit = doc.exitFullscreen
-      ? doc.exitFullscreen()
-      : doc.webkitExitFullscreen?.();
+    const exit = doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.();
     Promise.resolve(exit).catch(() => {});
   } catch {
     // Already out.
@@ -89,22 +85,19 @@ export function useImmersive() {
       if (!fullscreenElement() && isOn()) setOn(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOn() && !fullscreenElement()) setOn(false);
+      if (e.key === 'Escape' && isOn() && !fullscreenElement()) setOn(false);
     };
-    window.addEventListener("immersivechange", sync);
-    document.addEventListener("fullscreenchange", onFullscreen);
-    document.addEventListener("webkitfullscreenchange", onFullscreen);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener('immersivechange', sync);
+    document.addEventListener('fullscreenchange', onFullscreen);
+    document.addEventListener('webkitfullscreenchange', onFullscreen);
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener("immersivechange", sync);
-      document.removeEventListener("fullscreenchange", onFullscreen);
-      document.removeEventListener("webkitfullscreenchange", onFullscreen);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener('immersivechange', sync);
+      document.removeEventListener('fullscreenchange', onFullscreen);
+      document.removeEventListener('webkitfullscreenchange', onFullscreen);
+      window.removeEventListener('keydown', onKey);
     };
   }, []);
-  const toggle = useCallback(
-    () => (isOn() ? exitImmersive() : enterImmersive()),
-    [],
-  );
+  const toggle = useCallback(() => (isOn() ? exitImmersive() : enterImmersive()), []);
   return { immersive: on, toggle };
 }

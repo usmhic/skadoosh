@@ -61,9 +61,7 @@ export function score(run: BrainRun, points: number): BrainRun {
 /** Points a level pays when it's finished in `seconds`. */
 export function levelPoints(level: number, seconds: number): number {
   const speed = Math.max(0, 1 - seconds / BRAIN.SLOW_SECONDS);
-  return (
-    BRAIN.POINTS_LEVEL + level * 10 + Math.round(BRAIN.SPEED_BONUS * speed)
-  );
+  return BRAIN.POINTS_LEVEL + level * 10 + Math.round(BRAIN.SPEED_BONUS * speed);
 }
 
 /** The level is done: bank its stars and points and move on. */
@@ -72,10 +70,7 @@ export function finishLevel(run: BrainRun, seconds: number): BrainRun {
   return {
     ...run,
     score: run.score + levelPoints(run.level, seconds),
-    cleared: [
-      ...run.cleared,
-      { level: run.level, stars: starsForMistakes(run.mistakes) },
-    ],
+    cleared: [...run.cleared, { level: run.level, stars: starsForMistakes(run.mistakes) }],
     level: run.level + 1,
     mistakes: 0,
   };

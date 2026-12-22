@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { guessCountry } from "../lib/countries";
-import { suggestName, useAccount, welcome } from "../lib/guest";
-import { GuestForm } from "./guest-form";
-import { SignInButtons } from "./sign-in-buttons";
+import { useState } from 'react';
+import { guessCountry } from '../lib/countries';
+import { suggestName, useAccount, welcome } from '../lib/guest';
+import { GuestForm } from './guest-form';
+import { SignInButtons } from './sign-in-buttons';
 
 /** Asked once, on the first visit: who's playing, for the shared leaderboard. */
 export function GuestDialog() {
@@ -19,16 +19,13 @@ export function GuestDialog() {
       aria-labelledby="guest-title"
     >
       <div className="print animate-pop w-full min-w-0 max-w-sm rounded-3xl bg-background p-4 text-center min-[360px]:p-5">
-        <h1
-          id="guest-title"
-          className="font-display text-2xl font-extrabold min-[360px]:text-3xl"
-        >
+        <h1 id="guest-title" className="font-display text-2xl font-extrabold min-[360px]:text-3xl">
           Who's playing?
         </h1>
         <p className="mt-1 mb-4 text-sm text-muted-foreground">
           {account
             ? "You're signed in. Pick the name others see on the leaderboard."
-            : "Pick a name for the world leaderboard. No sign-up, and you can change it later."}
+            : 'Pick a name for the world leaderboard. No sign-up, and you can change it later.'}
         </p>
         <GuestForm
           name={start.name}

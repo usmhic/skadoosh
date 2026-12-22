@@ -1,31 +1,34 @@
-"use client";
+'use client';
 
-import { use } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { cn } from "@skaddosh/ui/lib/utils";
-import { ArrowUpRightIcon, CheckIcon, PrinterIcon, ShieldAlertIcon, XIcon } from "lucide-react";
-import { LogoMark } from "@/components/brand-mark";
+import { use } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { cn } from '@skaddosh/ui/lib/utils';
+import { ArrowUpRightIcon, CheckIcon, PrinterIcon, ShieldAlertIcon, XIcon } from 'lucide-react';
+import { LogoMark } from '@/components/brand-mark';
 
 export default function LicenseCertificatePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
-  const isNew = useSearchParams().get("new") === "1";
+  const isNew = useSearchParams().get('new') === '1';
   const { data: cert, isLoading } = trpc.licenses.certificate.useQuery({ code });
 
-  if (isLoading) return <div className="mx-auto mt-24 h-96 max-w-3xl animate-pulse rounded-3xl bg-muted" />;
+  if (isLoading)
+    return <div className="mx-auto mt-24 h-96 max-w-3xl animate-pulse rounded-3xl bg-muted" />;
   if (!cert) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <ShieldAlertIcon className="mx-auto size-8 text-destructive" />
         <p className="mt-4 font-display text-4xl">No licence with that code</p>
-        <p className="mt-2 text-sm text-muted-foreground">Check the certificate code and try again. Codes look like SKD-7QK-M3PX.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Check the certificate code and try again. Codes look like SKD-7QK-M3PX.
+        </p>
       </div>
     );
   }
 
-  const valid = cert.intact && cert.status === "active";
+  const valid = cert.intact && cert.status === 'active';
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
@@ -38,12 +41,19 @@ export default function LicenseCertificatePage({ params }: { params: Promise<{ c
       <article className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm print:shadow-none">
         <header className="flex flex-wrap items-start gap-6 border-b border-border p-8 sm:p-10">
           <div className="mr-auto">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Licence certificate</p>
-            <h1 className="mt-3 font-display text-5xl leading-none tracking-tight">{cert.tier.label} licence</h1>
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              Licence certificate
+            </p>
+            <h1 className="mt-3 font-display text-5xl leading-none tracking-tight">
+              {cert.tier.label} licence
+            </h1>
             <p className="mt-3 text-lg text-muted-foreground">
-              for{" "}
+              for{' '}
               {cert.projectId ? (
-                <Link href={`/projects/${cert.projectId}`} className="text-foreground underline-offset-4 hover:underline">
+                <Link
+                  href={`/projects/${cert.projectId}`}
+                  className="text-foreground underline-offset-4 hover:underline"
+                >
                   {cert.projectTitle}
                 </Link>
               ) : (
@@ -57,8 +67,14 @@ export default function LicenseCertificatePage({ params }: { params: Promise<{ c
         <dl className="grid gap-px bg-border sm:grid-cols-2">
           <Field label="Licensed to" value={cert.licenseeName} />
           <Field label="Licensed by" value={cert.creatorName} />
-          <Field label="Issued" value={new Date(cert.issuedAt).toLocaleDateString(undefined, { dateStyle: "long" })} />
-          <Field label="Certificate" value={<span className="font-mono">{cert.certificateCode}</span>} />
+          <Field
+            label="Issued"
+            value={new Date(cert.issuedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
+          />
+          <Field
+            label="Certificate"
+            value={<span className="font-mono">{cert.certificateCode}</span>}
+          />
         </dl>
 
         <section className="grid gap-8 p-8 sm:grid-cols-2 sm:p-10">
@@ -84,13 +100,22 @@ export default function LicenseCertificatePage({ params }: { params: Promise<{ c
           </div>
         </section>
 
-        <section className={cn("mx-8 mb-8 rounded-2xl border p-5 sm:mx-10", valid ? "border-verified/30 bg-verified/5" : "border-destructive/30 bg-destructive/5")}>
+        <section
+          className={cn(
+            'mx-8 mb-8 rounded-2xl border p-5 sm:mx-10',
+            valid ? 'border-verified/30 bg-verified/5' : 'border-destructive/30 bg-destructive/5',
+          )}
+        >
           <p className="flex items-center gap-2 text-sm font-medium">
-            {valid ? <CheckIcon className="size-4 text-verified" /> : <ShieldAlertIcon className="size-4 text-destructive" />}
-            {cert.status !== "active"
-              ? "This licence has been revoked."
+            {valid ? (
+              <CheckIcon className="size-4 text-verified" />
+            ) : (
+              <ShieldAlertIcon className="size-4 text-destructive" />
+            )}
+            {cert.status !== 'active'
+              ? 'This licence has been revoked.'
               : cert.intact
-                ? "Valid. These terms match the fingerprint recorded when the licence was issued."
+                ? 'Valid. These terms match the fingerprint recorded when the licence was issued.'
                 : "The terms don't match the recorded fingerprint. Contact skaddosh support."}
           </p>
           <p className="mt-2 break-all font-mono text-[0.7rem] text-muted-foreground">
@@ -98,14 +123,19 @@ export default function LicenseCertificatePage({ params }: { params: Promise<{ c
           </p>
           {cert.attestation ? (
             <p className="mt-2 text-xs text-muted-foreground">
-              {cert.attestation.status === "confirmed" && cert.attestation.explorerUrl ? (
-                <a href={cert.attestation.explorerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+              {cert.attestation.status === 'confirmed' && cert.attestation.explorerUrl ? (
+                <a
+                  href={cert.attestation.explorerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-2"
+                >
                   Recorded publicly on Base <ArrowUpRightIcon className="size-3" />
                 </a>
-              ) : cert.attestation.status === "confirmed" ? (
-                "Recorded publicly on-chain."
+              ) : cert.attestation.status === 'confirmed' ? (
+                'Recorded publicly on-chain.'
               ) : (
-                "Public record pending."
+                'Public record pending.'
               )}
             </p>
           ) : null}
@@ -113,7 +143,9 @@ export default function LicenseCertificatePage({ params }: { params: Promise<{ c
 
         <details className="border-t border-border p-8 sm:p-10">
           <summary className="cursor-pointer text-sm font-medium">Full licence terms</summary>
-          <pre className="mt-4 whitespace-pre-wrap font-serif text-sm leading-7">{cert.termsText}</pre>
+          <pre className="mt-4 whitespace-pre-wrap font-serif text-sm leading-7">
+            {cert.termsText}
+          </pre>
         </details>
       </article>
 

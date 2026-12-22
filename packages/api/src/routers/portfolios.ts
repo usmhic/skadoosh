@@ -1,6 +1,6 @@
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { and, desc, eq, gte, inArray, ne } from "drizzle-orm";
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { and, desc, eq, gte, inArray, ne } from 'drizzle-orm';
 import {
   billingSubscriptions,
   db,
@@ -10,18 +10,18 @@ import {
   project,
   user,
   work,
-} from "@skaddosh/db";
-import { protectedProcedure, publicProcedure, router } from "../trpc";
-import { hasContentAccess } from "../lib/content-access";
-import { RESERVED_USERNAMES } from "../lib/usernames";
+} from '@skaddosh/db';
+import { protectedProcedure, publicProcedure, router } from '../trpc';
+import { hasContentAccess } from '../lib/content-access';
+import { RESERVED_USERNAMES } from '../lib/usernames';
 
 const slugifyUsername = (value: string) =>
   value
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^a-z0-9-]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 
 const CUSTOM_DOMAIN_PATTERN =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -30,45 +30,46 @@ const normalizeCustomDomain = (value: string) =>
   value
     .trim()
     .toLowerCase()
-    .replace(/^https?:\/\//, "")
+    .replace(/^https?:\/\//, '')
     .split(/[/?#]/)[0]
-    ?.replace(/\.$/, "") ?? "";
+    ?.replace(/\.$/, '') ?? '';
 
 function assertValidCustomDomain(domain: string) {
   if (!domain) return;
 
   if (!CUSTOM_DOMAIN_PATTERN.test(domain)) {
     throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Use a valid custom domain, like portfolio.example.com.",
+      code: 'BAD_REQUEST',
+      message: 'Use a valid custom domain, like portfolio.example.com.',
     });
   }
 
-  if (domain === "skaddosh" || domain.endsWith(".skaddosh")) {
+  if (domain === 'skaddosh' || domain.endsWith('.skaddosh')) {
     throw new TRPCError({
-      code: "CONFLICT",
-      message: "skaddosh domains are reserved for platform routes.",
+      code: 'CONFLICT',
+      message: 'skaddosh domains are reserved for platform routes.',
     });
   }
 }
 
-const linkSchema = z.string().max(260).optional().default("");
+const linkSchema = z.string().max(260).optional().default('');
 
 const portfolioCustomizationSchema = z.object({
-  themePreset: z
-    .enum(["skaddosh", "ink", "ember", "forest", "ocean"])
-    .default("skaddosh"),
-  accentColor: z.string().regex(/^#[0-9a-f]{6}$/i).default("#18181b"),
-  headingFont: z.enum(["Spectral", "Geist", "Cairo"]).default("Spectral"),
-  monoFont: z.enum(["Geist Mono", "Cairo"]).default("Geist Mono"),
-  heroAlignment: z.enum(["left", "center"]).default("left"),
-  sectionSpacing: z.enum(["compact", "balanced", "airy"]).default("balanced"),
-  cardStyle: z.enum(["soft", "outline", "elevated"]).default("soft"),
+  themePreset: z.enum(['skaddosh', 'ink', 'ember', 'forest', 'ocean']).default('skaddosh'),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .default('#18181b'),
+  headingFont: z.enum(['Spectral', 'Geist', 'Cairo']).default('Spectral'),
+  monoFont: z.enum(['Geist Mono', 'Cairo']).default('Geist Mono'),
+  heroAlignment: z.enum(['left', 'center']).default('left'),
+  sectionSpacing: z.enum(['compact', 'balanced', 'airy']).default('balanced'),
+  cardStyle: z.enum(['soft', 'outline', 'elevated']).default('soft'),
   visibleSections: z
-    .array(z.enum(["about", "articles", "projects", "gallery", "contact"]))
-    .default(["about", "articles", "contact"]),
+    .array(z.enum(['about', 'articles', 'projects', 'gallery', 'contact']))
+    .default(['about', 'articles', 'contact']),
   customDomainRequested: z.boolean().default(false),
-  customDomain: z.string().max(253).default(""),
+  customDomain: z.string().max(253).default(''),
 });
 
 const socialSchema = z.object({
@@ -78,34 +79,34 @@ const socialSchema = z.object({
 });
 
 const siteConfigSchema = z.object({
-  name: z.string().max(120).default(""),
-  firstName: z.string().max(80).default(""),
-  lastName: z.string().max(80).default(""),
-  initials: z.string().max(8).default(""),
-  tagline: z.string().max(320).default(""),
-  location: z.string().max(120).default(""),
-  phone: z.string().max(80).default(""),
-  email: z.string().max(160).default(""),
+  name: z.string().max(120).default(''),
+  firstName: z.string().max(80).default(''),
+  lastName: z.string().max(80).default(''),
+  initials: z.string().max(8).default(''),
+  tagline: z.string().max(320).default(''),
+  location: z.string().max(120).default(''),
+  phone: z.string().max(80).default(''),
+  email: z.string().max(160).default(''),
   avatar: linkSchema,
-  social: socialSchema.default({ github: "", linkedin: "", instagram: "" }),
+  social: socialSchema.default({ github: '', linkedin: '', instagram: '' }),
 });
 
 const heroImageSchema = z.object({
   url: linkSchema,
-  alt: z.string().max(180).default(""),
+  alt: z.string().max(180).default(''),
 });
 
 const aboutStorySchema = z.object({
   whoAmI: z.object({
-    label: z.string().max(80).default("01 - Who"),
-    title: z.string().max(180).default(""),
-    body: z.string().max(1200).default(""),
-    location: z.string().max(160).default(""),
+    label: z.string().max(80).default('01 - Who'),
+    title: z.string().max(180).default(''),
+    body: z.string().max(1200).default(''),
+    location: z.string().max(160).default(''),
   }),
   whatIDo: z.object({
-    label: z.string().max(80).default("02 - What"),
-    title: z.string().max(180).default(""),
-    body: z.string().max(1200).default(""),
+    label: z.string().max(80).default('02 - What'),
+    title: z.string().max(180).default(''),
+    body: z.string().max(1200).default(''),
     pillars: z
       .array(z.object({ k: z.string().max(80), v: z.string().max(140) }))
       .max(6)
@@ -116,32 +117,32 @@ const aboutStorySchema = z.object({
 const timelineEntrySchema = z.object({
   id: z.string().max(80),
   year: z.string().max(80),
-  type: z.enum(["work", "academic", "project", "award"]).default("work"),
+  type: z.enum(['work', 'academic', 'project', 'award']).default('work'),
   title: z.string().max(180),
-  org: z.string().max(180).default(""),
-  description: z.string().max(700).default(""),
+  org: z.string().max(180).default(''),
+  description: z.string().max(700).default(''),
   tags: z.array(z.string().max(40)).max(16).default([]),
   image: linkSchema,
 });
 
 const researchSchema = z.object({
   id: z.string().max(80),
-  field: z.string().max(120).default(""),
+  field: z.string().max(120).default(''),
   title: z.string().max(180),
-  description: z.string().max(700).default(""),
+  description: z.string().max(700).default(''),
   collaborators: z.array(z.string().max(80)).max(12).default([]),
-  status: z.enum(["ongoing", "published", "exploratory"]).default("exploratory"),
+  status: z.enum(['ongoing', 'published', 'exploratory']).default('exploratory'),
 });
 
 const hobbySchema = z.object({
   id: z.string().max(80),
-  emoji: z.string().max(16).default("*"),
+  emoji: z.string().max(16).default('*'),
   title: z.string().max(120),
-  description: z.string().max(300).default(""),
+  description: z.string().max(300).default(''),
 });
 
 const highlightingSchema = z.object({
-  workIds:    z.array(z.string()).max(24).default([]),
+  workIds: z.array(z.string()).max(24).default([]),
   projectIds: z.array(z.string()).max(24).default([]),
   galleryIds: z.array(z.string()).max(12).default([]),
 });
@@ -158,7 +159,7 @@ const portfolioContentSchema = z.object({
 
 const inboxMessageSchema = z.object({
   id: z.string(),
-  kind: z.enum(["access_request", "contact"]),
+  kind: z.enum(['access_request', 'contact']),
   createdAt: z.number(),
   read: z.boolean(),
   subject: z.string(),
@@ -177,16 +178,16 @@ type PortfolioContent = z.infer<typeof portfolioContentSchema>;
 export type PortfolioInboxMessage = z.infer<typeof inboxMessageSchema>;
 
 const defaultCustomization: PortfolioCustomization = {
-  themePreset: "skaddosh",
-  accentColor: "#18181b",
-  headingFont: "Spectral",
-  monoFont: "Geist Mono",
-  heroAlignment: "left",
-  sectionSpacing: "balanced",
-  cardStyle: "soft",
-  visibleSections: ["about", "articles", "contact"],
+  themePreset: 'skaddosh',
+  accentColor: '#18181b',
+  headingFont: 'Spectral',
+  monoFont: 'Geist Mono',
+  heroAlignment: 'left',
+  sectionSpacing: 'balanced',
+  cardStyle: 'soft',
+  visibleSections: ['about', 'articles', 'contact'],
   customDomainRequested: false,
-  customDomain: "",
+  customDomain: '',
 };
 
 const initialsFor = (name: string) =>
@@ -195,12 +196,12 @@ const initialsFor = (name: string) =>
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0])
-    .join("")
-    .toUpperCase() || "Q";
+    .join('')
+    .toUpperCase() || 'Q';
 
 const splitName = (name: string) => {
-  const [firstName = name || "Creator", ...rest] = name.trim().split(/\s+/);
-  return { firstName, lastName: rest.join(" ") };
+  const [firstName = name || 'Creator', ...rest] = name.trim().split(/\s+/);
+  return { firstName, lastName: rest.join(' ') };
 };
 
 export function defaultContentFor(input: {
@@ -216,7 +217,7 @@ export function defaultContentFor(input: {
   const tagline =
     input.prompt ||
     input.bio ||
-    "A portfolio for selected work, story, research, and creative practice.";
+    'A portfolio for selected work, story, research, and creative practice.';
 
   return {
     siteConfig: {
@@ -225,35 +226,35 @@ export function defaultContentFor(input: {
       lastName,
       initials: initialsFor(input.name),
       tagline,
-      location: input.location || "Open to thoughtful work",
-      phone: "",
-      email: input.email || "",
-      avatar: "",
+      location: input.location || 'Open to thoughtful work',
+      phone: '',
+      email: input.email || '',
+      avatar: '',
       social: {
-        github: "",
-        linkedin: input.website || "",
-        instagram: "",
+        github: '',
+        linkedin: input.website || '',
+        instagram: '',
       },
     },
     heroImage: {
-      url: "",
+      url: '',
       alt: input.name,
     },
     aboutStory: {
       whoAmI: {
-        label: "01 - Who",
+        label: '01 - Who',
         title: `Hi, I am ${firstName}.`,
         body: tagline,
-        location: input.location || "Available worldwide",
+        location: input.location || 'Available worldwide',
       },
       whatIDo: {
-        label: "02 - What",
-        title: "I build work with a point of view.",
-        body: "Shape this section around the through-line that connects your story, experience, education, and creative life.",
+        label: '02 - What',
+        title: 'I build work with a point of view.',
+        body: 'Shape this section around the through-line that connects your story, experience, education, and creative life.',
         pillars: [
-          { k: "Practice", v: "What you consistently make" },
-          { k: "Range", v: "Where your work can stretch" },
-          { k: "Signal", v: "Why people should trust you" },
+          { k: 'Practice', v: 'What you consistently make' },
+          { k: 'Range', v: 'Where your work can stretch' },
+          { k: 'Signal', v: 'Why people should trust you' },
         ],
       },
     },
@@ -272,17 +273,19 @@ export function parseMetadata(
   content: PortfolioContent;
   inbox: PortfolioInboxMessage[];
 } {
-  const raw = metadata && typeof metadata === "object" ? metadata as Record<string, unknown> : {};
+  const raw = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {};
   const oldCustomization = raw.themePreset || raw.accentColor ? raw : {};
 
   return {
     customization: portfolioCustomizationSchema.parse({
       ...defaultCustomization,
-      ...(raw.customization && typeof raw.customization === "object" ? raw.customization : oldCustomization),
+      ...(raw.customization && typeof raw.customization === 'object'
+        ? raw.customization
+        : oldCustomization),
     }),
     content: portfolioContentSchema.parse({
       ...fallback,
-      ...(raw.content && typeof raw.content === "object" ? raw.content : {}),
+      ...(raw.content && typeof raw.content === 'object' ? raw.content : {}),
     }),
     inbox: z.array(inboxMessageSchema).catch([]).parse(raw.inbox),
   };
@@ -302,16 +305,16 @@ function packMetadata(input: {
 
 async function getUserById(userId: string) {
   const [currentUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
-  if (!currentUser) throw new TRPCError({ code: "NOT_FOUND", message: "User not found." });
+  if (!currentUser) throw new TRPCError({ code: 'NOT_FOUND', message: 'User not found.' });
   return currentUser;
 }
 
 function defaultUsernameFor(currentUser: Awaited<ReturnType<typeof getUserById>>) {
   return (
-    slugifyUsername(currentUser.username || "") ||
-    slugifyUsername(currentUser.name || "") ||
-    slugifyUsername(currentUser.email.split("@")[0] || "") ||
-    "portfolio"
+    slugifyUsername(currentUser.username || '') ||
+    slugifyUsername(currentUser.name || '') ||
+    slugifyUsername(currentUser.email.split('@')[0] || '') ||
+    'portfolio'
   );
 }
 
@@ -329,7 +332,7 @@ function profilePayload(
   const fallback = defaultContentFor({
     name: profile.displayName || owner.name,
     email: owner.email,
-    username: profile.username || owner.username || "portfolio",
+    username: profile.username || owner.username || 'portfolio',
     prompt: profile.prompt,
     location: owner.location,
     website: owner.website,
@@ -343,7 +346,7 @@ function profilePayload(
     username: profile.username,
     displayName: profile.displayName,
     prompt: profile.prompt,
-    profileType: profile.profileType ?? "individual",
+    profileType: profile.profileType ?? 'individual',
     status: profile.status,
     published: profile.published,
     theme: profile.theme,
@@ -369,11 +372,11 @@ function parsePortfolioWork(w: typeof work.$inferSelect) {
 }
 
 async function isLockedForViewer(
-  contentType: "work" | "project" | "gallery",
+  contentType: 'work' | 'project' | 'gallery',
   row: { id: string; visibility: string; creatorId: string },
   viewerId: string | null | undefined,
 ) {
-  if (row.visibility !== "confidential") return false;
+  if (row.visibility !== 'confidential') return false;
   if (row.creatorId === viewerId) return false;
   return !(await hasContentAccess(contentType, row.id, viewerId));
 }
@@ -396,7 +399,7 @@ export async function getPublishedWorksForUserId(
   return Promise.all(
     rows.map(async (w) => ({
       ...parsePortfolioWork(w),
-      locked: await isLockedForViewer("work", w, viewerId),
+      locked: await isLockedForViewer('work', w, viewerId),
     })),
   );
 }
@@ -406,7 +409,7 @@ export async function getPortfolioProjects(
   ids: string[] | undefined,
   viewerId: string | null | undefined,
 ) {
-  const conditions = [eq(project.creatorId, userId), eq(project.status, "published")];
+  const conditions = [eq(project.creatorId, userId), eq(project.status, 'published')];
   if (ids?.length) conditions.push(inArray(project.id, ids));
 
   const rows = await db
@@ -425,7 +428,7 @@ export async function getPortfolioProjects(
       accentColor: p.accentColor,
       tags: JSON.parse(p.tags) as string[],
       url: p.url,
-      locked: await isLockedForViewer("project", p, viewerId),
+      locked: await isLockedForViewer('project', p, viewerId),
     })),
   );
 }
@@ -435,7 +438,10 @@ export async function getPortfolioGallery(
   ids: string[] | undefined,
   viewerId: string | null | undefined,
 ) {
-  const conditions = [eq(galleryCollection.creatorId, userId), eq(galleryCollection.status, "published")];
+  const conditions = [
+    eq(galleryCollection.creatorId, userId),
+    eq(galleryCollection.status, 'published'),
+  ];
   if (ids?.length) conditions.push(inArray(galleryCollection.id, ids));
 
   const rows = await db
@@ -455,8 +461,8 @@ export async function getPortfolioGallery(
         coverImage: g.coverImage,
         accentColor: g.accentColor,
         imageCount: images.length,
-        images: images.map((img) => ({ url: img.url, caption: img.caption ?? "" })),
-        locked: await isLockedForViewer("gallery", g, viewerId),
+        images: images.map((img) => ({ url: img.url, caption: img.caption ?? '' })),
+        locked: await isLockedForViewer('gallery', g, viewerId),
       };
     }),
   );
@@ -483,7 +489,7 @@ async function getProfileByUsername(username: string) {
  */
 export async function notifyOwnerInbox(
   ownerId: string,
-  message: Omit<PortfolioInboxMessage, "id" | "createdAt" | "read">,
+  message: Omit<PortfolioInboxMessage, 'id' | 'createdAt' | 'read'>,
 ) {
   const [profile] = await db
     .select()
@@ -536,8 +542,10 @@ async function getBillingSubscriptionForUserId(userId: string) {
   return subscription ?? null;
 }
 
-function hasPremiumAccess(subscription: Awaited<ReturnType<typeof getBillingSubscriptionForUserId>>) {
-  return ["active", "trialing", "past_due"].includes(subscription?.status ?? "");
+function hasPremiumAccess(
+  subscription: Awaited<ReturnType<typeof getBillingSubscriptionForUserId>>,
+) {
+  return ['active', 'trialing', 'past_due'].includes(subscription?.status ?? '');
 }
 
 async function getPremiumForUserId(userId: string) {
@@ -546,9 +554,9 @@ async function getPremiumForUserId(userId: string) {
 
 function searchableText(parts: Array<string | string[] | null | undefined>) {
   return parts
-    .flatMap((part) => Array.isArray(part) ? part : [part])
+    .flatMap((part) => (Array.isArray(part) ? part : [part]))
     .filter((part): part is string => Boolean(part))
-    .join(" ")
+    .join(' ')
     .toLowerCase();
 }
 
@@ -560,7 +568,7 @@ function searchPortfolio(profile: ReturnType<typeof profilePayload>, query: stri
   const content = profile.content;
   const entries = [
     {
-      type: "profile",
+      type: 'profile',
       title: content.siteConfig.name || profile.displayName,
       description: content.siteConfig.tagline || profile.prompt,
       href: base,
@@ -573,7 +581,7 @@ function searchPortfolio(profile: ReturnType<typeof profilePayload>, query: stri
       ]),
     },
     ...content.timeline.map((item) => ({
-      type: "timeline",
+      type: 'timeline',
       title: item.title,
       description: item.description,
       href: base,
@@ -587,7 +595,7 @@ function searchPortfolio(profile: ReturnType<typeof profilePayload>, query: stri
       ]),
     })),
     ...content.research.map((item) => ({
-      type: "research",
+      type: 'research',
       title: item.title,
       description: item.description,
       href: base,
@@ -600,7 +608,7 @@ function searchPortfolio(profile: ReturnType<typeof profilePayload>, query: stri
       ]),
     })),
     ...content.hobbies.map((item) => ({
-      type: "hobby",
+      type: 'hobby',
       title: item.title,
       description: item.description,
       href: base,
@@ -623,7 +631,9 @@ const savePortfolioInput = z.object({
   username: z.string().min(1).max(48),
   displayName: z.string().min(1).max(120),
   prompt: z.string().min(1).max(400),
-  profileType: z.enum(["individual", "team", "studio", "company", "community"]).default("individual"),
+  profileType: z
+    .enum(['individual', 'team', 'studio', 'company', 'community'])
+    .default('individual'),
   published: z.boolean().default(true),
   customization: portfolioCustomizationSchema,
   content: portfolioContentSchema,
@@ -643,7 +653,7 @@ export const portfoliosRouter = router({
     const prompt =
       profile?.prompt ||
       currentUser.bio ||
-      "A portfolio for selected work, story, research, and creative practice.";
+      'A portfolio for selected work, story, research, and creative practice.';
 
     const draft = profile
       ? profilePayload(profile, currentUser)
@@ -653,8 +663,8 @@ export const portfoliosRouter = router({
           username,
           displayName,
           prompt,
-          profileType: "individual",
-          status: "published",
+          profileType: 'individual',
+          status: 'published',
           published: true,
           theme: defaultCustomization.themePreset,
           createdAt: null,
@@ -673,8 +683,16 @@ export const portfoliosRouter = router({
         };
 
     const [studioProjects, galleryCollections] = await Promise.all([
-      db.select().from(project).where(eq(project.creatorId, currentUser.id)).orderBy(desc(project.updatedAt)),
-      db.select().from(galleryCollection).where(eq(galleryCollection.creatorId, currentUser.id)).orderBy(desc(galleryCollection.updatedAt)),
+      db
+        .select()
+        .from(project)
+        .where(eq(project.creatorId, currentUser.id))
+        .orderBy(desc(project.updatedAt)),
+      db
+        .select()
+        .from(galleryCollection)
+        .where(eq(galleryCollection.creatorId, currentUser.id))
+        .orderBy(desc(galleryCollection.updatedAt)),
     ]);
 
     return {
@@ -701,7 +719,7 @@ export const portfoliosRouter = router({
           status: g.status,
           accentColor: g.accentColor,
           imageCount: images.length,
-          images: images.map((img) => ({ url: img.url, caption: img.caption ?? "" })),
+          images: images.map((img) => ({ url: img.url, caption: img.caption ?? '' })),
         };
       }),
       premium: await getPremiumForUserId(currentUser.id),
@@ -718,12 +736,12 @@ export const portfoliosRouter = router({
       .limit(1);
 
     const payload = profile ? profilePayload(profile, currentUser) : null;
-    const customDomain = payload?.customization.customDomain ?? "";
+    const customDomain = payload?.customization.customDomain ?? '';
     const customDomainRequested = payload?.customization.customDomainRequested ?? false;
 
     return {
-      plan: subscription?.plan ?? "free",
-      status: subscription?.status ?? "inactive",
+      plan: subscription?.plan ?? 'free',
+      status: subscription?.status ?? 'inactive',
       premium: hasPremiumAccess(subscription),
       cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
       currentPeriodEndsAt: subscription?.currentPeriodEndsAt ?? null,
@@ -767,10 +785,12 @@ export const portfoliosRouter = router({
     }),
 
   searchPublic: publicProcedure
-    .input(z.object({
-      username: z.string().min(1).max(80),
-      query: z.string().min(1).max(120),
-    }))
+    .input(
+      z.object({
+        username: z.string().min(1).max(80),
+        query: z.string().min(1).max(120),
+      }),
+    )
     .query(async ({ input }) => {
       const profile = await getProfileByUsername(slugifyUsername(input.username));
       if (!profile) return { portfolio: null, results: [] };
@@ -785,119 +805,126 @@ export const portfoliosRouter = router({
       };
     }),
 
-  saveMine: protectedProcedure
-    .input(savePortfolioInput)
-    .mutation(async ({ ctx, input }) => {
-      const currentUser = await getUserById(ctx.session.user.id);
-      const username = slugifyUsername(input.username);
-      const customDomain = normalizeCustomDomain(input.customization.customDomain);
-      assertValidCustomDomain(customDomain);
+  saveMine: protectedProcedure.input(savePortfolioInput).mutation(async ({ ctx, input }) => {
+    const currentUser = await getUserById(ctx.session.user.id);
+    const username = slugifyUsername(input.username);
+    const customDomain = normalizeCustomDomain(input.customization.customDomain);
+    assertValidCustomDomain(customDomain);
 
-      const customization = portfolioCustomizationSchema.parse({
-        ...input.customization,
-        customDomain,
-        customDomainRequested: Boolean(customDomain && input.customization.customDomainRequested),
+    const customization = portfolioCustomizationSchema.parse({
+      ...input.customization,
+      customDomain,
+      customDomainRequested: Boolean(customDomain && input.customization.customDomainRequested),
+    });
+
+    if (!username) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Portfolio username is required.' });
+    }
+
+    if (username.length < 3) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Use at least 3 characters for the portfolio URL.',
       });
+    }
 
-      if (!username) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Portfolio username is required." });
-      }
+    if (RESERVED_USERNAMES.has(username)) {
+      throw new TRPCError({ code: 'CONFLICT', message: 'That portfolio URL is reserved.' });
+    }
 
-      if (username.length < 3) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Use at least 3 characters for the portfolio URL." });
-      }
+    const [conflict] = await db
+      .select({ id: portfolioProfiles.id })
+      .from(portfolioProfiles)
+      .where(
+        and(eq(portfolioProfiles.username, username), ne(portfolioProfiles.userId, currentUser.id)),
+      )
+      .limit(1);
 
-      if (RESERVED_USERNAMES.has(username)) {
-        throw new TRPCError({ code: "CONFLICT", message: "That portfolio URL is reserved." });
-      }
+    if (conflict) {
+      throw new TRPCError({ code: 'CONFLICT', message: 'That portfolio URL is already taken.' });
+    }
 
-      const [conflict] = await db
-        .select({ id: portfolioProfiles.id })
-        .from(portfolioProfiles)
-        .where(and(eq(portfolioProfiles.username, username), ne(portfolioProfiles.userId, currentUser.id)))
-        .limit(1);
+    const [existing] = await db
+      .select()
+      .from(portfolioProfiles)
+      .where(eq(portfolioProfiles.userId, currentUser.id))
+      .limit(1);
 
-      if (conflict) {
-        throw new TRPCError({ code: "CONFLICT", message: "That portfolio URL is already taken." });
-      }
+    const previous = existing
+      ? parseMetadata(
+          existing.metadata,
+          defaultContentFor({
+            name: existing.displayName,
+            email: currentUser.email,
+            username: existing.username,
+            prompt: existing.prompt,
+            location: currentUser.location,
+            website: currentUser.website,
+            bio: currentUser.bio,
+          }),
+        )
+      : { inbox: [] as PortfolioInboxMessage[] };
 
-      const [existing] = await db
-        .select()
-        .from(portfolioProfiles)
-        .where(eq(portfolioProfiles.userId, currentUser.id))
-        .limit(1);
+    const metadata = packMetadata({
+      customization,
+      content: input.content,
+      inbox: previous.inbox,
+    });
 
-      const previous = existing
-        ? parseMetadata(
-            existing.metadata,
-            defaultContentFor({
-              name: existing.displayName,
-              email: currentUser.email,
-              username: existing.username,
-              prompt: existing.prompt,
-              location: currentUser.location,
-              website: currentUser.website,
-              bio: currentUser.bio,
-            }),
-          )
-        : { inbox: [] as PortfolioInboxMessage[] };
-
-      const metadata = packMetadata({
-        customization,
-        content: input.content,
-        inbox: previous.inbox,
-      });
-
-      if (existing) {
-        const [updated] = await db
-          .update(portfolioProfiles)
-          .set({
-            username,
-            displayName: input.displayName.trim(),
-            prompt: input.prompt.trim(),
-            profileType: input.profileType,
-            status: "published",
-            published: true,
-            theme: customization.themePreset,
-            metadata,
-            updatedAt: new Date(),
-          })
-          .where(eq(portfolioProfiles.userId, currentUser.id))
-          .returning();
-
-        if (!updated) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-        return profilePayload(updated, currentUser);
-      }
-
-      const [created] = await db
-        .insert(portfolioProfiles)
-        .values({
-          userId: currentUser.id,
+    if (existing) {
+      const [updated] = await db
+        .update(portfolioProfiles)
+        .set({
           username,
           displayName: input.displayName.trim(),
           prompt: input.prompt.trim(),
           profileType: input.profileType,
-          status: "published",
+          status: 'published',
           published: true,
           theme: customization.themePreset,
           metadata,
+          updatedAt: new Date(),
         })
+        .where(eq(portfolioProfiles.userId, currentUser.id))
         .returning();
 
-      if (!created) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-      return profilePayload(created, currentUser);
-    }),
+      if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return profilePayload(updated, currentUser);
+    }
+
+    const [created] = await db
+      .insert(portfolioProfiles)
+      .values({
+        userId: currentUser.id,
+        username,
+        displayName: input.displayName.trim(),
+        prompt: input.prompt.trim(),
+        profileType: input.profileType,
+        status: 'published',
+        published: true,
+        theme: customization.themePreset,
+        metadata,
+      })
+      .returning();
+
+    if (!created) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+    return profilePayload(created, currentUser);
+  }),
 
   recordEvent: publicProcedure
-    .input(z.object({
-      username: z.string().min(1).max(80),
-      eventType: z.enum(["view", "click"]),
-      eventName: z.string().min(1).max(120),
-      path: z.string().max(500).default(""),
-      visitorId: z.string().max(120).optional().nullable(),
-      referrer: z.string().max(500).optional().nullable(),
-      metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
-    }))
+    .input(
+      z.object({
+        username: z.string().min(1).max(80),
+        eventType: z.enum(['view', 'click']),
+        eventName: z.string().min(1).max(120),
+        path: z.string().max(500).default(''),
+        visitorId: z.string().max(120).optional().nullable(),
+        referrer: z.string().max(500).optional().nullable(),
+        metadata: z
+          .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))
+          .optional(),
+      }),
+    )
     .mutation(async ({ input }) => {
       const profile = await getProfileByUsername(input.username);
       if (!profile) return { ok: false };
@@ -950,8 +977,8 @@ export const portfoliosRouter = router({
       .orderBy(desc(portfolioAnalyticsEvents.createdAt))
       .limit(500);
 
-    const views = events.filter((event) => event.eventType === "view");
-    const clicks = events.filter((event) => event.eventType === "click");
+    const views = events.filter((event) => event.eventType === 'view');
+    const clicks = events.filter((event) => event.eventType === 'click');
     const uniqueVisitors = new Set(events.map((event) => event.visitorId).filter(Boolean));
     const topActionsMap = new Map<string, number>();
 
@@ -980,19 +1007,21 @@ export const portfoliosRouter = router({
   }),
 
   submitContact: publicProcedure
-    .input(z.object({
-      username: z.string().min(1).max(80),
-      kind: z.enum(["access_request", "contact"]).default("contact"),
-      subject: z.string().min(1).max(160),
-      from: z.object({
-        name: z.string().min(1).max(120),
-        email: z.string().email().max(180),
-        phone: z.string().max(80).optional(),
-        company: z.string().max(120).optional(),
+    .input(
+      z.object({
+        username: z.string().min(1).max(80),
+        kind: z.enum(['access_request', 'contact']).default('contact'),
+        subject: z.string().min(1).max(160),
+        from: z.object({
+          name: z.string().min(1).max(120),
+          email: z.string().email().max(180),
+          phone: z.string().max(80).optional(),
+          company: z.string().max(120).optional(),
+        }),
+        body: z.string().min(1).max(2000),
+        meta: z.record(z.string(), z.string().max(240)).optional(),
       }),
-      body: z.string().min(1).max(2000),
-      meta: z.record(z.string(), z.string().max(240)).optional(),
-    }))
+    )
     .mutation(async ({ input }) => {
       const username = slugifyUsername(input.username);
       const [profile] = await db
@@ -1001,10 +1030,10 @@ export const portfoliosRouter = router({
         .where(eq(portfolioProfiles.username, username))
         .limit(1);
 
-      if (!profile) throw new TRPCError({ code: "NOT_FOUND", message: "Portfolio not found." });
+      if (!profile) throw new TRPCError({ code: 'NOT_FOUND', message: 'Portfolio not found.' });
 
       const [owner] = await db.select().from(user).where(eq(user.id, profile.userId)).limit(1);
-      if (!owner) throw new TRPCError({ code: "NOT_FOUND", message: "Portfolio owner not found." });
+      if (!owner) throw new TRPCError({ code: 'NOT_FOUND', message: 'Portfolio owner not found.' });
 
       const fallback = defaultContentFor({
         name: profile.displayName,

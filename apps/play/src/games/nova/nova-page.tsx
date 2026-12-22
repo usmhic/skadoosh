@@ -1,9 +1,9 @@
-import { starsForClear, type RunStats } from "@skaddosh/nova";
-import { gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "../../lib/cn";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
+import { starsForClear, type RunStats } from '@skaddosh/nova';
+import { gameOf, type RunAward } from '@skaddosh/play-core';
+import { useEffect, useRef, useState } from 'react';
+import { cn } from '../../lib/cn';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
 import {
   ArcadeFrame,
   Legend,
@@ -11,10 +11,10 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { NovaRunner, POWER_COLORS, type Hud } from "./runner";
+} from '../shared/arcade-shell';
+import { NovaRunner, POWER_COLORS, type Hud } from './runner';
 
-export const NOVA_ID = "nova";
+export const NOVA_ID = 'nova';
 
 interface Result {
   stats: RunStats;
@@ -39,7 +39,7 @@ export function NovaPage() {
   const runnerRef = useRef<NovaRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
   const best = gameOf(state, NOVA_ID).best?.score ?? 0;
@@ -54,16 +54,16 @@ export function NovaPage() {
           gameId: NOVA_ID,
           score: stats.score,
           galaxy,
-          stageName: "Seas",
+          stageName: 'Seas',
           clears: stats.cleared.map((c) => ({
             id: `galaxy-${c.galaxy}`,
             stars: starsForClear(c.seconds),
           })),
         });
         setResult({ stats, galaxy, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -73,15 +73,15 @@ export function NovaPage() {
     runnerRef.current?.start();
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", start);
+  useStartKeys(phase !== 'play', start);
 
   const powers = [
-    { key: "magnet", on: hud.magnet > 0, left: hud.magnet / 6 },
-    { key: "slow", on: hud.slow > 0, left: hud.slow / 5 },
-    { key: "bubble", on: hud.bubble, left: 1 },
+    { key: 'magnet', on: hud.magnet > 0, left: hud.magnet / 6 },
+    { key: 'slow', on: hud.slow > 0, left: hud.slow / 5 },
+    { key: 'bubble', on: hud.bubble, left: 1 },
   ] as const;
 
   return (
@@ -92,7 +92,7 @@ export function NovaPage() {
       background="#8ccbc8"
       tone="light"
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
             <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
@@ -113,11 +113,9 @@ export function NovaPage() {
         ) : null
       }
       bottom={
-        phase === "play" ? (
+        phase === 'play' ? (
           <div className="mx-auto flex max-w-md items-center gap-3">
-            <span className="shrink-0 text-sm font-semibold opacity-80">
-              Sea {hud.galaxy}
-            </span>
+            <span className="shrink-0 text-sm font-semibold opacity-80">Sea {hud.galaxy}</span>
             <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
               <div
                 className="h-full bg-[#f29b38] transition-[width] duration-150"
@@ -140,15 +138,15 @@ export function NovaPage() {
             <FishIcon
               color="#f29b38"
               className={cn(
-                "h-5 w-8 shrink-0 transition-transform",
-                hud.progress > 0.85 && "scale-125",
+                'h-5 w-8 shrink-0 transition-transform',
+                hud.progress > 0.85 && 'scale-125',
               )}
             />
           </div>
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
             Big Fish
@@ -177,27 +175,23 @@ export function NovaPage() {
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
           title={`Sea ${result.galaxy}`}
           score={result.stats.score}
           award={result.award}
           stars={
             result.stats.cleared.length
-              ? Math.max(
-                  ...result.stats.cleared.map((c) => starsForClear(c.seconds)),
-                )
+              ? Math.max(...result.stats.cleared.map((c) => starsForClear(c.seconds)))
               : 0
           }
           starLabel={`${result.stats.cleared.length} ${
-            result.stats.cleared.length === 1 ? "sea" : "seas"
+            result.stats.cleared.length === 1 ? 'sea' : 'seas'
           } grown through`}
           onAgain={start}
         />

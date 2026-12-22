@@ -37,15 +37,15 @@ ceremonial layers.
 
 ## Naming
 
-| Surface | Convention |
-| --- | --- |
-| Repositories | lowercase; product name; avoid separators unless readability needs one |
-| Branches | `dev` (default and release base), `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
-| Commits | imperative, focused, preferably Conventional Commit style |
-| Workflows | `ci.yml` for one app; `<surface>-ci.yml` for multi-app repos; `release.yml` for tags |
-| Containers | `ghcr.io/usmhic/<repo>` or `ghcr.io/usmhic/<repo>-<surface>` |
-| Environment variables | uppercase snake case; public browser variables use the framework prefix |
-| Packages/modules | follow the language and framework convention already used by the project |
+| Surface               | Convention                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| Repositories          | lowercase; product name; avoid separators unless readability needs one                       |
+| Branches              | `dev` (default and release base), `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>` |
+| Commits               | imperative, focused, preferably Conventional Commit style                                    |
+| Workflows             | `ci.yml` for one app; `<surface>-ci.yml` for multi-app repos; `release.yml` for tags         |
+| Containers            | `ghcr.io/usmhic/<repo>` or `ghcr.io/usmhic/<repo>-<surface>`                                 |
+| Environment variables | uppercase snake case; public browser variables use the framework prefix                      |
+| Packages/modules      | follow the language and framework convention already used by the project                     |
 
 See [PACKAGE_NAMING.md](./PACKAGE_NAMING.md) for this repository's concrete package identifiers and compatibility rules.
 

@@ -4,11 +4,11 @@ Thanks for contributing. skaddosh is built for creators, so every improvement sh
 
 ## Prerequisites
 
-| Tool | Version | Purpose |
-|---|---|---|
-| Node.js | 24.18.0 | Web + mobile + shared packages |
-| pnpm | 11.6.0 | Workspace package manager |
-| PostgreSQL | 15+ running locally | Shared database |
+| Tool       | Version             | Purpose                        |
+| ---------- | ------------------- | ------------------------------ |
+| Node.js    | 24.18.0             | Web + mobile + shared packages |
+| pnpm       | 11.6.0              | Workspace package manager      |
+| PostgreSQL | 15+ running locally | Shared database                |
 
 Recommended: use [mise](https://mise.jdx.dev) — run `mise install` from the repo root to get the pinned Node/pnpm versions automatically (see `mise.toml`).
 
@@ -30,10 +30,10 @@ pnpm db:prepare
 
 **Minimum `.env` values to fill in:**
 
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string for the selected runtime |
-| `AUTH_SECRET` | Any 32+ character random string — `openssl rand -base64 32` |
+| Variable       | Description                                                 |
+| -------------- | ----------------------------------------------------------- |
+| `DATABASE_URL` | PostgreSQL connection string for the selected runtime       |
+| `AUTH_SECRET`  | Any 32+ character random string — `openssl rand -base64 32` |
 
 For native development, also fill the local Postgres credentials used by the
 Compose database service; keep `DATABASE_URL` consistent with them. The Compose stack also needs
@@ -83,16 +83,16 @@ pnpm db:studio      # open Drizzle Studio
 
 ## Branching strategy
 
-| Branch | Purpose |
-|---|---|
-| `dev` | Default branch, integration, and release base. |
+| Branch | Purpose                                        |
+| ------ | ---------------------------------------------- |
+| `dev`  | Default branch, integration, and release base. |
 
-| Type | Branch prefix | Example |
-|---|---|---|
-| Feature | `feat/` | `feat/creator-portfolios` |
-| Bug fix | `fix/` | `fix/otp-expiry` |
-| Chore/tooling | `chore/` | `chore/update-deps` |
-| Docs | `docs/` | `docs/contributing` |
+| Type          | Branch prefix | Example                   |
+| ------------- | ------------- | ------------------------- |
+| Feature       | `feat/`       | `feat/creator-portfolios` |
+| Bug fix       | `fix/`        | `fix/otp-expiry`          |
+| Chore/tooling | `chore/`      | `chore/update-deps`       |
+| Docs          | `docs/`       | `docs/contributing`       |
 
 Branch off `dev` and open PRs against `dev`. Maintainers may prepare changes
 directly on `dev`; check the diff and run the relevant checks before committing.
@@ -127,7 +127,7 @@ add focused tests for meaningful behavior changes.
 
 1. Fork → branch off `dev`
 2. Keep PRs focused — one logical change per PR
-3. Describe *why* in the PR body, not just what changed — use the [PR template](./.github/PULL_REQUEST_TEMPLATE.md)
+3. Describe _why_ in the PR body, not just what changed — use the [PR template](./.github/PULL_REQUEST_TEMPLATE.md)
 4. All CI checks must pass before merge
 
 ## Adding a new package
@@ -163,12 +163,12 @@ reachable from `dev`.
 
 ## CI overview
 
-| Workflow | What it gates |
-|---|---|
-| `web-ci.yml` | type-check + focused tests + production build, check logs, Docker smoke test |
-| `mobile-android-dev.yml` / `mobile-ios-dev.yml` | Native tester builds; Android on `dev` pushes, iOS manual |
-| `mobile-android-release.yml` / `mobile-ios-release.yml` | Manual signed store submissions from `dev` |
-| `release.yml` | Creates a GitHub Release on `v*.*.*` tag push |
+| Workflow                                                | What it gates                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `web-ci.yml`                                            | type-check + focused tests + production build, check logs, Docker smoke test |
+| `mobile-android-dev.yml` / `mobile-ios-dev.yml`         | Native tester builds; Android on `dev` pushes, iOS manual                    |
+| `mobile-android-release.yml` / `mobile-ios-release.yml` | Manual signed store submissions from `dev`                                   |
+| `release.yml`                                           | Creates a GitHub Release on `v*.*.*` tag push                                |
 
 ## Creative invite
 

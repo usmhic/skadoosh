@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import {
   beachOf,
   BEACHES,
@@ -15,7 +15,7 @@ import {
   type Control,
   type RallyEvent,
   type RallyState,
-} from "./game.ts";
+} from './game.ts';
 
 const DT = 1 / 120;
 const STILL: Control = { target: null, dir: 0 };
@@ -46,38 +46,38 @@ function run(
   return seen;
 }
 
-test("the ball bounces off the side walls at the same pace", () => {
+test('the ball bounces off the side walls at the same pace', () => {
   const s = inPlay(90, 80, 40);
   const before = speedOf(s.match.ball);
-  const events = run(s, 0.4, STILL, (e) => e.type === "wall");
-  assert.ok(events.some((e) => e.type === "wall"));
+  const events = run(s, 0.4, STILL, (e) => e.type === 'wall');
+  assert.ok(events.some((e) => e.type === 'wall'));
   assert.ok(s.match.ball.vx < 0);
   assert.ok(Math.abs(speedOf(s.match.ball) - before) < 1e-6);
 });
 
-test("a crab under the ball returns it, quicker than it came", () => {
+test('a crab under the ball returns it, quicker than it came', () => {
   const s = inPlay(50, 0, 90);
-  const events = run(s, 2, { target: 50, dir: 0 }, (e) => e.type === "hit");
-  const hit = events.find((e) => e.type === "hit");
-  assert.ok(hit && hit.type === "hit");
+  const events = run(s, 2, { target: 50, dir: 0 }, (e) => e.type === 'hit');
+  const hit = events.find((e) => e.type === 'hit');
+  assert.ok(hit && hit.type === 'hit');
   assert.equal(hit.side, 0);
   assert.equal(s.match.rally, 1);
   assert.ok(s.match.ball.vy < 0);
   assert.ok(Math.abs(hit.speed - 90 * RALLY.SPEEDUP) < 1e-6);
 });
 
-test("a crab out of reach lets the point go to the other side", () => {
+test('a crab out of reach lets the point go to the other side', () => {
   const s = inPlay(85, 0, 90);
-  const events = run(s, 2, { target: 15, dir: 0 }, (e) => e.type === "point");
-  const point = events.find((e) => e.type === "point");
-  assert.ok(point && point.type === "point");
+  const events = run(s, 2, { target: 15, dir: 0 }, (e) => e.type === 'point');
+  const point = events.find((e) => e.type === 'point');
+  assert.ok(point && point.type === 'point');
   assert.equal(point.winner, 1);
   assert.deepEqual(s.match.score, [0, 1]);
-  assert.equal(s.score, 0, "points the crab across the net wins score nothing");
-  assert.equal(s.match.serve?.side, 0, "the side that lost the point serves");
+  assert.equal(s.score, 0, 'points the crab across the net wins score nothing');
+  assert.equal(s.match.serve?.side, 0, 'the side that lost the point serves');
 });
 
-test("where the ball meets the shell decides the angle it leaves at", () => {
+test('where the ball meets the shell decides the angle it leaves at', () => {
   for (const [crabX, way] of [
     [42, 1],
     [58, -1],
@@ -85,16 +85,12 @@ test("where the ball meets the shell decides the angle it leaves at", () => {
   ] as const) {
     const s = inPlay(50, 0, 90);
     s.match.crabs[0].x = crabX;
-    run(s, 2, { target: crabX, dir: 0 }, (e) => e.type === "hit");
-    assert.equal(
-      Math.sign(Math.round(s.match.ball.vx)),
-      way,
-      `crab at ${crabX}`,
-    );
+    run(s, 2, { target: crabX, dir: 0 }, (e) => e.type === 'hit');
+    assert.equal(Math.sign(Math.round(s.match.ball.vx)), way, `crab at ${crabX}`);
   }
 });
 
-test("a swiping crab puts spin on the ball, and spin curves it", () => {
+test('a swiping crab puts spin on the ball, and spin curves it', () => {
   const swiped = inPlay(50, 0, 90);
   swiped.match.crabs[0].x = 38;
   // Rushing right just as the ball arrives.
@@ -106,7 +102,7 @@ test("a swiping crab puts spin on the ball, and spin curves it", () => {
   drain(swiped);
   assert.ok(swiped.match.ball.spin > 0.5, `spin ${swiped.match.ball.spin}`);
   const plain = inPlay(50, 0, 90);
-  run(plain, 2, { target: 50, dir: 0 }, (e) => e.type === "hit");
+  run(plain, 2, { target: 50, dir: 0 }, (e) => e.type === 'hit');
   assert.equal(plain.match.ball.spin, 0);
   // Point both returns the same way and see the swiped one drift right.
   const a = swiped.match.ball;
@@ -118,10 +114,10 @@ test("a swiping crab puts spin on the ball, and spin curves it", () => {
   assert.ok(a.x > b.x + 4, `curved to ${a.x}, straight to ${b.x}`);
 });
 
-test("predictX follows walls and matches where the ball actually lands", () => {
+test('predictX follows walls and matches where the ball actually lands', () => {
   const s = inPlay(20, -70, 60);
   const guess = predictX(s.match, 0);
-  run(s, 3, { target: guess, dir: 0 }, (e) => e.type === "hit");
+  run(s, 3, { target: guess, dir: 0 }, (e) => e.type === 'hit');
   assert.equal(s.match.rally, 1);
 });
 
@@ -165,16 +161,13 @@ function wins(beach: number, err: number, react: number, games: number) {
   return won;
 }
 
-test("the first beach is easy and the eighth is a real match", () => {
-  assert.ok(wins(1, 9, 0.25, 10) >= 9, "a casual player takes Sunny Cove");
+test('the first beach is easy and the eighth is a real match', () => {
+  assert.ok(wins(1, 9, 0.25, 10) >= 9, 'a casual player takes Sunny Cove');
   const late = wins(8, 9, 0.25, 10);
-  assert.ok(
-    late >= 1 && late <= 7,
-    `a casual player takes Crab Cup ${late}/10`,
-  );
+  assert.ok(late >= 1 && late <= 7, `a casual player takes Crab Cup ${late}/10`);
 });
 
-test("winning a beach moves on to the next, and losing one ends the run", () => {
+test('winning a beach moves on to the next, and losing one ends the run', () => {
   const rng = seeded(3);
   const s = createGame(rng);
   s.match.score = [RALLY.TO_WIN - 1, 0];
@@ -187,12 +180,10 @@ test("winning a beach moves on to the next, and losing one ends the run", () => 
   for (let t = 0; t < 4; t += DT) {
     step(s, DT, { bottom: STILL }, rng);
     events.push(...drain(s));
-    if (events.some((e) => e.type === "beach")) break;
+    if (events.some((e) => e.type === 'beach')) break;
   }
-  const match = events.find((e) => e.type === "match");
-  assert.ok(
-    match && match.type === "match" && match.winner === 0 && match.flawless,
-  );
+  const match = events.find((e) => e.type === 'match');
+  assert.ok(match && match.type === 'match' && match.winner === 0 && match.flawless);
   assert.deepEqual(s.cleared, [{ beach: 1, conceded: 0 }]);
   assert.equal(s.score, RALLY.POINT + RALLY.BEACH + RALLY.FLAWLESS);
   assert.equal(s.match.beach, 2);
@@ -208,10 +199,10 @@ test("winning a beach moves on to the next, and losing one ends the run", () => 
     end.push(...drain(s));
   }
   assert.ok(s.over);
-  assert.ok(end.some((e) => e.type === "over"));
+  assert.ok(end.some((e) => e.type === 'over'));
 });
 
-test("two players play one friendly match with no score", () => {
+test('two players play one friendly match with no score', () => {
   const rng = seeded(5);
   const s = createGame(rng, 2);
   s.match.score = [0, RALLY.TO_WIN - 1];
@@ -226,9 +217,9 @@ test("two players play one friendly match with no score", () => {
   assert.deepEqual(s.cleared, []);
 });
 
-test("beaches past the last keep its court and get a number", () => {
-  assert.equal(beachOf(1).name, "Sunny Cove");
-  assert.equal(beachOf(BEACHES.length + 2).name, "Crab Cup 3");
+test('beaches past the last keep its court and get a number', () => {
+  assert.equal(beachOf(1).name, 'Sunny Cove');
+  assert.equal(beachOf(BEACHES.length + 2).name, 'Crab Cup 3');
   assert.equal(starsForBeach(0), 3);
   assert.equal(starsForBeach(3), 2);
   assert.equal(starsForBeach(4), 1);

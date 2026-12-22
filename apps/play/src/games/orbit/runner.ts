@@ -11,10 +11,10 @@ import {
   type OrbitEvent,
   type Planet,
   type RunStats,
-} from "@skaddosh/orbit";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
-import { ArcadeRunner } from "../shared/arcade-runner";
+} from '@skaddosh/orbit';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
+import { ArcadeRunner } from '../shared/arcade-runner';
 
 /**
  * Draws Bumble and runs its loop. The engine (packages/orbit) is the physics of a body caught
@@ -39,14 +39,14 @@ export interface RunnerOptions {
 }
 
 /** Petal and heart colours for the five kinds of flower. */
-const PETALS = ["#fbf6ea", "#f4a3ad", "#f2c14e", "#9db8e3", "#c9a3d8"];
-const HEARTS = ["#f2b33d", "#e2583e", "#6b4226", "#f2b33d", "#e2583e"];
+const PETALS = ['#fbf6ea', '#f4a3ad', '#f2c14e', '#9db8e3', '#c9a3d8'];
+const HEARTS = ['#f2b33d', '#e2583e', '#6b4226', '#f2b33d', '#e2583e'];
 const PLANET_COLORS = PETALS;
-const INK = "#2b2620";
-const COMET = "#f2c14e";
-const GOLD = "#e8a21a";
-const DANGER = "#e2583e";
-const MEADOW = "#e6ebcd";
+const INK = '#2b2620';
+const COMET = '#f2c14e';
+const GOLD = '#e8a21a';
+const DANGER = '#e2583e';
+const MEADOW = '#e6ebcd';
 
 export class OrbitRunner extends ArcadeRunner {
   private game: Game;
@@ -67,7 +67,7 @@ export class OrbitRunner extends ArcadeRunner {
   start(): void {
     this.game = this.newGame();
     this.lastCam = this.game.camY;
-    this.mode = "play";
+    this.mode = 'play';
     this.resetEffects();
     this.pushHud(true);
   }
@@ -84,11 +84,11 @@ export class OrbitRunner extends ArcadeRunner {
   // ── Input ──────────────────────────────────────────────────────────────
 
   private hop(): void {
-    if (this.mode !== "play") return;
+    if (this.mode !== 'play') return;
     const e = launch(this.game);
     if (!e) return;
     buzz(6);
-    sound.play("dart");
+    sound.play('dart');
     const p = this.game.player;
     for (let i = 0; i < 8; i++)
       this.spark(
@@ -100,13 +100,13 @@ export class OrbitRunner extends ArcadeRunner {
       );
   }
 
-  protected onPointer(type: "down" | "move" | "up"): void {
-    if (type === "down") this.hop();
+  protected onPointer(type: 'down' | 'move' | 'up'): void {
+    if (type === 'down') this.hop();
   }
 
   protected onKey(e: KeyboardEvent, down: boolean): void {
-    if (!down || this.mode !== "play") return;
-    if (e.key !== " " && e.key !== "Enter" && e.key !== "ArrowUp") return;
+    if (!down || this.mode !== 'play') return;
+    if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowUp') return;
     e.preventDefault();
     if (!e.repeat) this.hop();
   }
@@ -119,7 +119,7 @@ export class OrbitRunner extends ArcadeRunner {
   // ── Loop ───────────────────────────────────────────────────────────────
 
   protected tick(dt: number): void {
-    if (this.mode === "attract") this.autoplay();
+    if (this.mode === 'attract') this.autoplay();
     const events = step(this.game, dt);
     for (const e of events) this.react(e);
     const moved = this.game.camY - this.lastCam;
@@ -129,14 +129,14 @@ export class OrbitRunner extends ArcadeRunner {
     }
     // A thin trail behind the comet in flight.
     const p = this.game.player;
-    if (p.state === "fly" && this.game.time - this.trailAt > 0.012) {
+    if (p.state === 'fly' && this.game.time - this.trailAt > 0.012) {
       this.trailAt = this.game.time;
       this.spark(this.sx(p.x), this.sy(p.y), 0, 0, COMET, 0.3);
     }
   }
 
   protected afterFrame(now: number): void {
-    if (this.mode === "play" && now - this.hudAt > 90) {
+    if (this.mode === 'play' && now - this.hudAt > 90) {
       this.hudAt = now;
       this.pushHud();
     }
@@ -154,16 +154,15 @@ export class OrbitRunner extends ArcadeRunner {
       this.lastCam = this.game.camY;
       return;
     }
-    if (g.player.state !== "orbit" || g.player.orbitTime < 0.4) return;
+    if (g.player.state !== 'orbit' || g.player.orbitTime < 0.4) return;
     const target = aimedAt(g);
-    const next =
-      Math.max(...g.planets.filter((q) => q.visited).map((q) => q.index)) + 1;
+    const next = Math.max(...g.planets.filter((q) => q.visited).map((q) => q.index)) + 1;
     if (target && target.index === next && target.swing === 0) launch(g);
     else if (target && target.index === next && g.player.decaying) launch(g);
   }
 
   private pushHud(force = false): void {
-    if (this.mode !== "play" && !force) return;
+    if (this.mode !== 'play' && !force) return;
     const s = this.game.stats;
     this.options.onHud({
       score: s.score,
@@ -175,47 +174,34 @@ export class OrbitRunner extends ArcadeRunner {
   }
 
   private react(e: OrbitEvent): void {
-    const playing = this.mode === "play";
+    const playing = this.mode === 'play';
     const u = this.unit;
     switch (e.type) {
-      case "capture": {
+      case 'capture': {
         const q = e.planet;
         const color = PLANET_COLORS[q.look]!;
         this.ring(this.sx(q.x), this.sy(q.y), color, q.orbit * u, 0.5, 0.9, 3);
         this.shards(this.sx(e.x), this.sy(e.y), color, playing ? 14 : 6, 0.6);
         if (!playing || !e.fresh) return;
-        this.floater(
-          this.sx(e.x),
-          this.sy(e.y) - u * 5,
-          `+${e.points}`,
-          INK,
-          3.6,
-        );
+        this.floater(this.sx(e.x), this.sy(e.y) - u * 5, `+${e.points}`, INK, 3.6);
         if (e.bullseye) {
-          this.floater(
-            this.sx(q.x),
-            this.sy(q.y),
-            "bullseye!",
-            DANGER,
-            4.2,
-            0.9,
-          );
+          this.floater(this.sx(q.x), this.sy(q.y), 'bullseye!', DANGER, 4.2, 0.9);
           this.ring(this.sx(q.x), this.sy(q.y), GOLD, q.r * u, 0.45, 1.4, 4);
           this.pause(0.05);
           this.shake(0.12);
           buzz([8, 30, 12]);
-          sound.play("land", { pitch: 1.5 });
+          sound.play('land', { pitch: 1.5 });
         } else {
           this.pause(0.025);
           buzz(10);
-          sound.play("land", { pitch: 1 + Math.min(e.chain, 8) * 0.06 });
+          sound.play('land', { pitch: 1 + Math.min(e.chain, 8) * 0.06 });
         }
         if (e.skipped > 0)
           this.floater(
             this.sx(q.x),
             this.sy(q.y) + u * 8,
-            e.skipped > 1 ? `skip x${e.skipped}!` : "skip!",
-            "#3f7f4f",
+            e.skipped > 1 ? `skip x${e.skipped}!` : 'skip!',
+            '#3f7f4f',
             3.6,
             0.9,
           );
@@ -224,46 +210,31 @@ export class OrbitRunner extends ArcadeRunner {
             this.sx(q.x),
             this.sy(q.y) - q.orbit * u - u * 4,
             `chain ${e.chain}`,
-            "#6d4c8f",
+            '#6d4c8f',
             3,
           );
         return;
       }
-      case "dust":
+      case 'dust':
         this.shards(this.sx(e.x), this.sy(e.y), GOLD, 6, 0.4);
         if (playing) {
           buzz(3);
-          sound.play("pollen");
+          sound.play('pollen');
         }
         return;
-      case "decay":
-        if (playing)
-          this.floater(this.sx(e.x), this.sy(e.y) - u * 4, "hop!", DANGER, 3);
+      case 'decay':
+        if (playing) this.floater(this.sx(e.x), this.sy(e.y) - u * 4, 'hop!', DANGER, 3);
         return;
-      case "sector":
+      case 'sector':
         if (!playing) return;
-        this.floater(
-          this.width / 2,
-          this.height * 0.3,
-          `Field ${e.sector} clear`,
-          INK,
-          5.5,
-          1.4,
-        );
-        this.floater(
-          this.width / 2,
-          this.height * 0.3 + u * 7,
-          "★".repeat(e.stars),
-          GOLD,
-          5,
-          1.4,
-        );
-        this.flashWith("#ffffff", 0.25);
+        this.floater(this.width / 2, this.height * 0.3, `Field ${e.sector} clear`, INK, 5.5, 1.4);
+        this.floater(this.width / 2, this.height * 0.3 + u * 7, '★'.repeat(e.stars), GOLD, 5, 1.4);
+        this.flashWith('#ffffff', 0.25);
         buzz([10, 40, 10, 40, 20]);
-        sound.play("clear");
+        sound.play('clear');
         return;
-      case "crash":
-      case "lost":
+      case 'crash':
+      case 'lost':
         if (!playing) return;
         this.shards(this.sx(e.x), this.sy(e.y), DANGER, 60, 1);
         this.shards(this.sx(e.x), this.sy(e.y), INK, 30, 0.7);
@@ -271,7 +242,7 @@ export class OrbitRunner extends ArcadeRunner {
         this.shake(0.6);
         this.pause(0.08);
         buzz([30, 40, 60]);
-        sound.play("hurt");
+        sound.play('hurt');
         this.die();
         return;
       default:
@@ -300,21 +271,19 @@ export class OrbitRunner extends ArcadeRunner {
     ctx.fillStyle = MEADOW;
     ctx.fillRect(0, 0, this.width, this.height);
     const scrollY = -this.game.camY * u;
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     for (let i = 0; i < this.stars.length; i++) {
       const s = this.stars[i]!;
       const x = s.x;
-      const y =
-        (((s.y + scrollY * s.z * 0.5) % this.height) + this.height) %
-        this.height;
+      const y = (((s.y + scrollY * s.z * 0.5) % this.height) + this.height) % this.height;
       if (i % 9 === 0) {
-        ctx.fillStyle = i % 2 ? "#f6f1e2" : "#f2c9cf";
+        ctx.fillStyle = i % 2 ? '#f6f1e2' : '#f2c9cf';
         ctx.beginPath();
         ctx.arc(x, y, u * 0.55 * s.z + 1, 0, Math.PI * 2);
         ctx.fill();
         continue;
       }
-      ctx.strokeStyle = s.z > 0.6 ? "#c3cf9a" : "#d3dcb0";
+      ctx.strokeStyle = s.z > 0.6 ? '#c3cf9a' : '#d3dcb0';
       ctx.lineWidth = Math.max(1, u * 0.3 * s.z);
       const h = u * (1.2 + s.z * 1.4);
       ctx.beginPath();
@@ -346,13 +315,13 @@ export class OrbitRunner extends ArcadeRunner {
         ctx.lineTo(x + Math.cos(a) * rr * k, y + Math.sin(a) * rr * k);
       }
       ctx.closePath();
-      ctx.fillStyle = "#7a4f86";
+      ctx.fillStyle = '#7a4f86';
       ctx.fill();
       ctx.strokeStyle = INK;
       ctx.lineWidth = line;
-      ctx.lineJoin = "round";
+      ctx.lineJoin = 'round';
       ctx.stroke();
-      ctx.fillStyle = "#9b74a6";
+      ctx.fillStyle = '#9b74a6';
       ctx.beginPath();
       ctx.arc(x - rr * 0.25, y - rr * 0.25, rr * 0.25, 0, Math.PI * 2);
       ctx.fill();
@@ -372,16 +341,16 @@ export class OrbitRunner extends ArcadeRunner {
 
     for (const q of game.planets) this.drawPlanet(q, q === current, clock);
 
-    if (p.state !== "gone") {
+    if (p.state !== 'gone') {
       const x = this.sx(p.x);
       const y = this.sy(p.y);
       let heading = Math.atan2(p.vy, p.vx);
-      if (p.state === "orbit") {
+      if (p.state === 'orbit') {
         const t = tangent(p);
         heading = Math.atan2(t.y, t.x);
-        if (this.mode === "play" || this.mode === "attract") {
+        if (this.mode === 'play' || this.mode === 'attract') {
           ctx.save();
-          ctx.strokeStyle = "rgba(43,38,32,0.4)";
+          ctx.strokeStyle = 'rgba(43,38,32,0.4)';
           ctx.lineWidth = Math.max(1, u * 0.3);
           ctx.setLineDash([u * 0.9, u * 1.3]);
           ctx.lineDashOffset = -clock * u * 10;
@@ -405,20 +374,12 @@ export class OrbitRunner extends ArcadeRunner {
     ctx.translate(x, y);
     ctx.rotate(heading);
     const flap = 0.55 + 0.45 * Math.abs(Math.sin(clock * 38));
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.strokeStyle = INK;
     ctx.lineWidth = line * 0.8;
     for (const side of [-1, 1]) {
       ctx.beginPath();
-      ctx.ellipse(
-        -r * 0.2,
-        side * r * 0.85,
-        r * 0.75,
-        r * 0.42 * flap,
-        side * 0.5,
-        0,
-        Math.PI * 2,
-      );
+      ctx.ellipse(-r * 0.2, side * r * 0.85, r * 0.75, r * 0.42 * flap, side * 0.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -458,15 +419,13 @@ export class OrbitRunner extends ArcadeRunner {
       const danger = p.decaying;
       ctx.strokeStyle = danger
         ? `rgba(226,88,62,${0.55 + 0.4 * Math.sin(clock * 18)})`
-        : "rgba(43,38,32,0.28)";
+        : 'rgba(43,38,32,0.28)';
       ctx.lineWidth = Math.max(1, u * (danger ? 0.5 : 0.3));
       ctx.beginPath();
       ctx.arc(x, y, p.radius * u, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.strokeStyle = q.visited
-        ? "rgba(43,38,32,0.06)"
-        : "rgba(43,38,32,0.2)";
+      ctx.strokeStyle = q.visited ? 'rgba(43,38,32,0.06)' : 'rgba(43,38,32,0.2)';
       ctx.lineWidth = Math.max(1, u * 0.25);
       ctx.setLineDash([u * 0.6, u * 1.4]);
       ctx.lineDashOffset = clock * u * 3;
@@ -502,7 +461,7 @@ export class OrbitRunner extends ArcadeRunner {
     ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "rgba(43,38,32,0.35)";
+    ctx.fillStyle = 'rgba(43,38,32,0.35)';
     for (let i = 0; i < 5; i++) {
       const a = i * 2.4 + q.index;
       ctx.beginPath();

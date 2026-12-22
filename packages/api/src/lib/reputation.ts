@@ -2,8 +2,16 @@
  * Reputation is a handful of signals you can check, computed live. There is no single score.
  * See docs/PRODUCT.md § Reputation.
  */
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import { db, kudos, project, projectBacking, projectMilestone, projectUpdate, work } from "@skaddosh/db";
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import {
+  db,
+  kudos,
+  project,
+  projectBacking,
+  projectMilestone,
+  projectUpdate,
+  work,
+} from '@skaddosh/db';
 
 export type ReputationSignals = {
   /** Distinct people who gave Kudos to or backed this creator. */
@@ -43,9 +51,10 @@ export async function supporterCounts(creatorIds: string[]): Promise<Map<string,
 }
 
 export async function reputationFor(userId: string): Promise<ReputationSignals> {
-  const [backedByMap, supportsRows, milestoneRows, earlyRows, processRows, receivedRows] = await Promise.all([
-    supporterCounts([userId]),
-    db.execute<{ creators: number }>(sql`
+  const [backedByMap, supportsRows, milestoneRows, earlyRows, processRows, receivedRows] =
+    await Promise.all([
+      supporterCounts([userId]),
+      db.execute<{ creators: number }>(sql`
       select count(distinct creator_id)::int as creators from (
         select w.creator_id from ${kudos} k join ${work} w on w.id = k.work_id where k.from_user_id = ${userId}
         union
@@ -54,37 +63,37 @@ export async function reputationFor(userId: string): Promise<ReputationSignals> 
         select p.creator_id from ${projectBacking} b join ${project} p on p.id = b.project_id where b.backer_id = ${userId}
       ) s where creator_id <> ${userId}
     `),
-    db
-      .select({
-        planned: sql<number>`count(*)::int`,
-        delivered: sql<number>`count(${projectMilestone.deliveredAt})::int`,
-      })
-      .from(projectMilestone)
-      .innerJoin(project, eq(project.id, projectMilestone.projectId))
-      .where(and(eq(project.creatorId, userId), ne(project.stage, "cancelled"))),
-    db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(projectBacking)
-      .innerJoin(project, eq(project.id, projectBacking.projectId))
-      .where(
-        and(
-          eq(projectBacking.backerId, userId),
-          eq(projectBacking.stageAtBacking, "idea"),
-          inArray(project.stage, ["released", "sustaining"]),
+      db
+        .select({
+          planned: sql<number>`count(*)::int`,
+          delivered: sql<number>`count(${projectMilestone.deliveredAt})::int`,
+        })
+        .from(projectMilestone)
+        .innerJoin(project, eq(project.id, projectMilestone.projectId))
+        .where(and(eq(project.creatorId, userId), ne(project.stage, 'cancelled'))),
+      db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(projectBacking)
+        .innerJoin(project, eq(project.id, projectBacking.projectId))
+        .where(
+          and(
+            eq(projectBacking.backerId, userId),
+            eq(projectBacking.stageAtBacking, 'idea'),
+            inArray(project.stage, ['released', 'sustaining']),
+          ),
         ),
-      ),
-    db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(projectUpdate)
-      .where(and(eq(projectUpdate.authorId, userId), eq(projectUpdate.kind, "process"))),
-    db.execute<{ total: number }>(sql`
+      db
+        .select({ n: sql<number>`count(*)::int` })
+        .from(projectUpdate)
+        .where(and(eq(projectUpdate.authorId, userId), eq(projectUpdate.kind, 'process'))),
+      db.execute<{ total: number }>(sql`
       select coalesce(sum(k.amount), 0)::int as total
         from ${kudos} k
         left join ${work} w on w.id = k.work_id
         left join ${project} p on p.id = k.project_id
        where coalesce(w.creator_id, p.creator_id) = ${userId}
     `),
-  ]);
+    ]);
 
   return {
     backedBy: backedByMap.get(userId) ?? 0,

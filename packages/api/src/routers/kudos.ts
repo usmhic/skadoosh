@@ -1,11 +1,18 @@
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-import { desc, eq, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
-import { db, kudosLedger, project, projectBacking, user, work } from "@skaddosh/db";
-import { protectedProcedure, router } from "../trpc";
-import { KUDOS, canWithdrawBacking, lockedAmount, returnCapFor, weeklyAllowanceStatus, type ProjectStage } from "../lib/kudos-economy";
-import { creditHot } from "../lib/kudos-ledger";
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { desc, eq, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { db, kudosLedger, project, projectBacking, user, work } from '@skaddosh/db';
+import { protectedProcedure, router } from '../trpc';
+import {
+  KUDOS,
+  canWithdrawBacking,
+  lockedAmount,
+  returnCapFor,
+  weeklyAllowanceStatus,
+  type ProjectStage,
+} from '../lib/kudos-economy';
+import { creditHot } from '../lib/kudos-ledger';
 
 export const kudosRouter = router({
   /** Everything the wallet header and /kudos page need in one round trip. */
@@ -34,7 +41,7 @@ export const kudosRouter = router({
         .from(kudosLedger)
         .where(eq(kudosLedger.userId, userId)),
     ]);
-    if (!me) throw new TRPCError({ code: "NOT_FOUND" });
+    if (!me) throw new TRPCError({ code: 'NOT_FOUND' });
 
     const allowance = weeklyAllowanceStatus(me.hot, me.weeklyKudosClaimedAt);
     return {
@@ -48,7 +55,8 @@ export const kudosRouter = router({
         amount: KUDOS.WEEKLY_ALLOWANCE,
         claimable: allowance.claimable,
         reason: allowance.claimable ? null : allowance.reason,
-        nextClaimAt: !allowance.claimable && allowance.reason === "too_soon" ? allowance.nextClaimAt : null,
+        nextClaimAt:
+          !allowance.claimable && allowance.reason === 'too_soon' ? allowance.nextClaimAt : null,
       },
     };
   }),
@@ -60,21 +68,21 @@ export const kudosRouter = router({
         .select({ hot: user.kudosBalance, weeklyKudosClaimedAt: user.weeklyKudosClaimedAt })
         .from(user)
         .where(eq(user.id, userId))
-        .for("update")
+        .for('update')
         .limit(1);
-      if (!me) throw new TRPCError({ code: "NOT_FOUND" });
+      if (!me) throw new TRPCError({ code: 'NOT_FOUND' });
       const status = weeklyAllowanceStatus(me.hot, me.weeklyKudosClaimedAt);
       if (!status.claimable) {
         throw new TRPCError({
-          code: "BAD_REQUEST",
+          code: 'BAD_REQUEST',
           message:
-            status.reason === "too_soon"
+            status.reason === 'too_soon'
               ? "You've already claimed this week's Kudos."
               : `The weekly allowance is for balances under ${KUDOS.WEEKLY_ALLOWANCE_BALANCE_CEILING}. Give some away first.`,
         });
       }
       await tx.update(user).set({ weeklyKudosClaimedAt: new Date() }).where(eq(user.id, userId));
-      await creditHot(tx, userId, KUDOS.WEEKLY_ALLOWANCE, { kind: "weekly_allowance" });
+      await creditHot(tx, userId, KUDOS.WEEKLY_ALLOWANCE, { kind: 'weekly_allowance' });
       return { ok: true, amount: KUDOS.WEEKLY_ALLOWANCE };
     });
   }),
@@ -106,7 +114,7 @@ export const kudosRouter = router({
       project: { ...p, stage: p.stage as ProjectStage },
       creator,
       backerNumber: b.backerNumber,
-      earlyBeliever: b.stageAtBacking === "idea",
+      earlyBeliever: b.stageAtBacking === 'idea',
       amount: b.amount - b.refunded,
       locked: lockedAmount(b),
       released: b.released,
@@ -122,7 +130,7 @@ export const kudosRouter = router({
   history: protectedProcedure
     .input(z.object({ limit: z.number().int().min(1).max(100).default(40) }).optional())
     .query(async ({ ctx, input }) => {
-      const counterparty = alias(user, "counterparty");
+      const counterparty = alias(user, 'counterparty');
       const rows = await db
         .select({
           id: kudosLedger.id,
@@ -148,9 +156,9 @@ export const kudosRouter = router({
         if (workTitleJson) {
           try {
             const t = JSON.parse(workTitleJson) as Record<string, string>;
-            workTitle = t.en || t.ar || t.fr || t.es || "Untitled";
+            workTitle = t.en || t.ar || t.fr || t.es || 'Untitled';
           } catch {
-            workTitle = "Untitled";
+            workTitle = 'Untitled';
           }
         }
         return {

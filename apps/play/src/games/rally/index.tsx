@@ -1,12 +1,12 @@
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/sniglet/400.css";
-import "@fontsource/sniglet/800.css";
-import { onePageGame } from "../types";
-import { RallyPage } from "./rally-page";
-import { CORAL, INK, SAND } from "./runner";
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/sniglet/400.css';
+import '@fontsource/sniglet/800.css';
+import { onePageGame } from '../types';
+import { RallyPage } from './rally-page';
+import { CORAL, INK, SAND } from './runner';
 
 export const rallyGame = onePageGame(
-  gameInfo("rally"),
+  gameInfo('rally'),
   { background: SAND, Cover: RallyCover },
   RallyPage,
 );
@@ -26,9 +26,7 @@ function RallyCover() {
       <ellipse cx={x} cy={y} rx={8.5} ry={5} fill={fill} />
       {[-1, 1].map((s) => (
         <g key={s}>
-          <path
-            d={`M${x + s * 2} ${y + face * 3} L${x + s * 3} ${y + face * 6}`}
-          />
+          <path d={`M${x + s * 2} ${y + face * 3} L${x + s * 3} ${y + face * 6}`} />
           <circle cx={x + s * 3} cy={y + face * 6} r={1.6} fill="#ffffff" />
         </g>
       ))}
@@ -55,12 +53,7 @@ function RallyCover() {
         stroke="#f6fbf7"
         strokeWidth={2}
       />
-      <path
-        d="M14 40 Q30 42 50 40 T86 40"
-        fill="none"
-        stroke="#a8794a"
-        strokeWidth={1.6}
-      />
+      <path d="M14 40 Q30 42 50 40 T86 40" fill="none" stroke="#a8794a" strokeWidth={1.6} />
       <path
         d="M36 60 Q60 45 54 22"
         fill="none"
@@ -71,16 +64,9 @@ function RallyCover() {
         opacity={0.9}
       />
       {crab(36, 68, CORAL, -1)}
-      {crab(62, 12, "#7a5cd0", 1)}
+      {crab(62, 12, '#7a5cd0', 1)}
       <g className="transition-transform duration-500 group-hover:-translate-y-2">
-        <circle
-          cx={53}
-          cy={26}
-          r={5}
-          fill="#ffd23f"
-          stroke={INK}
-          strokeWidth={1.2}
-        />
+        <circle cx={53} cy={26} r={5} fill="#ffd23f" stroke={INK} strokeWidth={1.2} />
         <path d="M53 21 A5 5 0 0 1 58 26 L53 26 Z" fill={CORAL} />
         <path d="M53 31 A5 5 0 0 1 48 26 L53 26 Z" fill="#3aa0e0" />
         <circle cx={53} cy={26} r={1.3} fill="#ffffff" />

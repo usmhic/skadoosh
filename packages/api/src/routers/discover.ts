@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { z } from 'zod';
+import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import {
   MEDIUMS,
   db,
@@ -12,18 +12,25 @@ import {
   userSettings,
   work,
   type Medium,
-} from "@skaddosh/db";
-import { publicProcedure, router } from "../trpc";
-import { risingScore } from "../lib/kudos-economy";
-import { projectCard, type ProjectCard } from "../lib/project-view";
-import { supporterCounts } from "../lib/reputation";
+} from '@skaddosh/db';
+import { publicProcedure, router } from '../trpc';
+import { risingScore } from '../lib/kudos-economy';
+import { projectCard, type ProjectCard } from '../lib/project-view';
+import { supporterCounts } from '../lib/reputation';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MOMENTUM_WINDOW_DAYS = 14;
 const NEW_VOICE_SUPPORTERS = 10;
 const CANDIDATES = 150;
 
-export const DISCOVER_MODES = ["for-you", "following", "rising", "backing", "collab", "new-voices"] as const;
+export const DISCOVER_MODES = [
+  'for-you',
+  'following',
+  'rising',
+  'backing',
+  'collab',
+  'new-voices',
+] as const;
 export type DiscoverMode = (typeof DISCOVER_MODES)[number];
 
 function parseJson<T>(value: string, fallback: T): T {
@@ -44,7 +51,7 @@ type CreatorRef = {
 
 function workCard(w: typeof work.$inferSelect, creator: CreatorRef) {
   return {
-    kind: "work" as const,
+    kind: 'work' as const,
     id: w.id,
     type: w.type,
     title: parseJson<Record<string, string>>(w.titleJson, {}),
@@ -55,13 +62,13 @@ function workCard(w: typeof work.$inferSelect, creator: CreatorRef) {
     kudosCount: w.kudosCount,
     commentsCount: w.commentsCount,
     tags: parseJson<string[]>(w.tagsJson, []),
-    confidential: w.visibility === "confidential",
-    medium: "writing",
+    confidential: w.visibility === 'confidential',
+    medium: 'writing',
     creator: {
       name: creator.name,
       username: creator.username,
       image: creator.image,
-      verified: creator.verificationStatus === "verified",
+      verified: creator.verificationStatus === 'verified',
     },
     createdAt: w.createdAt,
   };
@@ -78,17 +85,35 @@ export type DiscoverItem = (WorkCard | ProjectCard) & {
 async function loadCandidates() {
   const [works, projects] = await Promise.all([
     db
-      .select({ w: work, creator: { id: user.id, name: user.name, username: user.username, image: user.image, verificationStatus: user.verificationStatus } })
+      .select({
+        w: work,
+        creator: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          image: user.image,
+          verificationStatus: user.verificationStatus,
+        },
+      })
       .from(work)
       .innerJoin(user, eq(work.creatorId, user.id))
       .where(and(eq(work.published, true), eq(work.discoverable, true), isNull(work.archivedAt)))
       .orderBy(desc(work.createdAt))
       .limit(CANDIDATES),
     db
-      .select({ p: project, creator: { id: user.id, name: user.name, username: user.username, image: user.image, verificationStatus: user.verificationStatus } })
+      .select({
+        p: project,
+        creator: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          image: user.image,
+          verificationStatus: user.verificationStatus,
+        },
+      })
       .from(project)
       .innerJoin(user, eq(project.creatorId, user.id))
-      .where(and(eq(project.status, "published"), ne(project.stage, "cancelled")))
+      .where(and(eq(project.status, 'published'), ne(project.stage, 'cancelled')))
       .orderBy(desc(project.updatedAt))
       .limit(CANDIDATES),
   ]);
@@ -137,16 +162,25 @@ async function viewerInterests(viewerId: string | undefined) {
     .from(userSettings)
     .where(eq(userSettings.userId, viewerId))
     .limit(1);
-  return parseJson<string[]>(settings?.contentCategories ?? "[]", []).map((t) => t.toLowerCase());
+  return parseJson<string[]>(settings?.contentCategories ?? '[]', []).map((t) => t.toLowerCase());
 }
 
-async function rankedFeed(mode: Exclude<DiscoverMode, "following">, medium: Medium | undefined, viewerId?: string) {
+async function rankedFeed(
+  mode: Exclude<DiscoverMode, 'following'>,
+  medium: Medium | undefined,
+  viewerId?: string,
+) {
   const { works, projects } = await loadCandidates();
-  const creatorIds = [...new Set([...works.map((r) => r.creator.id), ...projects.map((r) => r.creator.id)])];
+  const creatorIds = [
+    ...new Set([...works.map((r) => r.creator.id), ...projects.map((r) => r.creator.id)]),
+  ];
   const [moment, supporters, interests] = await Promise.all([
-    momentum(works.map((r) => r.w.id), projects.map((r) => r.p.id)),
+    momentum(
+      works.map((r) => r.w.id),
+      projects.map((r) => r.p.id),
+    ),
     supporterCounts(creatorIds),
-    mode === "for-you" ? viewerInterests(viewerId) : Promise.resolve([]),
+    mode === 'for-you' ? viewerInterests(viewerId) : Promise.resolve([]),
   ]);
 
   const creatorOf = new Map<string, string>();
@@ -162,38 +196,50 @@ async function rankedFeed(mode: Exclude<DiscoverMode, "following">, medium: Medi
   ];
 
   if (medium) items = items.filter((item) => item.medium === medium);
-  const creatorSupporters = (item: DiscoverItem) => supporters.get(creatorOf.get(item.id) ?? "") ?? 0;
+  const creatorSupporters = (item: DiscoverItem) =>
+    supporters.get(creatorOf.get(item.id) ?? '') ?? 0;
 
   switch (mode) {
-    case "rising":
+    case 'rising':
       return items
         .map((item) => ({ item, score: risingScore(item.momentum, creatorSupporters(item)) }))
         .filter(({ score }) => score > 0)
         .sort((a, b) => b.score - a.score)
         .map(({ item }) => item);
-    case "backing":
+    case 'backing':
       return items
-        .filter((item): item is DiscoverItem & ProjectCard =>
-          item.kind === "project" && (item.stage === "idea" || item.stage === "making") && item.backingGoal > 0,
+        .filter(
+          (item): item is DiscoverItem & ProjectCard =>
+            item.kind === 'project' &&
+            (item.stage === 'idea' || item.stage === 'making') &&
+            item.backingGoal > 0,
         )
         .sort((a, b) => {
-          const progress = (i: ProjectCard) => Math.min(1, i.coldKudosTotal / Math.max(1, i.backingGoal));
+          const progress = (i: ProjectCard) =>
+            Math.min(1, i.coldKudosTotal / Math.max(1, i.backingGoal));
           return b.momentum + progress(b) * 2 - (a.momentum + progress(a) * 2);
         });
-    case "collab":
+    case 'collab':
       return items
-        .filter((item) => item.kind === "project" && item.openRoles > 0)
-        .sort((a, b) => ageDays(a.kind === "project" ? a.updatedAt : a.createdAt) - ageDays(b.kind === "project" ? b.updatedAt : b.createdAt));
-    case "new-voices":
+        .filter((item) => item.kind === 'project' && item.openRoles > 0)
+        .sort(
+          (a, b) =>
+            ageDays(a.kind === 'project' ? a.updatedAt : a.createdAt) -
+            ageDays(b.kind === 'project' ? b.updatedAt : b.createdAt),
+        );
+    case 'new-voices':
       return items
         .filter((item) => creatorSupporters(item) < NEW_VOICE_SUPPORTERS)
         .sort((a, b) => ageDays(a.createdAt) - ageDays(b.createdAt));
-    case "for-you":
+    case 'for-you':
     default: {
       const score = (item: DiscoverItem) => {
-        const fresh = 10 / (1 + ageDays(item.kind === "project" ? item.updatedAt : item.createdAt) / 7);
+        const fresh =
+          10 / (1 + ageDays(item.kind === 'project' ? item.updatedAt : item.createdAt) / 7);
         const interest =
-          interests.length && (interests.includes(item.medium) || item.tags.some((t) => interests.includes(t.toLowerCase())))
+          interests.length &&
+          (interests.includes(item.medium) ||
+            item.tags.some((t) => interests.includes(t.toLowerCase())))
             ? 3
             : 0;
         return item.momentum * 2 + fresh + interest;
@@ -210,7 +256,12 @@ async function followingFeed(viewerId: string): Promise<DiscoverItem[]> {
     db
       .select({ id: projectBacking.projectId })
       .from(projectBacking)
-      .where(and(eq(projectBacking.backerId, viewerId), sql`${projectBacking.amount} > ${projectBacking.refunded}`)),
+      .where(
+        and(
+          eq(projectBacking.backerId, viewerId),
+          sql`${projectBacking.amount} > ${projectBacking.refunded}`,
+        ),
+      ),
   ]);
   const creatorIds = followed.map((f) => f.id);
   const backedIds = backed.map((b) => b.id);
@@ -224,7 +275,16 @@ async function followingFeed(viewerId: string): Promise<DiscoverItem[]> {
   const [works, updates] = await Promise.all([
     creatorIds.length
       ? db
-          .select({ w: work, creator: { id: user.id, name: user.name, username: user.username, image: user.image, verificationStatus: user.verificationStatus } })
+          .select({
+            w: work,
+            creator: {
+              id: user.id,
+              name: user.name,
+              username: user.username,
+              image: user.image,
+              verificationStatus: user.verificationStatus,
+            },
+          })
           .from(work)
           .innerJoin(user, eq(work.creatorId, user.id))
           .where(and(eq(work.published, true), inArray(work.creatorId, creatorIds)))
@@ -235,20 +295,26 @@ async function followingFeed(viewerId: string): Promise<DiscoverItem[]> {
       .select({
         u: projectUpdate,
         p: project,
-        creator: { id: user.id, name: user.name, username: user.username, image: user.image, verificationStatus: user.verificationStatus },
+        creator: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          image: user.image,
+          verificationStatus: user.verificationStatus,
+        },
       })
       .from(projectUpdate)
       .innerJoin(project, eq(project.id, projectUpdate.projectId))
       .innerJoin(user, eq(user.id, project.creatorId))
-      .where(and(eq(project.status, "published"), or(...projectFilter)))
+      .where(and(eq(project.status, 'published'), or(...projectFilter)))
       .orderBy(desc(projectUpdate.createdAt))
       .limit(40),
   ]);
 
   const labels: Record<string, string> = {
-    process: "Process update",
-    milestone: "Milestone delivered",
-    stage: "Stage change",
+    process: 'Process update',
+    milestone: 'Milestone delivered',
+    stage: 'Stage change',
   };
   const items: DiscoverItem[] = [];
   const seenProjects = new Set<string>();
@@ -258,13 +324,23 @@ async function followingFeed(viewerId: string): Promise<DiscoverItem[]> {
     items.push({
       ...projectCard(row.p, row.creator),
       momentum: 0,
-      activity: { label: labels[row.u.kind] ?? "Update", body: row.u.body.slice(0, 220), at: row.u.createdAt },
+      activity: {
+        label: labels[row.u.kind] ?? 'Update',
+        body: row.u.body.slice(0, 220),
+        at: row.u.createdAt,
+      },
     });
   }
   for (const row of works) {
-    items.push({ ...workCard(row.w, row.creator), momentum: 0, activity: { label: "New piece", at: row.w.createdAt } });
+    items.push({
+      ...workCard(row.w, row.creator),
+      momentum: 0,
+      activity: { label: 'New piece', at: row.w.createdAt },
+    });
   }
-  return items.sort((a, b) => new Date(b.activity!.at).getTime() - new Date(a.activity!.at).getTime());
+  return items.sort(
+    (a, b) => new Date(b.activity!.at).getTime() - new Date(a.activity!.at).getTime(),
+  );
 }
 
 export const discoverRouter = router({
@@ -272,17 +348,17 @@ export const discoverRouter = router({
     .input(
       z
         .object({
-          mode: z.enum(DISCOVER_MODES).default("for-you"),
+          mode: z.enum(DISCOVER_MODES).default('for-you'),
           medium: z.enum(MEDIUMS).optional(),
           limit: z.number().int().min(1).max(60).default(36),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
-      const mode = input?.mode ?? "for-you";
+      const mode = input?.mode ?? 'for-you';
       const viewerId = ctx.session?.user?.id;
 
-      if (mode === "following") {
+      if (mode === 'following') {
         if (!viewerId) return { mode, items: [] as DiscoverItem[] };
         let items = await followingFeed(viewerId);
         if (input?.medium) items = items.filter((i) => i.medium === input.medium);
@@ -300,7 +376,7 @@ export const discoverRouter = router({
 export async function mediumCounts() {
   const { works, projects } = await loadCandidates();
   const counts = new Map<string, number>();
-  counts.set("writing", works.length);
+  counts.set('writing', works.length);
   for (const r of projects) counts.set(r.p.medium, (counts.get(r.p.medium) ?? 0) + 1);
   return MEDIUMS.map((medium) => ({ medium, count: counts.get(medium) ?? 0 }));
 }

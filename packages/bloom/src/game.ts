@@ -40,7 +40,7 @@ export const BLOOM = {
 } as const;
 
 /** Sprinkler (waters its row or column), bee (waters 3x3), rain cloud (clears one kind). */
-export type Power = "row" | "col" | "bee" | "rain";
+export type Power = 'row' | 'col' | 'bee' | 'rain';
 
 export interface Tile {
   id: number;
@@ -49,7 +49,7 @@ export interface Tile {
   power?: Power;
 }
 
-export type Soil = "none" | "dry" | "green" | "weed";
+export type Soil = 'none' | 'dry' | 'green' | 'weed';
 
 export interface Board {
   cols: number;
@@ -74,7 +74,7 @@ export interface BloomState extends Board {
   score: number;
   nextId: number;
   /** Set once the bed is green (won) or the moves run out (lost). */
-  result: "won" | "lost" | null;
+  result: 'won' | 'lost' | null;
   /** Moves left at the moment of winning, for the stars. */
   spare: number;
   /** Best cascade in this level, and powers set off, for feats. */
@@ -84,9 +84,9 @@ export interface BloomState extends Board {
 
 /** One beat of a move, with the board as it stands after it. */
 export type Step =
-  | { type: "swap"; a: number; b: number; back: boolean }
+  | { type: 'swap'; a: number; b: number; back: boolean }
   | {
-      type: "clear";
+      type: 'clear';
       /** Cells whose flowers went, with the powers that fired. */
       cells: number[];
       fired: Array<{ cell: number; power: Power }>;
@@ -95,13 +95,13 @@ export type Step =
       combo: number;
       points: number;
     }
-  | { type: "soil"; watered: number[]; pulled: number[] }
-  | { type: "fall"; drops: Record<number, number> }
-  | { type: "roots"; cells: number[] }
-  | { type: "weeds"; from: number; to: number }
-  | { type: "shuffle" }
-  | { type: "shower"; cell: number; power: Power }
-  | { type: "end"; result: "won" | "lost" };
+  | { type: 'soil'; watered: number[]; pulled: number[] }
+  | { type: 'fall'; drops: Record<number, number> }
+  | { type: 'roots'; cells: number[] }
+  | { type: 'weeds'; from: number; to: number }
+  | { type: 'shuffle' }
+  | { type: 'shower'; cell: number; power: Power }
+  | { type: 'end'; result: 'won' | 'lost' };
 
 export interface Frame {
   step: Step;
@@ -120,88 +120,35 @@ export interface Frame {
  */
 const BEDS: string[][] = [
   // 1: a small square with a dry heart, to learn the swap.
-  ["gggggg", "gddddg", "gddddg", "gddddg", "gddddg", "gggggg"],
+  ['gggggg', 'gddddg', 'gddddg', 'gddddg', 'gddddg', 'gggggg'],
   // 2: the full patch.
-  ["ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd", "ddddddd"],
+  ['ddddddd', 'ddddddd', 'ddddddd', 'ddddddd', 'ddddddd', 'ddddddd', 'ddddddd'],
   // 3: two beds with a path between.
-  ["ddd.ddd", "ddd.ddd", "ddd.ddd", "ddddddd", "ddd.ddd", "ddd.ddd", "ddd.ddd"],
+  ['ddd.ddd', 'ddd.ddd', 'ddd.ddd', 'ddddddd', 'ddd.ddd', 'ddd.ddd', 'ddd.ddd'],
   // 4: a diamond.
-  [
-    "...dd...",
-    "..dddd..",
-    ".dddddd.",
-    "dddddddd",
-    "dddddddd",
-    ".dddddd.",
-    "..dddd..",
-    "...dd...",
-  ],
+  ['...dd...', '..dddd..', '.dddddd.', 'dddddddd', 'dddddddd', '.dddddd.', '..dddd..', '...dd...'],
   // 5: a ring round a pond.
-  [
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "ddd..ddd",
-    "ddd..ddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-  ],
+  ['dddddddd', 'dddddddd', 'dddddddd', 'ddd..ddd', 'ddd..ddd', 'dddddddd', 'dddddddd', 'dddddddd'],
   // 6: rows of furrows.
-  [
-    "dddddddd",
-    "gggggggg",
-    "dddddddd",
-    "gggggggg",
-    "dddddddd",
-    "gggggggg",
-    "dddddddd",
-    "gggggggg",
-  ],
+  ['dddddddd', 'gggggggg', 'dddddddd', 'gggggggg', 'dddddddd', 'gggggggg', 'dddddddd', 'gggggggg'],
   // 7: a cross.
-  [
-    "..dddd..",
-    "..dddd..",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "..dddd..",
-    "..dddd..",
-  ],
+  ['..dddd..', '..dddd..', 'dddddddd', 'dddddddd', 'dddddddd', 'dddddddd', '..dddd..', '..dddd..'],
   // 8: corners only, green in the middle.
-  [
-    "ddddgddd",
-    "dddggddd",
-    "ddgggddd",
-    "gggggggg",
-    "gggggggg",
-    "dddgggdd",
-    "dddggddd",
-    "dddgdddd",
-  ],
+  ['ddddgddd', 'dddggddd', 'ddgggddd', 'gggggggg', 'gggggggg', 'dddgggdd', 'dddggddd', 'dddgdddd'],
   // 9: the big bed.
   [
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
+    'dddddddd',
   ],
   // 10: a heart.
-  [
-    ".dd..dd.",
-    "dddddddd",
-    "dddddddd",
-    "dddddddd",
-    ".dddddd.",
-    "..dddd..",
-    "...dd...",
-  ],
+  ['.dd..dd.', 'dddddddd', 'dddddddd', 'dddddddd', '.dddddd.', '..dddd..', '...dd...'],
 ];
 
 /** Where weeds start on a bed, by level band; cells already dry get them. */
@@ -214,8 +161,8 @@ export const LEVEL_COUNT = 40;
  * (bot.ts): about 1.7 times the moves it needs at first, down to 1.3 times by level 31.
  */
 const MOVES = [
-  7, 16, 23, 18, 35, 12, 31, 24, 23, 24, 8, 25, 38, 20, 37, 13, 22, 28, 26, 25,
-  8, 22, 39, 22, 29, 14, 24, 20, 21, 19, 9, 36, 43, 33, 47, 14, 44, 26, 38, 34,
+  7, 16, 23, 18, 35, 12, 31, 24, 23, 24, 8, 25, 38, 20, 37, 13, 22, 28, 26, 25, 8, 22, 39, 22, 29,
+  14, 24, 20, 21, 19, 9, 36, 43, 33, 47, 14, 44, 26, 38, 34,
 ];
 
 /** The spec of a level, 1-based. */
@@ -225,20 +172,20 @@ export function levelSpec(level: number): LevelSpec {
   const round = Math.floor((n - 1) / BEDS.length); // 0 to 3
   const rows = bed.length;
   const cols = bed[0]!.length;
-  const cells = bed.join("").split("");
+  const cells = bed.join('').split('');
   // Weeds from the second time round, on the first dry cells near their spots.
   const weeds = WEED_SPOTS[round] ?? [];
   for (const spot of weeds) {
     for (let k = 0; k < cells.length; k++) {
       const i = (spot + k * 7) % cells.length;
-      if (cells[i] === "d") {
-        cells[i] = "w";
+      if (cells[i] === 'd') {
+        cells[i] = 'w';
         break;
       }
     }
   }
   const layout = Array.from({ length: rows }, (_, r) =>
-    cells.slice(r * cols, (r + 1) * cols).join(""),
+    cells.slice(r * cols, (r + 1) * cols).join(''),
   );
   const kinds = n <= 3 ? 4 : n <= 14 ? 5 : n <= 30 ? 5 : 6;
   const moves = MOVES[n - 1]!;
@@ -250,11 +197,9 @@ export function levelSpec(level: number): LevelSpec {
 
 export function createGame(spec: LevelSpec, rng: Rng): BloomState {
   const soil: Soil[] = spec.layout
-    .join("")
-    .split("")
-    .map((c) =>
-      c === "." ? "none" : c === "g" ? "green" : c === "w" ? "weed" : "dry",
-    );
+    .join('')
+    .split('')
+    .map((c) => (c === '.' ? 'none' : c === 'g' ? 'green' : c === 'w' ? 'weed' : 'dry'));
   const state: BloomState = {
     spec,
     cols: spec.cols,
@@ -277,23 +222,17 @@ export function createGame(spec: LevelSpec, rng: Rng): BloomState {
 function fillFresh(state: BloomState, rng: Rng): void {
   for (let tries = 0; tries < 50; tries++) {
     for (let i = 0; i < state.tiles.length; i++) {
-      if (state.soil[i] === "none") continue;
+      if (state.soil[i] === 'none') continue;
       const banned = new Set<number>();
       const { cols } = state;
       const k = (j: number) => state.tiles[j]?.kind;
       const c = i % cols;
-      if (c >= 2 && k(i - 1) !== undefined && k(i - 1) === k(i - 2))
-        banned.add(k(i - 1)!);
-      if (
-        i >= 2 * cols &&
-        k(i - cols) !== undefined &&
-        k(i - cols) === k(i - 2 * cols)
-      )
+      if (c >= 2 && k(i - 1) !== undefined && k(i - 1) === k(i - 2)) banned.add(k(i - 1)!);
+      if (i >= 2 * cols && k(i - cols) !== undefined && k(i - cols) === k(i - 2 * cols))
         banned.add(k(i - cols)!);
-      const options = Array.from(
-        { length: state.spec.kinds },
-        (_, n) => n,
-      ).filter((n) => !banned.has(n));
+      const options = Array.from({ length: state.spec.kinds }, (_, n) => n).filter(
+        (n) => !banned.has(n),
+      );
       state.tiles[i] = {
         id: state.nextId++,
         kind: options[Math.floor(rng() * options.length)]!,
@@ -307,7 +246,7 @@ function fillFresh(state: BloomState, rng: Rng): void {
 // Geometry
 
 export function isCell(state: Board, i: number): boolean {
-  return i >= 0 && i < state.soil.length && state.soil[i] !== "none";
+  return i >= 0 && i < state.soil.length && state.soil[i] !== 'none';
 }
 
 export function neighbours(state: Board, i: number): number[] {
@@ -332,7 +271,7 @@ interface Group {
   cells: number[];
   /** Longest straight run in the group, and its direction. */
   run: number;
-  dir: "row" | "col";
+  dir: 'row' | 'col';
   /** True when the group has runs both ways: an L or a T. */
   bent: boolean;
 }
@@ -344,18 +283,17 @@ function matchable(t: Tile | null | undefined): t is Tile {
 /** Every group of three or more in a line, joined where runs cross. */
 export function findGroups(state: Board): Group[] {
   const { cols, rows, tiles } = state;
-  const runs: Array<{ cells: number[]; dir: "row" | "col" }> = [];
+  const runs: Array<{ cells: number[]; dir: 'row' | 'col' }> = [];
   for (let r = 0; r < rows; r++) {
     let c = 0;
     while (c < cols) {
       const t = tiles[r * cols + c];
       let end = c + 1;
-      if (matchable(t))
-        while (end < cols && tiles[r * cols + end]?.kind === t.kind) end++;
+      if (matchable(t)) while (end < cols && tiles[r * cols + end]?.kind === t.kind) end++;
       if (matchable(t) && end - c >= 3)
         runs.push({
           cells: Array.from({ length: end - c }, (_, k) => r * cols + c + k),
-          dir: "row",
+          dir: 'row',
         });
       c = end;
     }
@@ -365,12 +303,11 @@ export function findGroups(state: Board): Group[] {
     while (r < rows) {
       const t = tiles[r * cols + c];
       let end = r + 1;
-      if (matchable(t))
-        while (end < rows && tiles[end * cols + c]?.kind === t.kind) end++;
+      if (matchable(t)) while (end < rows && tiles[end * cols + c]?.kind === t.kind) end++;
       if (matchable(t) && end - r >= 3)
         runs.push({
           cells: Array.from({ length: end - r }, (_, k) => (r + k) * cols + c),
-          dir: "col",
+          dir: 'col',
         });
       r = end;
     }
@@ -387,27 +324,19 @@ export function findGroups(state: Board): Group[] {
       grew = false;
       for (let j = 0; j < runs.length; j++) {
         if (used[j]) continue;
-        if (
-          members.some((m) =>
-            m.cells.some((cell) => runs[j]!.cells.includes(cell)),
-          )
-        ) {
+        if (members.some((m) => m.cells.some((cell) => runs[j]!.cells.includes(cell)))) {
           used[j] = true;
           members.push(runs[j]!);
           grew = true;
         }
       }
     }
-    const longest = members.reduce((a, b) =>
-      b.cells.length > a.cells.length ? b : a,
-    );
+    const longest = members.reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
     groups.push({
       cells: [...new Set(members.flatMap((m) => m.cells))],
       run: longest.cells.length,
       dir: longest.dir,
-      bent:
-        members.some((m) => m.dir === "row") &&
-        members.some((m) => m.dir === "col"),
+      bent: members.some((m) => m.dir === 'row') && members.some((m) => m.dir === 'col'),
     });
   }
   return groups;
@@ -415,8 +344,8 @@ export function findGroups(state: Board): Group[] {
 
 /** The power a group makes, if any. */
 function powerOf(group: Group): Power | null {
-  if (group.run >= 5) return "rain";
-  if (group.bent) return "bee";
+  if (group.run >= 5) return 'rain';
+  if (group.bent) return 'bee';
   if (group.run === 4) return group.dir;
   return null;
 }
@@ -427,7 +356,7 @@ export function isGoodSwap(state: BloomState, a: number, b: number): boolean {
   const ta = state.tiles[a];
   const tb = state.tiles[b];
   if (!ta || !tb) return false;
-  if (ta.power === "rain" || tb.power === "rain") return true;
+  if (ta.power === 'rain' || tb.power === 'rain') return true;
   if (ta.power && tb.power) return true;
   state.tiles[a] = tb;
   state.tiles[b] = ta;
@@ -474,10 +403,9 @@ function reach(
   const r = Math.floor(cell / cols);
   const c = cell % cols;
   const out: number[] = [];
-  if (power === "row") for (let x = 0; x < cols; x++) out.push(r * cols + x);
-  else if (power === "col")
-    for (let y = 0; y < rows; y++) out.push(y * cols + c);
-  else if (power === "bee")
+  if (power === 'row') for (let x = 0; x < cols; x++) out.push(r * cols + x);
+  else if (power === 'col') for (let y = 0; y < rows; y++) out.push(y * cols + c);
+  else if (power === 'bee')
     for (let y = r - 1; y <= r + 1; y++)
       for (let x = c - 1; x <= c + 1; x++)
         if (y >= 0 && y < rows && x >= 0 && x < cols) out.push(y * cols + x);
@@ -523,26 +451,25 @@ function clearCells(
     const t = state.tiles[i]!;
     if (t.power && !keep.has(i)) {
       fired.push({ cell: i, power: t.power });
-      for (const j of reach(state, i, t.power, rng))
-        if (!doomed.has(j)) queue.push(j);
+      for (const j of reach(state, i, t.power, rng)) if (!doomed.has(j)) queue.push(j);
     }
   }
   const watered: number[] = [];
   const pulled: number[] = [];
   for (const i of doomed) {
-    if (state.soil[i] === "weed") {
-      state.soil[i] = "dry";
+    if (state.soil[i] === 'weed') {
+      state.soil[i] = 'dry';
       pulled.push(i);
-    } else if (state.soil[i] === "dry") {
-      state.soil[i] = "green";
+    } else if (state.soil[i] === 'dry') {
+      state.soil[i] = 'green';
       watered.push(i);
     }
   }
   // A clear right beside a weed pulls it too, roots and all.
   for (const i of doomed)
     for (const j of neighbours(state, i))
-      if (state.soil[j] === "weed" && !doomed.has(j)) {
-        state.soil[j] = "dry";
+      if (state.soil[j] === 'weed' && !doomed.has(j)) {
+        state.soil[j] = 'dry';
         pulled.push(j);
       }
   // A power's own reach also waters cells whose flower was already gone.
@@ -551,19 +478,18 @@ function clearCells(
   for (const m of made)
     state.tiles[m.cell] = {
       id: state.nextId++,
-      kind: m.power === "rain" ? -1 : m.kind,
+      kind: m.power === 'rain' ? -1 : m.kind,
       power: m.power,
     };
   const points =
-    (cleared.length * BLOOM.POINTS_TILE + fired.length * BLOOM.POINTS_POWER) *
-      combo +
+    (cleared.length * BLOOM.POINTS_TILE + fired.length * BLOOM.POINTS_POWER) * combo +
     (watered.length + pulled.length) * BLOOM.POINTS_SOIL;
   state.score += points;
   state.powersUsed += fired.length;
   if (pulled.length) pulledAny.value = true;
   frames.push(
     frame(state, {
-      type: "clear",
+      type: 'clear',
       cells: cleared,
       fired,
       made: made.map(({ cell, power }) => ({ cell, power })),
@@ -571,8 +497,7 @@ function clearCells(
       points,
     }),
   );
-  if (watered.length || pulled.length)
-    frames.push(frame(state, { type: "soil", watered, pulled }));
+  if (watered.length || pulled.length) frames.push(frame(state, { type: 'soil', watered, pulled }));
 }
 
 /** Drops flowers into gaps, column by column, and plants new ones at the top. */
@@ -581,8 +506,7 @@ function settle(state: BloomState, rng: Rng, frames: Frame[]): void {
   const drops: Record<number, number> = {};
   for (let c = 0; c < cols; c++) {
     const cells: number[] = [];
-    for (let r = 0; r < rows; r++)
-      if (isCell(state, r * cols + c)) cells.push(r * cols + c);
+    for (let r = 0; r < rows; r++) if (isCell(state, r * cols + c)) cells.push(r * cols + c);
     const kept = cells.map((i) => state.tiles[i]).filter((t): t is Tile => !!t);
     const missing = cells.length - kept.length;
     if (!missing) continue;
@@ -594,8 +518,7 @@ function settle(state: BloomState, rng: Rng, frames: Frame[]): void {
     const top = Math.floor(cells[0]! / cols);
     const rowsBefore = new Map<number, number>();
     for (const i of cells)
-      if (state.tiles[i])
-        rowsBefore.set(state.tiles[i]!.id, Math.floor(i / cols));
+      if (state.tiles[i]) rowsBefore.set(state.tiles[i]!.id, Math.floor(i / cols));
     cells.forEach((cell, k) => {
       const t = column[k]!;
       const rowNow = Math.floor(cell / cols);
@@ -605,7 +528,7 @@ function settle(state: BloomState, rng: Rng, frames: Frame[]): void {
       state.tiles[cell] = t;
     });
   }
-  frames.push(frame(state, { type: "fall", drops }));
+  frames.push(frame(state, { type: 'fall', drops }));
 }
 
 /** Clears matches until the board is still, counting the cascade. */
@@ -652,8 +575,8 @@ function specialSwap(
 ): boolean {
   const ta = state.tiles[a]!;
   const tb = state.tiles[b]!;
-  const rainA = ta.power === "rain";
-  const rainB = tb.power === "rain";
+  const rainA = ta.power === 'rain';
+  const rainB = tb.power === 'rain';
   if (!rainA && !rainB && !(ta.power && tb.power)) return false;
   state.powersUsed++;
   let start: number[] = [];
@@ -667,19 +590,16 @@ function specialSwap(
       // Every flower of that kind becomes the same power, and they all go off.
       state.tiles.forEach((t) => {
         if (t && t.kind === other.kind)
-          t.power = other.power === "bee" ? "bee" : rng() < 0.5 ? "row" : "col";
+          t.power = other.power === 'bee' ? 'bee' : rng() < 0.5 ? 'row' : 'col';
       });
     }
-    start = [
-      rainCell,
-      ...state.tiles.flatMap((t, i) => (t && t.kind === other.kind ? [i] : [])),
-    ];
+    start = [rainCell, ...state.tiles.flatMap((t, i) => (t && t.kind === other.kind ? [i] : []))];
   } else {
     // Two powers together: crossing sprinklers, a wide sprinkler band, or a big bee.
     const powers = [ta.power!, tb.power!];
     state.tiles[a] = null;
     state.tiles[b] = null;
-    const bees = powers.filter((p) => p === "bee").length;
+    const bees = powers.filter((p) => p === 'bee').length;
     if (bees === 2) {
       start = reachSquare(state, b, 2);
     } else if (bees === 1) {
@@ -688,12 +608,11 @@ function specialSwap(
       const c = b % cols;
       for (let d = -1; d <= 1; d++) {
         if (r + d >= 0 && r + d < state.rows)
-          start.push(...reach(state, (r + d) * cols + c, "row", rng));
-        if (c + d >= 0 && c + d < cols)
-          start.push(...reach(state, r * cols + c + d, "col", rng));
+          start.push(...reach(state, (r + d) * cols + c, 'row', rng));
+        if (c + d >= 0 && c + d < cols) start.push(...reach(state, r * cols + c + d, 'col', rng));
       }
     } else {
-      start = [...reach(state, b, "row", rng), ...reach(state, b, "col", rng)];
+      start = [...reach(state, b, 'row', rng), ...reach(state, b, 'col', rng)];
     }
     start.push(a, b);
     // The two used powers are spent; count them as fired.
@@ -711,13 +630,7 @@ function reachSquare(state: BloomState, cell: number, size: number): number[] {
   const out: number[] = [];
   for (let y = r - size; y <= r + size; y++)
     for (let x = c - size; x <= c + size; x++)
-      if (
-        y >= 0 &&
-        y < rows &&
-        x >= 0 &&
-        x < cols &&
-        isCell(state, y * cols + x)
-      )
+      if (y >= 0 && y < rows && x >= 0 && x < cols && isCell(state, y * cols + x))
         out.push(y * cols + x);
   return out;
 }
@@ -726,29 +639,18 @@ function reachSquare(state: BloomState, cell: number, size: number): number[] {
  * Plays a swap and returns its frames. A swap that makes nothing comes back as a single
  * frame with `back: true` and costs no move.
  */
-export function swap(
-  state: BloomState,
-  a: number,
-  b: number,
-  rng: Rng,
-): Frame[] {
-  if (
-    state.result ||
-    !adjacent(state, a, b) ||
-    !state.tiles[a] ||
-    !state.tiles[b]
-  )
-    return [];
+export function swap(state: BloomState, a: number, b: number, rng: Rng): Frame[] {
+  if (state.result || !adjacent(state, a, b) || !state.tiles[a] || !state.tiles[b]) return [];
   const frames: Frame[] = [];
   if (!isGoodSwap(state, a, b)) {
-    frames.push(frame(state, { type: "swap", a, b, back: true }));
+    frames.push(frame(state, { type: 'swap', a, b, back: true }));
     return frames;
   }
   const ta = state.tiles[a]!;
   state.tiles[a] = state.tiles[b]!;
   state.tiles[b] = ta;
   state.movesLeft--;
-  frames.push(frame(state, { type: "swap", a, b, back: false }));
+  frames.push(frame(state, { type: 'swap', a, b, back: false }));
   const pulledAny = { value: false };
   if (!specialSwap(state, b, a, rng, frames, pulledAny))
     cascade(state, rng, frames, 1, pulledAny, [a, b]);
@@ -757,57 +659,52 @@ export function swap(
   return frames;
 }
 
-function endOfMove(
-  state: BloomState,
-  rng: Rng,
-  frames: Frame[],
-  pulled: boolean,
-): void {
+function endOfMove(state: BloomState, rng: Rng, frames: Frame[], pulled: boolean): void {
   // Roots: dry soil hemmed in by green (three sides, or every side a corner has) greens itself.
   const rooted = state.soil.flatMap((s, i) => {
-    if (s !== "dry") return [];
+    if (s !== 'dry') return [];
     const around = neighbours(state, i);
-    const green = around.filter((j) => state.soil[j] === "green").length;
+    const green = around.filter((j) => state.soil[j] === 'green').length;
     return green >= Math.min(3, around.length) ? [i] : [];
   });
   if (rooted.length) {
-    for (const i of rooted) state.soil[i] = "green";
+    for (const i of rooted) state.soil[i] = 'green';
     state.score += rooted.length * BLOOM.POINTS_SOIL;
-    frames.push(frame(state, { type: "roots", cells: rooted }));
+    frames.push(frame(state, { type: 'roots', cells: rooted }));
   }
   // Weeds spread when none were pulled.
   if (!pulled) {
-    const weeds = state.soil.flatMap((s, i) => (s === "weed" ? [i] : []));
+    const weeds = state.soil.flatMap((s, i) => (s === 'weed' ? [i] : []));
     const options = weeds.flatMap((w) =>
       neighbours(state, w)
-        .filter((j) => state.soil[j] === "green" || state.soil[j] === "dry")
+        .filter((j) => state.soil[j] === 'green' || state.soil[j] === 'dry')
         .map((j) => [w, j] as const),
     );
     if (options.length) {
       const [from, to] = options[Math.floor(rng() * options.length)]!;
-      state.soil[to] = "weed";
-      frames.push(frame(state, { type: "weeds", from, to }));
+      state.soil[to] = 'weed';
+      frames.push(frame(state, { type: 'weeds', from, to }));
     }
   }
-  if (!state.soil.some((s) => s === "dry" || s === "weed")) {
-    state.result = "won";
+  if (!state.soil.some((s) => s === 'dry' || s === 'weed')) {
+    state.result = 'won';
     state.spare = state.movesLeft;
     // The shower's fireworks are a reward, not play: they don't count toward feats.
     const { bestCombo, powersUsed } = state;
     frames.push(...shower(state, rng));
     state.bestCombo = bestCombo;
     state.powersUsed = powersUsed;
-    frames.push(frame(state, { type: "end", result: "won" }));
+    frames.push(frame(state, { type: 'end', result: 'won' }));
     return;
   }
   if (state.movesLeft <= 0) {
-    state.result = "lost";
-    frames.push(frame(state, { type: "end", result: "lost" }));
+    state.result = 'lost';
+    frames.push(frame(state, { type: 'end', result: 'lost' }));
     return;
   }
   if (!findMove(state)) {
     shuffle(state, rng);
-    frames.push(frame(state, { type: "shuffle" }));
+    frames.push(frame(state, { type: 'shuffle' }));
   }
 }
 
@@ -842,10 +739,10 @@ function shower(state: BloomState, rng: Rng): Frame[] {
     const cells = state.tiles.flatMap((t, i) => (t && !t.power ? [i] : []));
     if (!cells.length) break;
     const cell = cells[Math.floor(rng() * cells.length)]!;
-    const power: Power = rng() < 0.5 ? "row" : "col";
+    const power: Power = rng() < 0.5 ? 'row' : 'col';
     state.tiles[cell]!.power = power;
     state.movesLeft--;
-    frames.push(frame(state, { type: "shower", cell, power }));
+    frames.push(frame(state, { type: 'shower', cell, power }));
     clearCells(state, [cell], [], 1, frames, rng, pulledAny);
     settle(state, rng, frames);
     cascade(state, rng, frames, 2, pulledAny);
@@ -863,6 +760,6 @@ export function starsFor(spec: LevelSpec, spare: number): 1 | 2 | 3 {
 
 /** How much of the bed is green, 0 to 1, for the progress bar. */
 export function greenShare(state: Board): number {
-  const bed = state.soil.filter((s) => s !== "none");
-  return bed.filter((s) => s === "green").length / Math.max(1, bed.length);
+  const bed = state.soil.filter((s) => s !== 'none');
+  return bed.filter((s) => s === 'green').length / Math.max(1, bed.length);
 }

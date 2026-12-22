@@ -1,17 +1,13 @@
-"use client";
+'use client';
 
-import { use } from "react";
-import Link from "next/link";
-import { PortfolioView } from "@/components/portfolio/portfolio-view";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
+import { use } from 'react';
+import Link from 'next/link';
+import { PortfolioView } from '@/components/portfolio/portfolio-view';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
 
-export default function PublicPortfolioPage({
-  params,
-}: {
-  params: Promise<{ username: string }>;
-}) {
+export default function PublicPortfolioPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
   const { data: session } = useSession();
   const { data: profile, isPending } = trpc.portfolios.byUsername.useQuery({ username });
@@ -26,7 +22,9 @@ export default function PublicPortfolioPage({
       <div className="flex min-h-screen items-center justify-center px-4 text-center">
         <div>
           <h1 className="text-2xl font-semibold">Portfolio not found</h1>
-          <p className="mt-2 text-sm text-muted-foreground">This skaddosh portfolio has not been published yet.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This skaddosh portfolio has not been published yet.
+          </p>
           <Button className="mt-6" asChild>
             <Link href="/portfolio/edit">Create your portfolio</Link>
           </Button>
@@ -35,7 +33,7 @@ export default function PublicPortfolioPage({
     );
   }
 
-  const editHref = mine?.portfolio.username === profile.username ? "/portfolio/edit" : undefined;
+  const editHref = mine?.portfolio.username === profile.username ? '/portfolio/edit' : undefined;
 
   return <PortfolioView profile={profile} editHref={editHref} />;
 }

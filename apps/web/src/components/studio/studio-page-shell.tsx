@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
-import { cn } from "@skaddosh/ui/lib/utils";
+import type { ReactNode } from 'react';
+import { Badge } from '@skaddosh/ui/components/ui/badge';
+import { cn } from '@skaddosh/ui/lib/utils';
 
 export function StudioHero({
   title,
@@ -29,15 +29,14 @@ export function StudioHero({
   );
 }
 
-export function StudioMain({
-  children,
-  wide = false,
-}: {
-  children: ReactNode;
-  wide?: boolean;
-}) {
+export function StudioMain({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <main className={cn("mx-auto w-full px-4 py-6 sm:px-6 lg:px-8", wide ? "max-w-[90rem]" : "max-w-5xl")}>
+    <main
+      className={cn(
+        'mx-auto w-full px-4 py-6 sm:px-6 lg:px-8',
+        wide ? 'max-w-[90rem]' : 'max-w-5xl',
+      )}
+    >
       {children}
     </main>
   );

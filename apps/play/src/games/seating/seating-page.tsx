@@ -1,23 +1,23 @@
-import { seating } from "@skaddosh/brain";
-import { useState } from "react";
-import { cn } from "../../lib/cn";
-import { sound } from "../../lib/sound";
-import { Legend } from "../shared/arcade-shell";
-import { BrainGame, type LevelProps } from "../shared/brain-shell";
+import { seating } from '@skaddosh/brain';
+import { useState } from 'react';
+import { cn } from '../../lib/cn';
+import { sound } from '../../lib/sound';
+import { Legend } from '../shared/arcade-shell';
+import { BrainGame, type LevelProps } from '../shared/brain-shell';
 
-export const SEATING_ID = "seating";
-export const CLOTH = "#c5d3bd";
+export const SEATING_ID = 'seating';
+export const CLOTH = '#c5d3bd';
 
 /** Each guest keeps one colour, so a name card is easy to find again. */
 export const GUEST_COLOURS: Record<string, string> = {
-  Ada: "#e2583e",
-  Ben: "#3f6fa8",
-  Cleo: "#f2b33d",
-  Dev: "#6f9e4c",
-  Esme: "#b0679a",
-  Finn: "#2f6b68",
-  Gus: "#c98a4b",
-  Hana: "#7a6bb0",
+  Ada: '#e2583e',
+  Ben: '#3f6fa8',
+  Cleo: '#f2b33d',
+  Dev: '#6f9e4c',
+  Esme: '#b0679a',
+  Finn: '#2f6b68',
+  Gus: '#c98a4b',
+  Hana: '#7a6bb0',
 };
 
 export function SeatingPage() {
@@ -49,9 +49,7 @@ export function SeatingPage() {
 
 function Dinner({ level, rnd, wrong, done }: LevelProps) {
   const [puzzle] = useState(() => seating.makeSeating(level, rnd));
-  const [plan, setPlan] = useState<Array<string | null>>(() =>
-    puzzle.guests.map(() => null),
-  );
+  const [plan, setPlan] = useState<Array<string | null>>(() => puzzle.guests.map(() => null));
   const [held, setHeld] = useState<string | null>(null);
   const [failed, setFailed] = useState<seating.Clue[]>([]);
   const waiting = puzzle.guests.filter((g) => !plan.includes(g));
@@ -68,10 +66,10 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
       next[i] = held;
       setPlan(next);
       setHeld(null);
-      sound.play("place");
+      sound.play('place');
     } else if (sitting) {
       setHeld(sitting);
-      sound.play("pick");
+      sound.play('pick');
     }
   };
 
@@ -91,9 +89,8 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
           <li
             key={i}
             className={cn(
-              "flex gap-2 py-0.5 font-display",
-              failed.includes(clue) &&
-                "animate-shake text-[#c2412b] line-through decoration-2",
+              'flex gap-2 py-0.5 font-display',
+              failed.includes(clue) && 'animate-shake text-[#c2412b] line-through decoration-2',
             )}
           >
             <span aria-hidden="true">–</span>
@@ -111,13 +108,11 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
               key={i}
               type="button"
               onClick={() => seat(i)}
-              aria-label={
-                guest ? `Seat ${i + 1}: ${guest}` : `Seat ${i + 1}, empty`
-              }
+              aria-label={guest ? `Seat ${i + 1}: ${guest}` : `Seat ${i + 1}, empty`}
               className={cn(
-                "flex w-14 flex-col items-center gap-1 rounded-md py-1 transition-transform sm:w-16",
-                held && "hover:-translate-y-0.5",
-                held === guest && guest && "-translate-y-1",
+                'flex w-14 flex-col items-center gap-1 rounded-md py-1 transition-transform sm:w-16',
+                held && 'hover:-translate-y-0.5',
+                held === guest && guest && '-translate-y-1',
               )}
             >
               {guest ? (
@@ -125,8 +120,8 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
               ) : (
                 <span
                   className={cn(
-                    "grid size-11 place-items-center rounded-full border-2 border-dashed border-[var(--paper)]/70 text-sm font-bold text-[var(--paper)]/80",
-                    held && "border-solid border-[var(--paper)]",
+                    'grid size-11 place-items-center rounded-full border-2 border-dashed border-[var(--paper)]/70 text-sm font-bold text-[var(--paper)]/80',
+                    held && 'border-solid border-[var(--paper)]',
                   )}
                 >
                   {i + 1}
@@ -144,11 +139,11 @@ function Dinner({ level, rnd, wrong, done }: LevelProps) {
             type="button"
             onClick={() => {
               setHeld(held === guest ? null : guest);
-              sound.play("pick");
+              sound.play('pick');
             }}
             className={cn(
-              "flex flex-col items-center gap-0.5 rounded-md p-1 transition-transform",
-              held === guest && "-translate-y-1.5",
+              'flex flex-col items-center gap-0.5 rounded-md p-1 transition-transform',
+              held === guest && '-translate-y-1.5',
             )}
           >
             <GuestDot name={guest} lifted={held === guest} />
@@ -182,9 +177,9 @@ export function GuestDot({
     <span className="flex flex-col items-center">
       <span
         className={cn(
-          "grid place-items-center rounded-full border-2 border-[var(--ink)] font-display font-bold text-[var(--paper)]",
-          small ? "size-6 text-xs" : "size-11 text-lg",
-          lifted && "shadow-[0_4px_0_var(--ink)]",
+          'grid place-items-center rounded-full border-2 border-[var(--ink)] font-display font-bold text-[var(--paper)]',
+          small ? 'size-6 text-xs' : 'size-11 text-lg',
+          lifted && 'shadow-[0_4px_0_var(--ink)]',
         )}
         style={{ background: GUEST_COLOURS[name] }}
       >

@@ -28,19 +28,19 @@ The GitHub PR closures and remote bot-branch deletions below were explicitly req
 - Before cleanup, fetched bot branch tips and created a verified local recovery bundle at `.cache/repository-audit/bot-branches-2026-10-11.bundle`. JSON snapshots and cleanup results are beside it; these local artifacts are ignored by Git.
 - Recovery: inspect with `git bundle list-heads .cache/repository-audit/bot-branches-2026-10-11.bundle`; fetch an explicitly selected archived ref into a new recovery branch if needed.
 
-| Removed branch | Archived tip |
-| --- | --- |
-| `claude/skadoosh-creator-platform-82q9er` | `d5f2922b9c220bcb0c13fa4bd3eecbf1765cb880` |
-| `dependabot/github_actions/actions/setup-java-6` | `203e77bd22f0aaa1119f9349eb20fecc6b7e1777` |
-| `dependabot/github_actions/actions/setup-node-7` | `1598c45a505f075594a1fd0b133cb6cd20050a92` |
-| `dependabot/github_actions/docker/login-action-4` | `ef122e7dade3c0c60d759ccf9957a901165cc61d` |
+| Removed branch                                           | Archived tip                               |
+| -------------------------------------------------------- | ------------------------------------------ |
+| `claude/skadoosh-creator-platform-82q9er`                | `d5f2922b9c220bcb0c13fa4bd3eecbf1765cb880` |
+| `dependabot/github_actions/actions/setup-java-6`         | `203e77bd22f0aaa1119f9349eb20fecc6b7e1777` |
+| `dependabot/github_actions/actions/setup-node-7`         | `1598c45a505f075594a1fd0b133cb6cd20050a92` |
+| `dependabot/github_actions/docker/login-action-4`        | `ef122e7dade3c0c60d759ccf9957a901165cc61d` |
 | `dependabot/github_actions/docker/setup-buildx-action-4` | `8a00687bb26ee15603706710918bfd3896906458` |
-| `dependabot/github_actions/pnpm/action-setup-6` | `3936797c291a32d5e366f9d4338bf90a3e0e36c5` |
-| `dependabot/npm_and_yarn/expo-linking-57.0.5` | `83b6852fd80e468e0aa126eb7aad0d23df2148a4` |
-| `dependabot/npm_and_yarn/expo-web-browser-57.0.2` | `fce8028d1f01c97cc355d479faecf0a523de4424` |
-| `dependabot/npm_and_yarn/npm-minor-21a9c77e24` | `07ad57c400b1abf0ded72774dc4341f92665f1f8` |
-| `dependabot/npm_and_yarn/react-i18next-17.0.11` | `e606ade47f760a0a09993bc2282b437ebf7095da` |
-| `dependabot/npm_and_yarn/superjson-2.2.6` | `7712043836fb9efc3cc5436dcf8296cb67016811` |
+| `dependabot/github_actions/pnpm/action-setup-6`          | `3936797c291a32d5e366f9d4338bf90a3e0e36c5` |
+| `dependabot/npm_and_yarn/expo-linking-57.0.5`            | `83b6852fd80e468e0aa126eb7aad0d23df2148a4` |
+| `dependabot/npm_and_yarn/expo-web-browser-57.0.2`        | `fce8028d1f01c97cc355d479faecf0a523de4424` |
+| `dependabot/npm_and_yarn/npm-minor-21a9c77e24`           | `07ad57c400b1abf0ded72774dc4341f92665f1f8` |
+| `dependabot/npm_and_yarn/react-i18next-17.0.11`          | `e606ade47f760a0a09993bc2282b437ebf7095da` |
+| `dependabot/npm_and_yarn/superjson-2.2.6`                | `7712043836fb9efc3cc5436dcf8296cb67016811` |
 
 ## Validation
 

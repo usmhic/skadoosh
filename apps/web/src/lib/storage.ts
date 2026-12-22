@@ -1,6 +1,6 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
-const BUCKET = process.env.MINIO_BUCKET ?? "skaddosh";
+const BUCKET = process.env.MINIO_BUCKET ?? 'skaddosh';
 
 function getS3Client() {
   const endpoint = process.env.MINIO_ENDPOINT;
@@ -11,14 +11,14 @@ function getS3Client() {
 
   return new S3Client({
     endpoint,
-    region: "us-east-1",
+    region: 'us-east-1',
     credentials: { accessKeyId: accessKey, secretAccessKey: secretKey },
     forcePathStyle: true,
   });
 }
 
 function getPublicBase() {
-  const endpoint = (process.env.MINIO_ENDPOINT ?? "").replace(/\/$/, "");
+  const endpoint = (process.env.MINIO_ENDPOINT ?? '').replace(/\/$/, '');
   return `${endpoint}/${BUCKET}`;
 }
 
@@ -42,13 +42,13 @@ export async function uploadToStorage(
   }
 
   // Filesystem fallback
-  const { mkdir, writeFile } = await import("node:fs/promises");
-  const { dirname, join } = await import("node:path");
+  const { mkdir, writeFile } = await import('node:fs/promises');
+  const { dirname, join } = await import('node:path');
 
   const cwd = process.cwd();
-  const root = cwd.endsWith("apps/web")
-    ? join(cwd, "public", "uploads")
-    : join(cwd, "apps", "web", "public", "uploads");
+  const root = cwd.endsWith('apps/web')
+    ? join(cwd, 'public', 'uploads')
+    : join(cwd, 'apps', 'web', 'public', 'uploads');
 
   const absolutePath = join(root, key);
   await mkdir(dirname(absolutePath), { recursive: true });
@@ -62,11 +62,11 @@ export async function deleteFromStorage(key: string): Promise<void> {
     await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
     return;
   }
-  const { unlink } = await import("node:fs/promises");
-  const { join } = await import("node:path");
+  const { unlink } = await import('node:fs/promises');
+  const { join } = await import('node:path');
   const cwd = process.cwd();
-  const root = cwd.endsWith("apps/web")
-    ? join(cwd, "public", "uploads")
-    : join(cwd, "apps", "web", "public", "uploads");
+  const root = cwd.endsWith('apps/web')
+    ? join(cwd, 'public', 'uploads')
+    : join(cwd, 'apps', 'web', 'public', 'uploads');
   await unlink(join(root, key)).catch(() => {});
 }

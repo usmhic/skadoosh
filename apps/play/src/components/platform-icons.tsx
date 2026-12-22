@@ -1,6 +1,6 @@
-import { PLATFORMS, type Platform } from "@skaddosh/play-core";
-import type { ReactNode } from "react";
-import { cn } from "../lib/cn";
+import { PLATFORMS, type Platform } from '@skaddosh/play-core';
+import type { ReactNode } from 'react';
+import { cn } from '../lib/cn';
 
 /** Small line drawings, one per platform, drawn on a 12 by 12 grid. */
 const GLYPHS: Record<Platform, ReactNode> = {
@@ -45,27 +45,21 @@ const GLYPHS: Record<Platform, ReactNode> = {
  * Where a game plays: every platform in a row, the live ones in full ink and the rest faint,
  * so it's clear at a glance that the apps are coming but not here yet.
  */
-export function PlatformIcons({
-  live,
-  className,
-}: {
-  live: Platform[];
-  className?: string;
-}) {
+export function PlatformIcons({ live, className }: { live: Platform[]; className?: string }) {
   const names = PLATFORMS.filter((p) => live.includes(p.id)).map((p) => p.name);
   return (
     <span
-      className={cn("inline-flex items-center gap-1", className)}
+      className={cn('inline-flex items-center gap-1', className)}
       role="img"
-      aria-label={`Plays on ${names.join(", ")}`}
+      aria-label={`Plays on ${names.join(', ')}`}
     >
       {PLATFORMS.map((p) => (
         <svg
           key={p.id}
           viewBox="0 0 12 12"
           className={cn(
-            "size-3 fill-none stroke-current",
-            live.includes(p.id) ? "opacity-90" : "opacity-25",
+            'size-3 fill-none stroke-current',
+            live.includes(p.id) ? 'opacity-90' : 'opacity-25',
           )}
           strokeWidth={1.1}
           strokeLinecap="round"
@@ -74,7 +68,7 @@ export function PlatformIcons({
         >
           <title>
             {p.name}
-            {live.includes(p.id) ? "" : " (coming later)"}
+            {live.includes(p.id) ? '' : ' (coming later)'}
           </title>
           {GLYPHS[p.id]}
         </svg>

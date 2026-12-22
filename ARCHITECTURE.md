@@ -1,6 +1,6 @@
 # Architecture
 
-This document explains *why* skaddosh is organized the way it is. For *how* to work inside a
+This document explains _why_ skaddosh is organized the way it is. For _how_ to work inside a
 specific app or package, see its own README where one exists (e.g. `apps/web`, `packages/db`).
 
 ## Overview
@@ -43,29 +43,29 @@ into the Docker image and has its own release path (EAS builds via `mobile-ci.ym
 
 ## Directory purposes
 
-| Directory | Responsibility |
-|---|---|
-| `apps/web/src/app/` | Next.js App Router pages and API routes (including the tRPC handler) |
-| `apps/web/src/lib/` | Client-side helpers — tRPC provider, auth client, storage, i18n context |
-| `apps/mobile/src/screens/` | Expo app screens |
-| `apps/mobile/src/lib/` | tRPC client, auth, i18n for the mobile app |
-| `packages/api/src/routers/` | tRPC router definitions, one file per domain area (works, projects, kudos, discover, creators, users, etc.) — the actual "backend" logic |
-| `packages/api/src/lib/kudos-economy.ts` | Pure Kudos rules (stage weights, releases, returns, caps, allowance). No I/O, unit-tested, also exported to clients as `@skaddosh/api/kudos` |
-| `packages/api/src/lib/kudos-ledger.ts` | Transactional helpers that move Kudos and write `kudos_ledger` rows. Every balance change goes through here |
-| `packages/api/src/lib/chain.ts`, `chain-ops.ts` | Chain configuration, viem clients, and the `chain_operation` queue (exports, imports, attestations). See [docs/CHAIN.md](docs/CHAIN.md) |
+| Directory                                                             | Responsibility                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/app/`                                                   | Next.js App Router pages and API routes (including the tRPC handler)                                                                                                                                                                                           |
+| `apps/web/src/lib/`                                                   | Client-side helpers — tRPC provider, auth client, storage, i18n context                                                                                                                                                                                        |
+| `apps/mobile/src/screens/`                                            | Expo app screens                                                                                                                                                                                                                                               |
+| `apps/mobile/src/lib/`                                                | tRPC client, auth, i18n for the mobile app                                                                                                                                                                                                                     |
+| `packages/api/src/routers/`                                           | tRPC router definitions, one file per domain area (works, projects, kudos, discover, creators, users, etc.) — the actual "backend" logic                                                                                                                       |
+| `packages/api/src/lib/kudos-economy.ts`                               | Pure Kudos rules (stage weights, releases, returns, caps, allowance). No I/O, unit-tested, also exported to clients as `@skaddosh/api/kudos`                                                                                                                   |
+| `packages/api/src/lib/kudos-ledger.ts`                                | Transactional helpers that move Kudos and write `kudos_ledger` rows. Every balance change goes through here                                                                                                                                                    |
+| `packages/api/src/lib/chain.ts`, `chain-ops.ts`                       | Chain configuration, viem clients, and the `chain_operation` queue (exports, imports, attestations). See [docs/CHAIN.md](docs/CHAIN.md)                                                                                                                        |
 | `packages/api/src/lib/ors.ts`, `trip-planning.ts`, `routers/trips.ts` | Travel collections: the server-only OpenRouteService client (place search and journey lines), pure helpers (also exported to clients as `@skaddosh/api/trips`), and the trips router with a per-collection journey cache. See [docs/TRAVEL.md](docs/TRAVEL.md) |
-| `packages/api/src/lib/identity.ts` | Identity provider (Veriff, plus a dev-only mock), webhook verification, and the `assertVerified` gate. See [docs/IDENTITY.md](docs/IDENTITY.md) |
-| `packages/api/src/lib/licensing.ts`, `packages/db/src/legal.ts` | Versioned licence and contributor-agreement templates, rendering, and hashing |
-| `packages/contracts/` | Foundry project: `KudosToken`, `CreativeRegistry`, tests, the idempotent CREATE2 deploy script, and the generated ABI (`@skaddosh/contracts/abi`). Not part of the Docker image's build, and its scripts are prefixed `contracts:` so Turbo doesn't run Forge |
-| `packages/auth/src/` | Better Auth server/client configuration, shared by web and mobile |
-| `packages/db/src/schema.ts` | Drizzle schema — the source of truth for the database shape |
-| `packages/db/drizzle/` | Generated SQL migrations |
-| `packages/db/src/migrate.ts`, `seed.ts` | Scripts run by `docker-entrypoint.sh` at container start and by `pnpm db:*` locally |
-| `packages/i18n/` | Shared i18next configuration and translation loading |
-| `packages/ui/` | Shared component library (shadcn-style), consumed by `apps/web` |
-| `packages/typescript-config/` | Shared `tsconfig.json` bases (`base.json`, `nextjs.json`, `react-library.json`) |
-| `scripts/with-root-env.mjs` | Loads the root `.env` before running Turbo tasks, so every workspace package sees the same environment without duplicating `.env` files |
-| `ARCHITECTURE.md` | This file — engineering-facing architecture documentation |
+| `packages/api/src/lib/identity.ts`                                    | Identity provider (Veriff, plus a dev-only mock), webhook verification, and the `assertVerified` gate. See [docs/IDENTITY.md](docs/IDENTITY.md)                                                                                                                |
+| `packages/api/src/lib/licensing.ts`, `packages/db/src/legal.ts`       | Versioned licence and contributor-agreement templates, rendering, and hashing                                                                                                                                                                                  |
+| `packages/contracts/`                                                 | Foundry project: `KudosToken`, `CreativeRegistry`, tests, the idempotent CREATE2 deploy script, and the generated ABI (`@skaddosh/contracts/abi`). Not part of the Docker image's build, and its scripts are prefixed `contracts:` so Turbo doesn't run Forge  |
+| `packages/auth/src/`                                                  | Better Auth server/client configuration, shared by web and mobile                                                                                                                                                                                              |
+| `packages/db/src/schema.ts`                                           | Drizzle schema — the source of truth for the database shape                                                                                                                                                                                                    |
+| `packages/db/drizzle/`                                                | Generated SQL migrations                                                                                                                                                                                                                                       |
+| `packages/db/src/migrate.ts`, `seed.ts`                               | Scripts run by `docker-entrypoint.sh` at container start and by `pnpm db:*` locally                                                                                                                                                                            |
+| `packages/i18n/`                                                      | Shared i18next configuration and translation loading                                                                                                                                                                                                           |
+| `packages/ui/`                                                        | Shared component library (shadcn-style), consumed by `apps/web`                                                                                                                                                                                                |
+| `packages/typescript-config/`                                         | Shared `tsconfig.json` bases (`base.json`, `nextjs.json`, `react-library.json`)                                                                                                                                                                                |
+| `scripts/with-root-env.mjs`                                           | Loads the root `.env` before running Turbo tasks, so every workspace package sees the same environment without duplicating `.env` files                                                                                                                        |
+| `ARCHITECTURE.md`                                                     | This file — engineering-facing architecture documentation                                                                                                                                                                                                      |
 
 ## Data flow
 

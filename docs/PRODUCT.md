@@ -14,11 +14,11 @@ are in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ### Four ways to support, and what each one is not
 
-| | Appreciate | Back | License | Contribute |
-|---|---|---|---|---|
-| What you do | Give 1–5 Hot Kudos | Commit Hot Kudos as Cold to a project in its early days | Buy permission to use a work | Do part of the work, under an agreement both people accept |
-| What you get | The creator's thanks and a place in their supporters | A backer number, milestone-based release, and capped returns in Kudos | A licence certificate with plain terms | Credit, optionally a share of the project's Kudos income, and optionally co-ownership of your contribution |
-| What it isn't | Ownership of anything | Equity, debt, or a security | Ownership. The creator keeps the copyright | An investment. Supporters can't buy splits |
+|               | Appreciate                                           | Back                                                                  | License                                    | Contribute                                                                                                 |
+| ------------- | ---------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| What you do   | Give 1–5 Hot Kudos                                   | Commit Hot Kudos as Cold to a project in its early days               | Buy permission to use a work               | Do part of the work, under an agreement both people accept                                                 |
+| What you get  | The creator's thanks and a place in their supporters | A backer number, milestone-based release, and capped returns in Kudos | A licence certificate with plain terms     | Credit, optionally a share of the project's Kudos income, and optionally co-ownership of your contribution |
+| What it isn't | Ownership of anything                                | Equity, debt, or a security                                           | Ownership. The creator keeps the copyright | An investment. Supporters can't buy splits                                                                 |
 
 Kudos never automatically grant ownership. Legally meaningful rights come only from a licence or a
 contributor agreement, each rendered from a versioned template, hashed, and (when enabled) attested
@@ -31,13 +31,13 @@ on Base.
 Independent creators (writers, illustrators, game makers, musicians, researchers, designers)
 tend to hit the same five walls:
 
-| Wall | What it looks like today | What skaddosh does |
-|---|---|---|
-| **Getting discovered** | Feeds reward people who already have an audience, post a lot, or pay to boost. | Discovery ranks by *how many different people* support something recently, scaled to the creator's size. There are no paid boosts. |
-| **Building credibility** | Follower counts are cheap to fake and don't show whether you finish things. | Reputation is a handful of signals you can check: how many people back you, how many milestones you delivered, and how many creators *you* support. |
-| **Finding early supporters** | Early fans are invisible, and nothing rewards them for spotting talent first. | Early backers carry more weight in returns, and their record of early picks makes them visible scouts. |
-| **Funding ideas** | Crowdfunding is all-or-nothing, built around a campaign, and leaves backers to hope. | Backing releases in step with delivered milestones. If a project is cancelled, everything not yet released goes back to the backers. |
-| **Sustaining a project** | Once a project ships, its early supporters get nothing back. | Successful projects send a capped share of the Kudos they earn back to their backers. |
+| Wall                         | What it looks like today                                                             | What skaddosh does                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Getting discovered**       | Feeds reward people who already have an audience, post a lot, or pay to boost.       | Discovery ranks by _how many different people_ support something recently, scaled to the creator's size. There are no paid boosts.                  |
+| **Building credibility**     | Follower counts are cheap to fake and don't show whether you finish things.          | Reputation is a handful of signals you can check: how many people back you, how many milestones you delivered, and how many creators _you_ support. |
+| **Finding early supporters** | Early fans are invisible, and nothing rewards them for spotting talent first.        | Early backers carry more weight in returns, and their record of early picks makes them visible scouts.                                              |
+| **Funding ideas**            | Crowdfunding is all-or-nothing, built around a campaign, and leaves backers to hope. | Backing releases in step with delivered milestones. If a project is cancelled, everything not yet released goes back to the backers.                |
+| **Sustaining a project**     | Once a project ships, its early supporters get nothing back.                         | Successful projects send a capped share of the Kudos they earn back to their backers.                                                               |
 
 This is **not** a social network (no engagement-bait feed, no vanity metrics), **not** a
 crowdfunding site (no campaigns, no all-or-nothing deadlines), and **not** a crypto app (no
@@ -48,8 +48,8 @@ understandable currency.
 
 1. **The creator and their idea stay at the center.** Every surface leads back to a person and
    something they made.
-2. **Original and human-made.** AI can help with the *process* (research, editing, tooling,
-   translation). It can't *be* the work. Every project says openly what AI was used for.
+2. **Original and human-made.** AI can help with the _process_ (research, editing, tooling,
+   translation). It can't _be_ the work. Every project says openly what AI was used for.
 3. **Support is a verb.** Kudos are the main thing you do here. Liking is replaced by giving.
 4. **Reward earliness, not size.** Discovery and returns favour people who show up early and
    creators who are still small.
@@ -68,15 +68,15 @@ understandable currency.
     └──────── creators spend what they earn backing other creators ◀── returns ◀─┘
 ```
 
-* **Make & share.** A creator publishes a *piece* (writing today, other media later) or opens a
-  *project* (a living page for something bigger that's still in progress).
-* **Kudos.** Readers give Hot Kudos to pieces and projects they value. Those Kudos go to the
+- **Make & share.** A creator publishes a _piece_ (writing today, other media later) or opens a
+  _project_ (a living page for something bigger that's still in progress).
+- **Kudos.** Readers give Hot Kudos to pieces and projects they value. Those Kudos go to the
   creator, who can spend them in turn. That's how Kudos circulate.
-* **Back.** For projects still in *Idea* or *Making*, supporters commit Hot Kudos, which become
+- **Back.** For projects still in _Idea_ or _Making_, supporters commit Hot Kudos, which become
   Cold Kudos held for that project. The earlier you back, the more weight your backing carries.
-* **Deliver.** The creator delivers milestones in public. Each delivery releases a share of the
+- **Deliver.** The creator delivers milestones in public. Each delivery releases a share of the
   Cold Kudos to the creator.
-* **Return.** Once a project earns Kudos, a share chosen by the creator flows back to its backers,
+- **Return.** Once a project earns Kudos, a share chosen by the creator flows back to its backers,
   up to a cap.
 
 ## 4. The experience
@@ -89,13 +89,13 @@ action. Members go straight to the gallery.
 
 A few destinations, always visible:
 
-| Destination | Purpose |
-|---|---|
-| **Explore** (`/` for members, `/explore` for everyone) | The gallery: every medium, filtered by chips, sorted by mode |
-| **Travel** (`/travel`) | Travel collections: photos and stories pinned to the places the work was made. See [TRAVEL.md](./TRAVEL.md) |
-| **Studio** (`/studio`) | Make things, plus a "Needs you" inbox and your trips |
-| **Kudos** (`/kudos`) | Your wallet: Hot, Cold, backings, licences you hold, history, and optionally your own wallet |
-| **How it works** (`/how-it-works`, signed out) | The four ways to support, verification, originality, and on-chain Kudos in plain words |
+| Destination                                            | Purpose                                                                                                     |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **Explore** (`/` for members, `/explore` for everyone) | The gallery: every medium, filtered by chips, sorted by mode                                                |
+| **Travel** (`/travel`)                                 | Travel collections: photos and stories pinned to the places the work was made. See [TRAVEL.md](./TRAVEL.md) |
+| **Studio** (`/studio`)                                 | Make things, plus a "Needs you" inbox and your trips                                                        |
+| **Kudos** (`/kudos`)                                   | Your wallet: Hot, Cold, backings, licences you hold, history, and optionally your own wallet                |
+| **How it works** (`/how-it-works`, signed out)         | The four ways to support, verification, originality, and on-chain Kudos in plain words                      |
 
 The header holds a search button (⌘K / Ctrl K opens a command palette over creators, pieces, and travel collections),
 the **Hot · Cold** chip, a gradient **Create** menu (project, writing, photo collection, travel collection),
@@ -109,14 +109,14 @@ Explore is a masonry gallery of covers. Projects without a cover get a generated
 their medium and accent colour. **Medium chips** (Art, Design, Software, Music, Writing, Film, Games,
 Photography, Research) filter it, and **modes** sort it:
 
-| Mode | What it surfaces | Ranking |
-|---|---|---|
-| **For you** | Pieces and projects in your interests | Recency blended with distinct-supporter momentum |
-| **Following** | Updates from projects you back and creators you follow | Newest first |
-| **Rising** | Work picking up support right now | Distinct supporters in the last 14 days, scaled down for creators who already have many supporters |
-| **Seeking backers** | Projects in *Idea* or *Making* with a backing goal | Momentum plus how close the project is to its goal |
-| **Open collabs** | Projects with open roles | Newest first |
-| **New voices** | Creators with fewer than 10 supporters | Newest first |
+| Mode                | What it surfaces                                       | Ranking                                                                                            |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| **For you**         | Pieces and projects in your interests                  | Recency blended with distinct-supporter momentum                                                   |
+| **Following**       | Updates from projects you back and creators you follow | Newest first                                                                                       |
+| **Rising**          | Work picking up support right now                      | Distinct supporters in the last 14 days, scaled down for creators who already have many supporters |
+| **Seeking backers** | Projects in _Idea_ or _Making_ with a backing goal     | Momentum plus how close the project is to its goal                                                 |
+| **Open collabs**    | Projects with open roles                               | Newest first                                                                                       |
+| **New voices**      | Creators with fewer than 10 supporters                 | Newest first                                                                                       |
 
 Tiles for pieces and projects share one layout: the cover, a stage badge, a thin backing bar while a
 project is seeking backers, then the title in the display serif, the creator with their Verified mark,
@@ -140,15 +140,15 @@ The project page is the most important page on the platform. Top to bottom:
    contribution, requested share, and co-ownership.
 7. **License this work:** the tiers on sale, what each allows and forbids, and a purchase dialog
    showing the full terms before you agree.
-8. **Backers wall** with backer numbers and *Early believer* marks, and **Made by humans**.
+8. **Backers wall** with backer numbers and _Early believer_ marks, and **Made by humans**.
 
 ### Creator profiles (`/:username`)
 
 A profile answers "who is this, and can I trust them?" in about five seconds:
 
-* Name in the display serif, the Verified mark, bio, location, website, **Follow**.
-* **Reputation signals** (see below).
-* A gallery with tabs: **Work** (projects and pieces), **Contributes to** (projects they're
+- Name in the display serif, the Verified mark, bio, location, website, **Follow**.
+- **Reputation signals** (see below).
+- A gallery with tabs: **Work** (projects and pieces), **Contributes to** (projects they're
   credited on, with their role), **Believes in** (projects they back), and **Collections**. A
   **Portfolio** button links to the full portfolio page when there is one.
 
@@ -156,13 +156,13 @@ A profile answers "who is this, and can I trust them?" in about five seconds:
 
 Reputation is computed live from what happened. There is no single number to game.
 
-| Signal | Meaning | Why it matters |
-|---|---|---|
-| **Backed by** | Distinct people who have given Kudos to or backed this creator | Breadth of support, which is harder to fake than volume |
-| **Delivered** | Milestones delivered out of milestones promised | Tells backers whether this person follows through |
-| **Supports** | Distinct creators this person has given to or backed | Rewards being part of the community, not just taking from it |
-| **Early believer** | Projects this person backed during *Idea* that went on to ship | Rewards taste and turns supporters into curators |
-| **Process posts** | Updates published on their projects | Shows the work being made by a human |
+| Signal             | Meaning                                                        | Why it matters                                               |
+| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Backed by**      | Distinct people who have given Kudos to or backed this creator | Breadth of support, which is harder to fake than volume      |
+| **Delivered**      | Milestones delivered out of milestones promised                | Tells backers whether this person follows through            |
+| **Supports**       | Distinct creators this person has given to or backed           | Rewards being part of the community, not just taking from it |
+| **Early believer** | Projects this person backed during _Idea_ that went on to ship | Rewards taste and turns supporters into curators             |
+| **Process posts**  | Updates published on their projects                            | Shows the work being made by a human                         |
 
 ### Travel collections (`/travel`, `/travel/:id`)
 
@@ -214,59 +214,59 @@ confirming the work is original and human-made. The Studio home starts with a **
 
 skaddosh is for original human creative work.
 
-* **Allowed and disclosed:** using AI for research, editing and proofreading, translation, tools
+- **Allowed and disclosed:** using AI for research, editing and proofreading, translation, tools
   and code, or reference and assets that are clearly secondary to the work.
-* **Not allowed:** work whose core is AI-generated (generated prose, generated images presented
+- **Not allowed:** work whose core is AI-generated (generated prose, generated images presented
   as art, generated music, and so on).
-* **How it shows up:**
-  * Each project carries a *Made by humans* confirmation and an AI-use disclosure, both shown
+- **How it shows up:**
+  - Each project carries a _Made by humans_ confirmation and an AI-use disclosure, both shown
     publicly.
-  * The process log is the strongest proof of authorship, so Discover and reputation both reward
+  - The process log is the strongest proof of authorship, so Discover and reputation both reward
     it.
-  * Platform AI features (translation, summaries) are labelled as platform features. They never
+  - Platform AI features (translation, summaries) are labelled as platform features. They never
     change the creator's original.
-* **Enforcement (later phase):** community reports, with stewards reviewing them;
+- **Enforcement (later phase):** community reports, with stewards reviewing them;
   confirmed violations remove the work and freeze its Kudos.
 
 ## 6. Visual and interaction language
 
-* **Paper, violet ink, and one gradient.** A warm paper background, deep violet-ink text, and
+- **Paper, violet ink, and one gradient.** A warm paper background, deep violet-ink text, and
   brand violet as the primary colour. The **brand gradient** (violet → coral → amber, sampled from the
   mark) is reserved for primary actions, a few highlighted words, and closing calls to action.
-* **Type.** **Bricolage Grotesque** for display, **Geist** for UI, **Newsreader** for long-form
+- **Type.** **Bricolage Grotesque** for display, **Geist** for UI, **Newsreader** for long-form
   reading, and Geist Mono for codes and hashes. Arabic uses Cairo and Amiri.
-* **The mark.** The gradient "S" with its amber spark (`public/brand/mark.png`), with the wordmark set
+- **The mark.** The gradient "S" with its amber spark (`public/brand/mark.png`), with the wordmark set
   in the display face.
-* **Shape and depth.** Pill-shaped buttons and chips, 1 rem radii, rounded cards, and two soft shadows
+- **Shape and depth.** Pill-shaped buttons and chips, 1 rem radii, rounded cards, and two soft shadows
   (`shadow-soft` for resting cards, `shadow-lift` for hover and overlays). Content sits in a 90 rem
   column with consistent gutters (16, 24, and 32 px).
-* **The work comes first.** Covers are big, chrome is quiet, and actions sit in one support card
+- **The work comes first.** Covers are big, chrome is quiet, and actions sit in one support card
   rather than being scattered as buttons.
-* **No crypto jargon.** The interface says "your own wallet" and "Send to wallet", and never shows
+- **No crypto jargon.** The interface says "your own wallet" and "Send to wallet", and never shows
   token names, gas, or chain IDs. On-chain records are offered as "On record ↗" links.
-* **Two temperatures.** Hot Kudos are **coral** (warm) and Cold Kudos are **glacier**
+- **Two temperatures.** Hot Kudos are **coral** (warm) and Cold Kudos are **glacier**
   (cool blue). Those are the only two "money" colours, and they're always paired with their marks
   ✺ and ❄.
-* **No charts of value over time.** No balances in big numbers or green and red. Kudos show up as
+- **No charts of value over time.** No balances in big numbers or green and red. Kudos show up as
   support counts and progress bars.
-* **Plain sentences beat tooltips.** Every Kudos action says what will happen in one sentence
+- **Plain sentences beat tooltips.** Every Kudos action says what will happen in one sentence
   before you confirm.
-* **Calm defaults.** No infinite scroll on profiles, no notification badges for vanity events.
+- **Calm defaults.** No infinite scroll on profiles, no notification badges for vanity events.
 
 ## 7. Roadmap
 
-| Phase | Scope | Status |
-|---|---|---|
-| **1: Foundations** | Hot/Cold ledger, giving to pieces and projects, backing with stage weights, milestones and releases, returns with caps, cancel-and-thaw, 48-hour change of heart, weekly allowance, project pages, process log, open roles, follows, reputation signals, Discover modes, wallet page, AI disclosure | Done |
-| 2: Ownership | Gallery and mediums, new identity, contributor agreements and splits, licences and certificates, identity verification, Kudos as an ERC-20 on Base, CreativeRegistry attestations, mobile Explore, Project, Kudos, and Verify | Done |
-| **3: Redesign and travel collections** | New identity from the brand mark, landing page, command-palette search, Create menu, floating mobile tab bar, travel collections (photos and stories on a Leaflet map, with OpenRouteService place search and journey lines) in the gallery, on profiles and projects, and in the app | **This change** |
-| 4: Community | Critique threads and monthly prompts per medium, stewards, project↔piece linking | Next |
-| 4: Trust | Automatic thaw for dormant projects (no update in 90 days), reports and moderation, weighting new accounts' Kudos lower in reputation | Planned |
-| 5: Sustainability | Creator payouts (KYC, region rules, legal review), memberships for released projects, mobile parity | Planned |
+| Phase                                  | Scope                                                                                                                                                                                                                                                                                               | Status          |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| **1: Foundations**                     | Hot/Cold ledger, giving to pieces and projects, backing with stage weights, milestones and releases, returns with caps, cancel-and-thaw, 48-hour change of heart, weekly allowance, project pages, process log, open roles, follows, reputation signals, Discover modes, wallet page, AI disclosure | Done            |
+| 2: Ownership                           | Gallery and mediums, new identity, contributor agreements and splits, licences and certificates, identity verification, Kudos as an ERC-20 on Base, CreativeRegistry attestations, mobile Explore, Project, Kudos, and Verify                                                                       | Done            |
+| **3: Redesign and travel collections** | New identity from the brand mark, landing page, command-palette search, Create menu, floating mobile tab bar, travel collections (photos and stories on a Leaflet map, with OpenRouteService place search and journey lines) in the gallery, on profiles and projects, and in the app               | **This change** |
+| 4: Community                           | Critique threads and monthly prompts per medium, stewards, project↔piece linking                                                                                                                                                                                                                   | Next            |
+| 4: Trust                               | Automatic thaw for dormant projects (no update in 90 days), reports and moderation, weighting new accounts' Kudos lower in reputation                                                                                                                                                               | Planned         |
+| 5: Sustainability                      | Creator payouts (KYC, region rules, legal review), memberships for released projects, mobile parity                                                                                                                                                                                                 | Planned         |
 
 ## 8. Success measures
 
-* Share of new creators who receive Kudos from at least 5 distinct people within 30 days.
-* Share of backed projects that deliver at least one milestone.
-* Share of Kudos that circulate (are spent by creators on other creators) rather than sit idle.
-* Median number of early believers per released project.
+- Share of new creators who receive Kudos from at least 5 distinct people within 30 days.
+- Share of backed projects that deliver at least one milestone.
+- Share of Kudos that circulate (are spent by creators on other creators) rather than sit idle.
+- Median number of early believers per released project.

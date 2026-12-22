@@ -1,11 +1,4 @@
-import {
-  goodSlides,
-  slide,
-  workLeft,
-  type Rng,
-  type Slide,
-  type SushiState,
-} from "./game";
+import { goodSlides, slide, workLeft, type Rng, type Slide, type SushiState } from './game';
 
 /** A greedy test player: tries every slide and keeps the one that does the most work. */
 export function botSlide(state: SushiState, rng: Rng): Slide | null {
@@ -15,8 +8,7 @@ export function botSlide(state: SushiState, rng: Rng): Slide | null {
   for (const move of goodSlides(state)) {
     const copy = structuredClone(state);
     slide(copy, move, rng);
-    const value =
-      (before - workLeft(copy)) * 10 + copy.score / 100 + rng() * 0.5;
+    const value = (before - workLeft(copy)) * 10 + copy.score / 100 + rng() * 0.5;
     if (value > bestValue) {
       bestValue = value;
       best = move;
@@ -34,5 +26,5 @@ export function botPlay(state: SushiState, rng: Rng): number | null {
     slide(state, move, rng);
     used++;
   }
-  return state.result === "won" ? used : null;
+  return state.result === 'won' ? used : null;
 }

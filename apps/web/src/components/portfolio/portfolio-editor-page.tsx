@@ -1,18 +1,24 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Header } from "@/components/header";
-import { PortfolioView, type PortfolioViewProfile } from "@/components/portfolio/portfolio-view";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@skaddosh/ui/components/ui/card";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
-import { cn } from "@skaddosh/ui/lib/utils";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Header } from '@/components/header';
+import { PortfolioView, type PortfolioViewProfile } from '@/components/portfolio/portfolio-view';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { Badge } from '@skaddosh/ui/components/ui/badge';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@skaddosh/ui/components/ui/card';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   BarChart3Icon,
   BookOpenIcon,
@@ -30,13 +36,13 @@ import {
   SettingsIcon,
   TrashIcon,
   UserRoundIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 export type EditablePortfolio = PortfolioViewProfile & {
   published: boolean;
   inbox?: Array<{
     id: string;
-    kind: "access_request" | "contact";
+    kind: 'access_request' | 'contact';
     createdAt: number;
     read: boolean;
     subject: string;
@@ -46,35 +52,42 @@ export type EditablePortfolio = PortfolioViewProfile & {
   }>;
 };
 
-type EditorTab = "settings" | "identity" | "content" | "story" | "analytics";
-type ProfileType = "individual" | "team" | "studio" | "company" | "community";
-type PortfolioSection = "about" | "articles" | "projects" | "gallery" | "contact";
+type EditorTab = 'settings' | 'identity' | 'content' | 'story' | 'analytics';
+type ProfileType = 'individual' | 'team' | 'studio' | 'company' | 'community';
+type PortfolioSection = 'about' | 'articles' | 'projects' | 'gallery' | 'contact';
 
-const profileTypes: ProfileType[] = ["individual", "team", "studio", "company", "community"];
+const profileTypes: ProfileType[] = ['individual', 'team', 'studio', 'company', 'community'];
 const portfolioSections: Array<{ value: PortfolioSection; label: string }> = [
-  { value: "about", label: "About" },
-  { value: "articles", label: "Articles" },
-  { value: "projects", label: "Projects" },
-  { value: "gallery", label: "Gallery" },
-  { value: "contact", label: "Contact" },
+  { value: 'about', label: 'About' },
+  { value: 'articles', label: 'Articles' },
+  { value: 'projects', label: 'Projects' },
+  { value: 'gallery', label: 'Gallery' },
+  { value: 'contact', label: 'Contact' },
 ];
 const normalizeProfileType = (value?: string): ProfileType =>
-  profileTypes.includes(value as ProfileType) ? value as ProfileType : "individual";
+  profileTypes.includes(value as ProfileType) ? (value as ProfileType) : 'individual';
 
-const tabs: Array<{ value: EditorTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { value: "settings", label: "General", icon: SettingsIcon },
-  { value: "identity", label: "Identity", icon: UserRoundIcon },
-  { value: "content", label: "Content", icon: LayersIcon },
-  { value: "story", label: "Experience", icon: BookOpenTextIcon },
-  { value: "analytics", label: "Analytics", icon: BarChart3Icon },
+const tabs: Array<{
+  value: EditorTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { value: 'settings', label: 'General', icon: SettingsIcon },
+  { value: 'identity', label: 'Identity', icon: UserRoundIcon },
+  { value: 'content', label: 'Content', icon: LayersIcon },
+  { value: 'story', label: 'Experience', icon: BookOpenTextIcon },
+  { value: 'analytics', label: 'Analytics', icon: BarChart3Icon },
 ];
 
 function splitCsv(value: string) {
-  return value.split(",").map((item) => item.trim()).filter(Boolean);
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function joinCsv(value?: string[]) {
-  return (value ?? []).join(", ");
+  return (value ?? []).join(', ');
 }
 
 function TextArea({
@@ -138,26 +151,26 @@ function ImageField({
   folder: string;
   placeholder?: string;
 }) {
-  const [uploadState, setUploadState] = useState("");
+  const [uploadState, setUploadState] = useState('');
 
   const upload = async (file: File) => {
-    setUploadState("Uploading...");
+    setUploadState('Uploading...');
     const form = new FormData();
-    form.append("file", file);
-    form.append("folder", folder);
+    form.append('file', file);
+    form.append('folder', folder);
 
-    const response = await fetch("/api/uploads/images", {
-      method: "POST",
+    const response = await fetch('/api/uploads/images', {
+      method: 'POST',
       body: form,
     });
-    const payload = await response.json() as { url?: string; error?: string };
+    const payload = (await response.json()) as { url?: string; error?: string };
 
     if (!response.ok || !payload.url) {
-      throw new Error(payload.error || "Upload failed.");
+      throw new Error(payload.error || 'Upload failed.');
     }
 
     onChange(payload.url);
-    setUploadState("Uploaded");
+    setUploadState('Uploaded');
   };
 
   return (
@@ -169,11 +182,13 @@ function ImageField({
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (!file) return;
-          upload(file).catch((error) => {
-            setUploadState(error instanceof Error ? error.message : "Upload failed.");
-          }).finally(() => {
-            event.currentTarget.value = "";
-          });
+          upload(file)
+            .catch((error) => {
+              setUploadState(error instanceof Error ? error.message : 'Upload failed.');
+            })
+            .finally(() => {
+              event.currentTarget.value = '';
+            });
         }}
       />
       {uploadState ? <p className="text-xs text-muted-foreground">{uploadState}</p> : null}
@@ -205,16 +220,13 @@ function SelectableCard({
   return (
     <div
       className={cn(
-        "group relative flex items-center gap-4 rounded-xl border p-4 transition",
-        selected
-          ? "border-primary bg-primary/5"
-          : "border-border bg-background hover:bg-muted/30",
+        'group relative flex items-center gap-4 rounded-xl border p-4 transition',
+        selected ? 'border-primary bg-primary/5' : 'border-border bg-background hover:bg-muted/30',
       )}
     >
       <div className="size-2.5 shrink-0 rounded-full" style={{ background: accent }} />
 
       {coverImage ? (
-         
         <img src={coverImage} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
       ) : (
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
@@ -246,10 +258,10 @@ function SelectableCard({
         type="button"
         onClick={onToggle}
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition",
+          'flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition',
           selected
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-background hover:border-foreground/30",
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'border-border bg-background hover:border-foreground/30',
         )}
       >
         {selected && <CheckIcon className="size-3.5" />}
@@ -298,23 +310,27 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
   const router = useRouter();
   const { data: session, isPending: sessionPending } = useSession();
   const utils = trpc.useUtils();
-  const { data, isPending, error, refetch } = trpc.portfolios.mine.useQuery(undefined, { enabled: !!session });
-  const { data: analytics } = trpc.portfolios.analyticsMine.useQuery(undefined, { enabled: !!session });
+  const { data, isPending, error, refetch } = trpc.portfolios.mine.useQuery(undefined, {
+    enabled: !!session,
+  });
+  const { data: analytics } = trpc.portfolios.analyticsMine.useQuery(undefined, {
+    enabled: !!session,
+  });
   const savePortfolio = trpc.portfolios.saveMine.useMutation({
     onSuccess: async (saved) => {
-      setDraft((current) => current ? { ...current, ...saved, inbox: current.inbox } : current);
-      setSaveState("Saved");
+      setDraft((current) => (current ? { ...current, ...saved, inbox: current.inbox } : current));
+      setSaveState('Saved');
       await utils.portfolios.mine.invalidate();
       await utils.portfolios.byUsername.invalidate();
     },
     onError: (error) => setSaveState(error.message),
   });
   const [draft, setDraft] = useState<EditablePortfolio | null>(null);
-  const [activeTab, setActiveTab] = useState<EditorTab>("settings");
-  const [saveState, setSaveState] = useState("");
+  const [activeTab, setActiveTab] = useState<EditorTab>('settings');
+  const [saveState, setSaveState] = useState('');
 
   useEffect(() => {
-    if (!sessionPending && !session) router.push("/auth/login");
+    if (!sessionPending && !session) router.push('/auth/login');
   }, [router, session, sessionPending]);
 
   useEffect(() => {
@@ -359,27 +375,27 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
   const content = draft.content;
   const customDomainTarget = (() => {
     try {
-      return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://skaddosh").hostname;
+      return new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://skaddosh').hostname;
     } catch {
-      return "skaddosh";
+      return 'skaddosh';
     }
   })();
   const updateDraft = (patch: Partial<EditablePortfolio>) =>
-    setDraft((current) => current ? { ...current, ...patch } : current);
-  const updateContent = (patch: Partial<EditablePortfolio["content"]>) =>
+    setDraft((current) => (current ? { ...current, ...patch } : current));
+  const updateContent = (patch: Partial<EditablePortfolio['content']>) =>
     updateDraft({ content: { ...content, ...patch } });
-  const updateSiteConfig = (patch: Partial<EditablePortfolio["content"]["siteConfig"]>) =>
+  const updateSiteConfig = (patch: Partial<EditablePortfolio['content']['siteConfig']>) =>
     updateContent({ siteConfig: { ...content.siteConfig, ...patch } });
 
   const highlighting = content.highlighting;
-  const toggleHighlight = (kind: "workIds" | "projectIds" | "galleryIds", id: string) => {
+  const toggleHighlight = (kind: 'workIds' | 'projectIds' | 'galleryIds', id: string) => {
     const current = highlighting[kind];
     const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
     updateContent({ highlighting: { ...highlighting, [kind]: next } });
   };
 
   const save = (nextPublished?: boolean) => {
-    setSaveState("");
+    setSaveState('');
     savePortfolio.mutate({
       username: draft.username,
       displayName: draft.displayName,
@@ -387,16 +403,16 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
       profileType: normalizeProfileType(draft.profileType),
       published: nextPublished ?? draft.published,
       customization: {
-        themePreset: draft.customization.themePreset ?? "skaddosh",
-        accentColor: draft.customization.accentColor ?? "#18181b",
-        headingFont: draft.customization.headingFont ?? "Spectral",
-        monoFont: draft.customization.monoFont ?? "Geist Mono",
-        heroAlignment: draft.customization.heroAlignment ?? "left",
-        sectionSpacing: draft.customization.sectionSpacing ?? "balanced",
-        cardStyle: draft.customization.cardStyle ?? "soft",
+        themePreset: draft.customization.themePreset ?? 'skaddosh',
+        accentColor: draft.customization.accentColor ?? '#18181b',
+        headingFont: draft.customization.headingFont ?? 'Spectral',
+        monoFont: draft.customization.monoFont ?? 'Geist Mono',
+        heroAlignment: draft.customization.heroAlignment ?? 'left',
+        sectionSpacing: draft.customization.sectionSpacing ?? 'balanced',
+        cardStyle: draft.customization.cardStyle ?? 'soft',
         visibleSections: portfolioSections.map((section) => section.value),
         customDomainRequested: Boolean(draft.customization.customDomainRequested),
-        customDomain: draft.customization.customDomain ?? "",
+        customDomain: draft.customization.customDomain ?? '',
       },
       content: draft.content,
     });
@@ -413,10 +429,10 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
     ? works.filter((w) => highlighting.workIds.includes(w.id))
     : works;
   const previewProjects = projects
-    .filter((p) => p.status === "published")
+    .filter((p) => p.status === 'published')
     .filter((p) => !highlighting.projectIds.length || highlighting.projectIds.includes(p.id));
   const previewGallery = gallery
-    .filter((g) => g.status === "published")
+    .filter((g) => g.status === 'published')
     .filter((g) => !highlighting.galleryIds.length || highlighting.galleryIds.includes(g.id));
 
   return (
@@ -426,9 +442,11 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
         <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Portfolio Studio</h1>
-              <Badge variant={draft.published ? "default" : "outline"}>
-                {draft.published ? "Published" : "Draft"}
+              <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                Portfolio Studio
+              </h1>
+              <Badge variant={draft.published ? 'default' : 'outline'}>
+                {draft.published ? 'Published' : 'Draft'}
               </Badge>
             </div>
             <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
@@ -443,15 +461,19 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
               </Link>
             </Button>
             <Button
-              variant={draft.published ? "outline" : "default"}
+              variant={draft.published ? 'outline' : 'default'}
               onClick={() => save(!draft.published)}
               disabled={savePortfolio.isPending}
             >
               {draft.published ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-              {draft.published ? "Unpublish" : "Publish"}
+              {draft.published ? 'Unpublish' : 'Publish'}
             </Button>
             <Button onClick={() => save()} disabled={savePortfolio.isPending}>
-              {savePortfolio.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <SaveIcon className="size-4" />}
+              {savePortfolio.isPending ? (
+                <Loader2Icon className="size-4 animate-spin" />
+              ) : (
+                <SaveIcon className="size-4" />
+              )}
               Save Portfolio
             </Button>
           </div>
@@ -469,8 +491,10 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                     type="button"
                     onClick={() => setActiveTab(value)}
                     className={cn(
-                      "inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition",
-                      activeTab === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                      'inline-flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium transition',
+                      activeTab === value
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                     )}
                   >
                     <Icon className="size-3.5" />
@@ -481,17 +505,27 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              {activeTab === "settings" ? (
+              {activeTab === 'settings' ? (
                 <div className="space-y-4">
                   <Card>
                     <CardHeader>
                       <CardTitle>General portfolio information</CardTitle>
-                      <CardDescription>Store the public route, profile type, and top-level promise.</CardDescription>
+                      <CardDescription>
+                        Store the public route, profile type, and top-level promise.
+                      </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Portfolio URL" value={draft.username} onChange={(username) => updateDraft({ username })} />
-                        <Field label="Display name" value={draft.displayName} onChange={(displayName) => updateDraft({ displayName })} />
+                        <Field
+                          label="Portfolio URL"
+                          value={draft.username}
+                          onChange={(username) => updateDraft({ username })}
+                        />
+                        <Field
+                          label="Display name"
+                          value={draft.displayName}
+                          onChange={(displayName) => updateDraft({ displayName })}
+                        />
                         <SelectField
                           label="Profile type"
                           value={normalizeProfileType(draft.profileType)}
@@ -501,17 +535,24 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                       </div>
                       <div className="space-y-2">
                         <Label>Portfolio promise</Label>
-                        <TextArea value={draft.prompt} onChange={(prompt) => updateDraft({ prompt })} />
+                        <TextArea
+                          value={draft.prompt}
+                          onChange={(prompt) => updateDraft({ prompt })}
+                        />
                       </div>
                       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background p-3">
-                        <Badge variant={draft.published ? "default" : "outline"} className="gap-1">
-                          {draft.published ? <CheckIcon className="size-3" /> : <EyeOffIcon className="size-3" />}
-                          {draft.published ? "Published" : "Draft"}
+                        <Badge variant={draft.published ? 'default' : 'outline'} className="gap-1">
+                          {draft.published ? (
+                            <CheckIcon className="size-3" />
+                          ) : (
+                            <EyeOffIcon className="size-3" />
+                          )}
+                          {draft.published ? 'Published' : 'Draft'}
                         </Badge>
                         <span className="text-xs text-muted-foreground">
                           {draft.published
-                            ? "Your portfolio is live at the URL above."
-                            : "Your portfolio is hidden until you publish it."}
+                            ? 'Your portfolio is live at the URL above.'
+                            : 'Your portfolio is hidden until you publish it.'}
                         </span>
                       </div>
                     </CardContent>
@@ -520,7 +561,10 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                   <Card>
                     <CardHeader>
                       <CardTitle>Theme</CardTitle>
-                      <CardDescription>Keep the page aligned with skaddosh while still giving the portfolio its own signal.</CardDescription>
+                      <CardDescription>
+                        Keep the page aligned with skaddosh while still giving the portfolio its own
+                        signal.
+                      </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
@@ -529,33 +573,68 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                           <div className="flex items-center gap-3">
                             <input
                               type="color"
-                              value={draft.customization.accentColor || "#18181b"}
-                              onChange={(event) => updateDraft({ customization: { ...draft.customization, accentColor: event.target.value } })}
+                              value={draft.customization.accentColor || '#18181b'}
+                              onChange={(event) =>
+                                updateDraft({
+                                  customization: {
+                                    ...draft.customization,
+                                    accentColor: event.target.value,
+                                  },
+                                })
+                              }
                               className="h-9 w-12 rounded-md border border-input bg-background"
                             />
                             <Input
-                              value={draft.customization.accentColor || "#18181b"}
-                              onChange={(event) => updateDraft({ customization: { ...draft.customization, accentColor: event.target.value } })}
+                              value={draft.customization.accentColor || '#18181b'}
+                              onChange={(event) =>
+                                updateDraft({
+                                  customization: {
+                                    ...draft.customization,
+                                    accentColor: event.target.value,
+                                  },
+                                })
+                              }
                             />
                           </div>
                         </div>
                         <SelectField
                           label="Hero alignment"
-                          value={draft.customization.heroAlignment || "left"}
-                          options={["left", "center"]}
-                          onChange={(heroAlignment) => updateDraft({ customization: { ...draft.customization, heroAlignment: heroAlignment as "left" | "center" } })}
+                          value={draft.customization.heroAlignment || 'left'}
+                          options={['left', 'center']}
+                          onChange={(heroAlignment) =>
+                            updateDraft({
+                              customization: {
+                                ...draft.customization,
+                                heroAlignment: heroAlignment as 'left' | 'center',
+                              },
+                            })
+                          }
                         />
                         <SelectField
                           label="Section spacing"
-                          value={draft.customization.sectionSpacing || "balanced"}
-                          options={["compact", "balanced", "airy"]}
-                          onChange={(sectionSpacing) => updateDraft({ customization: { ...draft.customization, sectionSpacing: sectionSpacing as "compact" | "balanced" | "airy" } })}
+                          value={draft.customization.sectionSpacing || 'balanced'}
+                          options={['compact', 'balanced', 'airy']}
+                          onChange={(sectionSpacing) =>
+                            updateDraft({
+                              customization: {
+                                ...draft.customization,
+                                sectionSpacing: sectionSpacing as 'compact' | 'balanced' | 'airy',
+                              },
+                            })
+                          }
                         />
                         <SelectField
                           label="Card style"
-                          value={draft.customization.cardStyle || "soft"}
-                          options={["soft", "outline", "elevated"]}
-                          onChange={(cardStyle) => updateDraft({ customization: { ...draft.customization, cardStyle: cardStyle as "soft" | "outline" | "elevated" } })}
+                          value={draft.customization.cardStyle || 'soft'}
+                          options={['soft', 'outline', 'elevated']}
+                          onChange={(cardStyle) =>
+                            updateDraft({
+                              customization: {
+                                ...draft.customization,
+                                cardStyle: cardStyle as 'soft' | 'outline' | 'elevated',
+                              },
+                            })
+                          }
                         />
                       </div>
                     </CardContent>
@@ -564,93 +643,160 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                   <Card>
                     <CardHeader>
                       <CardTitle>Custom domain</CardTitle>
-                      <CardDescription>Connect a hostname while keeping the portfolio managed inside skaddosh.</CardDescription>
+                      <CardDescription>
+                        Connect a hostname while keeping the portfolio managed inside skaddosh.
+                      </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="rounded-xl border border-border bg-background p-3 text-sm text-muted-foreground">
-                        Save the hostname here, create a CNAME record pointing to {customDomainTarget}, then request activation.
+                        Save the hostname here, create a CNAME record pointing to{' '}
+                        {customDomainTarget}, then request activation.
                       </div>
                       <Field
                         label="Custom hostname"
-                        value={draft.customization.customDomain || ""}
+                        value={draft.customization.customDomain || ''}
                         placeholder="portfolio.example.com"
-                        onChange={(customDomain) => updateDraft({
-                          customization: {
-                            ...draft.customization,
-                            customDomain,
-                            customDomainRequested: Boolean(customDomain && draft.customization.customDomainRequested),
-                          },
-                        })}
+                        onChange={(customDomain) =>
+                          updateDraft({
+                            customization: {
+                              ...draft.customization,
+                              customDomain,
+                              customDomainRequested: Boolean(
+                                customDomain && draft.customization.customDomainRequested,
+                              ),
+                            },
+                          })
+                        }
                       />
                       <label className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
                           checked={Boolean(draft.customization.customDomainRequested)}
                           disabled={!draft.customization.customDomain}
-                          onChange={(event) => updateDraft({
-                            customization: {
-                              ...draft.customization,
-                              customDomainRequested: event.target.checked,
-                            },
-                          })}
+                          onChange={(event) =>
+                            updateDraft({
+                              customization: {
+                                ...draft.customization,
+                                customDomainRequested: event.target.checked,
+                              },
+                            })
+                          }
                         />
                         Request activation for this custom domain
                       </label>
                       <p className="text-xs text-muted-foreground">
-                        Public subdomains also work: use username.{customDomainTarget} for a direct portfolio address.
+                        Public subdomains also work: use username.{customDomainTarget} for a direct
+                        portfolio address.
                       </p>
                     </CardContent>
                   </Card>
                 </div>
               ) : null}
 
-              {activeTab === "identity" ? (
+              {activeTab === 'identity' ? (
                 <div className="space-y-4">
                   <Card>
                     <CardHeader>
                       <CardTitle>Identity</CardTitle>
-                      <CardDescription>Personal information, social links, and hero media.</CardDescription>
+                      <CardDescription>
+                        Personal information, social links, and hero media.
+                      </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="First name" value={content.siteConfig.firstName} onChange={(firstName) => updateSiteConfig({ firstName, name: `${firstName} ${content.siteConfig.lastName}`.trim() })} />
-                        <Field label="Last name" value={content.siteConfig.lastName} onChange={(lastName) => updateSiteConfig({ lastName, name: `${content.siteConfig.firstName} ${lastName}`.trim() })} />
-                        <Field label="Initials" value={content.siteConfig.initials} onChange={(initials) => updateSiteConfig({ initials })} />
-                        <Field label="Location" value={content.siteConfig.location} onChange={(location) => updateSiteConfig({ location })} />
-                        <Field label="Email" value={content.siteConfig.email} onChange={(email) => updateSiteConfig({ email })} />
-                        <Field label="Phone" value={content.siteConfig.phone} onChange={(phone) => updateSiteConfig({ phone })} />
+                        <Field
+                          label="First name"
+                          value={content.siteConfig.firstName}
+                          onChange={(firstName) =>
+                            updateSiteConfig({
+                              firstName,
+                              name: `${firstName} ${content.siteConfig.lastName}`.trim(),
+                            })
+                          }
+                        />
+                        <Field
+                          label="Last name"
+                          value={content.siteConfig.lastName}
+                          onChange={(lastName) =>
+                            updateSiteConfig({
+                              lastName,
+                              name: `${content.siteConfig.firstName} ${lastName}`.trim(),
+                            })
+                          }
+                        />
+                        <Field
+                          label="Initials"
+                          value={content.siteConfig.initials}
+                          onChange={(initials) => updateSiteConfig({ initials })}
+                        />
+                        <Field
+                          label="Location"
+                          value={content.siteConfig.location}
+                          onChange={(location) => updateSiteConfig({ location })}
+                        />
+                        <Field
+                          label="Email"
+                          value={content.siteConfig.email}
+                          onChange={(email) => updateSiteConfig({ email })}
+                        />
+                        <Field
+                          label="Phone"
+                          value={content.siteConfig.phone}
+                          onChange={(phone) => updateSiteConfig({ phone })}
+                        />
                       </div>
                       <div className="space-y-2">
                         <Label>Tagline</Label>
-                        <TextArea value={content.siteConfig.tagline} onChange={(tagline) => updateSiteConfig({ tagline })} />
+                        <TextArea
+                          value={content.siteConfig.tagline}
+                          onChange={(tagline) => updateSiteConfig({ tagline })}
+                        />
                       </div>
                       <div className="grid gap-4 sm:grid-cols-3">
-                        {(["github", "linkedin", "instagram"] as const).map((key) => (
+                        {(['github', 'linkedin', 'instagram'] as const).map((key) => (
                           <Field
                             key={key}
                             label={`${key[0]?.toUpperCase()}${key.slice(1)} URL`}
                             value={content.siteConfig.social[key]}
-                            onChange={(value) => updateSiteConfig({ social: { ...content.siteConfig.social, [key]: value } })}
+                            onChange={(value) =>
+                              updateSiteConfig({
+                                social: { ...content.siteConfig.social, [key]: value },
+                              })
+                            }
                           />
                         ))}
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <ImageField label="Hero image URL" folder="hero" value={content.heroImage.url} onChange={(url) => updateContent({ heroImage: { ...content.heroImage, url } })} />
-                        <Field label="Hero alt text" value={content.heroImage.alt} onChange={(alt) => updateContent({ heroImage: { ...content.heroImage, alt } })} />
+                        <ImageField
+                          label="Hero image URL"
+                          folder="hero"
+                          value={content.heroImage.url}
+                          onChange={(url) =>
+                            updateContent({ heroImage: { ...content.heroImage, url } })
+                          }
+                        />
+                        <Field
+                          label="Hero alt text"
+                          value={content.heroImage.alt}
+                          onChange={(alt) =>
+                            updateContent({ heroImage: { ...content.heroImage, alt } })
+                          }
+                        />
                       </div>
                     </CardContent>
                   </Card>
                 </div>
               ) : null}
 
-              {activeTab === "content" ? (
+              {activeTab === 'content' ? (
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
-                    Choose which published Studio content to feature on your portfolio&apos;s Articles, Projects, and Gallery sections.
+                    Choose which published Studio content to feature on your portfolio&apos;s
+                    Articles, Projects, and Gallery sections.
                   </p>
 
                   <ContentPickerCard
-                    title={`Articles${highlighting.workIds.length ? ` (${highlighting.workIds.length})` : ""}`}
+                    title={`Articles${highlighting.workIds.length ? ` (${highlighting.workIds.length})` : ''}`}
                     description="Choose which published articles to highlight."
                     emptyIcon={BookOpenIcon}
                     emptyLabel="No published articles yet."
@@ -658,13 +804,13 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                       const title =
                         (w.title as Record<string, string>).en ||
                         (w.title as Record<string, string>).ar ||
-                        "Untitled";
+                        'Untitled';
                       return (
                         <SelectableCard
                           key={w.id}
                           selected={highlighting.workIds.includes(w.id)}
-                          onToggle={() => toggleHighlight("workIds", w.id)}
-                          accent={w.accentColor ?? "#6366f1"}
+                          onToggle={() => toggleHighlight('workIds', w.id)}
+                          accent={w.accentColor ?? '#6366f1'}
                           title={title}
                           meta={`${w.type} · ${w.kudosCount} kudos`}
                           studioHref={`/studio/works/${w.id}`}
@@ -674,7 +820,7 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                   />
 
                   <ContentPickerCard
-                    title={`Projects${highlighting.projectIds.length ? ` (${highlighting.projectIds.length})` : ""}`}
+                    title={`Projects${highlighting.projectIds.length ? ` (${highlighting.projectIds.length})` : ''}`}
                     description="Choose which projects to highlight."
                     emptyIcon={FolderOpenIcon}
                     emptyLabel="No projects yet."
@@ -682,19 +828,19 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                       <SelectableCard
                         key={p.id}
                         selected={highlighting.projectIds.includes(p.id)}
-                        onToggle={() => toggleHighlight("projectIds", p.id)}
+                        onToggle={() => toggleHighlight('projectIds', p.id)}
                         accent={p.accentColor}
-                        title={p.title || "Untitled project"}
-                        meta={p.tags.join(", ") || "No tags"}
+                        title={p.title || 'Untitled project'}
+                        meta={p.tags.join(', ') || 'No tags'}
                         coverImage={p.coverImage}
-                        badge={p.status === "published" ? "Published" : "Draft"}
+                        badge={p.status === 'published' ? 'Published' : 'Draft'}
                         studioHref={`/studio/projects/${p.id}`}
                       />
                     ))}
                   />
 
                   <ContentPickerCard
-                    title={`Gallery${highlighting.galleryIds.length ? ` (${highlighting.galleryIds.length})` : ""}`}
+                    title={`Gallery${highlighting.galleryIds.length ? ` (${highlighting.galleryIds.length})` : ''}`}
                     description="Choose which gallery collections to highlight."
                     emptyIcon={ImageIcon}
                     emptyLabel="No gallery collections yet."
@@ -702,12 +848,12 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                       <SelectableCard
                         key={g.id}
                         selected={highlighting.galleryIds.includes(g.id)}
-                        onToggle={() => toggleHighlight("galleryIds", g.id)}
+                        onToggle={() => toggleHighlight('galleryIds', g.id)}
                         accent={g.accentColor}
-                        title={g.name || "Untitled collection"}
-                        meta={`${g.imageCount} photo${g.imageCount !== 1 ? "s" : ""}`}
+                        title={g.name || 'Untitled collection'}
+                        meta={`${g.imageCount} photo${g.imageCount !== 1 ? 's' : ''}`}
                         coverImage={g.coverImage}
-                        badge={g.status === "published" ? "Published" : "Draft"}
+                        badge={g.status === 'published' ? 'Published' : 'Draft'}
                         studioHref={`/studio/gallery/${g.id}`}
                       />
                     ))}
@@ -715,22 +861,22 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                 </div>
               ) : null}
 
-              {activeTab === "story" ? (
-                <StoryEditor draft={draft} setDraft={setDraft} />
-              ) : null}
+              {activeTab === 'story' ? <StoryEditor draft={draft} setDraft={setDraft} /> : null}
 
-              {activeTab === "analytics" ? (
+              {activeTab === 'analytics' ? (
                 <div className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
-                      { label: "Views", value: analytics?.totals.views ?? 0 },
-                      { label: "Clicks", value: analytics?.totals.clicks ?? 0 },
-                      { label: "Visitors", value: analytics?.totals.uniqueVisitors ?? 0 },
+                      { label: 'Views', value: analytics?.totals.views ?? 0 },
+                      { label: 'Clicks', value: analytics?.totals.clicks ?? 0 },
+                      { label: 'Visitors', value: analytics?.totals.uniqueVisitors ?? 0 },
                     ].map((item) => (
                       <Card key={item.label}>
                         <CardContent className="py-5">
                           <p className="text-3xl font-semibold">{item.value}</p>
-                          <p className="text-xs text-muted-foreground">{item.label} in the last 30 days</p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.label} in the last 30 days
+                          </p>
                         </CardContent>
                       </Card>
                     ))}
@@ -742,12 +888,17 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
                     <CardContent className="space-y-2">
                       {(analytics?.topActions ?? []).length === 0 ? (
                         <p className="text-sm text-muted-foreground">No clicks yet.</p>
-                      ) : analytics?.topActions.map((action) => (
-                        <div key={action.name} className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
-                          <span>{action.name}</span>
-                          <Badge variant="secondary">{action.total}</Badge>
-                        </div>
-                      ))}
+                      ) : (
+                        analytics?.topActions.map((action) => (
+                          <div
+                            key={action.name}
+                            className="flex items-center justify-between rounded-lg border border-border p-3 text-sm"
+                          >
+                            <span>{action.name}</span>
+                            <Badge variant="secondary">{action.total}</Badge>
+                          </div>
+                        ))
+                      )}
                     </CardContent>
                   </Card>
                 </div>
@@ -766,11 +917,18 @@ export function PortfolioEditorPage({ usernameHint }: { usernameHint?: string })
             <div className="flex h-full min-h-0 flex-col">
               <div className="shrink-0 border-b border-border bg-background/60 px-4 py-3">
                 <p className="text-sm font-medium">Live preview</p>
-                <p className="text-xs text-muted-foreground">The right pane uses the same public renderer as Open Portfolio.</p>
+                <p className="text-xs text-muted-foreground">
+                  The right pane uses the same public renderer as Open Portfolio.
+                </p>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <PortfolioView
-                  profile={{ ...draft, works: previewWorks, projects: previewProjects, gallery: previewGallery }}
+                  profile={{
+                    ...draft,
+                    works: previewWorks,
+                    projects: previewProjects,
+                    gallery: previewGallery,
+                  }}
                   editHref="/portfolio/edit"
                   framed
                   preview
@@ -842,7 +1000,11 @@ function SelectField({
         onChange={(event) => onChange(event.target.value)}
         className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
       </select>
     </div>
   );
@@ -856,26 +1018,72 @@ function StoryEditor({
   setDraft: React.Dispatch<React.SetStateAction<EditablePortfolio | null>>;
 }) {
   const content = draft.content;
-  const setContent = (patch: Partial<EditablePortfolio["content"]>) =>
-    setDraft((current) => current ? { ...current, content: { ...current.content, ...patch } } : current);
+  const setContent = (patch: Partial<EditablePortfolio['content']>) =>
+    setDraft((current) =>
+      current ? { ...current, content: { ...current.content, ...patch } } : current,
+    );
 
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>Experience and about story</CardTitle>
-          <CardDescription>Add experience, milestones, and the narrative spine of the portfolio.</CardDescription>
+          <CardDescription>
+            Add experience, milestones, and the narrative spine of the portfolio.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Field label="Who title" value={content.aboutStory.whoAmI.title} onChange={(title) => setContent({ aboutStory: { ...content.aboutStory, whoAmI: { ...content.aboutStory.whoAmI, title } } })} />
+          <Field
+            label="Who title"
+            value={content.aboutStory.whoAmI.title}
+            onChange={(title) =>
+              setContent({
+                aboutStory: {
+                  ...content.aboutStory,
+                  whoAmI: { ...content.aboutStory.whoAmI, title },
+                },
+              })
+            }
+          />
           <div className="space-y-2">
             <Label>Who body</Label>
-            <TextArea value={content.aboutStory.whoAmI.body} onChange={(body) => setContent({ aboutStory: { ...content.aboutStory, whoAmI: { ...content.aboutStory.whoAmI, body } } })} />
+            <TextArea
+              value={content.aboutStory.whoAmI.body}
+              onChange={(body) =>
+                setContent({
+                  aboutStory: {
+                    ...content.aboutStory,
+                    whoAmI: { ...content.aboutStory.whoAmI, body },
+                  },
+                })
+              }
+            />
           </div>
-          <Field label="What I do title" value={content.aboutStory.whatIDo.title} onChange={(title) => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, title } } })} />
+          <Field
+            label="What I do title"
+            value={content.aboutStory.whatIDo.title}
+            onChange={(title) =>
+              setContent({
+                aboutStory: {
+                  ...content.aboutStory,
+                  whatIDo: { ...content.aboutStory.whatIDo, title },
+                },
+              })
+            }
+          />
           <div className="space-y-2">
             <Label>What I do body</Label>
-            <TextArea value={content.aboutStory.whatIDo.body} onChange={(body) => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, body } } })} />
+            <TextArea
+              value={content.aboutStory.whatIDo.body}
+              onChange={(body) =>
+                setContent({
+                  aboutStory: {
+                    ...content.aboutStory,
+                    whatIDo: { ...content.aboutStory.whatIDo, body },
+                  },
+                })
+              }
+            />
           </div>
         </CardContent>
       </Card>
@@ -884,26 +1092,112 @@ function StoryEditor({
         title="Experience and education"
         description="Roles, studies, awards, milestones, and shipped work."
         items={content.timeline}
-        onAdd={() => setContent({ timeline: [{ id: `t-${Date.now()}`, year: "2026", type: "academic", title: "New experience", org: "", description: "", tags: [] }, ...content.timeline] })}
+        onAdd={() =>
+          setContent({
+            timeline: [
+              {
+                id: `t-${Date.now()}`,
+                year: '2026',
+                type: 'academic',
+                title: 'New experience',
+                org: '',
+                description: '',
+                tags: [],
+              },
+              ...content.timeline,
+            ],
+          })
+        }
         renderItem={(item, index) => (
-          <div key={item.id} className="space-y-3 rounded-xl border border-border bg-background p-4">
+          <div
+            key={item.id}
+            className="space-y-3 rounded-xl border border-border bg-background p-4"
+          >
             <div className="flex items-center justify-between">
               <Badge variant="outline">{item.type}</Badge>
-              <Button variant="ghost" size="sm" onClick={() => setContent({ timeline: content.timeline.filter((_, i) => i !== index) })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setContent({ timeline: content.timeline.filter((_, i) => i !== index) })
+                }
+              >
                 <TrashIcon className="size-4 text-destructive" />
               </Button>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="Year" value={item.year} onChange={(year) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, year } : entry) })} />
-              <SelectField label="Type" value={item.type} options={["work", "academic", "project", "award"]} onChange={(type) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, type: type as "work" | "academic" | "project" | "award" } : entry) })} />
-              <Field label="Title" value={item.title} onChange={(title) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, title } : entry) })} />
+              <Field
+                label="Year"
+                value={item.year}
+                onChange={(year) =>
+                  setContent({
+                    timeline: content.timeline.map((entry, i) =>
+                      i === index ? { ...entry, year } : entry,
+                    ),
+                  })
+                }
+              />
+              <SelectField
+                label="Type"
+                value={item.type}
+                options={['work', 'academic', 'project', 'award']}
+                onChange={(type) =>
+                  setContent({
+                    timeline: content.timeline.map((entry, i) =>
+                      i === index
+                        ? { ...entry, type: type as 'work' | 'academic' | 'project' | 'award' }
+                        : entry,
+                    ),
+                  })
+                }
+              />
+              <Field
+                label="Title"
+                value={item.title}
+                onChange={(title) =>
+                  setContent({
+                    timeline: content.timeline.map((entry, i) =>
+                      i === index ? { ...entry, title } : entry,
+                    ),
+                  })
+                }
+              />
             </div>
-            <Field label="Organization" value={item.org} onChange={(org) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, org } : entry) })} />
+            <Field
+              label="Organization"
+              value={item.org}
+              onChange={(org) =>
+                setContent({
+                  timeline: content.timeline.map((entry, i) =>
+                    i === index ? { ...entry, org } : entry,
+                  ),
+                })
+              }
+            />
             <div className="space-y-2">
               <Label>Description</Label>
-              <TextArea value={item.description} onChange={(description) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, description } : entry) })} />
+              <TextArea
+                value={item.description}
+                onChange={(description) =>
+                  setContent({
+                    timeline: content.timeline.map((entry, i) =>
+                      i === index ? { ...entry, description } : entry,
+                    ),
+                  })
+                }
+              />
             </div>
-            <Field label="Tags" value={joinCsv(item.tags)} onChange={(value) => setContent({ timeline: content.timeline.map((entry, i) => i === index ? { ...entry, tags: splitCsv(value) } : entry) })} />
+            <Field
+              label="Tags"
+              value={joinCsv(item.tags)}
+              onChange={(value) =>
+                setContent({
+                  timeline: content.timeline.map((entry, i) =>
+                    i === index ? { ...entry, tags: splitCsv(value) } : entry,
+                  ),
+                })
+              }
+            />
           </div>
         )}
       />
@@ -912,23 +1206,77 @@ function StoryEditor({
         title="Skills"
         description="The capabilities and strengths you want visitors to understand quickly."
         items={content.aboutStory.whatIDo.pillars}
-        onAdd={() => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: [...content.aboutStory.whatIDo.pillars, { k: "New skill", v: "" }] } } })}
+        onAdd={() =>
+          setContent({
+            aboutStory: {
+              ...content.aboutStory,
+              whatIDo: {
+                ...content.aboutStory.whatIDo,
+                pillars: [...content.aboutStory.whatIDo.pillars, { k: 'New skill', v: '' }],
+              },
+            },
+          })
+        }
         renderItem={(item, index) => (
-          <div key={`${item.k}-${index}`} className="space-y-3 rounded-xl border border-border bg-background p-4">
+          <div
+            key={`${item.k}-${index}`}
+            className="space-y-3 rounded-xl border border-border bg-background p-4"
+          >
             <div className="flex items-center justify-between">
               <Badge variant="outline">Skill</Badge>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.filter((_, i) => i !== index) } } })}
+                onClick={() =>
+                  setContent({
+                    aboutStory: {
+                      ...content.aboutStory,
+                      whatIDo: {
+                        ...content.aboutStory.whatIDo,
+                        pillars: content.aboutStory.whatIDo.pillars.filter((_, i) => i !== index),
+                      },
+                    },
+                  })
+                }
               >
                 <TrashIcon className="size-4 text-destructive" />
               </Button>
             </div>
-            <Field label="Skill" value={item.k} onChange={(k) => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((entry, i) => i === index ? { ...entry, k } : entry) } } })} />
+            <Field
+              label="Skill"
+              value={item.k}
+              onChange={(k) =>
+                setContent({
+                  aboutStory: {
+                    ...content.aboutStory,
+                    whatIDo: {
+                      ...content.aboutStory.whatIDo,
+                      pillars: content.aboutStory.whatIDo.pillars.map((entry, i) =>
+                        i === index ? { ...entry, k } : entry,
+                      ),
+                    },
+                  },
+                })
+              }
+            />
             <div className="space-y-2">
               <Label>Detail</Label>
-              <TextArea value={item.v} onChange={(v) => setContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((entry, i) => i === index ? { ...entry, v } : entry) } } })} />
+              <TextArea
+                value={item.v}
+                onChange={(v) =>
+                  setContent({
+                    aboutStory: {
+                      ...content.aboutStory,
+                      whatIDo: {
+                        ...content.aboutStory.whatIDo,
+                        pillars: content.aboutStory.whatIDo.pillars.map((entry, i) =>
+                          i === index ? { ...entry, v } : entry,
+                        ),
+                      },
+                    },
+                  })
+                }
+              />
             </div>
           </div>
         )}
@@ -964,7 +1312,11 @@ function RepeaterCard<T>({
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {items.length ? items.map(renderItem) : <p className="text-sm text-muted-foreground">Nothing here yet.</p>}
+        {items.length ? (
+          items.map(renderItem)
+        ) : (
+          <p className="text-sm text-muted-foreground">Nothing here yet.</p>
+        )}
       </CardContent>
     </Card>
   );

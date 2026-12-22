@@ -1,9 +1,9 @@
-import { starsForShots, WORMHOLE, type RunStats } from "@skaddosh/wormhole";
-import { gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "../../lib/cn";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
+import { starsForShots, WORMHOLE, type RunStats } from '@skaddosh/wormhole';
+import { gameOf, type RunAward } from '@skaddosh/play-core';
+import { useEffect, useRef, useState } from 'react';
+import { cn } from '../../lib/cn';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
 import {
   ArcadeFrame,
   Legend,
@@ -11,10 +11,10 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { WormholeRunner, type Hud } from "./runner";
+} from '../shared/arcade-shell';
+import { WormholeRunner, type Hud } from './runner';
 
-export const WORMHOLE_ID = "wormhole";
+export const WORMHOLE_ID = 'wormhole';
 
 interface Result {
   stats: RunStats;
@@ -34,7 +34,7 @@ export function WormholePage() {
   const runnerRef = useRef<WormholeRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
   const best = gameOf(state, WORMHOLE_ID).best?.score ?? 0;
@@ -49,16 +49,16 @@ export function WormholePage() {
           gameId: WORMHOLE_ID,
           score: stats.score,
           galaxy: stats.levels + 1,
-          stageName: "Holes",
+          stageName: 'Holes',
           clears: stats.cleared.map((c) => ({
             id: `level-${c.level}`,
             stars: starsForShots(c.shots),
           })),
         });
         setResult({ stats, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -68,10 +68,10 @@ export function WormholePage() {
     runnerRef.current?.start();
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", start);
+  useStartKeys(phase !== 'play', start);
 
   const stars = result?.stats.cleared.length
     ? Math.max(...result.stats.cleared.map((c) => starsForShots(c.shots)))
@@ -84,19 +84,17 @@ export function WormholePage() {
       label="Magnet Golf"
       background="#3a332b"
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
             <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
             </span>
-            <span className="mt-0.5 text-sm font-semibold opacity-70">
-              Hole {hud.level}
-            </span>
+            <span className="mt-0.5 text-sm font-semibold opacity-70">Hole {hud.level}</span>
           </>
         ) : null
       }
       bottom={
-        phase === "play" ? (
+        phase === 'play' ? (
           <div
             className="flex items-center justify-center gap-2"
             aria-label={`${hud.comets} balls left`}
@@ -105,8 +103,8 @@ export function WormholePage() {
               <span
                 key={i}
                 className={cn(
-                  "size-3.5 rounded-full border-2 border-[var(--paper)] transition-all duration-300",
-                  i < hud.comets ? "bg-[#e9e6df]" : "scale-75 opacity-30",
+                  'size-3.5 rounded-full border-2 border-[var(--paper)] transition-all duration-300',
+                  i < hud.comets ? 'bg-[#e9e6df]' : 'scale-75 opacity-30',
                 )}
               />
             ))}
@@ -114,7 +112,7 @@ export function WormholePage() {
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
             Magnet Golf
@@ -138,21 +136,19 @@ export function WormholePage() {
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
           title={`Hole ${result.stats.levels + 1}`}
           score={result.stats.score}
           award={result.award}
           stars={stars}
           starLabel={`${result.stats.holesInOne} ${
-            result.stats.holesInOne === 1 ? "hole" : "holes"
+            result.stats.holesInOne === 1 ? 'hole' : 'holes'
           } in one`}
           onAgain={start}
         />

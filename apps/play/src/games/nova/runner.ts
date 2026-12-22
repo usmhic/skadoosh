@@ -11,9 +11,9 @@ import {
   type Orb,
   type PowerKind,
   type RunStats,
-} from "@skaddosh/nova";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
+} from '@skaddosh/nova';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
 
 /**
  * Draws Big Fish on a canvas and runs its loop. The engine in @skaddosh/nova decides what
@@ -44,40 +44,40 @@ export interface RunnerOptions {
 /** Each sea is deeper than the last: its own water and its own little fish. Danger is always coral. */
 const SEAS = [
   {
-    water: ["#8ccbc8", "#a6d8d2"],
-    food: ["#f2c14e", "#fbf6ea", "#a6c86b", "#f4c6c0", "#e98a5b"],
+    water: ['#8ccbc8', '#a6d8d2'],
+    food: ['#f2c14e', '#fbf6ea', '#a6c86b', '#f4c6c0', '#e98a5b'],
   },
   {
-    water: ["#7cbec0", "#93cdca"],
-    food: ["#f2c14e", "#fbf6ea", "#c6d96b", "#f4c6c0", "#b9a6e0"],
+    water: ['#7cbec0', '#93cdca'],
+    food: ['#f2c14e', '#fbf6ea', '#c6d96b', '#f4c6c0', '#b9a6e0'],
   },
   {
-    water: ["#6cb0b8", "#82c0c2"],
-    food: ["#fbf6ea", "#f2c14e", "#c6d96b", "#e8b7d4", "#e98a5b"],
+    water: ['#6cb0b8', '#82c0c2'],
+    food: ['#fbf6ea', '#f2c14e', '#c6d96b', '#e8b7d4', '#e98a5b'],
   },
   {
-    water: ["#5fa3b0", "#72b4bb"],
-    food: ["#fbf6ea", "#f6d98f", "#d6e6a0", "#f4c6c0", "#e98a5b"],
+    water: ['#5fa3b0', '#72b4bb'],
+    food: ['#fbf6ea', '#f6d98f', '#d6e6a0', '#f4c6c0', '#e98a5b'],
   },
   {
-    water: ["#5497a8", "#65a8b3"],
-    food: ["#f6d98f", "#fbf6ea", "#d6e6a0", "#f4c6c0", "#e98a5b"],
+    water: ['#5497a8', '#65a8b3'],
+    food: ['#f6d98f', '#fbf6ea', '#d6e6a0', '#f4c6c0', '#e98a5b'],
   },
 ];
-const INK = "#2b2620";
-const PAPER = "#fbf6ea";
-const DANGER = "#e2583e";
-const PLAYER = "#f29b38";
-const GOLD = "#f2b33d";
+const INK = '#2b2620';
+const PAPER = '#fbf6ea';
+const DANGER = '#e2583e';
+const PLAYER = '#f29b38';
+const GOLD = '#f2b33d';
 export const POWER_COLORS: Record<PowerKind, string> = {
-  magnet: "#e2583e",
-  bubble: "#8fd3e0",
-  slow: "#6f9e4c",
+  magnet: '#e2583e',
+  bubble: '#8fd3e0',
+  slow: '#6f9e4c',
 };
 const POWER_NAMES: Record<PowerKind, string> = {
-  magnet: "Lure",
-  bubble: "Bubble",
-  slow: "Kelp",
+  magnet: 'Lure',
+  bubble: 'Bubble',
+  slow: 'Kelp',
 };
 
 interface Particle {
@@ -118,7 +118,7 @@ const MAX_PARTICLES = 700;
 export class NovaRunner {
   private ctx: CanvasRenderingContext2D;
   private game: Game;
-  private mode: "attract" | "play" | "dying" | "over" = "attract";
+  private mode: 'attract' | 'play' | 'dying' | 'over' = 'attract';
   private raf = 0;
   private last = 0;
   private acc = 0;
@@ -138,8 +138,7 @@ export class NovaRunner {
   private sky: HTMLCanvasElement | null = null;
   private skyGalaxy = -1;
   private input: Input = { target: null, keys: { x: 0, y: 0 } };
-  private drag: { fx: number; fy: number; px: number; py: number } | null =
-    null;
+  private drag: { fx: number; fy: number; px: number; py: number } | null = null;
   private keys = new Set<string>();
   private hudAt = 0;
   private dyingFor = 0;
@@ -150,7 +149,7 @@ export class NovaRunner {
     private canvas: HTMLCanvasElement,
     private options: RunnerOptions,
   ) {
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error("Canvas 2D isn't available.");
     this.ctx = ctx;
     this.measure();
@@ -163,7 +162,7 @@ export class NovaRunner {
   /** Starts a fresh run straight away. */
   start(): void {
     this.game = createGame({ width: this.width, height: this.height });
-    this.mode = "play";
+    this.mode = 'play';
     this.particles = [];
     this.floaters = [];
     this.rings = [];
@@ -227,19 +226,17 @@ export class NovaRunner {
       opts?: AddEventListenerOptions,
     ) => {
       el.addEventListener(type, fn as EventListener, opts);
-      this.disposers.push(() =>
-        el.removeEventListener(type, fn as EventListener, opts),
-      );
+      this.disposers.push(() => el.removeEventListener(type, fn as EventListener, opts));
     };
     const point = (e: PointerEvent) => {
       const rect = this.canvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
-    on(this.canvas, "pointerdown", (e: PointerEvent) => {
-      if (this.mode !== "play") return;
+    on(this.canvas, 'pointerdown', (e: PointerEvent) => {
+      if (this.mode !== 'play') return;
       const p = point(e);
       this.canvas.setPointerCapture(e.pointerId);
-      if (e.pointerType === "mouse") {
+      if (e.pointerType === 'mouse') {
         this.input.target = p;
       } else {
         // Touch steers by dragging anywhere, so a finger never hides the star.
@@ -252,10 +249,10 @@ export class NovaRunner {
         this.input.target = { x: this.game.player.x, y: this.game.player.y };
       }
     });
-    on(this.canvas, "pointermove", (e: PointerEvent) => {
-      if (this.mode !== "play") return;
+    on(this.canvas, 'pointermove', (e: PointerEvent) => {
+      if (this.mode !== 'play') return;
       const p = point(e);
-      if (e.pointerType === "mouse") {
+      if (e.pointerType === 'mouse') {
         this.input.target = p;
         return;
       }
@@ -267,14 +264,14 @@ export class NovaRunner {
       };
     });
     const release = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") {
+      if (e.pointerType !== 'mouse') {
         this.drag = null;
         this.input.target = { x: this.game.player.x, y: this.game.player.y };
       }
     };
-    on(this.canvas, "pointerup", release);
-    on(this.canvas, "pointercancel", release);
-    on(window, "keydown", (e: KeyboardEvent) => {
+    on(this.canvas, 'pointerup', release);
+    on(this.canvas, 'pointercancel', release);
+    on(window, 'keydown', (e: KeyboardEvent) => {
       const k = keyOf(e.key);
       if (!k) return;
       e.preventDefault();
@@ -282,7 +279,7 @@ export class NovaRunner {
       this.input.target = null;
       this.syncKeys();
     });
-    on(window, "keyup", (e: KeyboardEvent) => {
+    on(window, 'keyup', (e: KeyboardEvent) => {
       const k = keyOf(e.key);
       if (!k) return;
       this.keys.delete(k);
@@ -291,27 +288,22 @@ export class NovaRunner {
     // The canvas changes size with the window, a rotation, or full screen.
     const observer = new ResizeObserver(() => {
       const rect = this.canvas.getBoundingClientRect();
-      if (
-        Math.round(rect.width) === this.width &&
-        Math.round(rect.height) === this.height
-      )
-        return;
+      if (Math.round(rect.width) === this.width && Math.round(rect.height) === this.height) return;
       this.measure();
       resize(this.game, this.width, this.height);
       this.makeStars();
     });
     observer.observe(this.canvas);
     this.disposers.push(() => observer.disconnect());
-    on(document, "visibilitychange", () => {
+    on(document, 'visibilitychange', () => {
       if (document.hidden) this.setPaused(true);
       else this.setPaused(false);
     });
   }
 
   private syncKeys(): void {
-    const x =
-      (this.keys.has("right") ? 1 : 0) - (this.keys.has("left") ? 1 : 0);
-    const y = (this.keys.has("down") ? 1 : 0) - (this.keys.has("up") ? 1 : 0);
+    const x = (this.keys.has('right') ? 1 : 0) - (this.keys.has('left') ? 1 : 0);
+    const y = (this.keys.has('down') ? 1 : 0) - (this.keys.has('up') ? 1 : 0);
     const len = Math.hypot(x, y) || 1;
     this.input.keys = { x: x / len, y: y / len };
   }
@@ -333,21 +325,20 @@ export class NovaRunner {
         const events = step(
           this.game,
           NOVA.STEP,
-          this.mode === "play" ? this.input : attractInput(this.game),
+          this.mode === 'play' ? this.input : attractInput(this.game),
         );
-        if (this.mode === "play") for (const e of events) this.react(e);
-        else if (this.mode === "attract" && this.game.over)
-          this.game = this.attractGame();
+        if (this.mode === 'play') for (const e of events) this.react(e);
+        else if (this.mode === 'attract' && this.game.over) this.game = this.attractGame();
         this.acc -= NOVA.STEP;
         steps++;
       }
     }
 
-    if (this.mode === "dying") {
+    if (this.mode === 'dying') {
       this.dyingFor += real;
       this.timeScale = Math.min(1, 0.2 + this.dyingFor);
       if (this.dyingFor > 0.9) {
-        this.mode = "over";
+        this.mode = 'over';
         this.timeScale = 1;
         this.options.onOver(this.game.stats, this.game.galaxy.number);
       }
@@ -355,14 +346,14 @@ export class NovaRunner {
 
     this.updateEffects(real);
     this.draw();
-    if (this.mode === "play" && now - this.hudAt > 90) {
+    if (this.mode === 'play' && now - this.hudAt > 90) {
       this.hudAt = now;
       this.pushHud();
     }
   };
 
   private pushHud(force = false): void {
-    if (this.mode !== "play" && !force) return;
+    if (this.mode !== 'play' && !force) return;
     this.options.onHud({
       score: this.game.stats.score,
       combo: this.game.combo,
@@ -378,7 +369,7 @@ export class NovaRunner {
   private react(e: NovaEvent): void {
     const palette = galaxyOf(this.game.galaxy.number);
     const p = this.game.player;
-    if (e.type === "eat") {
+    if (e.type === 'eat') {
       const color = palette.food[e.hue]!;
       const big = e.r > p.r * 0.55;
       for (let i = 0; i < (big ? 14 : 7); i++) {
@@ -395,7 +386,7 @@ export class NovaRunner {
           true,
         );
       }
-      sound.play(big ? "bigGulp" : "gulp", {
+      sound.play(big ? 'bigGulp' : 'gulp', {
         pitch: 1 + Math.min(e.combo, 8) * 0.05,
       });
       if (big) {
@@ -403,16 +394,10 @@ export class NovaRunner {
         this.shake(0.18);
       }
       if (e.combo >= 2) {
-        this.floater(
-          e.x,
-          e.y - e.r,
-          `x${e.combo}`,
-          color,
-          1.6 + e.combo * 0.25,
-        );
+        this.floater(e.x, e.y - e.r, `x${e.combo}`, color, 1.6 + e.combo * 0.25);
         if (e.combo >= 3) buzz(5);
       }
-    } else if (e.type === "golden") {
+    } else if (e.type === 'golden') {
       for (let i = 0; i < 26; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = (25 + Math.random() * 70) * this.game.unit;
@@ -432,23 +417,16 @@ export class NovaRunner {
       this.hitStop = Math.max(this.hitStop, 0.06);
       this.shake(0.3);
       buzz([10, 30, 14]);
-      sound.play("coin");
-    } else if (e.type === "power") {
+      sound.play('coin');
+    } else if (e.type === 'power') {
       const color = POWER_COLORS[e.power];
       this.ring(e.x, e.y, color, 0.7, 1.6);
       this.ring(p.x, p.y, color, 0.5, 0.9);
-      this.floater(
-        e.x,
-        e.y - this.game.unit * 3,
-        POWER_NAMES[e.power],
-        color,
-        3.4,
-        1.2,
-      );
+      this.floater(e.x, e.y - this.game.unit * 3, POWER_NAMES[e.power], color, 3.4, 1.2);
       this.hitStop = Math.max(this.hitStop, 0.05);
       buzz(15);
-      sound.play("bubble");
-    } else if (e.type === "shatter") {
+      sound.play('bubble');
+    } else if (e.type === 'shatter') {
       for (let i = 0; i < 40; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = (30 + Math.random() * 110) * this.game.unit;
@@ -464,49 +442,39 @@ export class NovaRunner {
         );
       }
       this.ring(e.x, e.y, POWER_COLORS.bubble, 0.8, 1.8);
-      this.floater(e.x, e.y, "pop!", PAPER, 3.6, 1);
+      this.floater(e.x, e.y, 'pop!', PAPER, 3.6, 1);
       this.hitStop = Math.max(this.hitStop, 0.09);
       this.shake(0.55);
       buzz([20, 30, 40]);
-      sound.play("splash");
-    } else if (e.type === "fever") {
-      this.floater(
-        this.width / 2,
-        this.height * 0.3,
-        "Frenzy x2",
-        GOLD,
-        6,
-        1.4,
-      );
+      sound.play('splash');
+    } else if (e.type === 'fever') {
+      this.floater(this.width / 2, this.height * 0.3, 'Frenzy x2', GOLD, 6, 1.4);
       this.ring(p.x, p.y, GOLD, 0.9, 2);
       this.flash = Math.max(this.flash, 0.25);
       buzz([12, 20, 12, 20, 30]);
-      sound.play("right");
-    } else if (e.type === "comet") {
+      sound.play('right');
+    } else if (e.type === 'comet') {
       buzz(6);
-      sound.play("whoosh");
-    } else if (e.type === "nearMiss") {
-      this.floater(e.x, e.y, "close!", PAPER, 2.2);
+      sound.play('whoosh');
+    } else if (e.type === 'nearMiss') {
+      this.floater(e.x, e.y, 'close!', PAPER, 2.2);
       this.ring(e.x, e.y, PAPER, 0.35, 0.6);
       this.hitStop = Math.max(this.hitStop, 0.045);
       this.shake(0.22);
       buzz(12);
-      sound.play("pick");
-    } else if (e.type === "supernova") {
+      sound.play('pick');
+    } else if (e.type === 'supernova') {
       this.hitStop = 0.14;
       this.flash = 1;
       this.shake(0.75);
       buzz([25, 40, 70]);
-      sound.play("clear");
+      sound.play('clear');
       this.ring(e.x, e.y, PLAYER, 1.6, 2.2);
       this.ring(e.x, e.y, palette.food[0]!, 1.2, 1.6);
       for (const orb of e.cleared) {
-        const color = isDanger(this.game, orb)
-          ? DANGER
-          : palette.food[orb.hue]!;
+        const color = isDanger(this.game, orb) ? DANGER : palette.food[orb.hue]!;
         for (let i = 0; i < 8; i++) {
-          const a =
-            Math.atan2(orb.y - e.y, orb.x - e.x) + (Math.random() - 0.5) * 1.2;
+          const a = Math.atan2(orb.y - e.y, orb.x - e.x) + (Math.random() - 0.5) * 1.2;
           const s = (40 + Math.random() * 90) * this.game.unit;
           this.particle(
             orb.x,
@@ -534,23 +502,16 @@ export class NovaRunner {
           false,
         );
       }
-      this.floater(
-        this.width / 2,
-        this.height / 2,
-        `Sea ${e.galaxy + 1}`,
-        PAPER,
-        7,
-        1.6,
-      );
-    } else if (e.type === "death") {
-      this.mode = "dying";
+      this.floater(this.width / 2, this.height / 2, `Sea ${e.galaxy + 1}`, PAPER, 7, 1.6);
+    } else if (e.type === 'death') {
+      this.mode = 'dying';
       this.dyingFor = 0;
       this.hitStop = 0.22;
       this.timeScale = 0.2;
       this.flash = 0.5;
       this.shake(0.9);
       buzz(90);
-      sound.play("hurt");
+      sound.play('hurt');
       for (let i = 0; i < 70; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = (20 + Math.random() * 110) * this.game.unit;
@@ -605,13 +566,7 @@ export class NovaRunner {
     });
   }
 
-  private ring(
-    x: number,
-    y: number,
-    color: string,
-    life: number,
-    speed = 1,
-  ): void {
+  private ring(x: number, y: number, color: string, life: number, speed = 1): void {
     this.rings.push({
       x,
       y,
@@ -633,7 +588,7 @@ export class NovaRunner {
     const slow = this.hitStop > 0 ? 0.15 : 1;
     const t = dt * slow;
     for (const q of this.particles) {
-      if (q.home && this.mode === "play") {
+      if (q.home && this.mode === 'play') {
         // Collected: curve into the star, faster as it gets close.
         const dx = p.x - q.x;
         const dy = p.y - q.y;
@@ -665,7 +620,7 @@ export class NovaRunner {
     this.rings = this.rings.filter((r) => r.life > 0);
     this.trauma = Math.max(0, this.trauma - 1.7 * dt);
     this.flash = Math.max(0, this.flash - 2.2 * dt);
-    if (this.mode !== "dying" && this.mode !== "over") {
+    if (this.mode !== 'dying' && this.mode !== 'over') {
       this.trail.push({ x: p.x, y: p.y, r: p.r });
       if (this.trail.length > 16) this.trail.shift();
     } else if (this.trail.length) this.trail.shift();
@@ -676,10 +631,10 @@ export class NovaRunner {
   /** The sea, drawn once per size and depth: flat water, a sandy floor and rocks. */
   private seaFor(depth: number): HTMLCanvasElement {
     if (this.sky && this.skyGalaxy === depth) return this.sky;
-    const sea = this.sky ?? document.createElement("canvas");
+    const sea = this.sky ?? document.createElement('canvas');
     sea.width = Math.max(1, Math.round(this.width * this.dpr));
     sea.height = Math.max(1, Math.round(this.height * this.dpr));
-    const g = sea.getContext("2d")!;
+    const g = sea.getContext('2d')!;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const { water } = galaxyOf(depth);
     const { unit } = this.game;
@@ -694,12 +649,7 @@ export class NovaRunner {
     g.beginPath();
     g.moveTo(0, h * 0.18);
     for (let x = 0; x <= w + unit * 6; x += unit * 6)
-      g.quadraticCurveTo(
-        x + unit * 3,
-        h * 0.18 - unit * 1.6,
-        x + unit * 6,
-        h * 0.18,
-      );
+      g.quadraticCurveTo(x + unit * 3, h * 0.18 - unit * 1.6, x + unit * 6, h * 0.18);
     g.lineTo(w, h * 0.3);
     g.lineTo(0, h * 0.3);
     g.fill();
@@ -710,19 +660,14 @@ export class NovaRunner {
       return seed / 2147483647;
     };
     const floor = h - unit * 7;
-    g.fillStyle = "#d9c28f";
+    g.fillStyle = '#d9c28f';
     g.strokeStyle = INK;
     g.lineWidth = Math.max(1.5, unit * 0.4);
     g.beginPath();
     g.moveTo(0, h);
     g.lineTo(0, floor);
     for (let x = 0; x <= w + unit * 14; x += unit * 14)
-      g.quadraticCurveTo(
-        x + unit * 7,
-        floor - unit * (1 + rnd() * 3),
-        x + unit * 14,
-        floor,
-      );
+      g.quadraticCurveTo(x + unit * 7, floor - unit * (1 + rnd() * 3), x + unit * 14, floor);
     g.lineTo(w, h);
     g.closePath();
     g.fill();
@@ -733,7 +678,7 @@ export class NovaRunner {
       g.beginPath();
       g.ellipse(x, floor + r * 0.2, r * 1.3, r, 0, Math.PI, 0);
       g.closePath();
-      g.fillStyle = "#8c8578";
+      g.fillStyle = '#8c8578';
       g.fill();
       g.stroke();
     }
@@ -747,17 +692,11 @@ export class NovaRunner {
     const { player: p, unit } = game;
     const palette = galaxyOf(game.galaxy.number);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.drawImage(
-      this.seaFor(game.galaxy.number),
-      0,
-      0,
-      this.width,
-      this.height,
-    );
+    ctx.drawImage(this.seaFor(game.galaxy.number), 0, 0, this.width, this.height);
 
     // Seaweed swaying on the floor.
     const floor = this.height - unit * 6;
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     for (let i = 0; i < this.stars.length; i += 12) {
       const s = this.stars[i]!;
       const len = unit * (8 + s.z * 14);
@@ -766,14 +705,9 @@ export class NovaRunner {
       ctx.lineWidth = Math.max(3, unit * 1.3);
       ctx.beginPath();
       ctx.moveTo(s.x, floor);
-      ctx.quadraticCurveTo(
-        s.x - sway,
-        floor - len * 0.5,
-        s.x + sway,
-        floor - len,
-      );
+      ctx.quadraticCurveTo(s.x - sway, floor - len * 0.5, s.x + sway, floor - len);
       ctx.stroke();
-      ctx.strokeStyle = i % 24 ? "#6f9e4c" : "#a6c86b";
+      ctx.strokeStyle = i % 24 ? '#6f9e4c' : '#a6c86b';
       ctx.lineWidth = Math.max(1.5, unit * 0.8);
       ctx.stroke();
     }
@@ -794,16 +728,12 @@ export class NovaRunner {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    ctx.lineCap = "butt";
+    ctx.lineCap = 'butt';
 
     // Shake: trauma squared, so small bumps stay small.
     const shake = this.trauma * this.trauma * 2.2 * unit;
     ctx.save();
-    if (shake > 0)
-      ctx.translate(
-        (Math.random() * 2 - 1) * shake,
-        (Math.random() * 2 - 1) * shake,
-      );
+    if (shake > 0) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
 
     const pulse = 0.5 + 0.5 * Math.sin(game.time * 7);
     for (const o of game.orbs) this.drawOrb(o, palette.food, pulse);
@@ -821,9 +751,8 @@ export class NovaRunner {
     }
     ctx.globalAlpha = 1;
 
-    if (this.mode !== "dying" && this.mode !== "over") {
-      if (Math.hypot(p.vx, p.vy) > unit * 2)
-        this.facing = Math.atan2(p.vy, p.vx);
+    if (this.mode !== 'dying' && this.mode !== 'over') {
+      if (Math.hypot(p.vx, p.vy) > unit * 2) this.facing = Math.atan2(p.vy, p.vx);
       if (p.magnet > 0) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, p.magnet) * 0.6;
@@ -836,8 +765,7 @@ export class NovaRunner {
         ctx.stroke();
         ctx.restore();
       }
-      const body =
-        p.fever > 0 ? palette.food[Math.floor(game.time * 8) % 5]! : PLAYER;
+      const body = p.fever > 0 ? palette.food[Math.floor(game.time * 8) % 5]! : PLAYER;
       drawFish(ctx, p.x, p.y, p.r, this.facing, body, {
         stripes: true,
         wag: game.time * 12,
@@ -857,7 +785,7 @@ export class NovaRunner {
         ctx.arc(p.x - p.r, p.y - p.r, p.r * 0.3, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (p.shield > 0 && this.mode === "play" && Number.isFinite(p.shield)) {
+      if (p.shield > 0 && this.mode === 'play' && Number.isFinite(p.shield)) {
         ctx.strokeStyle = `rgba(251,246,234,${0.3 + 0.5 * pulse})`;
         ctx.lineWidth = Math.max(1.5, unit * 0.3);
         ctx.setLineDash([unit, unit]);
@@ -888,9 +816,9 @@ export class NovaRunner {
     }
     ctx.globalAlpha = 1;
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
     for (const f of this.floaters) {
       const t = f.life / f.max;
       const pop = t > 0.8 ? 1 + (t - 0.8) * 2 : 1;
@@ -905,7 +833,7 @@ export class NovaRunner {
     ctx.globalAlpha = 1;
     ctx.restore();
 
-    if (p.slow > 0 && this.mode === "play") {
+    if (p.slow > 0 && this.mode === 'play') {
       ctx.globalAlpha = Math.min(1, p.slow) * 0.14;
       ctx.fillStyle = POWER_COLORS.slow;
       ctx.fillRect(0, 0, this.width, this.height);
@@ -926,7 +854,7 @@ export class NovaRunner {
     const line = Math.max(1.2, Math.min(unit * 0.45, o.r * 0.16));
     const heading = Math.atan2(o.vy, o.vx);
     const wag = game.time * 10 + o.id;
-    if (o.kind === "comet") {
+    if (o.kind === 'comet') {
       if (o.warn > 0) {
         // The warning: a blinking arrow on the edge where the swordfish will burst in.
         const m = unit * 3.5;
@@ -972,7 +900,7 @@ export class NovaRunner {
         ctx.stroke();
       }
       ctx.restore();
-      drawFish(ctx, o.x, o.y, o.r, heading, "#9fb4c4", {
+      drawFish(ctx, o.x, o.y, o.r, heading, '#9fb4c4', {
         long: 1.6,
         sword: true,
         mean: true,
@@ -981,7 +909,7 @@ export class NovaRunner {
       });
       return;
     }
-    if (o.kind === "power") {
+    if (o.kind === 'power') {
       const color = POWER_COLORS[o.power!];
       const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
       const bob = 1 + 0.12 * pulse;
@@ -997,7 +925,7 @@ export class NovaRunner {
       ctx.globalAlpha = 1;
       return;
     }
-    if (o.kind === "golden") {
+    if (o.kind === 'golden') {
       const fade = o.life < 2 && Math.sin(o.life * 20) < 0 ? 0.35 : 1;
       ctx.globalAlpha = fade;
       drawFish(ctx, o.x, o.y, o.r, heading, GOLD, {
@@ -1010,9 +938,9 @@ export class NovaRunner {
     }
     const danger = isDanger(game, o);
     const color = danger ? DANGER : food[o.hue]!;
-    if (o.kind === "hunter") {
+    if (o.kind === 'hunter') {
       // A pike: long, spiny, and it follows you.
-      drawFish(ctx, o.x, o.y, o.r, heading, danger ? DANGER : "#7a9a3c", {
+      drawFish(ctx, o.x, o.y, o.r, heading, danger ? DANGER : '#7a9a3c', {
         long: 1.4,
         spines: true,
         mean: danger,
@@ -1058,8 +986,8 @@ function drawFish(
   ctx.translate(x, y);
   ctx.rotate(angle);
   if (Math.cos(angle) < 0) ctx.scale(1, -1);
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
   ctx.strokeStyle = INK;
   ctx.lineWidth = look.line;
   ctx.fillStyle = body;
@@ -1135,8 +1063,7 @@ function drawFish(
     // Teeth.
     ctx.beginPath();
     ctx.moveTo(r * 0.98 * L, r * 0.18);
-    for (let i = 1; i <= 4; i++)
-      ctx.lineTo(r * (0.98 * L - i * 0.12), r * (i % 2 ? 0.34 : 0.2));
+    for (let i = 1; i <= 4; i++) ctx.lineTo(r * (0.98 * L - i * 0.12), r * (i % 2 ? 0.34 : 0.2));
     ctx.fillStyle = PAPER;
     ctx.fill();
     ctx.stroke();
@@ -1158,15 +1085,15 @@ function drawPowerGlyph(
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = r * 0.36;
-  ctx.lineCap = "round";
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  if (power === "magnet") {
+  if (power === 'magnet') {
     // A fishing lure's hook.
     ctx.moveTo(r * 0.2, -r * 0.8);
     ctx.lineTo(r * 0.2, r * 0.25);
     ctx.arc(-r * 0.15, r * 0.25, r * 0.35, 0, Math.PI);
     ctx.stroke();
-  } else if (power === "bubble") {
+  } else if (power === 'bubble') {
     ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
@@ -1185,24 +1112,24 @@ function drawPowerGlyph(
   ctx.restore();
 }
 
-function keyOf(key: string): "up" | "down" | "left" | "right" | null {
+function keyOf(key: string): 'up' | 'down' | 'left' | 'right' | null {
   switch (key) {
-    case "ArrowUp":
-    case "w":
-    case "W":
-      return "up";
-    case "ArrowDown":
-    case "s":
-    case "S":
-      return "down";
-    case "ArrowLeft":
-    case "a":
-    case "A":
-      return "left";
-    case "ArrowRight":
-    case "d":
-    case "D":
-      return "right";
+    case 'ArrowUp':
+    case 'w':
+    case 'W':
+      return 'up';
+    case 'ArrowDown':
+    case 's':
+    case 'S':
+      return 'down';
+    case 'ArrowLeft':
+    case 'a':
+    case 'A':
+      return 'left';
+    case 'ArrowRight':
+    case 'd':
+    case 'D':
+      return 'right';
     default:
       return null;
   }

@@ -1,30 +1,24 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { cn } from "@skaddosh/ui/lib/utils";
-import {
-  BellIcon,
-  CheckCheckIcon,
-  InboxIcon,
-  MailIcon,
-  RefreshCwIcon,
-} from "lucide-react";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { cn } from '@skaddosh/ui/lib/utils';
+import { BellIcon, CheckCheckIcon, InboxIcon, MailIcon, RefreshCwIcon } from 'lucide-react';
 
 function formatRelative(ts: number | string | Date) {
   const d = new Date(ts);
   const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
-  if (diffMins < 1) return "now";
+  if (diffMins < 1) return 'now';
   if (diffMins < 60) return `${diffMins}m`;
   const diffHours = Math.floor(diffMins / 60);
   if (diffHours < 24) return `${diffHours}h`;
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays < 7) return `${diffDays}d`;
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 export function NotificationsDropdown() {
@@ -43,31 +37,25 @@ export function NotificationsDropdown() {
     },
   });
 
-  const messages = portfolio.data?.exists
-    ? (portfolio.data.portfolio.inbox ?? [])
-    : [];
+  const messages = portfolio.data?.exists ? (portfolio.data.portfolio.inbox ?? []) : [];
   const unread = messages.filter((m) => !m.read);
   const recent = [...messages]
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 5);
 
   useEffect(() => {
     if (!open) return;
     function onClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node))
-        setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === 'Escape') setOpen(false);
     }
-    window.addEventListener("mousedown", onClick);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener('mousedown', onClick);
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener("mousedown", onClick);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener('mousedown', onClick);
+      window.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
@@ -86,7 +74,7 @@ export function NotificationsDropdown() {
         className="relative size-8"
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={`Notifications${unread.length > 0 ? ` · ${unread.length} unread` : ""}`}
+        aria-label={`Notifications${unread.length > 0 ? ` · ${unread.length} unread` : ''}`}
         onClick={() => setOpen((o) => !o)}
       >
         <BellIcon className="size-4" />
@@ -104,17 +92,13 @@ export function NotificationsDropdown() {
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">
               Notifications
-              {unread.length > 0 ? ` · ${unread.length} unread` : ""}
+              {unread.length > 0 ? ` · ${unread.length} unread` : ''}
             </span>
             {unread.length > 0 ? (
               <button
                 type="button"
                 className="flex items-center gap-1 text-[0.68rem] text-muted-foreground hover:text-foreground"
-                onClick={() =>
-                  unread.forEach((m) =>
-                    markRead.mutate({ id: m.id, read: true }),
-                  )
-                }
+                onClick={() => unread.forEach((m) => markRead.mutate({ id: m.id, read: true }))}
               >
                 <CheckCheckIcon className="size-3" /> Mark all read
               </button>
@@ -135,14 +119,8 @@ export function NotificationsDropdown() {
             </div>
           ) : portfolio.isError ? (
             <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-              <p className="text-xs text-muted-foreground">
-                Notifications couldn’t be loaded.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void portfolio.refetch()}
-              >
+              <p className="text-xs text-muted-foreground">Notifications couldn’t be loaded.</p>
+              <Button variant="outline" size="sm" onClick={() => void portfolio.refetch()}>
                 <RefreshCwIcon className="size-3.5" /> Try again
               </Button>
             </div>
@@ -162,12 +140,7 @@ export function NotificationsDropdown() {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span
-                        className={cn(
-                          "truncate text-sm",
-                          !m.read && "font-semibold",
-                        )}
-                      >
+                      <span className={cn('truncate text-sm', !m.read && 'font-semibold')}>
                         {m.from.name}
                       </span>
                       <span className="shrink-0 text-[0.6rem] text-muted-foreground">
@@ -176,15 +149,13 @@ export function NotificationsDropdown() {
                     </span>
                     <span
                       className={cn(
-                        "block truncate text-xs",
-                        !m.read ? "text-foreground" : "text-muted-foreground",
+                        'block truncate text-xs',
+                        !m.read ? 'text-foreground' : 'text-muted-foreground',
                       )}
                     >
                       {m.subject}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {m.body}
-                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">{m.body}</span>
                   </span>
                 </button>
               ))}

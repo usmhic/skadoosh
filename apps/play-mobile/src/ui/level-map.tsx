@@ -1,12 +1,5 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,12 +7,12 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-import { nav } from "../nav";
-import { levelStars, unlockedLevel, usePlayState } from "../store";
-import { Icon, IconButton, KudosMark, Stars, tick } from "./index";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+import { nav } from '../nav';
+import { levelStars, unlockedLevel, usePlayState } from '../store';
+import { Icon, IconButton, KudosMark, Stars, tick } from './index';
 
 /** How a game dresses its map. Every native game shares the layout and the rules. */
 export interface MapLook {
@@ -91,8 +84,7 @@ export function LevelMap({
   useEffect(() => {
     const target = spots[open - 1]!.y - 420;
     const t = setTimeout(
-      () =>
-        scroll.current?.scrollTo({ y: Math.max(0, target), animated: false }),
+      () => scroll.current?.scrollTo({ y: Math.max(0, target), animated: false }),
       0,
     );
     return () => clearTimeout(t);
@@ -106,20 +98,8 @@ export function LevelMap({
         showsVerticalScrollIndicator={false}
       >
         <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-          <Path
-            d={d}
-            stroke={look.pathEdge}
-            strokeWidth={34}
-            fill="none"
-            strokeLinecap="round"
-          />
-          <Path
-            d={d}
-            stroke={look.path}
-            strokeWidth={26}
-            fill="none"
-            strokeLinecap="round"
-          />
+          <Path d={d} stroke={look.pathEdge} strokeWidth={34} fill="none" strokeLinecap="round" />
+          <Path d={d} stroke={look.path} strokeWidth={26} fill="none" strokeLinecap="round" />
           <Path
             d={d}
             stroke={look.pathEdge}
@@ -138,7 +118,7 @@ export function LevelMap({
                   key={`d${i}`}
                   pointerEvents="none"
                   style={{
-                    position: "absolute",
+                    position: 'absolute',
                     left: s.x + side * (amp * 0.9 + 30) - 30,
                     top: s.y - 30,
                     width: 60,
@@ -157,11 +137,9 @@ export function LevelMap({
             x={s.x}
             y={s.y}
             stars={levelStars(gameId, i + 1)}
-            state={i + 1 < open ? "done" : i + 1 === open ? "next" : "locked"}
+            state={i + 1 < open ? 'done' : i + 1 === open ? 'next' : 'locked'}
             look={look}
-            onPress={() =>
-              nav.push({ name: "level", id: gameId, level: i + 1 })
-            }
+            onPress={() => nav.push({ name: 'level', id: gameId, level: i + 1 })}
           />
         ))}
       </ScrollView>
@@ -186,9 +164,7 @@ export function LevelMap({
         </View>
         <View style={[styles.count, { borderColor: look.ink }]}>
           <Stars count={1} size={16} />
-          <Text
-            style={{ fontFamily: look.font, fontSize: 16, color: look.ink }}
-          >
+          <Text style={{ fontFamily: look.font, fontSize: 16, color: look.ink }}>
             {stars}/{count * 3}
           </Text>
         </View>
@@ -210,13 +186,13 @@ function Node({
   x: number;
   y: number;
   stars: number;
-  state: "done" | "next" | "locked";
+  state: 'done' | 'next' | 'locked';
   look: MapLook;
   onPress: () => void;
 }) {
   const pulse = useSharedValue(1);
   useEffect(() => {
-    if (state !== "next") return;
+    if (state !== 'next') return;
     pulse.value = withRepeat(
       withSequence(
         withTiming(1.12, { duration: 620, easing: Easing.inOut(Easing.quad) }),
@@ -228,39 +204,30 @@ function Node({
   const ring = useAnimatedStyle(() => ({
     transform: [{ scale: pulse.value }],
   }));
-  const fill =
-    state === "done" ? look.done : state === "next" ? look.next : look.locked;
+  const fill = state === 'done' ? look.done : state === 'next' ? look.next : look.locked;
   return (
     <View
       style={{
-        position: "absolute",
+        position: 'absolute',
         left: x - NODE / 2,
         top: y - NODE / 2,
         width: NODE,
-        alignItems: "center",
+        alignItems: 'center',
       }}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          state === "locked"
-            ? `Level ${level}, locked`
-            : `Level ${level}, ${stars} stars`
+          state === 'locked' ? `Level ${level}, locked` : `Level ${level}, ${stars} stars`
         }
-        disabled={state === "locked"}
-        onPressIn={() => tick("light")}
+        disabled={state === 'locked'}
+        onPressIn={() => tick('light')}
         onPress={onPress}
       >
         {({ pressed }) => (
-          <Animated.View style={state === "next" ? ring : undefined}>
+          <Animated.View style={state === 'next' ? ring : undefined}>
             <View style={{ paddingBottom: 5 }}>
-              <View
-                style={[
-                  styles.disc,
-                  styles.shadow,
-                  { backgroundColor: look.ink },
-                ]}
-              />
+              <View style={[styles.disc, styles.shadow, { backgroundColor: look.ink }]} />
               <View
                 style={[
                   styles.disc,
@@ -271,7 +238,7 @@ function Node({
                   },
                 ]}
               >
-                {state === "locked" ? (
+                {state === 'locked' ? (
                   <Icon name="lock" size={22} color={look.ink} />
                 ) : (
                   <Text
@@ -289,7 +256,7 @@ function Node({
           </Animated.View>
         )}
       </Pressable>
-      {state === "done" ? (
+      {state === 'done' ? (
         <View style={styles.stars}>
           <Stars count={stars} size={15} ink={look.ink} />
         </View>
@@ -299,21 +266,11 @@ function Node({
 }
 
 /** A small Kudos count for a game's top bar. */
-export function KudosCount({
-  kudos,
-  ink,
-  font,
-}: {
-  kudos: number;
-  ink: string;
-  font: string;
-}) {
+export function KudosCount({ kudos, ink, font }: { kudos: number; ink: string; font: string }) {
   return (
     <View style={[styles.count, { borderColor: ink }]}>
       <KudosMark size={16} />
-      <Text style={{ fontFamily: font, fontSize: 16, color: ink }}>
-        {kudos}
-      </Text>
+      <Text style={{ fontFamily: font, fontSize: 16, color: ink }}>{kudos}</Text>
     </View>
   );
 }
@@ -321,27 +278,27 @@ export function KudosCount({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
   },
   title: {
-    backgroundColor: "rgba(255,255,255,0.9)",
+    backgroundColor: 'rgba(255,255,255,0.9)',
     borderWidth: 2,
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 4,
   },
   count: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
-    backgroundColor: "rgba(255,255,255,0.9)",
+    backgroundColor: 'rgba(255,255,255,0.9)',
     borderWidth: 2,
     borderRadius: 999,
     paddingHorizontal: 10,
@@ -352,13 +309,13 @@ const styles = StyleSheet.create({
     height: NODE,
     borderRadius: NODE / 2,
     borderWidth: 3,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  shadow: { position: "absolute", top: 5, left: 0 },
+  shadow: { position: 'absolute', top: 5, left: 0 },
   stars: {
     marginTop: 2,
-    backgroundColor: "rgba(255,255,255,0.85)",
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderRadius: 999,
     paddingHorizontal: 4,
     paddingVertical: 1,

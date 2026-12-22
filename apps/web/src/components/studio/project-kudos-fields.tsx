@@ -1,14 +1,27 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
-import { cn } from "@skaddosh/ui/lib/utils";
-import { CheckCircle2Icon, FlagIcon, Loader2Icon, PlusIcon, SendIcon, TrashIcon } from "lucide-react";
-import { KUDOS } from "@skaddosh/api/kudos";
-import { AI_USAGE_LABEL, KudosMark, StageBadge, stageLabel, type ProjectStage } from "@/components/kudos/kudos-ui";
+import { useEffect, useState } from 'react';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
+import { cn } from '@skaddosh/ui/lib/utils';
+import {
+  CheckCircle2Icon,
+  FlagIcon,
+  Loader2Icon,
+  PlusIcon,
+  SendIcon,
+  TrashIcon,
+} from 'lucide-react';
+import { KUDOS } from '@skaddosh/api/kudos';
+import {
+  AI_USAGE_LABEL,
+  KudosMark,
+  StageBadge,
+  stageLabel,
+  type ProjectStage,
+} from '@/components/kudos/kudos-ui';
 
 // ── Backing terms (saved with the rest of the project form) ──────────────────
 
@@ -38,7 +51,8 @@ export function BackingTermsFields({
         <div>
           <p className="text-sm font-semibold">Backing</p>
           <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-            Supporters can back projects in Idea or Making with Cold Kudos. You receive them as you deliver milestones.
+            Supporters can back projects in Idea or Making with Cold Kudos. You receive them as you
+            deliver milestones.
           </p>
         </div>
       </div>
@@ -51,9 +65,16 @@ export function BackingTermsFields({
           min={0}
           max={100000}
           value={value.backingGoal}
-          onChange={(e) => onChange({ ...value, backingGoal: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+          onChange={(e) =>
+            onChange({
+              ...value,
+              backingGoal: Math.max(0, Math.floor(Number(e.target.value) || 0)),
+            })
+          }
         />
-        <p className="text-xs text-muted-foreground">Set to 0 if you aren&apos;t looking for backers right now.</p>
+        <p className="text-xs text-muted-foreground">
+          Set to 0 if you aren&apos;t looking for backers right now.
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -85,20 +106,26 @@ export function BackingTermsFields({
               disabled={hasBackers && cap < locked.returnCapPercent}
               onClick={() => onChange({ ...value, returnCapPercent: cap })}
               className={cn(
-                "h-9 flex-1 rounded-lg border text-sm font-medium tabular-nums transition-colors disabled:opacity-40",
-                value.returnCapPercent === cap ? "border-cold bg-cold text-cold-foreground" : "border-border bg-background",
+                'h-9 flex-1 rounded-lg border text-sm font-medium tabular-nums transition-colors disabled:opacity-40',
+                value.returnCapPercent === cap
+                  ? 'border-cold bg-cold text-cold-foreground'
+                  : 'border-border bg-background',
               )}
             >
               {cap / 100}×
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">Each backer stops earning returns once they&apos;ve received this multiple of what they put in.</p>
+        <p className="text-xs text-muted-foreground">
+          Each backer stops earning returns once they&apos;ve received this multiple of what they
+          put in.
+        </p>
       </div>
 
       {hasBackers ? (
         <p className="rounded-xl bg-background/70 p-3 text-xs leading-5 text-muted-foreground">
-          {backersCount} {backersCount === 1 ? "person has" : "people have"} backed under these terms, so the share and cap can only go up.
+          {backersCount} {backersCount === 1 ? 'person has' : 'people have'} backed under these
+          terms, so the share and cap can only go up.
         </p>
       ) : null}
     </div>
@@ -109,20 +136,39 @@ export function BackingTermsFields({
 
 export type OpenRole = { title: string; description: string };
 
-export function OpenRolesField({ value, onChange }: { value: OpenRole[]; onChange: (next: OpenRole[]) => void }) {
+export function OpenRolesField({
+  value,
+  onChange,
+}: {
+  value: OpenRole[];
+  onChange: (next: OpenRole[]) => void;
+}) {
   const update = (index: number, patch: Partial<OpenRole>) =>
     onChange(value.map((role, i) => (i === index ? { ...role, ...patch } : role)));
   return (
     <div className="space-y-3">
       <div>
         <Label className="text-sm font-semibold">Open roles</Label>
-        <p className="mt-0.5 text-xs text-muted-foreground">Looking for a collaborator? People can raise their hand and it lands in your inbox.</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Looking for a collaborator? People can raise their hand and it lands in your inbox.
+        </p>
       </div>
       {value.map((role, index) => (
         <div key={index} className="space-y-2 rounded-xl border border-border p-3">
           <div className="flex gap-2">
-            <Input value={role.title} maxLength={80} placeholder="e.g. Illustrator for 12 plates" onChange={(e) => update(index, { title: e.target.value })} />
-            <Button type="button" variant="ghost" size="icon" aria-label="Remove role" onClick={() => onChange(value.filter((_, i) => i !== index))}>
+            <Input
+              value={role.title}
+              maxLength={80}
+              placeholder="e.g. Illustrator for 12 plates"
+              onChange={(e) => update(index, { title: e.target.value })}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Remove role"
+              onClick={() => onChange(value.filter((_, i) => i !== index))}
+            >
               <TrashIcon className="size-4" />
             </Button>
           </div>
@@ -137,7 +183,12 @@ export function OpenRolesField({ value, onChange }: { value: OpenRole[]; onChang
         </div>
       ))}
       {value.length < 8 ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...value, { title: "", description: "" }])}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...value, { title: '', description: '' }])}
+        >
           <PlusIcon className="size-3.5" /> Add a role
         </Button>
       ) : null}
@@ -163,8 +214,8 @@ export function HumanMadeFields({
       <div>
         <p className="text-sm font-semibold">Made by humans</p>
         <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-          skaddosh is for original human work. AI can help with your process, but it can&apos;t be the work. Say what it helped with,
-          and it will be shown on the project page.
+          skaddosh is for original human work. AI can help with your process, but it can&apos;t be
+          the work. Say what it helped with, and it will be shown on the project page.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -175,10 +226,14 @@ export function HumanMadeFields({
               key={key}
               type="button"
               aria-pressed={active}
-              onClick={() => onAiUsageChange(active ? aiUsage.filter((u) => u !== key) : [...aiUsage, key])}
+              onClick={() =>
+                onAiUsageChange(active ? aiUsage.filter((u) => u !== key) : [...aiUsage, key])
+              }
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                active ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground",
+                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                active
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-border text-muted-foreground hover:text-foreground',
               )}
             >
               {label}
@@ -186,10 +241,22 @@ export function HumanMadeFields({
           );
         })}
       </div>
-      <p className="text-xs text-muted-foreground">{aiUsage.length ? "AI helped with the selected parts of the process." : "Nothing selected means no AI was used."}</p>
+      <p className="text-xs text-muted-foreground">
+        {aiUsage.length
+          ? 'AI helped with the selected parts of the process.'
+          : 'Nothing selected means no AI was used.'}
+      </p>
       <label className="flex items-start gap-3 rounded-xl bg-muted/60 p-3 text-sm">
-        <input type="checkbox" checked={confirmed} onChange={(e) => onConfirmedChange(e.target.checked)} className="mt-1" />
-        <span>I confirm this project is my own original work, and its core is made by people, not generated by AI.</span>
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => onConfirmedChange(e.target.checked)}
+          className="mt-1"
+        />
+        <span>
+          I confirm this project is my own original work, and its core is made by people, not
+          generated by AI.
+        </span>
       </label>
     </div>
   );
@@ -206,17 +273,42 @@ type Milestone = {
   deliveredAt: Date | string | null;
 };
 
-const NEXT_STAGES: Record<ProjectStage, Array<{ stage: ProjectStage; label: string; explain: string }>> = {
+const NEXT_STAGES: Record<
+  ProjectStage,
+  Array<{ stage: ProjectStage; label: string; explain: string }>
+> = {
   idea: [
-    { stage: "making", label: "Start making", explain: "Backing stays open, now at 1.25×." },
-    { stage: "released", label: "Mark released", explain: "Releases every remaining Cold Kudo to you and closes backing." },
-    { stage: "cancelled", label: "Cancel project", explain: "Returns every unreleased Cold Kudo to its backer." },
+    { stage: 'making', label: 'Start making', explain: 'Backing stays open, now at 1.25×.' },
+    {
+      stage: 'released',
+      label: 'Mark released',
+      explain: 'Releases every remaining Cold Kudo to you and closes backing.',
+    },
+    {
+      stage: 'cancelled',
+      label: 'Cancel project',
+      explain: 'Returns every unreleased Cold Kudo to its backer.',
+    },
   ],
   making: [
-    { stage: "released", label: "Mark released", explain: "Releases every remaining Cold Kudo to you and closes backing." },
-    { stage: "cancelled", label: "Cancel project", explain: "Returns every unreleased Cold Kudo to its backer." },
+    {
+      stage: 'released',
+      label: 'Mark released',
+      explain: 'Releases every remaining Cold Kudo to you and closes backing.',
+    },
+    {
+      stage: 'cancelled',
+      label: 'Cancel project',
+      explain: 'Returns every unreleased Cold Kudo to its backer.',
+    },
   ],
-  released: [{ stage: "sustaining", label: "Move to sustaining", explain: "For projects that keep living and earning." }],
+  released: [
+    {
+      stage: 'sustaining',
+      label: 'Move to sustaining',
+      explain: 'For projects that keep living and earning.',
+    },
+  ],
   sustaining: [],
   cancelled: [],
 };
@@ -235,11 +327,11 @@ export function ProjectLifecycle({
   onChanged: () => void;
 }) {
   const [confirming, setConfirming] = useState<ProjectStage | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState('');
   const setStage = trpc.projects.setStage.useMutation({
     onSuccess: () => {
       setConfirming(null);
-      setNote("");
+      setNote('');
       onChanged();
     },
   });
@@ -258,8 +350,10 @@ export function ProjectLifecycle({
                 key={next.stage}
                 type="button"
                 size="sm"
-                variant={next.stage === "cancelled" ? "ghost" : "outline"}
-                className={cn(next.stage === "cancelled" && "text-destructive hover:text-destructive")}
+                variant={next.stage === 'cancelled' ? 'ghost' : 'outline'}
+                className={cn(
+                  next.stage === 'cancelled' && 'text-destructive hover:text-destructive',
+                )}
                 onClick={() => setConfirming(next.stage)}
               >
                 {next.label}
@@ -270,7 +364,7 @@ export function ProjectLifecycle({
         {confirming ? (
           <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
             <p className="text-sm">
-              <span className="font-semibold">{stageLabel(confirming)}:</span>{" "}
+              <span className="font-semibold">{stageLabel(confirming)}:</span>{' '}
               {NEXT_STAGES[stage].find((n) => n.stage === confirming)?.explain}
             </p>
             <textarea
@@ -284,9 +378,11 @@ export function ProjectLifecycle({
               <Button
                 type="button"
                 size="sm"
-                variant={confirming === "cancelled" ? "destructive" : "default"}
+                variant={confirming === 'cancelled' ? 'destructive' : 'default'}
                 disabled={setStage.isPending}
-                onClick={() => setStage.mutate({ projectId, stage: confirming, note: note.trim() || undefined })}
+                onClick={() =>
+                  setStage.mutate({ projectId, stage: confirming, note: note.trim() || undefined })
+                }
               >
                 {setStage.isPending ? <Loader2Icon className="size-3.5 animate-spin" /> : null}
                 Confirm
@@ -295,12 +391,19 @@ export function ProjectLifecycle({
                 Not now
               </Button>
             </div>
-            {setStage.error ? <p className="text-xs text-destructive">{setStage.error.message}</p> : null}
+            {setStage.error ? (
+              <p className="text-xs text-destructive">{setStage.error.message}</p>
+            ) : null}
           </div>
         ) : null}
       </div>
 
-      <MilestonesEditor projectId={projectId} milestones={milestones} disabled={stage === "cancelled"} onChanged={onChanged} />
+      <MilestonesEditor
+        projectId={projectId}
+        milestones={milestones}
+        disabled={stage === 'cancelled'}
+        onChanged={onChanged}
+      />
       <ProcessComposer projectId={projectId} published={published} onChanged={onChanged} />
     </div>
   );
@@ -309,7 +412,7 @@ export function ProjectLifecycle({
 type DraftMilestone = { title: string; description: string; releasePercent: number; dueAt: string };
 
 function toDateInput(value: Date | string | null) {
-  if (!value) return "";
+  if (!value) return '';
   return new Date(value).toISOString().slice(0, 10);
 }
 
@@ -332,14 +435,20 @@ function MilestonesEditor({
     setDrafts(
       milestones
         .filter((m) => !m.deliveredAt)
-        .map((m) => ({ title: m.title, description: m.description, releasePercent: m.releasePercent, dueAt: toDateInput(m.dueAt) })),
+        .map((m) => ({
+          title: m.title,
+          description: m.description,
+          releasePercent: m.releasePercent,
+          dueAt: toDateInput(m.dueAt),
+        })),
     );
   }, [milestones]);
 
   const save = trpc.projects.setMilestones.useMutation({ onSuccess: onChanged });
   const deliver = trpc.projects.deliverMilestone.useMutation({ onSuccess: onChanged });
   const total = [...delivered, ...drafts].reduce((sum, m) => sum + (m.releasePercent || 0), 0);
-  const patch = (i: number, p: Partial<DraftMilestone>) => setDrafts(drafts.map((d, j) => (j === i ? { ...d, ...p } : d)));
+  const patch = (i: number, p: Partial<DraftMilestone>) =>
+    setDrafts(drafts.map((d, j) => (j === i ? { ...d, ...p } : d)));
 
   return (
     <div className="space-y-3">
@@ -347,16 +456,25 @@ function MilestonesEditor({
         <div>
           <Label className="text-sm font-semibold">Milestones</Label>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Each delivered milestone releases its share of Cold Kudos to you. Without milestones, everything releases when you mark the project released.
+            Each delivered milestone releases its share of Cold Kudos to you. Without milestones,
+            everything releases when you mark the project released.
           </p>
         </div>
-        <span className={cn("shrink-0 text-xs font-semibold tabular-nums", total > 100 ? "text-destructive" : "text-muted-foreground")}>
+        <span
+          className={cn(
+            'shrink-0 text-xs font-semibold tabular-nums',
+            total > 100 ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
           {total}% planned
         </span>
       </div>
 
       {delivered.map((m) => (
-        <div key={m.id} className="flex items-center gap-3 rounded-xl border border-cold/30 bg-cold-soft/40 p-3 text-sm">
+        <div
+          key={m.id}
+          className="flex items-center gap-3 rounded-xl border border-cold/30 bg-cold-soft/40 p-3 text-sm"
+        >
           <CheckCircle2Icon className="size-4 shrink-0 text-cold" />
           <span className="flex-1 font-medium">{m.title}</span>
           <span className="tabular-nums text-muted-foreground">{m.releasePercent}%</span>
@@ -374,7 +492,7 @@ function MilestonesEditor({
             </div>
             <div className="flex gap-2">
               <Input
-                value={deliverNotes[m.id] ?? ""}
+                value={deliverNotes[m.id] ?? ''}
                 onChange={(e) => setDeliverNotes({ ...deliverNotes, [m.id]: e.target.value })}
                 placeholder="What did you deliver? Backers will see this."
                 disabled={disabled}
@@ -383,7 +501,9 @@ function MilestonesEditor({
                 type="button"
                 size="sm"
                 disabled={disabled || !deliverNotes[m.id]?.trim() || deliver.isPending}
-                onClick={() => deliver.mutate({ milestoneId: m.id, note: deliverNotes[m.id]!.trim() })}
+                onClick={() =>
+                  deliver.mutate({ milestoneId: m.id, note: deliverNotes[m.id]!.trim() })
+                }
               >
                 Deliver
               </Button>
@@ -393,25 +513,57 @@ function MilestonesEditor({
       {deliver.error ? <p className="text-xs text-destructive">{deliver.error.message}</p> : null}
 
       <div className="space-y-2 border-t border-dashed border-border pt-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan ahead</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Plan ahead
+        </p>
         {drafts.map((d, i) => (
-          <div key={i} className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_6rem_9rem_auto]">
-            <Input value={d.title} maxLength={120} placeholder="Milestone" onChange={(e) => patch(i, { title: e.target.value })} disabled={disabled} />
+          <div
+            key={i}
+            className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1fr_6rem_9rem_auto]"
+          >
+            <Input
+              value={d.title}
+              maxLength={120}
+              placeholder="Milestone"
+              onChange={(e) => patch(i, { title: e.target.value })}
+              disabled={disabled}
+            />
             <div className="relative">
               <Input
                 type="number"
                 min={0}
                 max={100}
                 value={d.releasePercent}
-                onChange={(e) => patch(i, { releasePercent: Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))) })}
+                onChange={(e) =>
+                  patch(i, {
+                    releasePercent: Math.max(
+                      0,
+                      Math.min(100, Math.floor(Number(e.target.value) || 0)),
+                    ),
+                  })
+                }
                 className="pr-7"
                 disabled={disabled}
                 aria-label="Release percent"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                %
+              </span>
             </div>
-            <Input type="date" value={d.dueAt} onChange={(e) => patch(i, { dueAt: e.target.value })} disabled={disabled} aria-label="Planned date" />
-            <Button type="button" variant="ghost" size="icon" aria-label="Remove milestone" onClick={() => setDrafts(drafts.filter((_, j) => j !== i))}>
+            <Input
+              type="date"
+              value={d.dueAt}
+              onChange={(e) => patch(i, { dueAt: e.target.value })}
+              disabled={disabled}
+              aria-label="Planned date"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Remove milestone"
+              onClick={() => setDrafts(drafts.filter((_, j) => j !== i))}
+            >
               <TrashIcon className="size-4" />
             </Button>
           </div>
@@ -423,7 +575,17 @@ function MilestonesEditor({
               variant="outline"
               size="sm"
               disabled={disabled}
-              onClick={() => setDrafts([...drafts, { title: "", description: "", releasePercent: Math.max(0, 100 - total), dueAt: "" }])}
+              onClick={() =>
+                setDrafts([
+                  ...drafts,
+                  {
+                    title: '',
+                    description: '',
+                    releasePercent: Math.max(0, 100 - total),
+                    dueAt: '',
+                  },
+                ])
+              }
             >
               <PlusIcon className="size-3.5" /> Add milestone
             </Button>
@@ -431,7 +593,9 @@ function MilestonesEditor({
           <Button
             type="button"
             size="sm"
-            disabled={disabled || total > 100 || drafts.some((d) => !d.title.trim()) || save.isPending}
+            disabled={
+              disabled || total > 100 || drafts.some((d) => !d.title.trim()) || save.isPending
+            }
             onClick={() =>
               save.mutate({
                 projectId,
@@ -454,11 +618,19 @@ function MilestonesEditor({
   );
 }
 
-function ProcessComposer({ projectId, published, onChanged }: { projectId: string; published: boolean; onChanged: () => void }) {
-  const [body, setBody] = useState("");
+function ProcessComposer({
+  projectId,
+  published,
+  onChanged,
+}: {
+  projectId: string;
+  published: boolean;
+  onChanged: () => void;
+}) {
+  const [body, setBody] = useState('');
   const post = trpc.projects.postUpdate.useMutation({
     onSuccess: () => {
-      setBody("");
+      setBody('');
       onChanged();
     },
   });
@@ -466,7 +638,8 @@ function ProcessComposer({ projectId, published, onChanged }: { projectId: strin
     <div className="space-y-2">
       <Label className="text-sm font-semibold">Post to the process log</Label>
       <p className="text-xs text-muted-foreground">
-        Sketches, drafts, decisions, setbacks. Followers and backers see these in their feed{published ? "" : " once the project is published"}.
+        Sketches, drafts, decisions, setbacks. Followers and backers see these in their feed
+        {published ? '' : ' once the project is published'}.
       </p>
       <textarea
         rows={3}
@@ -476,8 +649,17 @@ function ProcessComposer({ projectId, published, onChanged }: { projectId: strin
         placeholder="Today I…"
         className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm"
       />
-      <Button type="button" size="sm" disabled={!body.trim() || post.isPending} onClick={() => post.mutate({ projectId, body: body.trim() })}>
-        {post.isPending ? <Loader2Icon className="size-3.5 animate-spin" /> : <SendIcon className="size-3.5" />}
+      <Button
+        type="button"
+        size="sm"
+        disabled={!body.trim() || post.isPending}
+        onClick={() => post.mutate({ projectId, body: body.trim() })}
+      >
+        {post.isPending ? (
+          <Loader2Icon className="size-3.5 animate-spin" />
+        ) : (
+          <SendIcon className="size-3.5" />
+        )}
         Post update
       </Button>
       {post.error ? <p className="text-xs text-destructive">{post.error.message}</p> : null}

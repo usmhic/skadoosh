@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Platform } from 'react-native';
 
 const mobileEnv = {
   /**
@@ -7,18 +7,21 @@ const mobileEnv = {
    *
    * Use `localNetworkHost` for a physical device on the same Wi-Fi network.
    */
-  localWebUrl: "http://localhost:3000",
-  androidEmulatorWebUrl: "http://10.0.2.2:3000",
-  localNetworkWebUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://skadoosh.osas.cloud",
-  appScheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? "skaddosh",
+  localWebUrl: 'http://localhost:3000',
+  androidEmulatorWebUrl: 'http://10.0.2.2:3000',
+  localNetworkWebUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://skadoosh.osas.cloud',
+  appScheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? 'skaddosh',
   requestTimeoutMs: 30000,
 } as const;
 
 function normalizeUrl(value: string, fallback: string) {
-  const trimmed = value.trim().replace(/^['"]|['"]$/g, "").replace(/\/+$/, "");
+  const trimmed = value
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/\/+$/, '');
 
   try {
-    return new URL(trimmed).toString().replace(/\/+$/, "");
+    return new URL(trimmed).toString().replace(/\/+$/, '');
   } catch {
     return fallback;
   }
@@ -26,7 +29,7 @@ function normalizeUrl(value: string, fallback: string) {
 
 const configuredBaseUrl =
   mobileEnv.localNetworkWebUrl ||
-  (Platform.OS === "android" ? mobileEnv.androidEmulatorWebUrl : mobileEnv.localWebUrl);
+  (Platform.OS === 'android' ? mobileEnv.androidEmulatorWebUrl : mobileEnv.localWebUrl);
 
 const apiBaseUrl = normalizeUrl(configuredBaseUrl, mobileEnv.localWebUrl);
 

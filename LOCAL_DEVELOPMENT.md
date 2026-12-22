@@ -14,27 +14,27 @@ skaddosh, Expenn and FreeSolo share one environment layout:
   natively, in Compose, and in a deployment. Template secrets stay empty.
 - Optional services stay off while their keys are empty.
 
-| Group | Keys |
-| --- | --- |
-| App | `APP_URL`, `API_URL` (Expenn and FreeSolo; skaddosh serves its API from `APP_URL`), `EXPO_PUBLIC_API_URL` |
-| Local ports | `WEB_PORT`, `API_PORT`, `EXPO_PORT`, `POSTGRES_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT` (empty in `.env.prod`) |
-| Database | `POSTGRES_PASSWORD`, `DATABASE_URL` as `postgresql://user:password@host:port/database` |
-| Auth | `AUTH_SECRET` (32+ random characters, e.g. `openssl rand -base64 32`; skaddosh refuses to start in production without one), optional Google and Apple sign-in (each turns on only when both its keys are set) |
-| Storage | `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL` (Expenn and FreeSolo), `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `UPLOAD_MAX_SIZE_MB` (skaddosh, default 12) |
-| Email | `RESEND_API_KEY`, `EMAIL_FROM`: Resend is the only email provider |
-| AI | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: OpenRouter is the only AI provider (skaddosh and FreeSolo) |
-| Maps | `ORS_API_KEY` (OpenRouteService, server-only) |
+| Group       | Keys                                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App         | `APP_URL`, `API_URL` (Expenn and FreeSolo; skaddosh serves its API from `APP_URL`), `EXPO_PUBLIC_API_URL`                                                                                                     |
+| Local ports | `WEB_PORT`, `API_PORT`, `EXPO_PORT`, `POSTGRES_PORT`, `MINIO_PORT`, `MINIO_CONSOLE_PORT` (empty in `.env.prod`)                                                                                               |
+| Database    | `POSTGRES_PASSWORD`, `DATABASE_URL` as `postgresql://user:password@host:port/database`                                                                                                                        |
+| Auth        | `AUTH_SECRET` (32+ random characters, e.g. `openssl rand -base64 32`; skaddosh refuses to start in production without one), optional Google and Apple sign-in (each turns on only when both its keys are set) |
+| Storage     | `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL` (Expenn and FreeSolo), `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `UPLOAD_MAX_SIZE_MB` (skaddosh, default 12)                                               |
+| Email       | `RESEND_API_KEY`, `EMAIL_FROM`: Resend is the only email provider                                                                                                                                             |
+| AI          | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`: OpenRouter is the only AI provider (skaddosh and FreeSolo)                                                                                                          |
+| Maps        | `ORS_API_KEY` (OpenRouteService, server-only)                                                                                                                                                                 |
 
 Product-specific groups come last: Paddle, identity verification and on-chain Kudos in
 skaddosh, RabbitMQ in Expenn, and Expo push notifications in FreeSolo.
 
 The workspace uses distinct ports so all three products can run together:
 
-| Product | Web | API | Expo | PostgreSQL | S3 | S3 console |
-| --- | --- | --- | --- | --- | --- | --- |
-| skaddosh | 3000 | 3000 | 8081 | 5432 | 9000 | 9001 |
-| Expenn | 3001 | 5000 | 8082 | 5433 | 9010 | 9011 |
-| FreeSolo | 3002 | 8080 | 8083 | 5434 | 9020 | 9021 |
+| Product  | Web  | API  | Expo | PostgreSQL | S3   | S3 console |
+| -------- | ---- | ---- | ---- | ---------- | ---- | ---------- |
+| skaddosh | 3000 | 3000 | 8081 | 5432       | 9000 | 9001       |
+| Expenn   | 3001 | 5000 | 8082 | 5433       | 9010 | 9011       |
+| FreeSolo | 3002 | 8080 | 8083 | 5434       | 9020 | 9021       |
 
 Database and storage usernames match the product (`skaddosh`, `expenn`, or
 `freesolo`). Keep the password in `DATABASE_URL` equal to `POSTGRES_PASSWORD`, and
