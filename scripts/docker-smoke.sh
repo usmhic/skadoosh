@@ -23,7 +23,7 @@ trap cleanup EXIT
 
 docker network create "$net" >/dev/null
 docker run -d --name smoke-web-db --network "$net" \
-  -e POSTGRES_USER=skaddosh -e POSTGRES_PASSWORD=ci-only-password -e POSTGRES_DB=skaddosh \
+  -e POSTGRES_USER=skaddosh -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=skaddosh \
   postgres:16-alpine >/dev/null
 for _ in $(seq 1 30); do
   docker exec smoke-web-db pg_isready -U skaddosh -d skaddosh >/dev/null 2>&1 && break
@@ -32,7 +32,7 @@ done
 
 # The entrypoint applies migrations, then seeds the demo data (RUN_SEED) so pages have content.
 docker run -d --name smoke-web --network "$net" -p 3000:3000 \
-  -e DATABASE_URL=postgresql://skaddosh:ci-only-password@smoke-web-db:5432/skaddosh \
+  -e DATABASE_URL=postgresql://skaddosh@smoke-web-db:5432/skaddosh \
   -e AUTH_SECRET=ci-only-auth-secret-that-is-long-enough \
   -e APP_URL="$base" \
   -e RUN_SEED=true \
