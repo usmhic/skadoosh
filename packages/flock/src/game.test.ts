@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addPost,
+  placePost,
   closeGate,
   countRight,
   createGame,
@@ -159,4 +160,54 @@ test('stars count how close the fence came to the true edge', () => {
   assert.equal(starsFor(64, 80), 1);
   assert.equal(starsFor(50, 80), 0);
   assert.equal(trueWool({ kind: 'round', c: { x: 0, y: 0 }, r: 50 }, { x: 10, y: 10 }), 1);
+});
+
+test('among wanderers, a fence bent round every one does worse at night than a straight one', () => {
+  const spec = levelSpec(7);
+  let straight = 0;
+  let bent = 0;
+  for (let s = 1; s <= 4; s++) {
+    const state = createGame(spec, seeded(s * 11 + 7));
+    const day = visible(state);
+    const score = (posts: Pt[]) => countRight(posts, darkSide(posts, day), day);
+    // The best straight fence by day, from edge to edge.
+    const edge = (k: number): Pt => {
+      const t = (k / 32) * 400;
+      if (t < 100) return { x: t, y: 2 };
+      if (t < 200) return { x: 98, y: t - 100 };
+      if (t < 300) return { x: 300 - t, y: 98 };
+      return { x: 2, y: 400 - t };
+    };
+    let line: Pt[] = [];
+    let most = -1;
+    for (let a = 0; a < 32; a++)
+      for (let b = a + 1; b < 32; b++) {
+        const n = score([edge(a), edge(b)]);
+        if (n > most) [most, line] = [n, [edge(a), edge(b)]];
+      }
+    // Then bent, post by post, to catch as many day sheep as it can.
+    const rng = seeded(s + 99);
+    let posts = Array.from({ length: spec.maxPosts }, (_, i) => {
+      const f = i / (spec.maxPosts - 1);
+      return placePost({
+        x: line[0]!.x + (line[1]!.x - line[0]!.x) * f,
+        y: line[0]!.y + (line[1]!.y - line[0]!.y) * f,
+      });
+    });
+    let best = score(posts);
+    for (let it = 0; it < 1500; it++) {
+      const i = Math.floor(rng() * posts.length);
+      const step = 4 + rng() * 20;
+      const next = posts.map((p, j) =>
+        j === i ? placePost({ x: p.x + (rng() - 0.5) * step, y: p.y + (rng() - 0.5) * step }) : p,
+      );
+      const n = score(next);
+      if (n >= best) [best, posts] = [n, next];
+    }
+    state.posts = line.map(placePost);
+    straight += closeGate(state, seeded(s)).held;
+    state.posts = posts;
+    bent += closeGate(state, seeded(s)).held;
+  }
+  assert.ok(bent < straight, `bent ${bent} vs straight ${straight}`);
 });

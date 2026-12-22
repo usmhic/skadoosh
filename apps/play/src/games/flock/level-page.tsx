@@ -74,6 +74,7 @@ function valuesOf(state: FlockState, night: NightResult) {
     posts: night.posts,
     seenFirst: state.spec.seen,
     lanterns: night.lanternsUsed,
+    lanternsMax: state.spec.lanterns,
   };
 }
 
@@ -244,7 +245,7 @@ function Level({ level, first, onAgain }: { level: number; first: boolean; onAga
           <p className="text-sm" style={{ fontFamily: 'Sniglet' }}>
             Meadow {level}
           </p>
-          <p className="whitespace-nowrap text-xl" style={FONT}>
+          <p className="max-w-[46vw] truncate text-lg" style={FONT}>
             {chapterTitle(spec.chapter)}
           </p>
         </div>
@@ -496,6 +497,11 @@ function Level({ level, first, onAgain }: { level: number; first: boolean; onAga
                 By day it had {night.dayRight} of {night.dayOf} right.
               </li>
             </ul>
+            {night.stars < 3 ? (
+              <p className="mt-2 text-sm italic leading-snug" style={{ fontFamily: 'Sniglet' }}>
+                {tipOf(night, spec.chapter)}
+              </p>
+            ) : null}
             <p className="mt-2 text-3xl tabular-nums" style={FONT}>
               {night.score.toLocaleString()}
             </p>
@@ -663,6 +669,23 @@ function Tufts({ night }: { night: boolean }) {
   );
 }
 
+/** A hint after a night that fell short, in the meadow's own words. */
+function tipOf(night: NightResult, chapter: number): string {
+  const dayShare = night.dayRight / Math.max(1, night.dayOf);
+  const nightShare = night.held / night.night.length;
+  const chased = night.posts > 2 && dayShare - nightShare > 0.08;
+  if (chapter === 4 && night.lanternsUsed === 0)
+    return 'You fenced from only a few sheep. A lantern shows more of the flock.';
+  if (chapter === 3 && night.posts <= 2)
+    return "This meadow's edge curves, and a straight fence can't follow it.";
+  if (chased)
+    return 'Your fence fit the day flock far better than the night one. It may be bending round sheep that wandered.';
+  if (night.dayRight < night.dayOf && chapter === 1)
+    return 'Some sheep were on the wrong side by day too.';
+  if (chapter === 1) return 'A fence halfway between the two flocks tends to hold best at night.';
+  return 'Some sheep always wander. Aim for the edge most of the flock points to.';
+}
+
 function chapterTitle(chapter: number): string {
   return ['Straight fences', 'Wanderers', 'Curved meadows', 'Fog'][chapter - 1]!;
 }
@@ -679,6 +702,8 @@ function goalOf(level: number, chapter: number): string {
   if (level === 16)
     return `Fog: only a few sheep show. A lantern shows ${FLOCK.LANTERN_SHOWS} more, for ${FLOCK.POINTS_LANTERN} points.`;
   if (chapter === 2) return 'A fence that catches every wanderer by day may not hold at night.';
+  if (chapter === 3)
+    return "Bend the fence to follow the meadow's edge, but not round every stray.";
   if (chapter === 4) return 'Fence what you can see, or light a lantern first.';
   return 'Split the flock, then close the gate.';
 }

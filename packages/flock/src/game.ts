@@ -166,11 +166,11 @@ const LEVELS: Array<[Truth, number, number, number, number, number]> = [
   [line(0, 72, 100, 30), 0, 14, 14, 0, 2],
   [line(30, 100, 72, 0), 0, 10, 10, 0, 2],
   // Chapter 2: wanderers, and more posts than are good for you.
-  [line(0, 50, 100, 44), 0.1, 30, 30, 0, 8],
-  [line(0, 24, 100, 78), 0.12, 28, 28, 0, 8],
-  [line(52, 0, 40, 100), 0.15, 26, 26, 0, 8],
-  [{ kind: 'wave', mid: 50, amp: 6, period: 200, phase: 0.6 }, 0.1, 30, 30, 0, 8],
-  [line(0, 62, 100, 38), 0.18, 26, 26, 0, 8],
+  [line(0, 50, 100, 44), 0.1, 40, 40, 0, 8],
+  [line(0, 24, 100, 78), 0.12, 38, 38, 0, 8],
+  [line(52, 0, 40, 100), 0.15, 36, 36, 0, 8],
+  [line(64, 0, 30, 100), 0.1, 40, 40, 0, 8],
+  [line(0, 62, 100, 38), 0.18, 36, 36, 0, 8],
   // Chapter 3: curved meadows.
   [{ kind: 'round', c: { x: 50, y: 100 }, r: 44 }, 0.04, 30, 30, 0, 10],
   [{ kind: 'wave', mid: 50, amp: 18, period: 100, phase: 0 }, 0.05, 34, 34, 0, 10],

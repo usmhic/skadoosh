@@ -19,7 +19,7 @@ const SAMPLING: Source = {
 
 /**
  * What Night Flock teaches. The {placeholders} in `did` come from the run that ends the chapter:
- * dayRight, dayOf, held, night, lost, posts, seenFirst, lanterns.
+ * dayRight, dayOf, held, night, lost, posts, seenFirst, lanterns, lanternsMax.
  */
 export const FLOCK_FIELD: Field = {
   gameId: 'flock',
@@ -184,13 +184,13 @@ export const FLOCK_FIELD: Field = {
             'A few examples can be shaped by chance, so a model trained on them can learn the wrong edge.',
         },
         {
-          did: 'Your fence moved as each lantern showed more',
+          did: 'With only a few sheep in sight, many different fences fitted them',
           called: 'Sampling variability',
           means:
             'Small samples differ a lot from one to the next. Bigger ones settle down, so what they suggest varies less.',
         },
         {
-          did: 'You lit {lanterns} lanterns',
+          did: 'You lit {lanterns} of {lanternsMax} lanterns',
           called: 'Collecting more data',
           means:
             'Often the surest way to a better model, though it costs something, as each lantern did here.',
