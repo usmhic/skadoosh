@@ -3,9 +3,9 @@
  *
  * Everything here is optional: when CHAIN_ENABLED is not "true", or the contracts aren't
  * configured, `chainConfig()` reports why and every on-chain feature stays off. The app works
- * fully without a chain. See docs/CHAIN.md.
+ * fully without a chain. See docs/chain.md.
  */
-import { createHmac } from "node:crypto";
+import { createHmac } from 'node:crypto';
 import {
   createPublicClient,
   createWalletClient,
@@ -18,10 +18,10 @@ import {
   type Chain,
   type Hash,
   type PublicClient,
-} from "viem";
-import { privateKeyToAccount } from "viem/accounts";
-import { base, baseSepolia, foundry } from "viem/chains";
-import { creativeRegistryAbi, kudosTokenAbi } from "@skaddosh/contracts/abi";
+} from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { base, baseSepolia, foundry } from 'viem/chains';
+import { creativeRegistryAbi, kudosTokenAbi } from '@skaddosh/contracts/abi';
 
 const CHAINS: Record<number, Chain> = {
   [base.id]: base,
@@ -52,7 +52,7 @@ let cached: ChainConfig | undefined;
 export function chainConfig(): ChainConfig {
   if (cached) return cached;
   cached = readConfig();
-  if (!cached.enabled && process.env.CHAIN_ENABLED === "true") {
+  if (!cached.enabled && process.env.CHAIN_ENABLED === 'true') {
     console.warn(`[skaddosh] On-chain features disabled: ${cached.reason}`);
   }
   return cached;
@@ -65,26 +65,29 @@ export function resetChainConfig() {
 }
 
 function readConfig(): ChainConfig {
-  if (process.env.CHAIN_ENABLED !== "true") return { enabled: false, reason: "CHAIN_ENABLED is not true" };
+  if (process.env.CHAIN_ENABLED !== 'true')
+    return { enabled: false, reason: 'CHAIN_ENABLED is not true' };
   const chainId = Number(process.env.CHAIN_ID);
   const chain = CHAINS[chainId];
-  if (!chain) return { enabled: false, reason: `Unsupported CHAIN_ID ${process.env.CHAIN_ID ?? "(unset)"}` };
+  if (!chain)
+    return { enabled: false, reason: `Unsupported CHAIN_ID ${process.env.CHAIN_ID ?? '(unset)'}` };
   const rpcUrl = process.env.CHAIN_RPC_URL;
-  if (!rpcUrl) return { enabled: false, reason: "CHAIN_RPC_URL is not set" };
+  if (!rpcUrl) return { enabled: false, reason: 'CHAIN_RPC_URL is not set' };
   const token = process.env.KUDOS_TOKEN_ADDRESS;
   const registry = process.env.CREATIVE_REGISTRY_ADDRESS;
-  if (!token || !isAddress(token)) return { enabled: false, reason: "KUDOS_TOKEN_ADDRESS is missing or invalid" };
+  if (!token || !isAddress(token))
+    return { enabled: false, reason: 'KUDOS_TOKEN_ADDRESS is missing or invalid' };
   if (!registry || !isAddress(registry)) {
-    return { enabled: false, reason: "CREATIVE_REGISTRY_ADDRESS is missing or invalid" };
+    return { enabled: false, reason: 'CREATIVE_REGISTRY_ADDRESS is missing or invalid' };
   }
   const operatorKey = process.env.CHAIN_OPERATOR_PRIVATE_KEY;
   if (!operatorKey || !/^0x[0-9a-fA-F]{64}$/.test(operatorKey)) {
-    return { enabled: false, reason: "CHAIN_OPERATOR_PRIVATE_KEY is missing or invalid" };
+    return { enabled: false, reason: 'CHAIN_OPERATOR_PRIVATE_KEY is missing or invalid' };
   }
-  if (!process.env.CHAIN_REF_SALT) return { enabled: false, reason: "CHAIN_REF_SALT is not set" };
+  if (!process.env.CHAIN_REF_SALT) return { enabled: false, reason: 'CHAIN_REF_SALT is not set' };
   const allowedCountries = new Set(
-    (process.env.CHAIN_ALLOWED_COUNTRIES ?? "")
-      .split(",")
+    (process.env.CHAIN_ALLOWED_COUNTRIES ?? '')
+      .split(',')
       .map((c) => c.trim().toUpperCase())
       .filter((c) => /^[A-Z]{2}$/.test(c)),
   );
@@ -116,7 +119,11 @@ export function chainClients(): Clients {
   clients = {
     config,
     publicClient: createPublicClient({ chain: config.chain, transport }) as PublicClient,
-    walletClient: createWalletClient({ chain: config.chain, transport, account: privateKeyToAccount(config.operatorKey) }),
+    walletClient: createWalletClient({
+      chain: config.chain,
+      transport,
+      account: privateKeyToAccount(config.operatorKey),
+    }),
   };
   return clients;
 }
@@ -130,13 +137,13 @@ export function recordRef(id: string): Hash {
 
 /** Salted hash of an account id. The salt is secret so refs can't be linked back to accounts. */
 export function accountRef(userId: string): Hash {
-  const salt = process.env.CHAIN_REF_SALT ?? "";
-  return `0x${createHmac("sha256", salt).update(userId).digest("hex")}` as Hash;
+  const salt = process.env.CHAIN_REF_SALT ?? '';
+  return `0x${createHmac('sha256', salt).update(userId).digest('hex')}` as Hash;
 }
 
 /** 0x-prefixed form of a hex SHA-256 digest, for bytes32 contract arguments. */
 export function hexDigest(sha256Hex: string): Hash {
-  return `0x${sha256Hex.replace(/^0x/, "")}` as Hash;
+  return `0x${sha256Hex.replace(/^0x/, '')}` as Hash;
 }
 
 export function explorerTxUrl(txHash: string | null | undefined): string | null {
@@ -158,13 +165,36 @@ function serialised<T>(fn: () => Promise<T>): Promise<T> {
 export const LICENSE_TIER_INDEX = { personal: 0, commercial: 1, exclusive: 2 } as const;
 
 export type ChainCall =
-  | { fn: "mint"; to: Address; amount: number; ref: Hash }
-  | { fn: "redeemWithPermit"; from: Address; amount: number; ref: Hash; deadline: bigint; v: number; r: Hash; s: Hash }
-  | { fn: "registerWork"; workId: Hash; contentHash: Hash; creatorRef: Hash }
-  | { fn: "recordContribution"; contributionId: Hash; workId: Hash; contributorRef: Hash; splitBps: number; agreementHash: Hash }
-  | { fn: "revokeContribution"; contributionId: Hash }
-  | { fn: "issueLicense"; licenseId: Hash; workId: Hash; licenseeRef: Hash; tier: keyof typeof LICENSE_TIER_INDEX; termsHash: Hash }
-  | { fn: "revokeLicense"; licenseId: Hash };
+  | { fn: 'mint'; to: Address; amount: number; ref: Hash }
+  | {
+      fn: 'redeemWithPermit';
+      from: Address;
+      amount: number;
+      ref: Hash;
+      deadline: bigint;
+      v: number;
+      r: Hash;
+      s: Hash;
+    }
+  | { fn: 'registerWork'; workId: Hash; contentHash: Hash; creatorRef: Hash }
+  | {
+      fn: 'recordContribution';
+      contributionId: Hash;
+      workId: Hash;
+      contributorRef: Hash;
+      splitBps: number;
+      agreementHash: Hash;
+    }
+  | { fn: 'revokeContribution'; contributionId: Hash }
+  | {
+      fn: 'issueLicense';
+      licenseId: Hash;
+      workId: Hash;
+      licenseeRef: Hash;
+      tier: keyof typeof LICENSE_TIER_INDEX;
+      termsHash: Hash;
+    }
+  | { fn: 'revokeLicense'; licenseId: Hash };
 
 /** Submit one contract call from the operator account and return its transaction hash. */
 export function submit(call: ChainCall): Promise<Hash> {
@@ -173,39 +203,87 @@ export function submit(call: ChainCall): Promise<Hash> {
   const chain = config.chain;
   return serialised(async () => {
     switch (call.fn) {
-      case "mint":
+      case 'mint':
         return walletClient.writeContract({
-          account, chain, address: config.token, abi: kudosTokenAbi, functionName: "mint",
+          account,
+          chain,
+          address: config.token,
+          abi: kudosTokenAbi,
+          functionName: 'mint',
           args: [call.to, BigInt(call.amount) * KUDO_UNIT, call.ref],
         });
-      case "redeemWithPermit":
+      case 'redeemWithPermit':
         return walletClient.writeContract({
-          account, chain, address: config.token, abi: kudosTokenAbi, functionName: "redeemWithPermit",
-          args: [call.from, BigInt(call.amount) * KUDO_UNIT, call.ref, call.deadline, call.v, call.r, call.s],
+          account,
+          chain,
+          address: config.token,
+          abi: kudosTokenAbi,
+          functionName: 'redeemWithPermit',
+          args: [
+            call.from,
+            BigInt(call.amount) * KUDO_UNIT,
+            call.ref,
+            call.deadline,
+            call.v,
+            call.r,
+            call.s,
+          ],
         });
-      case "registerWork":
+      case 'registerWork':
         return walletClient.writeContract({
-          account, chain, address: config.registry, abi: creativeRegistryAbi, functionName: "registerWork",
+          account,
+          chain,
+          address: config.registry,
+          abi: creativeRegistryAbi,
+          functionName: 'registerWork',
           args: [call.workId, call.contentHash, call.creatorRef],
         });
-      case "recordContribution":
+      case 'recordContribution':
         return walletClient.writeContract({
-          account, chain, address: config.registry, abi: creativeRegistryAbi, functionName: "recordContribution",
-          args: [call.contributionId, call.workId, call.contributorRef, call.splitBps, call.agreementHash],
+          account,
+          chain,
+          address: config.registry,
+          abi: creativeRegistryAbi,
+          functionName: 'recordContribution',
+          args: [
+            call.contributionId,
+            call.workId,
+            call.contributorRef,
+            call.splitBps,
+            call.agreementHash,
+          ],
         });
-      case "revokeContribution":
+      case 'revokeContribution':
         return walletClient.writeContract({
-          account, chain, address: config.registry, abi: creativeRegistryAbi, functionName: "revokeContribution",
+          account,
+          chain,
+          address: config.registry,
+          abi: creativeRegistryAbi,
+          functionName: 'revokeContribution',
           args: [call.contributionId],
         });
-      case "issueLicense":
+      case 'issueLicense':
         return walletClient.writeContract({
-          account, chain, address: config.registry, abi: creativeRegistryAbi, functionName: "issueLicense",
-          args: [call.licenseId, call.workId, call.licenseeRef, LICENSE_TIER_INDEX[call.tier], call.termsHash],
+          account,
+          chain,
+          address: config.registry,
+          abi: creativeRegistryAbi,
+          functionName: 'issueLicense',
+          args: [
+            call.licenseId,
+            call.workId,
+            call.licenseeRef,
+            LICENSE_TIER_INDEX[call.tier],
+            call.termsHash,
+          ],
         });
-      case "revokeLicense":
+      case 'revokeLicense':
         return walletClient.writeContract({
-          account, chain, address: config.registry, abi: creativeRegistryAbi, functionName: "revokeLicense",
+          account,
+          chain,
+          address: config.registry,
+          abi: creativeRegistryAbi,
+          functionName: 'revokeLicense',
           args: [call.licenseId],
         });
     }
@@ -213,7 +291,10 @@ export function submit(call: ChainCall): Promise<Hash> {
 }
 
 /** Wait for a receipt. Returns null on timeout so callers can leave the operation for reconcile. */
-export async function waitForTx(hash: Hash, timeoutMs = 20_000): Promise<"success" | "reverted" | null> {
+export async function waitForTx(
+  hash: Hash,
+  timeoutMs = 20_000,
+): Promise<'success' | 'reverted' | null> {
   const { publicClient } = chainClients();
   try {
     const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: timeoutMs });
@@ -224,7 +305,7 @@ export async function waitForTx(hash: Hash, timeoutMs = 20_000): Promise<"succes
 }
 
 /** Look up a receipt without waiting. */
-export async function txStatus(hash: Hash): Promise<"success" | "reverted" | null> {
+export async function txStatus(hash: Hash): Promise<'success' | 'reverted' | null> {
   const { publicClient } = chainClients();
   try {
     const receipt = await publicClient.getTransactionReceipt({ hash });
@@ -240,21 +321,26 @@ export async function permitTypedData(owner: Address, amount: number, deadline: 
   const nonce = await publicClient.readContract({
     address: config.token,
     abi: kudosTokenAbi,
-    functionName: "nonces",
+    functionName: 'nonces',
     args: [owner],
   });
   return {
-    domain: { name: "Kudos", version: "1", chainId: config.chain.id, verifyingContract: config.token },
+    domain: {
+      name: 'Kudos',
+      version: '1',
+      chainId: config.chain.id,
+      verifyingContract: config.token,
+    },
     types: {
       Permit: [
-        { name: "owner", type: "address" },
-        { name: "spender", type: "address" },
-        { name: "value", type: "uint256" },
-        { name: "nonce", type: "uint256" },
-        { name: "deadline", type: "uint256" },
+        { name: 'owner', type: 'address' },
+        { name: 'spender', type: 'address' },
+        { name: 'value', type: 'uint256' },
+        { name: 'nonce', type: 'uint256' },
+        { name: 'deadline', type: 'uint256' },
       ],
     },
-    primaryType: "Permit" as const,
+    primaryType: 'Permit' as const,
     message: {
       owner,
       spender: config.operator,
@@ -271,7 +357,7 @@ export async function onchainBalance(owner: Address): Promise<number> {
   const raw = await publicClient.readContract({
     address: config.token,
     abi: kudosTokenAbi,
-    functionName: "balanceOf",
+    functionName: 'balanceOf',
     args: [owner],
   });
   return Number(raw / KUDO_UNIT);

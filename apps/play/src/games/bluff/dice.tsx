@@ -1,4 +1,4 @@
-import { cn } from "../../lib/cn";
+import { cn } from '../../lib/cn';
 
 /** Pip positions on a 0–1 square for each face. */
 const PIPS: Record<number, Array<[number, number]>> = {
@@ -35,10 +35,10 @@ const PIPS: Record<number, Array<[number, number]>> = {
   ],
 };
 
-export const IVORY = "#f3ead6";
-export const INK = "#1b1410";
-export const BRASS = "#d4a64a";
-export const RED = "#b8322a";
+export const IVORY = '#f3ead6';
+export const INK = '#1b1410';
+export const BRASS = '#d4a64a';
+export const RED = '#b8322a';
 
 /**
  * One die. Ones carry a single red pip, as on real dice, and are wild. `hidden` draws the back
@@ -65,14 +65,12 @@ export function Die({
       width={size}
       height={size}
       className={cn(
-        "shrink-0 transition-[opacity,transform] duration-300",
-        dim && "opacity-35",
+        'shrink-0 transition-[opacity,transform] duration-300',
+        dim && 'opacity-35',
         className,
       )}
       role="img"
-      aria-label={
-        hidden ? "hidden die" : `${face}${face === 1 ? ", wild" : ""}`
-      }
+      aria-label={hidden ? 'hidden die' : `${face}${face === 1 ? ', wild' : ''}`}
     >
       {lit ? (
         <rect
@@ -92,7 +90,7 @@ export function Die({
         width={34}
         height={34}
         rx={8}
-        fill={hidden ? "#5b2a22" : IVORY}
+        fill={hidden ? '#5b2a22' : IVORY}
         stroke={INK}
         strokeWidth={2}
       />
@@ -109,11 +107,7 @@ export function Die({
             strokeOpacity={0.45}
             strokeWidth={1.5}
           />
-          <path
-            d="M20 14 L26 20 L20 26 L14 20 Z"
-            fill={BRASS}
-            fillOpacity={0.7}
-          />
+          <path d="M20 14 L26 20 L20 26 L14 20 Z" fill={BRASS} fillOpacity={0.7} />
         </>
       ) : (
         PIPS[face]!.map(([x, y], i) => (

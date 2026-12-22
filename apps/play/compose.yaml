@@ -11,12 +11,12 @@ services:
     build:
       context: ../..
       dockerfile: apps/play/Dockerfile
-    image: ghcr.io/usmhic/skadoosh:play
+    image: ghcr.io/usmhic/skadoosh-play:main
     env_file: .env
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgres://skadoosh:${POSTGRES_PASSWORD:-skadoosh}@db:5432/skadoosh}
     ports:
-      - "${PLAY_PORT:-8080}:8080"
+      - '${PLAY_PORT:-8080}:8080'
     depends_on:
       db:
         condition: service_healthy
@@ -36,7 +36,7 @@ services:
     volumes:
       - skadoosh-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skadoosh -d skadoosh"]
+      test: ['CMD-SHELL', 'pg_isready -U skadoosh -d skadoosh']
       interval: 5s
       timeout: 3s
       retries: 20

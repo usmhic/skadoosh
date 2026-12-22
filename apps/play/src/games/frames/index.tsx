@@ -1,19 +1,19 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { dailyRoom, dateKey, fromRows, getRoom } from "@skaddosh/frames";
-import type { GameModule } from "../types";
-import { Picture } from "./grid";
-import { LobbyPage } from "./lobby-page";
-import { RoomPage } from "./room-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { dailyRoom, dateKey, fromRows, getRoom } from '@skaddosh/frames';
+import type { GameModule } from '../types';
+import { Picture } from './grid';
+import { LobbyPage } from './lobby-page';
+import { RoomPage } from './room-page';
 
 /** A little still life for the Frames card. */
-const FRAMES_COVER = fromRows(["..A..", ".AAA.", "..M..", "V.M.C", "VVMCC"]);
+const FRAMES_COVER = fromRows(['..A..', '.AAA.', '..M..', 'V.M.C', 'VVMCC']);
 
 export const frames: GameModule = {
-  info: gameInfo("frames"),
-  card: { background: "var(--muted)", Cover: FramesCover },
+  info: gameInfo('frames'),
+  card: { background: 'var(--muted)', Cover: FramesCover },
   page(path) {
-    if (path === "/frames") return <LobbyPage />;
-    if (path === "/frames/daily") {
+    if (path === '/frames') return <LobbyPage />;
+    if (path === '/frames/daily') {
       const today = dateKey();
       return <RoomPage room={dailyRoom(today)} dailyKey={today} />;
     }

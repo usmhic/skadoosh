@@ -4,17 +4,17 @@
   "rsc": true,
   "tsx": true,
   "tailwind": {
-    "config":       "",
-    "css":          "../../packages/ui/src/styles/globals.css",
-    "baseColor":    "neutral",
+    "config": "",
+    "css": "../../packages/ui/src/styles/globals.css",
+    "baseColor": "neutral",
     "cssVariables": true
   },
   "aliases": {
     "components": "@/components",
-    "hooks":      "@/hooks",
-    "lib":        "@/lib",
-    "ui":         "@skaddosh/ui/components/ui",
-    "utils":      "@skaddosh/ui/lib/utils"
+    "hooks": "@/hooks",
+    "lib": "@/lib",
+    "ui": "@skaddosh/ui/components/ui",
+    "utils": "@skaddosh/ui/lib/utils"
   },
   "iconLibrary": "lucide"
 }

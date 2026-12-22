@@ -1,12 +1,5 @@
-import {
-  answer,
-  loadFields,
-  reveal,
-  saveFields,
-  snooze,
-  type FieldsState,
-} from "@skaddosh/fields";
-import { useCallback, useSyncExternalStore } from "react";
+import { answer, loadFields, reveal, saveFields, snooze, type FieldsState } from '@skaddosh/fields';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
  * The fields a player has had revealed and when each recall question comes back, kept on this
@@ -45,11 +38,8 @@ export function useFields() {
   return {
     state,
     reveal: useCallback(
-      (
-        gameId: string,
-        chapter: number,
-        values: Record<string, string | number>,
-      ) => write(reveal(read(), gameId, chapter, new Date(), values)),
+      (gameId: string, chapter: number, values: Record<string, string | number>) =>
+        write(reveal(read(), gameId, chapter, new Date(), values)),
       [],
     ),
     answer: useCallback(
@@ -58,8 +48,7 @@ export function useFields() {
       [],
     ),
     snooze: useCallback(
-      (gameId: string, chapter: number) =>
-        write(snooze(read(), gameId, chapter)),
+      (gameId: string, chapter: number) => write(snooze(read(), gameId, chapter)),
       [],
     ),
   };

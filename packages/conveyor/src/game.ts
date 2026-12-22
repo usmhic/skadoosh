@@ -35,7 +35,7 @@ export const CONVEYOR = {
 export const COLOURS = 6;
 
 export interface Switch {
-  kind: "switch";
+  kind: 'switch';
   id: number;
   x: number;
   y: number;
@@ -48,7 +48,7 @@ export interface Switch {
 }
 
 export interface Chute {
-  kind: "chute";
+  kind: 'chute';
   id: number;
   x: number;
   y: number;
@@ -77,19 +77,19 @@ export interface Layout {
 }
 
 export type ConveyorEvent =
-  | { type: "flip"; node: number }
-  | { type: "auto-flip"; node: number }
+  | { type: 'flip'; node: number }
+  | { type: 'auto-flip'; node: number }
   | {
-      type: "deliver";
+      type: 'deliver';
       crate: Crate;
       chute: number;
       points: number;
       streak: number;
     }
-  | { type: "wrong"; crate: Crate; chute: number }
-  | { type: "shift-clear"; shift: number; mistakes: number; bonus: number }
-  | { type: "shift-start"; shift: number }
-  | { type: "over" };
+  | { type: 'wrong'; crate: Crate; chute: number }
+  | { type: 'shift-clear'; shift: number; mistakes: number; bonus: number }
+  | { type: 'shift-start'; shift: number }
+  | { type: 'over' };
 
 export interface ConveyorState {
   shift: number;
@@ -169,11 +169,7 @@ export function makeLayout(shift: number, rng: Rng): Layout {
   type Shape = { leaf: true } | { leaf: false; l: Shape; r: Shape };
   const depthCap = want <= 4 ? 2 : 3;
   let root: Shape = { leaf: true };
-  const leaves = (
-    s: Shape,
-    depth: number,
-    out: Array<[Shape, number]>,
-  ): Array<[Shape, number]> => {
+  const leaves = (s: Shape, depth: number, out: Array<[Shape, number]>): Array<[Shape, number]> => {
     if (s.leaf) out.push([s, depth]);
     else {
       leaves(s.l, depth + 1, out);
@@ -182,9 +178,7 @@ export function makeLayout(shift: number, rng: Rng): Layout {
     return out;
   };
   for (let n = 1; n < want; n++) {
-    const options: Array<[Shape, number]> = leaves(root, 0, []).filter(
-      ([, d]) => d < depthCap,
-    );
+    const options: Array<[Shape, number]> = leaves(root, 0, []).filter(([, d]) => d < depthCap);
     // Prefer shallow leaves, so trees stay readable.
     const shallowest = Math.min(...options.map(([, d]) => d));
     const pool: Array<[Shape, number]> = options.filter(
@@ -196,8 +190,7 @@ export function makeLayout(shift: number, rng: Rng): Layout {
     else Object.assign(pick, split);
   }
 
-  const depthOf = (s: Shape): number =>
-    s.leaf ? 0 : 1 + Math.max(depthOf(s.l), depthOf(s.r));
+  const depthOf = (s: Shape): number => (s.leaf ? 0 : 1 + Math.max(depthOf(s.l), depthOf(s.r)));
   const depth = depthOf(root);
   const rowGap = depth > 0 ? (CONVEYOR.BOTTOM - 14 - CONVEYOR.TOP) / depth : 0;
   const nodes: Node[] = [];
@@ -206,10 +199,9 @@ export function makeLayout(shift: number, rng: Rng): Layout {
   const place = (s: Shape, level: number): number => {
     const id = nodes.length;
     if (s.leaf) {
-      const x =
-        margin + (leafIndex++ * (100 - 2 * margin)) / Math.max(1, want - 1);
+      const x = margin + (leafIndex++ * (100 - 2 * margin)) / Math.max(1, want - 1);
       nodes.push({
-        kind: "chute",
+        kind: 'chute',
         id,
         x: want === 1 ? 50 : x,
         y: CONVEYOR.BOTTOM,
@@ -218,7 +210,7 @@ export function makeLayout(shift: number, rng: Rng): Layout {
       return id;
     }
     nodes.push({
-      kind: "switch",
+      kind: 'switch',
       id,
       x: 0,
       y: CONVEYOR.TOP + level * rowGap,
@@ -236,7 +228,7 @@ export function makeLayout(shift: number, rng: Rng): Layout {
   place(root, 0);
 
   // Colours: one per chute while there are enough, each colour at least once.
-  const chutes = nodes.filter((n): n is Chute => n.kind === "chute");
+  const chutes = nodes.filter((n): n is Chute => n.kind === 'chute');
   const palette = shuffle(
     Array.from({ length: COLOURS }, (_, i) => i),
     rng,
@@ -245,12 +237,9 @@ export function makeLayout(shift: number, rng: Rng): Layout {
   order.forEach((c, i) => (c.colour = palette[i % palette.length]!));
 
   // Flippers from shift 4: one, then up to two.
-  const switches = nodes.filter((n): n is Switch => n.kind === "switch");
+  const switches = nodes.filter((n): n is Switch => n.kind === 'switch');
   const flippers = shift >= 7 ? 2 : shift >= 4 ? 1 : 0;
-  for (const s of shuffle(switches, rng).slice(
-    0,
-    Math.min(flippers, switches.length - 1),
-  ))
+  for (const s of shuffle(switches, rng).slice(0, Math.min(flippers, switches.length - 1)))
     s.flipper = true;
 
   return { nodes, root: 0, colours: palette };
@@ -268,11 +257,7 @@ function shuffle<T>(list: T[], rng: Rng): T[] {
 // ── Belts ────────────────────────────────────────────────────────────────
 
 /** The points a belt runs through: straight down, across, straight down. */
-export function beltPoints(
-  layout: Layout,
-  from: number,
-  to: number,
-): Array<[number, number]> {
+export function beltPoints(layout: Layout, from: number, to: number): Array<[number, number]> {
   const b = layout.nodes[to]!;
   if (from < 0)
     return [
@@ -292,10 +277,7 @@ export function beltPoints(
 export function beltLength(points: Array<[number, number]>): number {
   let length = 0;
   for (let i = 1; i < points.length; i++)
-    length += Math.hypot(
-      points[i]![0] - points[i - 1]![0],
-      points[i]![1] - points[i - 1]![1],
-    );
+    length += Math.hypot(points[i]![0] - points[i - 1]![0], points[i]![1] - points[i - 1]![1]);
   return length;
 }
 
@@ -355,15 +337,15 @@ function startShift(state: ConveyorState, shift: number, rng: Rng): void {
   state.nextIn = 0.6;
   state.mistakes = 0;
   state.pause = 0;
-  state.events.push({ type: "shift-start", shift });
+  state.events.push({ type: 'shift-start', shift });
 }
 
 /** Flips a switch. False when there is no such switch or the run isn't on. */
 export function flip(state: ConveyorState, node: number): boolean {
   const n = state.layout.nodes[node];
-  if (!n || n.kind !== "switch" || state.over || state.pause > 0) return false;
+  if (!n || n.kind !== 'switch' || state.over || state.pause > 0) return false;
   n.way = n.way === 0 ? 1 : 0;
-  state.events.push({ type: "flip", node });
+  state.events.push({ type: 'flip', node });
   return true;
 }
 
@@ -377,7 +359,7 @@ export function switchNear(
   let best: number | null = null;
   let bestD = reach;
   for (const n of state.layout.nodes) {
-    if (n.kind !== "switch") continue;
+    if (n.kind !== 'switch') continue;
     const d = Math.hypot(n.x - x, n.y - y);
     if (d <= bestD) {
       bestD = d;
@@ -392,7 +374,7 @@ export function routeOf(state: ConveyorState, crate: Crate): number {
   let node = crate.to;
   for (;;) {
     const n = state.layout.nodes[node]!;
-    if (n.kind === "chute") return node;
+    if (n.kind === 'chute') return node;
     node = n.out[n.way];
   }
 }
@@ -437,7 +419,7 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
       const length = beltLength(beltPoints(state.layout, crate.from, crate.to));
       if (crate.d < length) break;
       const node = state.layout.nodes[crate.to]!;
-      if (node.kind === "chute") {
+      if (node.kind === 'chute') {
         arrive(state, crate, node);
         break;
       }
@@ -446,7 +428,7 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
       crate.to = node.out[node.way];
       if (node.flipper) {
         node.way = node.way === 0 ? 1 : 0;
-        state.events.push({ type: "auto-flip", node: node.id });
+        state.events.push({ type: 'auto-flip', node: node.id });
       }
     }
     if (state.over) return;
@@ -454,14 +436,12 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
 
   if (state.queue === 0 && state.crates.length === 0 && state.pause <= 0) {
     const bonus =
-      CONVEYOR.POINTS_SHIFT * state.shift +
-      (state.mistakes === 0 ? CONVEYOR.POINTS_PERFECT : 0);
+      CONVEYOR.POINTS_SHIFT * state.shift + (state.mistakes === 0 ? CONVEYOR.POINTS_PERFECT : 0);
     state.score += bonus;
     state.cleared.push({ shift: state.shift, mistakes: state.mistakes });
-    if (state.mistakes === 0)
-      state.lives = Math.min(CONVEYOR.LIVES, state.lives + 1);
+    if (state.mistakes === 0) state.lives = Math.min(CONVEYOR.LIVES, state.lives + 1);
     state.events.push({
-      type: "shift-clear",
+      type: 'shift-clear',
       shift: state.shift,
       mistakes: state.mistakes,
       bonus,
@@ -482,7 +462,7 @@ function arrive(state: ConveyorState, crate: Crate, chute: Chute): void {
       (crate.gold ? CONVEYOR.GOLD_MULTIPLIER : 1);
     state.score += points;
     state.events.push({
-      type: "deliver",
+      type: 'deliver',
       crate,
       chute: chute.id,
       points,
@@ -493,10 +473,10 @@ function arrive(state: ConveyorState, crate: Crate, chute: Chute): void {
   state.streak = 0;
   state.mistakes++;
   state.lives--;
-  state.events.push({ type: "wrong", crate, chute: chute.id });
+  state.events.push({ type: 'wrong', crate, chute: chute.id });
   if (state.lives <= 0) {
     state.over = true;
-    state.events.push({ type: "over" });
+    state.events.push({ type: 'over' });
   }
 }
 

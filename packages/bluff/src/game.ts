@@ -61,11 +61,11 @@ export interface Seat {
 }
 
 export type BluffEvent =
-  | { type: "roll" }
-  | { type: "bid"; seat: number; bid: Bid }
-  | { type: "call"; seat: number; against: number; bid: Bid }
+  | { type: 'roll' }
+  | { type: 'bid'; seat: number; bid: Bid }
+  | { type: 'call'; seat: number; against: number; bid: Bid }
   | {
-      type: "reveal";
+      type: 'reveal';
       bid: Bid;
       actual: number;
       holds: boolean;
@@ -73,9 +73,9 @@ export type BluffEvent =
       bidder: number;
       loser: number;
     }
-  | { type: "out"; seat: number }
-  | { type: "table-won"; table: number; diceLeft: number; bonus: number }
-  | { type: "over" };
+  | { type: 'out'; seat: number }
+  | { type: 'table-won'; table: number; diceLeft: number; bonus: number }
+  | { type: 'over' };
 
 export interface BluffState {
   table: number;
@@ -88,7 +88,7 @@ export interface BluffState {
   /** Bids so far this hand, oldest first. */
   history: Array<{ seat: number; bid: Bid }>;
   /** The last reveal, while the cups are up. */
-  reveal: Extract<BluffEvent, { type: "reveal" }> | null;
+  reveal: Extract<BluffEvent, { type: 'reveal' }> | null;
   score: number;
   /** Dice you lost at this table, for its stars. */
   lostHere: number;
@@ -102,10 +102,10 @@ export interface BluffState {
 }
 
 const NAMES = [
-  ["Mabel", "Rook", "Dusty"],
-  ["Vera", "Sal", "Clem"],
-  ["Ines", "Moss", "Tully"],
-  ["Odile", "Brick", "Fen"],
+  ['Mabel', 'Rook', 'Dusty'],
+  ['Vera', 'Sal', 'Clem'],
+  ['Ines', 'Moss', 'Tully'],
+  ['Odile', 'Brick', 'Fen'],
 ];
 
 /** The regulars' styles grow sharper table by table. */
@@ -114,20 +114,14 @@ export function stylesFor(table: number, rng: Rng): Style[] {
   // At the first table the regulars are loose: they doubt at odd moments and read little.
   const loose = 1 - sharp;
   return [0, 1, 2].map((i) => ({
-    doubt:
-      0.3 +
-      0.12 * sharp +
-      (rng() - 0.5) * (0.12 + 0.25 * loose) +
-      (i === 0 ? 0.06 : 0),
+    doubt: 0.3 + 0.12 * sharp + (rng() - 0.5) * (0.12 + 0.25 * loose) + (i === 0 ? 0.06 : 0),
     bluff: [0.08, 0.3, 0.16][i]! + sharp * 0.1 + loose * 0.1,
     read: (i === 2 ? 1 : 0.4) * (0.2 + sharp),
   }));
 }
 
 function roll(rng: Rng, n: number): number[] {
-  return Array.from({ length: n }, () => 1 + Math.floor(rng() * 6)).sort(
-    (a, b) => a - b,
-  );
+  return Array.from({ length: n }, () => 1 + Math.floor(rng() * 6)).sort((a, b) => a - b);
 }
 
 export function createGame(rng: Rng, firstTable = 1): BluffState {
@@ -157,7 +151,7 @@ function setTable(state: BluffState, table: number, rng: Rng): void {
   state.table = table;
   state.lostHere = 0;
   state.seats = [
-    { name: "You", id: 0, dice: [], style: null },
+    { name: 'You', id: 0, dice: [], style: null },
     ...names.map((name, i) => ({
       name,
       id: i + 1,
@@ -171,19 +165,14 @@ function setTable(state: BluffState, table: number, rng: Rng): void {
   newHand(state, state.turn, rng, false);
 }
 
-function newHand(
-  state: BluffState,
-  opener: number,
-  rng: Rng,
-  reroll = true,
-): void {
+function newHand(state: BluffState, opener: number, rng: Rng, reroll = true): void {
   if (reroll) for (const s of state.seats) s.dice = roll(rng, s.dice.length);
   state.bid = null;
   state.bidder = -1;
   state.history = [];
   state.reveal = null;
   state.turn = nextIn(state, opener - 1);
-  state.events.push({ type: "roll" });
+  state.events.push({ type: 'roll' });
 }
 
 /** The next seat after `seat`, clockwise, that still has dice. */
@@ -203,9 +192,7 @@ export function totalDice(state: BluffState): number {
 export function isRaise(bid: Bid | null, next: Bid): boolean {
   if (next.face < 2 || next.face > 6 || next.count < 1) return false;
   if (!bid) return true;
-  return (
-    next.count > bid.count || (next.count === bid.count && next.face > bid.face)
-  );
+  return next.count > bid.count || (next.count === bid.count && next.face > bid.face);
 }
 
 /** The lowest legal raise, for a starting point in the bid picker. */
@@ -219,8 +206,7 @@ export function lowestRaise(bid: Bid | null): Bid {
 /** Dice on the table showing a face, counting ones as wild. */
 export function countOf(state: BluffState, face: number): number {
   let n = 0;
-  for (const s of state.seats)
-    for (const d of s.dice) if (d === face || d === 1) n++;
+  for (const s of state.seats) for (const d of s.dice) if (d === face || d === 1) n++;
   return n;
 }
 
@@ -230,22 +216,21 @@ export function bid(state: BluffState, seat: number, next: Bid): boolean {
   state.bid = next;
   state.bidder = seat;
   state.history.push({ seat, bid: next });
-  state.events.push({ type: "bid", seat, bid: next });
+  state.events.push({ type: 'bid', seat, bid: next });
   state.turn = nextIn(state, seat);
   return true;
 }
 
 /** Calls the current bid a lie and turns the cups up. */
 export function call(state: BluffState, seat: number): boolean {
-  if (state.over || state.reveal || state.turn !== seat || !state.bid)
-    return false;
+  if (state.over || state.reveal || state.turn !== seat || !state.bid) return false;
   const b = state.bid;
-  state.events.push({ type: "call", seat, against: state.bidder, bid: b });
+  state.events.push({ type: 'call', seat, against: state.bidder, bid: b });
   const actual = countOf(state, b.face);
   const holds = actual >= b.count;
   const loser = holds ? seat : state.bidder;
   state.reveal = {
-    type: "reveal",
+    type: 'reveal',
     bid: b,
     actual,
     holds,
@@ -274,11 +259,11 @@ export function settle(state: BluffState, rng: Rng): void {
   loser.dice = loser.dice.slice(1);
   if (r.loser === 0) state.lostHere++;
   if (loser.dice.length === 0) {
-    state.events.push({ type: "out", seat: r.loser });
+    state.events.push({ type: 'out', seat: r.loser });
     if (r.loser === 0) {
       state.over = true;
       state.reveal = null;
-      state.events.push({ type: "over" });
+      state.events.push({ type: 'over' });
       return;
     }
     state.score += BLUFF.POINTS_KNOCKOUT;
@@ -287,12 +272,11 @@ export function settle(state: BluffState, rng: Rng): void {
   if (left.length === 1) {
     // Only you are left: the table is yours.
     const diceLeft = state.seats[0]!.dice.length;
-    const bonus =
-      BLUFF.POINTS_TABLE * state.table + BLUFF.POINTS_DIE_LEFT * diceLeft;
+    const bonus = BLUFF.POINTS_TABLE * state.table + BLUFF.POINTS_DIE_LEFT * diceLeft;
     state.score += bonus;
     state.cleared.push({ table: state.table, lost: state.lostHere });
     state.events.push({
-      type: "table-won",
+      type: 'table-won',
       table: state.table,
       diceLeft,
       bonus,
@@ -333,15 +317,14 @@ export function chance(state: BluffState, seat: number, b: Bid): number {
     // Other players bidding a face probably hold some of it.
     const faces = new Map<number, number>();
     for (const h of state.history)
-      if (h.seat !== seat)
-        faces.set(h.bid.face, (faces.get(h.bid.face) ?? 0) + 1);
+      if (h.seat !== seat) faces.set(h.bid.face, (faces.get(h.bid.face) ?? 0) + 1);
     assumed = Math.min(2, (faces.get(b.face) ?? 0) * style.read * 0.5);
   }
   const unknown = totalDice(state) - me.dice.length;
   return atLeast(unknown, 1 / 3, Math.ceil(b.count - mine - assumed));
 }
 
-export type Move = { type: "bid"; bid: Bid } | { type: "call" };
+export type Move = { type: 'bid'; bid: Bid } | { type: 'call' };
 
 /** What a regular does on their turn. */
 export function botMove(state: BluffState, seat: number, rng: Rng): Move {
@@ -350,7 +333,7 @@ export function botMove(state: BluffState, seat: number, rng: Rng): Move {
   if (state.bid) {
     const p = chance(state, seat, state.bid);
     const doubt = style.doubt + (rng() - 0.5) * 0.08;
-    if (p < doubt) return { type: "call" };
+    if (p < doubt) return { type: 'call' };
   }
   // Candidate raises: each face at the lowest count that beats the bid, and one more.
   const total = totalDice(state);
@@ -366,30 +349,24 @@ export function botMove(state: BluffState, seat: number, rng: Rng): Move {
       options.push({ bid: b, p: chance(state, seat, b), held });
     }
   }
-  if (!options.length) return { type: "call" };
+  if (!options.length) return { type: 'call' };
   // Mostly the safest raise; sometimes a bluff on a face they hold little of.
   if (rng() < style.bluff) {
-    const bluffs = options.filter(
-      (o) => o.held <= 1 && o.p > style.doubt * 0.7,
-    );
+    const bluffs = options.filter((o) => o.held <= 1 && o.p > style.doubt * 0.7);
     if (bluffs.length)
       return {
-        type: "bid",
+        type: 'bid',
         bid: bluffs[Math.floor(rng() * bluffs.length)]!.bid,
       };
   }
   options.sort((a, b) => b.p - a.p || a.bid.count - b.bid.count);
   const best = options[0]!;
   // With nothing safe left, calling beats raising into a likely lie.
-  if (
-    state.bid &&
-    best.p < style.doubt * 0.8 &&
-    chance(state, seat, state.bid) < 0.55
-  )
-    return { type: "call" };
+  if (state.bid && best.p < style.doubt * 0.8 && chance(state, seat, state.bid) < 0.55)
+    return { type: 'call' };
   // Among near-equals, pick at random so a regular isn't predictable.
   const near = options.filter((o) => o.p >= best.p - 0.05);
-  return { type: "bid", bid: near[Math.floor(rng() * near.length)]!.bid };
+  return { type: 'bid', bid: near[Math.floor(rng() * near.length)]!.bid };
 }
 
 export function drain(state: BluffState): BluffEvent[] {

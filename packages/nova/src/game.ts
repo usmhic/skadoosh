@@ -1,4 +1,4 @@
-import { createRandom, type Random } from "./random";
+import { createRandom, type Random } from './random';
 
 /**
  * Nova Rush. You are a small star. Swallow orbs smaller than you to grow, dodge the bigger ones,
@@ -54,15 +54,15 @@ export const NOVA = {
 } as const;
 
 /** Power-ups: each one changes how you play for a few seconds. */
-export type PowerKind = "magnet" | "bubble" | "slow";
-export const POWERS: PowerKind[] = ["magnet", "bubble", "slow"];
+export type PowerKind = 'magnet' | 'bubble' | 'slow';
+export const POWERS: PowerKind[] = ['magnet', 'bubble', 'slow'];
 
 /**
  * What an orb is. Plain orbs are food or danger by size. Comets always hurt, streak straight
  * across and are announced at the edge first. Hunters drift after you and can be eaten once you
  * outgrow them. Golden orbs run from you and pay big. Power-ups are picked up by touching them.
  */
-export type OrbKind = "plain" | "comet" | "hunter" | "golden" | "power";
+export type OrbKind = 'plain' | 'comet' | 'hunter' | 'golden' | 'power';
 
 export interface Vec {
   x: number;
@@ -107,7 +107,7 @@ export interface Player {
 
 export type NovaEvent =
   | {
-      type: "eat";
+      type: 'eat';
       x: number;
       y: number;
       r: number;
@@ -115,20 +115,20 @@ export type NovaEvent =
       combo: number;
       points: number;
     }
-  | { type: "nearMiss"; x: number; y: number; points: number }
+  | { type: 'nearMiss'; x: number; y: number; points: number }
   | {
-      type: "golden";
+      type: 'golden';
       x: number;
       y: number;
       r: number;
       points: number;
     }
-  | { type: "power"; x: number; y: number; power: PowerKind }
-  | { type: "shatter"; x: number; y: number; r: number; points: number }
-  | { type: "fever"; x: number; y: number }
-  | { type: "comet"; orb: Orb }
+  | { type: 'power'; x: number; y: number; power: PowerKind }
+  | { type: 'shatter'; x: number; y: number; r: number; points: number }
+  | { type: 'fever'; x: number; y: number }
+  | { type: 'comet'; orb: Orb }
   | {
-      type: "supernova";
+      type: 'supernova';
       x: number;
       y: number;
       galaxy: number;
@@ -136,7 +136,7 @@ export type NovaEvent =
       cleared: Orb[];
       seconds: number;
     }
-  | { type: "death"; x: number; y: number; by: Orb };
+  | { type: 'death'; x: number; y: number; by: Orb };
 
 export interface Galaxy {
   number: number;
@@ -231,8 +231,7 @@ export function createGame({
     timers: firstTimers(),
   };
   // Start with a calm field: a few snacks close by, the dangers further out.
-  for (let i = 0; i < targetOrbCount(game); i++)
-    spawnOrb(game, i < 6 ? "snack" : undefined, true);
+  for (let i = 0; i < targetOrbCount(game); i++) spawnOrb(game, i < 6 ? 'snack' : undefined, true);
   return game;
 }
 
@@ -266,13 +265,13 @@ export function novaProgress(game: Game): number {
 
 /** True when this orb can swallow the star. */
 export function isDanger(game: Game, orb: Orb): boolean {
-  if (orb.kind === "comet") return true;
-  if (orb.kind === "golden" || orb.kind === "power") return false;
+  if (orb.kind === 'comet') return true;
+  if (orb.kind === 'golden' || orb.kind === 'power') return false;
   return orb.r >= game.player.r;
 }
 
 /** The calm opening of every galaxy: specials arrive a little later. */
-function firstTimers(): Game["timers"] {
+function firstTimers(): Game['timers'] {
   return { power: 9, golden: 6, comet: 4, hunter: 10 };
 }
 
@@ -284,36 +283,28 @@ function targetOrbCount(game: Game): number {
   return Math.min(30, 16 + game.galaxy.number * 2);
 }
 
-type Kind = "snack" | "meal" | "danger";
+type Kind = 'snack' | 'meal' | 'danger';
 
 function pickKind(game: Game): Kind {
-  const edible = game.orbs.filter(
-    (o) => o.kind === "plain" && !isDanger(game, o),
-  ).length;
+  const edible = game.orbs.filter((o) => o.kind === 'plain' && !isDanger(game, o)).length;
   // Never let the field run out of food.
-  if (edible < targetOrbCount(game) * 0.45)
-    return game.rng.next() < 0.7 ? "snack" : "meal";
+  if (edible < targetOrbCount(game) * 0.45) return game.rng.next() < 0.7 ? 'snack' : 'meal';
   const roll = game.rng.next();
   const dangerShare = Math.min(0.5, 0.3 + game.galaxy.number * 0.03);
-  if (roll < dangerShare) return "danger";
-  return roll < dangerShare + 0.45 ? "snack" : "meal";
+  if (roll < dangerShare) return 'danger';
+  return roll < dangerShare + 0.45 ? 'snack' : 'meal';
 }
 
-function spawnOrb(
-  game: Game,
-  kind: Kind = pickKind(game),
-  inside = false,
-): Orb {
+function spawnOrb(game: Game, kind: Kind = pickKind(game), inside = false): Orb {
   const { rng, unit, width, height, player } = game;
   const pr = player.r;
   const r =
-    kind === "snack"
+    kind === 'snack'
       ? Math.max(0.6 * unit, pr * rng.range(0.25, 0.55))
-      : kind === "meal"
+      : kind === 'meal'
         ? pr * rng.range(0.6, 0.92)
         : pr * rng.range(1.15, 2.3) + rng.range(0, 1.5) * unit;
-  const speed =
-    rng.range(7, kind === "danger" ? 19 : 15) * unit * speedFactor(game);
+  const speed = rng.range(7, kind === 'danger' ? 19 : 15) * unit * speedFactor(game);
   let x: number;
   let y: number;
   let heading: number;
@@ -321,27 +312,17 @@ function spawnOrb(
     // Starting field: scattered across the screen, keeping the centre clear.
     const angle = rng.range(0, Math.PI * 2);
     const dist =
-      (kind === "danger" ? rng.range(0.38, 0.6) : rng.range(0.14, 0.5)) *
-      Math.min(width, height);
+      (kind === 'danger' ? rng.range(0.38, 0.6) : rng.range(0.14, 0.5)) * Math.min(width, height);
     x = width / 2 + Math.cos(angle) * dist * (width / Math.min(width, height));
     y = height / 2 + Math.sin(angle) * dist;
     // Big fish start out swimming away, so the first seconds are for eating, not dodging.
-    heading =
-      kind === "danger"
-        ? angle + rng.range(-0.6, 0.6)
-        : rng.range(0, Math.PI * 2);
+    heading = kind === 'danger' ? angle + rng.range(-0.6, 0.6) : rng.range(0, Math.PI * 2);
   } else {
     // From just off an edge, heading roughly across the screen.
     const edge = Math.floor(rng.next() * 4);
     const margin = r + 2 * unit;
-    x =
-      edge === 0 ? -margin : edge === 1 ? width + margin : rng.range(0, width);
-    y =
-      edge === 2
-        ? -margin
-        : edge === 3
-          ? height + margin
-          : rng.range(0, height);
+    x = edge === 0 ? -margin : edge === 1 ? width + margin : rng.range(0, width);
+    y = edge === 2 ? -margin : edge === 3 ? height + margin : rng.range(0, height);
     const aim = Math.atan2(
       height / 2 + rng.range(-0.3, 0.3) * height - y,
       width / 2 + rng.range(-0.3, 0.3) * width - x,
@@ -357,7 +338,7 @@ function spawnOrb(
     r,
     hue: Math.floor(rng.next() * 5),
     grazed: false,
-    kind: "plain",
+    kind: 'plain',
     warn: 0,
     life: Infinity,
   };
@@ -370,10 +351,8 @@ function edgeEntry(game: Game, r: number, spread: number) {
   const { rng, width, height, unit } = game;
   const edge = Math.floor(rng.next() * 4);
   const margin = r + 2 * unit;
-  const x =
-    edge === 0 ? -margin : edge === 1 ? width + margin : rng.range(0, width);
-  const y =
-    edge === 2 ? -margin : edge === 3 ? height + margin : rng.range(0, height);
+  const x = edge === 0 ? -margin : edge === 1 ? width + margin : rng.range(0, width);
+  const y = edge === 2 ? -margin : edge === 3 ? height + margin : rng.range(0, height);
   const heading =
     Math.atan2(
       height / 2 + rng.range(-spread, spread) * height - y,
@@ -386,16 +365,15 @@ function spawnSpecial(game: Game, kind: OrbKind): Orb {
   const { rng, unit, player } = game;
   const sf = speedFactor(game);
   const r =
-    kind === "comet"
+    kind === 'comet'
       ? Math.max(player.r * 1.1, 2.6 * unit)
-      : kind === "hunter"
+      : kind === 'hunter'
         ? player.r * rng.range(1.35, 1.6)
-        : kind === "golden"
+        : kind === 'golden'
           ? Math.max(1.2 * unit, player.r * 0.6)
           : 2.2 * unit;
-  const speed =
-    (kind === "comet" ? 58 : kind === "hunter" ? 10 : 9) * unit * sf;
-  const { x, y, heading } = edgeEntry(game, r, kind === "comet" ? 0.25 : 0.2);
+  const speed = (kind === 'comet' ? 58 : kind === 'hunter' ? 10 : 9) * unit * sf;
+  const { x, y, heading } = edgeEntry(game, r, kind === 'comet' ? 0.25 : 0.2);
   const orb: Orb = {
     id: game.nextId++,
     x,
@@ -406,25 +384,17 @@ function spawnSpecial(game: Game, kind: OrbKind): Orb {
     hue: Math.floor(rng.next() * 5),
     grazed: false,
     kind,
-    warn: kind === "comet" ? NOVA.COMET_WARN : 0,
+    warn: kind === 'comet' ? NOVA.COMET_WARN : 0,
     life:
-      kind === "golden" || kind === "power"
-        ? NOVA.PICKUP_LIFE
-        : kind === "hunter"
-          ? 14
-          : Infinity,
+      kind === 'golden' || kind === 'power' ? NOVA.PICKUP_LIFE : kind === 'hunter' ? 14 : Infinity,
   };
-  if (kind === "power") orb.power = POWERS[Math.floor(rng.next() * 3)]!;
+  if (kind === 'power') orb.power = POWERS[Math.floor(rng.next() * 3)]!;
   game.orbs.push(orb);
   return orb;
 }
 
 /** Advances the game by one step of `dt` seconds and returns what happened. */
-export function step(
-  game: Game,
-  dt: number,
-  input: Input = NO_INPUT,
-): NovaEvent[] {
+export function step(game: Game, dt: number, input: Input = NO_INPUT): NovaEvent[] {
   if (game.over) return [];
   const events: NovaEvent[] = [];
   const { player, unit } = game;
@@ -450,14 +420,8 @@ export function step(
     player.vx *= max / speed;
     player.vy *= max / speed;
   }
-  player.x = Math.max(
-    player.r,
-    Math.min(game.width - player.r, player.x + player.vx * dt),
-  );
-  player.y = Math.max(
-    player.r,
-    Math.min(game.height - player.r, player.y + player.vy * dt),
-  );
+  player.x = Math.max(player.r, Math.min(game.width - player.r, player.x + player.vx * dt));
+  player.y = Math.max(player.r, Math.min(game.height - player.r, player.y + player.vy * dt));
 
   player.magnet = Math.max(0, player.magnet - dt);
   player.slow = Math.max(0, player.slow - dt);
@@ -476,13 +440,13 @@ export function step(
     const dx = player.x - o.x;
     const dy = player.y - o.y;
     const d = Math.hypot(dx, dy) || 1;
-    if (o.kind === "hunter" && o.life > 0) {
+    if (o.kind === 'hunter' && o.life > 0) {
       // Turns gently toward the star.
       const speed = 10 * unit * sf;
       const k = 1 - Math.exp(-1.2 * odt);
       o.vx += ((dx / d) * speed - o.vx) * k;
       o.vy += ((dy / d) * speed - o.vy) * k;
-    } else if (o.kind === "golden" && d < 24 * unit) {
+    } else if (o.kind === 'golden' && d < 24 * unit) {
       // Runs from the star, but not quite as fast as the star can chase.
       const flee = 34 * unit * sf;
       const k = 1 - Math.exp(-3 * odt);
@@ -491,7 +455,7 @@ export function step(
     }
     if (
       player.magnet > 0 &&
-      (o.kind === "plain" || o.kind === "golden" || o.kind === "power") &&
+      (o.kind === 'plain' || o.kind === 'golden' || o.kind === 'power') &&
       !isDanger(game, o) &&
       d < NOVA.MAGNET_RANGE * unit
     ) {
@@ -502,20 +466,14 @@ export function step(
     o.x += o.vx * odt;
     o.y += o.vy * odt;
     o.life -= dt;
-    if (o.life <= 0 && (o.kind === "golden" || o.kind === "power"))
-      return false;
+    if (o.life <= 0 && (o.kind === 'golden' || o.kind === 'power')) return false;
     // Pickups bounce off the edges so they stay in reach while they last.
-    if (o.kind === "golden" || o.kind === "power") {
-      if ((o.x < o.r && o.vx < 0) || (o.x > game.width - o.r && o.vx > 0))
-        o.vx *= -1;
-      if ((o.y < o.r && o.vy < 0) || (o.y > game.height - o.r && o.vy > 0))
-        o.vy *= -1;
+    if (o.kind === 'golden' || o.kind === 'power') {
+      if ((o.x < o.r && o.vx < 0) || (o.x > game.width - o.r && o.vx > 0)) o.vx *= -1;
+      if ((o.y < o.r && o.vy < 0) || (o.y > game.height - o.r && o.vy > 0)) o.vy *= -1;
     }
     return (
-      o.x > -margin &&
-      o.x < game.width + margin &&
-      o.y > -margin &&
-      o.y < game.height + margin
+      o.x > -margin && o.x < game.width + margin && o.y > -margin && o.y < game.height + margin
     );
   });
 
@@ -527,30 +485,27 @@ export function step(
       continue;
     }
     const dist = Math.hypot(orb.x - player.x, orb.y - player.y);
-    if (orb.kind === "power") {
+    if (orb.kind === 'power') {
       if (dist < player.r + orb.r) {
         const power = orb.power!;
-        if (power === "magnet") player.magnet = NOVA.MAGNET_TIME;
-        else if (power === "slow") player.slow = NOVA.SLOW_TIME;
+        if (power === 'magnet') player.magnet = NOVA.MAGNET_TIME;
+        else if (power === 'slow') player.slow = NOVA.SLOW_TIME;
         else player.bubble = true;
         game.stats.powers += 1;
-        events.push({ type: "power", x: orb.x, y: orb.y, power });
+        events.push({ type: 'power', x: orb.x, y: orb.y, power });
         continue;
       }
       survivors.push(orb);
       continue;
     }
-    if (orb.kind === "golden") {
+    if (orb.kind === 'golden') {
       if (dist < player.r + orb.r * 0.6) {
-        const area =
-          player.r * player.r +
-          orb.r * orb.r * NOVA.EAT_GAIN * NOVA.GOLDEN_GAIN;
+        const area = player.r * player.r + orb.r * orb.r * NOVA.EAT_GAIN * NOVA.GOLDEN_GAIN;
         player.r = Math.sqrt(area);
-        const points =
-          NOVA.POINTS_GOLDEN * game.galaxy.number * (player.fever > 0 ? 2 : 1);
+        const points = NOVA.POINTS_GOLDEN * game.galaxy.number * (player.fever > 0 ? 2 : 1);
         game.stats.score += points;
         game.stats.goldens += 1;
-        events.push({ type: "golden", x: orb.x, y: orb.y, r: orb.r, points });
+        events.push({ type: 'golden', x: orb.x, y: orb.y, r: orb.r, points });
         continue;
       }
       survivors.push(orb);
@@ -568,13 +523,10 @@ export function step(
         game.stats.bestCombo = Math.max(game.stats.bestCombo, game.combo);
         game.stats.eaten += 1;
         const points =
-          NOVA.POINTS_EAT *
-          game.combo *
-          game.galaxy.number *
-          (player.fever > 0 ? 2 : 1);
+          NOVA.POINTS_EAT * game.combo * game.galaxy.number * (player.fever > 0 ? 2 : 1);
         game.stats.score += points;
         events.push({
-          type: "eat",
+          type: 'eat',
           x: orb.x,
           y: orb.y,
           r: orb.r,
@@ -584,7 +536,7 @@ export function step(
         });
         if (game.combo === NOVA.COMBO_MAX && player.fever <= 0) {
           player.fever = NOVA.FEVER_TIME;
-          events.push({ type: "fever", x: player.x, y: player.y });
+          events.push({ type: 'fever', x: player.x, y: player.y });
         }
         continue;
       }
@@ -597,10 +549,10 @@ export function step(
         player.shield = 0.6;
         const points = NOVA.POINTS_NEAR_MISS * 2 * game.galaxy.number;
         game.stats.score += points;
-        events.push({ type: "shatter", x: orb.x, y: orb.y, r: orb.r, points });
+        events.push({ type: 'shatter', x: orb.x, y: orb.y, r: orb.r, points });
         for (let i = 0; i < 3; i++) {
           const a = game.rng.range(0, Math.PI * 2);
-          const snack = spawnOrb(game, "snack", true);
+          const snack = spawnOrb(game, 'snack', true);
           snack.x = orb.x + Math.cos(a) * orb.r;
           snack.y = orb.y + Math.sin(a) * orb.r;
           snack.vx = Math.cos(a) * 12 * unit;
@@ -611,26 +563,21 @@ export function step(
       }
       if (player.shield <= 0 && hit) {
         game.over = true;
-        events.push({ type: "death", x: player.x, y: player.y, by: orb });
+        events.push({ type: 'death', x: player.x, y: player.y, by: orb });
         survivors.push(orb);
         continue;
       }
-      if (
-        !orb.grazed &&
-        gap < NOVA.NEAR_MISS_GAP * unit &&
-        player.shield <= 0
-      ) {
+      if (!orb.grazed && gap < NOVA.NEAR_MISS_GAP * unit && player.shield <= 0) {
         // Counted once, when the orb is close and already moving away.
         const closing =
-          (orb.x - player.x) * (orb.vx - player.vx) +
-          (orb.y - player.y) * (orb.vy - player.vy);
+          (orb.x - player.x) * (orb.vx - player.vx) + (orb.y - player.y) * (orb.vy - player.vy);
         if (closing > 0) {
           orb.grazed = true;
           game.stats.nearMisses += 1;
           const points = NOVA.POINTS_NEAR_MISS * game.galaxy.number;
           game.stats.score += points;
           events.push({
-            type: "nearMiss",
+            type: 'nearMiss',
             x: (orb.x + player.x) / 2,
             y: (orb.y + player.y) / 2,
             points,
@@ -651,7 +598,7 @@ export function step(
     game.stats.cleared.push({ galaxy: game.galaxy.number, seconds });
     const cleared = game.orbs;
     events.push({
-      type: "supernova",
+      type: 'supernova',
       x: player.x,
       y: player.y,
       galaxy: game.galaxy.number,
@@ -668,7 +615,7 @@ export function step(
     player.fever = 0;
     game.combo = 0;
     game.timers = firstTimers();
-    for (let i = 0; i < 5; i++) spawnOrb(game, "snack", true);
+    for (let i = 0; i < 5; i++) spawnOrb(game, 'snack', true);
   }
 
   // Specials: a power-up now and then, golden orbs to chase, comets from the second galaxy,
@@ -680,28 +627,28 @@ export function step(
   t.comet -= dt;
   t.hunter -= dt;
   if (t.power <= 0) {
-    if (!has("power")) spawnSpecial(game, "power");
+    if (!has('power')) spawnSpecial(game, 'power');
     t.power = game.rng.range(13, 19);
   }
   if (t.golden <= 0) {
-    if (!has("golden")) spawnSpecial(game, "golden");
+    if (!has('golden')) spawnSpecial(game, 'golden');
     t.golden = game.rng.range(9, 15);
   }
   if (t.comet <= 0) {
     if (game.galaxy.number >= 2) {
-      const comet = spawnSpecial(game, "comet");
-      events.push({ type: "comet", orb: comet });
+      const comet = spawnSpecial(game, 'comet');
+      events.push({ type: 'comet', orb: comet });
     }
     t.comet = game.rng.range(5, 9) / speedFactor(game);
   }
   if (t.hunter <= 0) {
-    if (game.galaxy.number >= 3 && !has("hunter")) spawnSpecial(game, "hunter");
+    if (game.galaxy.number >= 3 && !has('hunter')) spawnSpecial(game, 'hunter');
     t.hunter = game.rng.range(12, 18);
   }
 
   // Keep the field full.
   game.spawnTimer -= dt;
-  const plain = game.orbs.filter((o) => o.kind === "plain").length;
+  const plain = game.orbs.filter((o) => o.kind === 'plain').length;
   if (plain < targetOrbCount(game) && game.spawnTimer <= 0) {
     spawnOrb(game);
     game.spawnTimer = 0.35 / speedFactor(game);

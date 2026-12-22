@@ -4,7 +4,7 @@
  * data means they can be tested without a browser and tuned in one place.
  */
 
-export type Wave = "sine" | "triangle" | "square" | "sawtooth" | "noise";
+export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth' | 'noise';
 
 export interface Tone {
   wave: Wave;
@@ -41,33 +41,22 @@ export const NOTE = {
   C6: 1046.5,
 } as const;
 
-const arpeggio = (
-  notes: number[],
-  step: number,
-  wave: Wave,
-  gain: number,
-  dur = 0.22,
-): Tone[] => notes.map((from, i) => ({ wave, from, at: i * step, dur, gain }));
+const arpeggio = (notes: number[], step: number, wave: Wave, gain: number, dur = 0.22): Tone[] =>
+  notes.map((from, i) => ({ wave, from, at: i * step, dur, gain }));
 
 export const CUES = {
   // ── Shared: menus, rewards, endings ───────────────────────────────────────
-  tap: [{ wave: "triangle", from: 660, to: 620, dur: 0.06, gain: 0.18 }],
-  start: arpeggio([NOTE.C5, NOTE.G5], 0.07, "triangle", 0.2, 0.16),
-  clear: arpeggio(
-    [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6],
-    0.08,
-    "triangle",
-    0.22,
-    0.3,
-  ),
+  tap: [{ wave: 'triangle', from: 660, to: 620, dur: 0.06, gain: 0.18 }],
+  start: arpeggio([NOTE.C5, NOTE.G5], 0.07, 'triangle', 0.2, 0.16),
+  clear: arpeggio([NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6], 0.08, 'triangle', 0.22, 0.3),
   star: [
-    { wave: "sine", from: NOTE.E5 * 2, dur: 0.35, gain: 0.16 },
-    { wave: "sine", from: NOTE.A5 * 2, at: 0.06, dur: 0.4, gain: 0.12 },
+    { wave: 'sine', from: NOTE.E5 * 2, dur: 0.35, gain: 0.16 },
+    { wave: 'sine', from: NOTE.A5 * 2, at: 0.06, dur: 0.4, gain: 0.12 },
   ],
   coin: [
-    { wave: "square", from: 988, dur: 0.07, gain: 0.08, lowpass: 3000 },
+    { wave: 'square', from: 988, dur: 0.07, gain: 0.08, lowpass: 3000 },
     {
-      wave: "square",
+      wave: 'square',
       from: 1319,
       at: 0.07,
       dur: 0.18,
@@ -75,23 +64,17 @@ export const CUES = {
       lowpass: 3000,
     },
   ],
-  rankUp: arpeggio(
-    [NOTE.G4, NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6],
-    0.09,
-    "triangle",
-    0.22,
-    0.4,
-  ),
+  rankUp: arpeggio([NOTE.G4, NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6], 0.09, 'triangle', 0.22, 0.4),
   hurt: [
-    { wave: "square", from: 220, to: 90, dur: 0.28, gain: 0.16, lowpass: 900 },
-    { wave: "noise", from: 400, dur: 0.12, gain: 0.12 },
+    { wave: 'square', from: 220, to: 90, dur: 0.28, gain: 0.16, lowpass: 900 },
+    { wave: 'noise', from: 400, dur: 0.12, gain: 0.12 },
   ],
-  over: arpeggio([NOTE.G4, NOTE.E4, NOTE.C4], 0.16, "triangle", 0.2, 0.45),
+  over: arpeggio([NOTE.G4, NOTE.E4, NOTE.C4], 0.16, 'triangle', 0.2, 0.45),
 
   // ── Bumble: a bee in a meadow ─────────────────────────────────────────────
   dart: [
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 170,
       to: 260,
       dur: 0.18,
@@ -100,15 +83,15 @@ export const CUES = {
     },
   ],
   land: [
-    { wave: "triangle", from: NOTE.C5, dur: 0.25, gain: 0.2 },
-    { wave: "sine", from: NOTE.G5, at: 0.04, dur: 0.3, gain: 0.12 },
+    { wave: 'triangle', from: NOTE.C5, dur: 0.25, gain: 0.2 },
+    { wave: 'sine', from: NOTE.G5, at: 0.04, dur: 0.3, gain: 0.12 },
   ],
-  pollen: [{ wave: "sine", from: 1500, to: 1800, dur: 0.05, gain: 0.08 }],
+  pollen: [{ wave: 'sine', from: 1500, to: 1800, dur: 0.05, gain: 0.08 }],
 
   // ── Croak: a frog on a pond ───────────────────────────────────────────────
   croak: [
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 150,
       to: 95,
       dur: 0.12,
@@ -116,7 +99,7 @@ export const CUES = {
       lowpass: 650,
     },
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 135,
       to: 85,
       at: 0.09,
@@ -126,9 +109,9 @@ export const CUES = {
     },
   ],
   croakBig: [
-    { wave: "sawtooth", from: 120, to: 70, dur: 0.16, gain: 0.2, lowpass: 600 },
+    { wave: 'sawtooth', from: 120, to: 70, dur: 0.16, gain: 0.2, lowpass: 600 },
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 110,
       to: 65,
       at: 0.12,
@@ -137,7 +120,7 @@ export const CUES = {
       lowpass: 560,
     },
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 100,
       to: 60,
       at: 0.26,
@@ -147,79 +130,77 @@ export const CUES = {
     },
   ],
   bonk: [
-    { wave: "noise", from: 1400, dur: 0.05, gain: 0.14 },
-    { wave: "triangle", from: 520, to: 340, dur: 0.07, gain: 0.12 },
+    { wave: 'noise', from: 1400, dur: 0.05, gain: 0.14 },
+    { wave: 'triangle', from: 520, to: 340, dur: 0.07, gain: 0.12 },
   ],
-  splash: [{ wave: "noise", from: 900, to: 300, dur: 0.35, gain: 0.16 }],
+  splash: [{ wave: 'noise', from: 900, to: 300, dur: 0.35, gain: 0.16 }],
 
   // ── Mow: a mower on a lawn ────────────────────────────────────────────────
   mow: [
-    { wave: "sawtooth", from: 72, dur: 0.07, gain: 0.08, lowpass: 420 },
-    { wave: "noise", from: 2600, dur: 0.04, gain: 0.05 },
+    { wave: 'sawtooth', from: 72, dur: 0.07, gain: 0.08, lowpass: 420 },
+    { wave: 'noise', from: 2600, dur: 0.04, gain: 0.05 },
   ],
-  snip: [{ wave: "noise", from: 4200, dur: 0.03, gain: 0.07 }],
+  snip: [{ wave: 'noise', from: 4200, dur: 0.03, gain: 0.07 }],
 
   // ── Magnet Golf: a steel ball on felt ─────────────────────────────────────
   putt: [
-    { wave: "sine", from: 190, to: 120, dur: 0.09, gain: 0.22 },
-    { wave: "noise", from: 2000, dur: 0.03, gain: 0.06 },
+    { wave: 'sine', from: 190, to: 120, dur: 0.09, gain: 0.22 },
+    { wave: 'noise', from: 2000, dur: 0.03, gain: 0.06 },
   ],
   clunk: [
-    { wave: "square", from: 220, dur: 0.12, gain: 0.1, lowpass: 1200 },
-    { wave: "triangle", from: 333, dur: 0.16, gain: 0.1 },
+    { wave: 'square', from: 220, dur: 0.12, gain: 0.1, lowpass: 1200 },
+    { wave: 'triangle', from: 333, dur: 0.16, gain: 0.1 },
   ],
   cup: [
-    { wave: "sine", from: NOTE.A5, dur: 0.12, gain: 0.16 },
-    { wave: "sine", from: NOTE.E5 * 2, at: 0.1, dur: 0.35, gain: 0.14 },
+    { wave: 'sine', from: NOTE.A5, dur: 0.12, gain: 0.16 },
+    { wave: 'sine', from: NOTE.E5 * 2, at: 0.1, dur: 0.35, gain: 0.14 },
   ],
 
   // ── Big Fish: under the sea ───────────────────────────────────────────────
-  gulp: [{ wave: "sine", from: 520, to: 220, dur: 0.08, gain: 0.18 }],
+  gulp: [{ wave: 'sine', from: 520, to: 220, dur: 0.08, gain: 0.18 }],
   bigGulp: [
-    { wave: "sine", from: 300, to: 110, dur: 0.14, gain: 0.24 },
-    { wave: "sine", from: 700, to: 1100, at: 0.1, dur: 0.07, gain: 0.08 },
+    { wave: 'sine', from: 300, to: 110, dur: 0.14, gain: 0.24 },
+    { wave: 'sine', from: 700, to: 1100, at: 0.1, dur: 0.07, gain: 0.08 },
   ],
   bubble: [
-    { wave: "sine", from: 380, to: 900, dur: 0.08, gain: 0.12 },
-    { wave: "sine", from: 500, to: 1200, at: 0.07, dur: 0.07, gain: 0.08 },
+    { wave: 'sine', from: 380, to: 900, dur: 0.08, gain: 0.12 },
+    { wave: 'sine', from: 500, to: 1200, at: 0.07, dur: 0.07, gain: 0.08 },
   ],
-  whoosh: [
-    { wave: "noise", from: 500, to: 1800, dur: 0.3, gain: 0.1, attack: 0.12 },
-  ],
+  whoosh: [{ wave: 'noise', from: 500, to: 1800, dur: 0.3, gain: 0.1, attack: 0.12 }],
 
   // ── Moon Base: cranes, clamps and rockets ─────────────────────────────────
   release: [
-    { wave: "triangle", from: 900, to: 600, dur: 0.06, gain: 0.1 },
-    { wave: "noise", from: 3000, dur: 0.04, gain: 0.04 },
+    { wave: 'triangle', from: 900, to: 600, dur: 0.06, gain: 0.1 },
+    { wave: 'noise', from: 3000, dur: 0.04, gain: 0.04 },
   ],
   dock: [
-    { wave: "square", from: 160, dur: 0.08, gain: 0.1, lowpass: 900 },
-    { wave: "triangle", from: 640, to: 600, at: 0.02, dur: 0.18, gain: 0.08 },
+    { wave: 'square', from: 160, dur: 0.08, gain: 0.1, lowpass: 900 },
+    { wave: 'triangle', from: 640, to: 600, at: 0.02, dur: 0.18, gain: 0.08 },
   ],
   thrust: [
-    { wave: "noise", from: 300, to: 900, dur: 1.2, gain: 0.16, attack: 0.3 },
-    { wave: "sine", from: 70, to: 110, dur: 1.2, gain: 0.14, attack: 0.3 },
+    { wave: 'noise', from: 300, to: 900, dur: 1.2, gain: 0.16, attack: 0.3 },
+    { wave: 'sine', from: 70, to: 110, dur: 1.2, gain: 0.14, attack: 0.3 },
   ],
 
   // ── Conveyor Panic: points, rollers and chutes ──────────────────────────
   clack: [
     {
-      wave: "square",
+      wave: 'square',
       from: 300,
       to: 240,
       dur: 0.05,
       gain: 0.08,
       lowpass: 1600,
     },
-    { wave: "noise", from: 2600, dur: 0.03, gain: 0.06 },
+    { wave: 'noise', from: 2600, dur: 0.03, gain: 0.06 },
   ],
   thud: [
-    { wave: "sine", from: 140, to: 70, dur: 0.12, gain: 0.22 },
-    { wave: "noise", from: 700, dur: 0.06, gain: 0.06 },
+    { wave: 'sine', from: 140, to: 70, dur: 0.12, gain: 0.22 },
+    { wave: 'noise', from: 700, dur: 0.06, gain: 0.06 },
   ],
   klaxon: [
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 330,
       to: 300,
       dur: 0.22,
@@ -227,7 +208,7 @@ export const CUES = {
       lowpass: 1400,
     },
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 330,
       to: 300,
       at: 0.26,
@@ -240,18 +221,16 @@ export const CUES = {
   // ── Last Drop: a tap, a glass and a head of foam ──────────────────────────
   /** One gulp of a pour; played over and over, pitched up as the glass fills. */
   pour: [
-    { wave: "noise", from: 500, to: 650, dur: 0.16, gain: 0.08, attack: 0.03 },
-    { wave: "sine", from: 260, to: 300, dur: 0.1, gain: 0.05 },
+    { wave: 'noise', from: 500, to: 650, dur: 0.16, gain: 0.08, attack: 0.03 },
+    { wave: 'sine', from: 260, to: 300, dur: 0.1, gain: 0.05 },
   ],
-  fizz: [
-    { wave: "noise", from: 6000, to: 4000, dur: 0.5, gain: 0.04, attack: 0.1 },
-  ],
+  fizz: [{ wave: 'noise', from: 6000, to: 4000, dur: 0.5, gain: 0.04, attack: 0.1 }],
 
   // ── Fizz: a cork out of a bottle, a crate splitting ──────────────────────
   cork: [
-    { wave: "sine", from: 1100, to: 380, dur: 0.07, gain: 0.2 },
+    { wave: 'sine', from: 1100, to: 380, dur: 0.07, gain: 0.2 },
     {
-      wave: "noise",
+      wave: 'noise',
       from: 5000,
       to: 3000,
       at: 0.03,
@@ -261,18 +240,18 @@ export const CUES = {
     },
   ],
   crack: [
-    { wave: "noise", from: 1400, to: 700, dur: 0.07, gain: 0.12 },
-    { wave: "sine", from: 180, to: 120, dur: 0.06, gain: 0.1 },
+    { wave: 'noise', from: 1400, to: 700, dur: 0.07, gain: 0.12 },
+    { wave: 'sine', from: 180, to: 120, dur: 0.06, gain: 0.1 },
   ],
 
   // ── Crab Rally: a beach ball off a shell, a gull put out ─────────────────
   boing: [
-    { wave: "sine", from: 300, to: 520, dur: 0.12, gain: 0.2 },
-    { wave: "noise", from: 1800, dur: 0.03, gain: 0.06 },
+    { wave: 'sine', from: 300, to: 520, dur: 0.12, gain: 0.2 },
+    { wave: 'noise', from: 1800, dur: 0.03, gain: 0.06 },
   ],
   squawk: [
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 900,
       to: 1300,
       dur: 0.08,
@@ -280,7 +259,7 @@ export const CUES = {
       lowpass: 2400,
     },
     {
-      wave: "sawtooth",
+      wave: 'sawtooth',
       from: 1200,
       to: 800,
       at: 0.09,
@@ -292,25 +271,23 @@ export const CUES = {
 
   // ── Bluff Club: dice in a leather cup ─────────────────────────────────────
   rattle: [
-    { wave: "noise", from: 2400, dur: 0.04, gain: 0.08 },
-    { wave: "noise", from: 1900, at: 0.06, dur: 0.04, gain: 0.07 },
-    { wave: "noise", from: 2600, at: 0.11, dur: 0.04, gain: 0.08 },
-    { wave: "noise", from: 2100, at: 0.17, dur: 0.05, gain: 0.07 },
-    { wave: "sine", from: 120, to: 90, at: 0.22, dur: 0.08, gain: 0.12 },
+    { wave: 'noise', from: 2400, dur: 0.04, gain: 0.08 },
+    { wave: 'noise', from: 1900, at: 0.06, dur: 0.04, gain: 0.07 },
+    { wave: 'noise', from: 2600, at: 0.11, dur: 0.04, gain: 0.08 },
+    { wave: 'noise', from: 2100, at: 0.17, dur: 0.05, gain: 0.07 },
+    { wave: 'sine', from: 120, to: 90, at: 0.22, dur: 0.08, gain: 0.12 },
   ],
   slam: [
-    { wave: "sine", from: 110, to: 60, dur: 0.16, gain: 0.26 },
-    { wave: "noise", from: 900, dur: 0.08, gain: 0.1 },
+    { wave: 'sine', from: 110, to: 60, dur: 0.16, gain: 0.26 },
+    { wave: 'noise', from: 900, dur: 0.08, gain: 0.1 },
   ],
 
   // ── Puzzles: cards, tiles and pencils ─────────────────────────────────────
-  place: [{ wave: "triangle", from: 440, to: 420, dur: 0.07, gain: 0.16 }],
-  pick: [{ wave: "triangle", from: 760, dur: 0.05, gain: 0.12 }],
-  wrong: [
-    { wave: "square", from: 180, to: 150, dur: 0.16, gain: 0.08, lowpass: 700 },
-  ],
-  right: arpeggio([NOTE.E5, NOTE.A5], 0.06, "sine", 0.16, 0.18),
-  tick: [{ wave: "square", from: 2000, dur: 0.02, gain: 0.04, lowpass: 4000 }],
+  place: [{ wave: 'triangle', from: 440, to: 420, dur: 0.07, gain: 0.16 }],
+  pick: [{ wave: 'triangle', from: 760, dur: 0.05, gain: 0.12 }],
+  wrong: [{ wave: 'square', from: 180, to: 150, dur: 0.16, gain: 0.08, lowpass: 700 }],
+  right: arpeggio([NOTE.E5, NOTE.A5], 0.06, 'sine', 0.16, 0.18),
+  tick: [{ wave: 'square', from: 2000, dur: 0.02, gain: 0.04, lowpass: 4000 }],
 } satisfies Record<string, Cue>;
 
 export type CueName = keyof typeof CUES;
@@ -334,7 +311,7 @@ export const MOODS = {
     root: NOTE.C4,
     scale: [0, 2, 4, 7, 9, 12],
     bpm: 88,
-    wave: "triangle",
+    wave: 'triangle',
     density: 0.55,
     gain: 0.05,
   },
@@ -342,7 +319,7 @@ export const MOODS = {
     root: NOTE.A4 / 2,
     scale: [0, 3, 5, 7, 10, 12],
     bpm: 72,
-    wave: "sine",
+    wave: 'sine',
     density: 0.5,
     gain: 0.07,
   },
@@ -350,7 +327,7 @@ export const MOODS = {
     root: NOTE.G4 / 2,
     scale: [0, 2, 4, 7, 9, 12, 14],
     bpm: 96,
-    wave: "triangle",
+    wave: 'triangle',
     density: 0.45,
     gain: 0.05,
   },
@@ -358,7 +335,7 @@ export const MOODS = {
     root: NOTE.D4 / 2,
     scale: [0, 4, 6, 7, 11, 12, 14],
     bpm: 80,
-    wave: "sine",
+    wave: 'sine',
     density: 0.45,
     gain: 0.07,
   },
@@ -366,7 +343,7 @@ export const MOODS = {
     root: NOTE.E4 / 2,
     scale: [0, 2, 3, 7, 9, 12],
     bpm: 64,
-    wave: "sine",
+    wave: 'sine',
     density: 0.4,
     gain: 0.07,
     lowpass: 1400,
@@ -375,7 +352,7 @@ export const MOODS = {
     root: NOTE.A4 / 2,
     scale: [0, 2, 7, 9, 12, 14, 19],
     bpm: 60,
-    wave: "sine",
+    wave: 'sine',
     density: 0.35,
     gain: 0.06,
     lowpass: 1800,
@@ -384,7 +361,7 @@ export const MOODS = {
     root: NOTE.D4 / 2,
     scale: [0, 3, 5, 7, 10, 12],
     bpm: 116,
-    wave: "square",
+    wave: 'square',
     density: 0.4,
     gain: 0.035,
     lowpass: 900,
@@ -393,7 +370,7 @@ export const MOODS = {
     root: NOTE.A4 / 2,
     scale: [0, 3, 5, 7, 10, 12, 15],
     bpm: 92,
-    wave: "triangle",
+    wave: 'triangle',
     density: 0.42,
     gain: 0.045,
     lowpass: 1600,
@@ -402,7 +379,7 @@ export const MOODS = {
     root: NOTE.D4 / 2,
     scale: [0, 3, 5, 6, 7, 10, 12],
     bpm: 78,
-    wave: "triangle",
+    wave: 'triangle',
     density: 0.4,
     gain: 0.045,
     lowpass: 1300,
@@ -411,7 +388,7 @@ export const MOODS = {
     root: NOTE.E4 / 2,
     scale: [0, 2, 4, 7, 9, 12, 16],
     bpm: 104,
-    wave: "triangle",
+    wave: 'triangle',
     density: 0.42,
     gain: 0.045,
   },
@@ -419,7 +396,7 @@ export const MOODS = {
     root: NOTE.C4,
     scale: [0, 4, 7, 11, 12, 14],
     bpm: 70,
-    wave: "sine",
+    wave: 'sine',
     density: 0.35,
     gain: 0.05,
   },
@@ -436,7 +413,7 @@ export function moodBeat(mood: Mood, beat: number, rnd: () => number): Tone[] {
   const tones: Tone[] = [];
   if (beat % 8 === 0)
     tones.push({
-      wave: "sine",
+      wave: 'sine',
       from: mood.root / 2,
       dur: beatSeconds * 4,
       gain: mood.gain * 1.2,

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx src/main.ts --dist ../play/dist",
     "build": "node build.mjs",
-    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test src/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:check": "scripts/check-migrations.sh"

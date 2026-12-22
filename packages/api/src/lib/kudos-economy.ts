@@ -2,7 +2,7 @@
  * Pure Kudos economy rules. No database access here. Routers load state, call these
  * functions, and persist the results inside a transaction.
  *
- * The constants and formulas are documented in docs/KUDOS.md. Keep the two in sync.
+ * The constants and formulas are documented in docs/kudos.md. Keep the two in sync.
  */
 
 export const KUDOS = {
@@ -30,7 +30,7 @@ export const KUDOS = {
   EXPORT_MAX: 1_000,
 } as const;
 
-export const PROJECT_STAGES = ["idea", "making", "released", "sustaining", "cancelled"] as const;
+export const PROJECT_STAGES = ['idea', 'making', 'released', 'sustaining', 'cancelled'] as const;
 export type ProjectStage = (typeof PROJECT_STAGES)[number];
 
 /** Stage weight in percent. Only stages that accept backing have one. */
@@ -59,16 +59,21 @@ export function lockedAmount(b: { amount: number; released: number; refunded: nu
   return Math.max(0, b.amount - b.released - b.refunded);
 }
 
-export function returnCapFor(b: { amount: number; refunded?: number }, returnCapPercent: number): number {
-  return Math.floor((netAmount({ amount: b.amount, refunded: b.refunded ?? 0 }) * returnCapPercent) / 100);
+export function returnCapFor(
+  b: { amount: number; refunded?: number },
+  returnCapPercent: number,
+): number {
+  return Math.floor(
+    (netAmount({ amount: b.amount, refunded: b.refunded ?? 0 }) * returnCapPercent) / 100,
+  );
 }
 
 // ── Weekly allowance ─────────────────────────────────────────────────────────
 
 export type AllowanceStatus =
   | { claimable: true }
-  | { claimable: false; reason: "balance_ceiling" }
-  | { claimable: false; reason: "too_soon"; nextClaimAt: Date };
+  | { claimable: false; reason: 'balance_ceiling' }
+  | { claimable: false; reason: 'too_soon'; nextClaimAt: Date };
 
 export function weeklyAllowanceStatus(
   hotBalance: number,
@@ -77,10 +82,11 @@ export function weeklyAllowanceStatus(
 ): AllowanceStatus {
   if (lastClaimedAt) {
     const next = lastClaimedAt.getTime() + KUDOS.WEEKLY_ALLOWANCE_INTERVAL_MS;
-    if (now.getTime() < next) return { claimable: false, reason: "too_soon", nextClaimAt: new Date(next) };
+    if (now.getTime() < next)
+      return { claimable: false, reason: 'too_soon', nextClaimAt: new Date(next) };
   }
   if (hotBalance >= KUDOS.WEEKLY_ALLOWANCE_BALANCE_CEILING) {
-    return { claimable: false, reason: "balance_ceiling" };
+    return { claimable: false, reason: 'balance_ceiling' };
   }
   return { claimable: true };
 }
@@ -97,7 +103,9 @@ export type BackingState = {
 };
 
 /** Sum of release percentages of delivered milestones, clamped to 100. */
-export function deliveredPercent(milestones: Array<{ releasePercent: number; deliveredAt: Date | null }>): number {
+export function deliveredPercent(
+  milestones: Array<{ releasePercent: number; deliveredAt: Date | null }>,
+): number {
   const total = milestones
     .filter((m) => m.deliveredAt)
     .reduce((sum, m) => sum + m.releasePercent, 0);
@@ -109,7 +117,10 @@ export function deliveredPercent(milestones: Array<{ releasePercent: number; del
  * A backing releases `floor(net × percent / 100)` in total (net = amount − refunded), never more
  * than is still locked.
  */
-export function computeReleases(backings: BackingState[], percent: number): Array<{ id: string; release: number }> {
+export function computeReleases(
+  backings: BackingState[],
+  percent: number,
+): Array<{ id: string; release: number }> {
   const p = Math.min(100, Math.max(0, percent));
   return backings
     .map((b) => {
@@ -165,7 +176,10 @@ export function splitIncomingKudos(
  * weight that belongs to Kudos still committed survives, so a withdraw-and-rejoin can't keep
  * an early stage weight it no longer pays for.
  */
-export function weightAfterRefund(b: { amount: number; refunded: number; weightedAmount: number }, refund: number): number {
+export function weightAfterRefund(
+  b: { amount: number; refunded: number; weightedAmount: number },
+  refund: number,
+): number {
   const before = netAmount(b);
   if (before <= 0) return 0;
   const after = Math.max(0, before - refund);
@@ -187,13 +201,20 @@ export function canWithdrawBacking(
 
 // ── Milestone plans ──────────────────────────────────────────────────────────
 
-export function validateMilestonePlan(milestones: Array<{ releasePercent: number }>): string | null {
-  if (milestones.length > KUDOS.MAX_MILESTONES) return `A project can have at most ${KUDOS.MAX_MILESTONES} milestones.`;
-  if (milestones.some((m) => !Number.isInteger(m.releasePercent) || m.releasePercent < 0 || m.releasePercent > 100)) {
-    return "Each milestone releases between 0% and 100%.";
+export function validateMilestonePlan(
+  milestones: Array<{ releasePercent: number }>,
+): string | null {
+  if (milestones.length > KUDOS.MAX_MILESTONES)
+    return `A project can have at most ${KUDOS.MAX_MILESTONES} milestones.`;
+  if (
+    milestones.some(
+      (m) => !Number.isInteger(m.releasePercent) || m.releasePercent < 0 || m.releasePercent > 100,
+    )
+  ) {
+    return 'Each milestone releases between 0% and 100%.';
   }
   const total = milestones.reduce((sum, m) => sum + m.releasePercent, 0);
-  if (total > 100) return "Milestone releases add up to more than 100%.";
+  if (total > 100) return 'Milestone releases add up to more than 100%.';
   return null;
 }
 
@@ -203,7 +224,10 @@ export function validateMilestonePlan(milestones: Array<{ releasePercent: number
  * Momentum used by the "Rising" mode: distinct recent supporters, damped for creators who
  * already have a large base so newer voices can surface.
  */
-export function risingScore(recentDistinctSupporters: number, creatorTotalSupporters: number): number {
+export function risingScore(
+  recentDistinctSupporters: number,
+  creatorTotalSupporters: number,
+): number {
   if (recentDistinctSupporters <= 0) return 0;
   return recentDistinctSupporters / Math.sqrt(1 + creatorTotalSupporters / 10);
 }
@@ -211,7 +235,10 @@ export function risingScore(recentDistinctSupporters: number, creatorTotalSuppor
 // ── Licences ─────────────────────────────────────────────────────────────────
 
 /** Platform fee for a licence sale, rounded down so creators keep any remainder. */
-export function licensePlatformFee(price: number, feeBps: number = KUDOS.LICENSE_PLATFORM_FEE_BPS): number {
+export function licensePlatformFee(
+  price: number,
+  feeBps: number = KUDOS.LICENSE_PLATFORM_FEE_BPS,
+): number {
   if (price <= 0) return 0;
   return Math.floor((price * Math.min(10_000, Math.max(0, feeBps))) / 10_000);
 }

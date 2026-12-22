@@ -1,7 +1,7 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
-import * as schema from "./schema";
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import postgres from 'postgres';
+import * as schema from './schema';
 
 export type Sql = postgres.Sql;
 export type Db = ReturnType<typeof drizzle<typeof schema>>;
@@ -10,7 +10,7 @@ export type Db = ReturnType<typeof drizzle<typeof schema>>;
 const MIGRATION_LOCK = 72_616_401;
 
 /** Postgres's code for "database does not exist". */
-const NO_DATABASE = "3D000";
+const NO_DATABASE = '3D000';
 
 const quiet = { onnotice: () => {} };
 
@@ -31,16 +31,16 @@ export async function ensureDatabase(url: string): Promise<boolean> {
   }
   const target = new URL(url);
   const name = decodeURIComponent(target.pathname.slice(1));
-  if (!name) throw new Error("DATABASE_URL names no database");
+  if (!name) throw new Error('DATABASE_URL names no database');
   const admin = new URL(url);
-  admin.pathname = "/postgres";
+  admin.pathname = '/postgres';
   const server = postgres(admin.toString(), { max: 1, ...quiet });
   try {
     await server.unsafe(`create database "${name.replaceAll('"', '""')}"`);
   } catch (error) {
     // Another copy of the server created it a moment ago (Postgres says so either way).
     const code = (error as { code?: string }).code;
-    if (code !== "42P04" && code !== "23505") throw error;
+    if (code !== '42P04' && code !== '23505') throw error;
     return false;
   } finally {
     await server.end();
@@ -70,7 +70,7 @@ export async function migrateDatabase(url: string, migrationsFolder: string) {
 
 /** Opens the database, creating it and bringing its tables up to date first, so a deploy needs no separate step. */
 export async function openDatabase(url: string, migrationsFolder: string) {
-  if (await ensureDatabase(url)) console.log("Created the database");
+  if (await ensureDatabase(url)) console.log('Created the database');
   await migrateDatabase(url, migrationsFolder);
   const sql = postgres(url, { max: 10, ...quiet });
   const db = drizzle(sql, { schema });

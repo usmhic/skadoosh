@@ -2,22 +2,22 @@
 # iOS → Ad Hoc IPA → Firebase App Distribution
 #
 # Deliberately MANUAL-ONLY (workflow_dispatch). The App Distribution
-# path for iOS is fully configured and ready, but pushes to `dev`
+# path for iOS is fully configured and ready, but pushes to `main`
 # distribute Android only, as specified. To start distributing iOS on
-# every dev push, uncomment the `push:` trigger below — nothing else
+# every main push, uncomment the `push:` trigger below — nothing else
 # needs to change.
 ####################################################################
-name: Dev - Mobile iOS (App Distribution)
+name: Mobile - iOS (App Distribution)
 
 on:
   workflow_dispatch:
     inputs:
       release_notes:
-        description: "Release notes shown to testers in App Tester"
+        description: 'Release notes shown to testers in App Tester'
         required: false
         type: string
   # push:
-  #   branches: [dev]
+  #   branches: [main]
   #   paths:
   #     - "apps/mobile/**"
   #     - ".github/workflows/mobile-ios-dev.yml"
@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   distribute:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/main'
     name: Build & distribute to testers
     runs-on: macos-14
     environment: development
@@ -48,7 +48,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.18.0"
+          node-version: '24.18.0'
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
@@ -58,7 +58,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: '3.3'
           bundler-cache: true
           working-directory: apps/mobile
 

@@ -13,10 +13,10 @@ import {
   type Module,
   type MoonEvent,
   type MoonState,
-} from "@skaddosh/moonbase";
-import { buzz } from "../../lib/haptics";
-import { sound } from "../../lib/sound";
-import { ArcadeRunner } from "../shared/arcade-runner";
+} from '@skaddosh/moonbase';
+import { buzz } from '../../lib/haptics';
+import { sound } from '../../lib/sound';
+import { ArcadeRunner } from '../shared/arcade-runner';
 
 /**
  * Draws Moon Base and runs its loop. The engine (packages/moonbase) stacks modules and decides
@@ -41,17 +41,17 @@ export interface RunnerOptions {
   reducedMotion: boolean;
 }
 
-export const NIGHT = "#202b45";
-const INK = "#2b2620";
-const PAPER = "#f3ead6";
-const MOON_GREY = "#cfc8b8";
-const MOON_SHADE = "#b6ae9c";
-const CORAL = "#e2583e";
-const MUSTARD = "#e9b949";
-const TEAL = "#3f8f8a";
-const GLASS = "#bcd7e0";
-const LIT = "#f2c14e";
-const DUST = "#e9dcc0";
+export const NIGHT = '#202b45';
+const INK = '#2b2620';
+const PAPER = '#f3ead6';
+const MOON_GREY = '#cfc8b8';
+const MOON_SHADE = '#b6ae9c';
+const CORAL = '#e2583e';
+const MUSTARD = '#e9b949';
+const TEAL = '#3f8f8a';
+const GLASS = '#bcd7e0';
+const LIT = '#f2c14e';
+const DUST = '#e9dcc0';
 
 /** A module that has come loose, in world units, tumbling away. */
 interface Tumbler {
@@ -94,7 +94,7 @@ export class MoonRunner extends ArcadeRunner {
     this.cam = 0;
     this.tumblers = [];
     this.liftoffs = [];
-    this.mode = "play";
+    this.mode = 'play';
     this.resetEffects();
     this.flash = 0;
     this.pushHud();
@@ -118,20 +118,20 @@ export class MoonRunner extends ArcadeRunner {
   // ── Input ──────────────────────────────────────────────────────────────
 
   private release(): void {
-    if (this.mode !== "play" || this.game.falling) return;
+    if (this.mode !== 'play' || this.game.falling) return;
     drop(this.game);
     this.claw = 1;
-    sound.play("release");
+    sound.play('release');
     buzz(5);
   }
 
-  protected onPointer(type: "down" | "move" | "up"): void {
-    if (type === "down") this.release();
+  protected onPointer(type: 'down' | 'move' | 'up'): void {
+    if (type === 'down') this.release();
   }
 
   protected onKey(e: KeyboardEvent, down: boolean): void {
-    if (!down || this.mode !== "play") return;
-    if (e.key !== " " && e.key !== "Enter" && e.key !== "ArrowDown") return;
+    if (!down || this.mode !== 'play') return;
+    if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     if (!e.repeat) this.release();
   }
@@ -139,16 +139,14 @@ export class MoonRunner extends ArcadeRunner {
   // ── Loop ───────────────────────────────────────────────────────────────
 
   protected tick(dt: number): void {
-    if (this.mode === "attract") this.autoplay(dt);
-    if (this.mode === "play" || this.mode === "attract") step(this.game, dt);
+    if (this.mode === 'attract') this.autoplay(dt);
+    if (this.mode === 'play' || this.mode === 'attract') step(this.game, dt);
     for (const e of drain(this.game)) this.react(e);
 
     // Keep the crane in the top quarter of the screen as the base grows.
     const want = Math.max(
       0,
-      craneHeight(this.game) +
-        MOON.MODULE_HEIGHT -
-        (this.groundY - this.height * 0.28) / this.s,
+      craneHeight(this.game) + MOON.MODULE_HEIGHT - (this.groundY - this.height * 0.28) / this.s,
     );
     const before = this.cam;
     this.cam += (want - this.cam) * Math.min(1, dt * 3);
@@ -202,10 +200,10 @@ export class MoonRunner extends ArcadeRunner {
   }
 
   private react(e: MoonEvent): void {
-    const quiet = this.mode !== "play";
+    const quiet = this.mode !== 'play';
     const s = this.s;
     switch (e.type) {
-      case "land": {
+      case 'land': {
         const x = this.sx(e.x);
         const y = this.sy(e.y);
         for (let i = 0; i < 10; i++)
@@ -218,23 +216,17 @@ export class MoonRunner extends ArcadeRunner {
             0.5,
           );
         if (quiet) return;
-        sound.play("dock", { pitch: e.perfect ? 1 + e.combo * 0.04 : 1 });
+        sound.play('dock', { pitch: e.perfect ? 1 + e.combo * 0.04 : 1 });
         if (e.perfect) {
-          sound.play("right", { pitch: 1 + Math.min(6, e.combo) * 0.06 });
+          sound.play('right', { pitch: 1 + Math.min(6, e.combo) * 0.06 });
           this.ring(x, y, PAPER, 4 * s, 0.4, 0.8, 2);
-          this.floater(
-            x,
-            y - 10 * s,
-            e.combo > 1 ? `perfect x${e.combo}` : "perfect",
-            PAPER,
-            5.5,
-          );
+          this.floater(x, y - 10 * s, e.combo > 1 ? `perfect x${e.combo}` : 'perfect', PAPER, 5.5);
           buzz(10);
         } else buzz(6);
         this.shake(0.12);
         return;
       }
-      case "miss":
+      case 'miss':
         this.tumblers.push({
           m: e.module,
           x: e.module.x,
@@ -245,12 +237,12 @@ export class MoonRunner extends ArcadeRunner {
           spin: e.side * 3,
         });
         if (quiet) return;
-        sound.play("hurt");
+        sound.play('hurt');
         this.shake(0.35);
         this.flashWith(CORAL, 0.25);
         buzz([20, 40, 20]);
         return;
-      case "topple":
+      case 'topple':
         e.modules.forEach((m, i) =>
           this.tumblers.push({
             m,
@@ -263,31 +255,24 @@ export class MoonRunner extends ArcadeRunner {
           }),
         );
         if (quiet) return;
-        sound.play("hurt");
-        sound.play("bonk");
+        sound.play('hurt');
+        sound.play('bonk');
         this.shake(0.6);
         this.flashWith(CORAL, 0.3);
         buzz([30, 40, 30]);
         return;
-      case "launch":
+      case 'launch':
         this.liftoffs.push({ modules: e.modules, rise: 0, speed: 8 });
         if (quiet) return;
-        sound.play("thrust");
-        this.floater(
-          this.width / 2,
-          this.height * 0.42,
-          `base ${e.level} launched`,
-          LIT,
-          7,
-          1.4,
-        );
+        sound.play('thrust');
+        this.floater(this.width / 2, this.height * 0.42, `base ${e.level} launched`, LIT, 7, 1.4);
         this.shake(0.3);
         buzz([10, 30, 10, 30, 10]);
         return;
-      case "over":
+      case 'over':
         if (!quiet) this.die(1.1);
         return;
-      case "drop":
+      case 'drop':
         return;
     }
   }
@@ -297,7 +282,7 @@ export class MoonRunner extends ArcadeRunner {
   }
 
   protected afterFrame(now: number): void {
-    if (this.mode === "play" && now - this.hudAt > 90) {
+    if (this.mode === 'play' && now - this.hudAt > 90) {
       this.hudAt = now;
       this.pushHud();
     }
@@ -330,8 +315,7 @@ export class MoonRunner extends ArcadeRunner {
     for (const st of this.stars) {
       const y = (((st.y + drift * st.z) % height) + height) % height;
       const r = 1 + st.z * 2;
-      ctx.globalAlpha =
-        0.35 + 0.4 * st.z * (0.7 + 0.3 * Math.sin(clock + st.t));
+      ctx.globalAlpha = 0.35 + 0.4 * st.z * (0.7 + 0.3 * Math.sin(clock + st.t));
       ctx.beginPath();
       ctx.moveTo(st.x - r, y);
       ctx.lineTo(st.x + r, y);
@@ -354,7 +338,7 @@ export class MoonRunner extends ArcadeRunner {
     ctx.fill();
     ctx.save();
     ctx.clip();
-    ctx.fillStyle = "#d39a35";
+    ctx.fillStyle = '#d39a35';
     ctx.fillRect(px - pr, py - pr * 0.35, pr * 2, pr * 0.22);
     ctx.fillRect(px - pr, py + pr * 0.2, pr * 2, pr * 0.14);
     ctx.restore();
@@ -370,15 +354,7 @@ export class MoonRunner extends ArcadeRunner {
     ctx.translate(x, y);
     ctx.rotate(-0.35);
     ctx.beginPath();
-    ctx.ellipse(
-      0,
-      0,
-      r * 1.75,
-      r * 0.42,
-      0,
-      front ? 0 : Math.PI,
-      front ? Math.PI : Math.PI * 2,
-    );
+    ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
     ctx.strokeStyle = INK;
     ctx.lineWidth = r * 0.16 + 3;
     ctx.stroke();
@@ -414,15 +390,7 @@ export class MoonRunner extends ArcadeRunner {
       [0.55, 20, 3.5],
     ] as const) {
       ctx.beginPath();
-      ctx.ellipse(
-        width * fx,
-        top + dy * s,
-        r * s,
-        r * s * 0.4,
-        0,
-        0,
-        Math.PI * 2,
-      );
+      ctx.ellipse(width * fx, top + dy * s, r * s, r * s * 0.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -440,40 +408,27 @@ export class MoonRunner extends ArcadeRunner {
     const padW = PAD.w * s;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
-    ctx.fillStyle = "#8b8578";
+    ctx.fillStyle = '#8b8578';
     for (const f of [0.12, 0.88]) {
       ctx.fillRect(padLeft + padW * f - 1.5 * s, padTop, 3 * s, 7 * s);
       ctx.strokeRect(padLeft + padW * f - 1.5 * s, padTop, 3 * s, 7 * s);
     }
-    ctx.fillStyle = "#a39d90";
+    ctx.fillStyle = '#a39d90';
     this.box(padLeft, padTop, padW, 2.6 * s, s * 0.6);
     ctx.fillStyle = LIT;
     for (let i = 0; i < 5; i++)
-      ctx.fillRect(
-        padLeft + padW * (0.1 + i * 0.2) - s * 0.5,
-        padTop + s * 0.9,
-        s,
-        s * 0.8,
-      );
+      ctx.fillRect(padLeft + padW * (0.1 + i * 0.2) - s * 0.5, padTop + s * 0.9, s, s * 0.8);
 
     for (const l of this.liftoffs)
       l.modules.forEach((m, i) =>
-        this.drawModule(
-          m,
-          this.sx(m.x),
-          this.sy(l.rise + i * MOON.MODULE_HEIGHT),
-        ),
+        this.drawModule(m, this.sx(m.x), this.sy(l.rise + i * MOON.MODULE_HEIGHT)),
       );
 
-    g.tower.forEach((m, i) =>
-      this.drawModule(m, this.sx(m.x), this.sy(i * MOON.MODULE_HEIGHT)),
-    );
+    g.tower.forEach((m, i) => this.drawModule(m, this.sx(m.x), this.sy(i * MOON.MODULE_HEIGHT)));
 
-    if (g.falling)
-      this.drawModule(g.falling, this.sx(g.falling.x), this.sy(g.falling.y));
+    if (g.falling) this.drawModule(g.falling, this.sx(g.falling.x), this.sy(g.falling.y));
 
-    for (const t of this.tumblers)
-      this.drawModule(t.m, this.sx(t.x), this.sy(t.h), t.angle);
+    for (const t of this.tumblers) this.drawModule(t.m, this.sx(t.x), this.sy(t.h), t.angle);
 
     this.drawCrane();
   }
@@ -481,7 +436,7 @@ export class MoonRunner extends ArcadeRunner {
   /** Solar wind: faint dashes blowing across the sky, from base 4 on. */
   private drawWind(clock: number): void {
     const wind = windFor(this.game.level);
-    if (!wind || this.mode !== "play") return;
+    if (!wind || this.mode !== 'play') return;
     const { ctx, width, height } = this;
     ctx.strokeStyle = PAPER;
     ctx.globalAlpha = 0.18;
@@ -591,7 +546,7 @@ export class MoonRunner extends ArcadeRunner {
     ctx.lineWidth = 2;
     ctx.strokeStyle = INK;
     switch (m.kind) {
-      case "hab": {
+      case 'hab': {
         ctx.fillStyle = PAPER;
         this.box(l, t, w, h, h * 0.3);
         ctx.fillStyle = CORAL;
@@ -607,7 +562,7 @@ export class MoonRunner extends ArcadeRunner {
         }
         break;
       }
-      case "lab": {
+      case 'lab': {
         ctx.fillStyle = CORAL;
         this.box(l, t, w, h, h * 0.12);
         const n = Math.max(2, Math.round(w / (h * 0.8)));
@@ -627,7 +582,7 @@ export class MoonRunner extends ArcadeRunner {
         ctx.fill();
         break;
       }
-      case "dome": {
+      case 'dome': {
         ctx.fillStyle = GLASS;
         ctx.beginPath();
         ctx.ellipse(0, t + h * 0.45, w * 0.36, h * 0.48, 0, Math.PI, 0);
@@ -635,7 +590,7 @@ export class MoonRunner extends ArcadeRunner {
         ctx.stroke();
         ctx.fillStyle = MUSTARD;
         this.box(l, t + h * 0.45, w, h * 0.55, h * 0.1);
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = '#ffffff';
         ctx.globalAlpha = 0.7;
         ctx.beginPath();
         ctx.arc(0, t + h * 0.45, w * 0.24, Math.PI * 1.15, Math.PI * 1.4);
@@ -643,7 +598,7 @@ export class MoonRunner extends ArcadeRunner {
         ctx.globalAlpha = 1;
         break;
       }
-      case "tank": {
+      case 'tank': {
         ctx.fillStyle = TEAL;
         this.box(l, t, w, h, h * 0.45);
         ctx.strokeStyle = PAPER;

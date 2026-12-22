@@ -1,17 +1,17 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK } from "../shared/cover-kit";
-import { Jar } from "./jar";
-import { PantryPage, WALL } from "./pantry-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK } from '../shared/cover-kit';
+import { Jar } from './jar';
+import { PantryPage, WALL } from './pantry-page';
 
 export const pantryGame = onePageGame(
-  gameInfo("pantry"),
+  gameInfo('pantry'),
   { background: WALL, Cover: PantryCover },
   PantryPage,
 );
 
 function PantryCover() {
-  const jars = ["jam", "pickles", "honey", "tea", "lemons", "olives"] as const;
+  const jars = ['jam', 'pickles', 'honey', 'tea', 'lemons', 'olives'] as const;
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div

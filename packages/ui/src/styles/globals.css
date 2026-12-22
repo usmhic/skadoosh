@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 /* Scan both the UI package and all apps for Tailwind classes */
 @source "../../apps/web/src/**/*.{ts,tsx}";
@@ -140,7 +140,7 @@
     text-rendering: optimizeLegibility;
   }
   button,
-  [role="button"],
+  [role='button'],
   a,
   input,
   textarea,
@@ -148,7 +148,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   button,
-  [role="button"],
+  [role='button'],
   a {
     touch-action: manipulation;
   }
@@ -168,8 +168,8 @@
 }
 
 @media (pointer: coarse) {
-  button:not([data-compact="true"]),
-  [role="button"]:not([data-compact="true"]) {
+  button:not([data-compact='true']),
+  [role='button']:not([data-compact='true']) {
     min-height: 2.5rem;
   }
 }
@@ -191,10 +191,10 @@
 /* Typography utilities */
 @layer utilities {
   .font-arabic {
-    font-family: var(--font-arabic), "Noto Sans Arabic", sans-serif;
+    font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
   }
   .font-reading {
-    font-family: var(--font-reading), "Georgia", serif;
+    font-family: var(--font-reading), 'Georgia', serif;
   }
   .font-display {
     font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
@@ -204,16 +204,29 @@
   }
   /* The brand gradient, for primary actions and a few highlighted words. */
   .bg-brand {
-    background-image: linear-gradient(120deg, var(--brand-1) 0%, var(--brand-2) 62%, var(--brand-3) 100%);
+    background-image: linear-gradient(
+      120deg,
+      var(--brand-1) 0%,
+      var(--brand-2) 62%,
+      var(--brand-3) 100%
+    );
   }
   .text-brand {
-    background-image: linear-gradient(110deg, var(--brand-1) 5%, var(--brand-2) 60%, var(--brand-3) 100%);
+    background-image: linear-gradient(
+      110deg,
+      var(--brand-1) 5%,
+      var(--brand-2) 60%,
+      var(--brand-3) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .bg-dots {
-    background-image: radial-gradient(color-mix(in oklch, var(--foreground) 10%, transparent) 1px, transparent 1px);
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--foreground) 10%, transparent) 1px,
+      transparent 1px
+    );
     background-size: 18px 18px;
   }
   .font-serif {
@@ -221,14 +234,14 @@
   }
 }
 
-html[lang="ar"] body,
-html[lang="ar"] input,
-html[lang="ar"] textarea,
-html[lang="ar"] button,
-html[lang="ar"] select {
-  font-family: var(--font-arabic), "Noto Sans Arabic", sans-serif;
+html[lang='ar'] body,
+html[lang='ar'] input,
+html[lang='ar'] textarea,
+html[lang='ar'] button,
+html[lang='ar'] select {
+  font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
 }
 
-html[lang="ar"] .font-display {
+html[lang='ar'] .font-display {
   font-family: var(--font-reading), var(--font-arabic), serif;
 }

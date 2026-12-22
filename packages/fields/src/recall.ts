@@ -1,4 +1,4 @@
-import type { Chapter, Field, Question } from "./types";
+import type { Chapter, Field, Question } from './types';
 
 /**
  * Which chapters a player has had revealed, and when each chapter's question comes back. A
@@ -7,7 +7,7 @@ import type { Chapter, Field, Question } from "./types";
  * at once.
  */
 
-export const FIELDS_KEY = "skaddosh.fields.v1";
+export const FIELDS_KEY = 'skaddosh.fields.v1';
 export const GAPS_DAYS = [1, 3, 7, 21] as const;
 const DAY = 864e5;
 
@@ -32,19 +32,13 @@ export function emptyFields(): FieldsState {
   return { version: 1, revealed: {}, cards: {} };
 }
 
-export const chapterKey = (gameId: string, chapter: number) =>
-  `${gameId}:${chapter}`;
+export const chapterKey = (gameId: string, chapter: number) => `${gameId}:${chapter}`;
 
-export function isRevealed(
-  state: FieldsState,
-  gameId: string,
-  chapter: number,
-): boolean {
+export function isRevealed(state: FieldsState, gameId: string, chapter: number): boolean {
   return chapterKey(gameId, chapter) in state.revealed;
 }
 
-const later = (now: Date, days: number) =>
-  new Date(now.getTime() + days * DAY).toISOString();
+const later = (now: Date, days: number) => new Date(now.getTime() + days * DAY).toISOString();
 
 /**
  * Marks a chapter revealed, keeping the numbers its report was filled from; its recall question
@@ -78,7 +72,7 @@ export function dueChapter(
 ): number | null {
   let best: { n: number; due: number } | null = null;
   for (const [key, card] of Object.entries(state.cards)) {
-    const [id, n] = key.split(":");
+    const [id, n] = key.split(':');
     if (id !== gameId) continue;
     const due = Date.parse(card.due);
     if (due > now.getTime()) continue;
@@ -148,10 +142,7 @@ export function loadFields(store: Storage | undefined): FieldsState {
   }
 }
 
-export function saveFields(
-  store: Storage | undefined,
-  state: FieldsState,
-): void {
+export function saveFields(store: Storage | undefined, state: FieldsState): void {
   try {
     store?.setItem(FIELDS_KEY, JSON.stringify(state));
   } catch {
@@ -161,8 +152,7 @@ export function saveFields(
 
 /** How many of a field's chapters a player has had revealed. */
 export function chaptersRevealed(state: FieldsState, field: Field): number {
-  return field.chapters.filter((c) => isRevealed(state, field.gameId, c.n))
-    .length;
+  return field.chapters.filter((c) => isRevealed(state, field.gameId, c.n)).length;
 }
 
 /** The numbers a chapter's report was filled from when it was revealed. */

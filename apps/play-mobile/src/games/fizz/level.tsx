@@ -22,12 +22,12 @@ import {
   type Frame,
   type GoalsLeft,
   type Tile,
-} from "@skaddosh/fizz";
-import type { Shape } from "@skaddosh/design";
-import { badgeKey, type RunAward } from "@skaddosh/play-core";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+} from '@skaddosh/fizz';
+import type { Shape } from '@skaddosh/design';
+import { badgeKey, type RunAward } from '@skaddosh/play-core';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -36,11 +36,11 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { nav } from "../../nav";
-import { finishRun, spendKudos } from "../../store";
-import { buzz, IconButton, tick } from "../../ui";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { nav } from '../../nav';
+import { finishRun, spendKudos } from '../../store';
+import { buzz, IconButton, tick } from '../../ui';
 import {
   Burst,
   Cheer,
@@ -53,10 +53,10 @@ import {
   wait,
   type LevelEnd,
   type LevelLook,
-} from "../../ui/level-kit";
-import { FIZZ_LOOK as L, Icon, SlotArt, TileArt } from "./art";
+} from '../../ui/level-kit';
+import { FIZZ_LOOK as L, Icon, SlotArt, TileArt } from './art';
 
-const ID = "fizz";
+const ID = 'fizz';
 
 const KIT: LevelLook = {
   ink: L.ink,
@@ -64,7 +64,7 @@ const KIT: LevelLook = {
   fontBody: L.fontBody,
   paper: L.cream,
   go: L.go,
-  goInk: "#ffffff",
+  goInk: '#ffffff',
 };
 
 interface Snap {
@@ -88,7 +88,7 @@ function snapOf(s: FizzState | Frame): Snap {
 interface BurstFx {
   key: string;
   cell: number;
-  kind: "pop" | "blast" | "crack" | "melt";
+  kind: 'pop' | 'blast' | 'crack' | 'melt';
 }
 
 interface GhostTile {
@@ -97,9 +97,9 @@ interface GhostTile {
   cell: number;
 }
 
-const BURST_COLOUR: Record<BurstFx["kind"], string> = {
+const BURST_COLOUR: Record<BurstFx['kind'], string> = {
   pop: L.cream,
-  blast: "#fffbe0",
+  blast: '#fffbe0',
   crack: L.cork,
   melt: L.iceDark,
 };
@@ -107,10 +107,7 @@ const BURST_COLOUR: Record<BurstFx["kind"], string> = {
 /** One level of Fizz: the crate, the goals, and the sheet at the end. */
 export function FizzLevel({ level }: { level: number }) {
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<FizzState>(null as unknown as FizzState);
   if (!game.current) game.current = createGame(spec, rng);
   const [view, setView] = useState<Snap>(() => snapOf(game.current));
@@ -124,9 +121,7 @@ export function FizzLevel({ level }: { level: number }) {
   });
   const [busy, setBusy] = useState(false);
   const [lit, setLit] = useState<number[]>([]);
-  const [shake, setShake] = useState<{ cell: number; key: number } | null>(
-    null,
-  );
+  const [shake, setShake] = useState<{ cell: number; key: number } | null>(null);
   const [hint, setHint] = useState<number[]>([]);
   const [bursts, setBursts] = useState<BurstFx[]>([]);
   const [ghosts, setGhosts] = useState<GhostTile[]>([]);
@@ -150,11 +145,7 @@ export function FizzLevel({ level }: { level: number }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const size = Math.floor(
-    Math.min(
-      58,
-      (width - 32) / spec.cols,
-      (height - insets.top - insets.bottom - 240) / spec.rows,
-    ),
+    Math.min(58, (width - 32) / spec.cols, (height - insets.top - insets.bottom - 240) / spec.rows),
   );
 
   // A nudge when the player has been still a while: the best tap wiggles.
@@ -179,7 +170,7 @@ export function FizzLevel({ level }: { level: number }) {
         gameId: ID,
         score: g.score,
         galaxy: level,
-        stageName: "Crates",
+        stageName: 'Crates',
         clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
         feats: featsOf(g, won).map((id) => badgeKey(id, ID)),
       });
@@ -190,10 +181,7 @@ export function FizzLevel({ level }: { level: number }) {
   const flash = useCallback((fx: BurstFx[]) => {
     if (!fx.length) return;
     setBursts((b) => [...b, ...fx]);
-    setTimeout(
-      () => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))),
-      520,
-    );
+    setTimeout(() => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))), 520);
   }, []);
 
   const play = useCallback(
@@ -214,65 +202,60 @@ export function FizzLevel({ level }: { level: number }) {
         if (gone.length) {
           setGhosts((g) => [...g, ...gone]);
           setTimeout(
-            () =>
-              alive.current &&
-              setGhosts((g) => g.filter((x) => !gone.includes(x))),
+            () => alive.current && setGhosts((g) => g.filter((x) => !gone.includes(x))),
             260,
           );
         }
-        if (step.type === "fall") setDrops(step.drops);
-        if (step.type === "pop") {
+        if (step.type === 'fall') setDrops(step.drops);
+        if (step.type === 'pop') {
           const blast = step.fired.length > 0;
           flash([
             ...step.cells.map(
               (cell): BurstFx => ({
                 key: `${k}-${cell}`,
                 cell,
-                kind: blast ? "blast" : "pop",
+                kind: blast ? 'blast' : 'pop',
               }),
             ),
             ...step.crates.map(
               (cell): BurstFx => ({
                 key: `${k}-c${cell}`,
                 cell,
-                kind: "crack",
+                kind: 'crack',
               }),
             ),
-            ...step.ice.map(
-              (cell): BurstFx => ({ key: `${k}-i${cell}`, cell, kind: "melt" }),
-            ),
+            ...step.ice.map((cell): BurstFx => ({ key: `${k}-i${cell}`, cell, kind: 'melt' })),
           ]);
-          tick(blast ? "heavy" : step.made ? "medium" : "light");
+          tick(blast ? 'heavy' : step.made ? 'medium' : 'light');
           const text = cheerOf(step);
           if (text) setCheer({ key: k, text, points: step.points });
         }
-        if (step.type === "charge") {
+        if (step.type === 'charge') {
           flash(
             step.cells.map(
               (cell): BurstFx => ({
                 key: `${k}-g${cell}`,
                 cell,
-                kind: "blast",
+                kind: 'blast',
               }),
             ),
           );
-          tick("heavy");
+          tick('heavy');
         }
-        if (step.type === "shuffle")
-          setNote("No taps left, so the bottles swap places");
-        if (step.type === "shower") tick("light");
+        if (step.type === 'shuffle') setNote('No taps left, so the bottles swap places');
+        if (step.type === 'shower') tick('light');
         setView(next);
         await wait(beatOf(step));
         before = next;
-        if (step.type === "end") {
-          if (step.result === "won") {
-            buzz("success");
+        if (step.type === 'end') {
+          if (step.result === 'won') {
+            buzz('success');
             await wait(500);
             const stars = starsFor(spec, game.current.spare);
             const award = report(true, stars);
             if (award && alive.current) setEnd({ won: true, stars, award });
           } else {
-            buzz("error");
+            buzz('error');
             await wait(400);
             if (alive.current) setEnd({ won: false, helped: helped.current });
           }
@@ -289,13 +272,12 @@ export function FizzLevel({ level }: { level: number }) {
       if (busy || end || cell < 0) return;
       const g = game.current;
       if (!canTap(g, cell)) {
-        if (g.tiles[cell]?.crate)
-          setNote("Pour bottles beside a crate to break it");
+        if (g.tiles[cell]?.crate) setNote('Pour bottles beside a crate to break it');
         else {
-          setNote("Tap two or more touching bottles");
+          setNote('Tap two or more touching bottles');
           setShake({ cell, key: Date.now() });
         }
-        buzz("warning");
+        buzz('warning');
         return;
       }
       setNote(null);
@@ -322,7 +304,7 @@ export function FizzLevel({ level }: { level: number }) {
       const g = game.current;
       const t = g.tiles[cell];
       const group = t?.power ? [cell] : groupAt(g, cell);
-      if (group.length >= 2 || t?.power) tick("select");
+      if (group.length >= 2 || t?.power) tick('select');
       setLit(group);
     },
     [busy, end],
@@ -359,7 +341,7 @@ export function FizzLevel({ level }: { level: number }) {
     g.movesLeft += EXTRA_MOVES;
     setView(snapOf(g));
     setEnd(null);
-    tick("medium");
+    tick('medium');
   };
 
   const giveUp = (then: () => void) => {
@@ -368,16 +350,16 @@ export function FizzLevel({ level }: { level: number }) {
   };
 
   const left = goalsLeft({ spec, ...view });
-  const letters = spec.layout.join("");
+  const letters = spec.layout.join('');
   const lowMoves = view.movesLeft <= 3 && !end;
   const tileIds = new Set(view.tiles.flatMap((t) => (t ? [t.id] : [])));
   const litSet = new Set(lit);
   const hintSet = new Set(hint);
   const litPower = lit.length === 1 && !!view.tiles[lit[0]!]?.power;
   const litLabel = litPower
-    ? "Pop!"
+    ? 'Pop!'
     : lit.length >= 2
-      ? `${lit.length} bottles${lit.length >= 9 ? " · fountain" : lit.length >= 6 ? " · cork" : ""}`
+      ? `${lit.length} bottles${lit.length >= 9 ? ' · fountain' : lit.length >= 6 ? ' · cork' : ''}`
       : null;
 
   return (
@@ -402,12 +384,8 @@ export function FizzLevel({ level }: { level: number }) {
           color={L.ink}
         />
         <View style={styles.hudMid}>
-          <Text style={[styles.level, { fontFamily: L.fontBody }]}>
-            Level {level}
-          </Text>
-          <Text style={[styles.score, { fontFamily: L.font }]}>
-            {view.score.toLocaleString()}
-          </Text>
+          <Text style={[styles.level, { fontFamily: L.fontBody }]}>Level {level}</Text>
+          <Text style={[styles.score, { fontFamily: L.font }]}>{view.score.toLocaleString()}</Text>
         </View>
         <Moves left={view.movesLeft} low={lowMoves} look={KIT} />
       </View>
@@ -423,27 +401,17 @@ export function FizzLevel({ level }: { level: number }) {
           ) : null,
         )}
         {/[iI]/.test(letters) ? (
-          <Goal
-            left={left.ice}
-            label="layers of ice to melt"
-            art={slotShapes(1).slice(2)}
-          />
+          <Goal left={left.ice} label="layers of ice to melt" art={slotShapes(1).slice(2)} />
         ) : null}
         {/[cC]/.test(letters) ? (
-          <Goal
-            left={left.crates}
-            label="crate knocks left"
-            art={crateShapes(1)}
-          />
+          <Goal left={left.crates} label="crate knocks left" art={crateShapes(1)} />
         ) : null}
       </View>
 
       <View style={styles.stage}>
         <View style={styles.lit}>
           {litLabel ? (
-            <Text style={[styles.litText, { fontFamily: L.font }]}>
-              {litLabel}
-            </Text>
+            <Text style={[styles.litText, { fontFamily: L.font }]}>{litLabel}</Text>
           ) : null}
         </View>
         <View style={styles.shelf}>
@@ -452,7 +420,7 @@ export function FizzLevel({ level }: { level: number }) {
               style={{
                 width: size * spec.cols,
                 height: size * spec.rows,
-                overflow: "hidden",
+                overflow: 'hidden',
               }}
             >
               {view.ice.map((ice, i) =>
@@ -460,7 +428,7 @@ export function FizzLevel({ level }: { level: number }) {
                   <View
                     key={i}
                     style={{
-                      position: "absolute",
+                      position: 'absolute',
                       left: (i % spec.cols) * size,
                       top: Math.floor(i / spec.cols) * size,
                     }}
@@ -476,7 +444,7 @@ export function FizzLevel({ level }: { level: number }) {
                   cols={spec.cols}
                   size={size}
                   colour={BURST_COLOUR[b.kind]}
-                  ring={b.kind === "pop" || b.kind === "melt"}
+                  ring={b.kind === 'pop' || b.kind === 'melt'}
                 />
               ))}
               {view.tiles.map((t, cell) =>
@@ -510,19 +478,12 @@ export function FizzLevel({ level }: { level: number }) {
           </GestureDetector>
         </View>
         {cheer ? (
-          <Cheer
-            key={cheer.key}
-            text={cheer.text}
-            points={cheer.points}
-            look={KIT}
-          />
+          <Cheer key={cheer.key} text={cheer.text} points={cheer.points} look={KIT} />
         ) : null}
         {note ? <Note text={note} look={KIT} /> : null}
       </View>
 
-      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>
-        {goalOf(spec)}
-      </Text>
+      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>{goalOf(spec)}</Text>
 
       {end ? (
         <EndSheet
@@ -535,14 +496,12 @@ export function FizzLevel({ level }: { level: number }) {
           last={level >= LEVEL_COUNT}
           onNext={() =>
             nav.replace({
-              name: "level",
+              name: 'level',
               id: ID,
               level: Math.min(level + 1, LEVEL_COUNT),
             })
           }
-          onAgain={() =>
-            giveUp(() => nav.replace({ name: "level", id: ID, level }))
-          }
+          onAgain={() => giveUp(() => nav.replace({ name: 'level', id: ID, level }))}
           onMap={() => giveUp(() => nav.back())}
           onMore={moreMoves}
         />
@@ -556,40 +515,24 @@ function stillToDo(left: GoalsLeft): string {
   const parts = [
     ...left.pour.flatMap((n, k) => (n ? [`${n} ${FLAVOUR_NAMES[k]}`] : [])),
     ...(left.ice ? [`${left.ice} ice`] : []),
-    ...(left.crates
-      ? [`${left.crates} crate ${left.crates === 1 ? "knock" : "knocks"}`]
-      : []),
+    ...(left.crates ? [`${left.crates} crate ${left.crates === 1 ? 'knock' : 'knocks'}`] : []),
   ];
-  return parts.length ? `Still to go: ${parts.join(", ")}.` : "So close.";
+  return parts.length ? `Still to go: ${parts.join(', ')}.` : 'So close.';
 }
 
 /** Soda-shop stripes behind everything. */
 function Wallpaper() {
   return (
-    <View
-      style={[StyleSheet.absoluteFill, styles.stripes]}
-      pointerEvents="none"
-    >
+    <View style={[StyleSheet.absoluteFill, styles.stripes]} pointerEvents="none">
       {Array.from({ length: 10 }, (_, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, backgroundColor: i % 2 ? L.wall : L.wallDark }}
-        />
+        <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? L.wall : L.wallDark }} />
       ))}
     </View>
   );
 }
 
 /** One goal: its picture and how many are left, ticked when done. */
-function Goal({
-  left,
-  label,
-  art,
-}: {
-  left: number;
-  label: string;
-  art: Shape[];
-}) {
+function Goal({ left, label, art }: { left: number; label: string; art: Shape[] }) {
   const s = useSharedValue(1);
   useEffect(() => {
     s.value = withSequence(withTiming(1.2, { duration: 90 }), withSpring(1));
@@ -601,15 +544,13 @@ function Goal({
       accessibilityLabel={left ? `${left} ${label}` : `${label}: done`}
     >
       <Icon shapes={art} size={28} />
-      <Text style={[styles.chipText, { fontFamily: L.font }]}>
-        {left ? left : "✓"}
-      </Text>
+      <Text style={[styles.chipText, { fontFamily: L.font }]}>{left ? left : '✓'}</Text>
     </Animated.View>
   );
 }
 
 function nameOf(tile: Tile): string {
-  if (tile.crate) return tile.crate > 1 ? "big crate" : "crate";
+  if (tile.crate) return tile.crate > 1 ? 'big crate' : 'crate';
   const flavour = FLAVOUR_NAMES[tile.kind];
   return tile.power ? `${flavour} ${tile.power}` : `${flavour} bottle`;
 }
@@ -647,8 +588,7 @@ const TileView = memo(function TileView({
     const rows = Math.abs(y.value / size - row);
     y.value = withTiming(row * size, {
       duration: rows > 1.1 ? 140 + Math.min(rows, 6) * 45 : 160,
-      easing:
-        rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
+      easing: rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
     });
   }, [col, row, size, x, y]);
   const first = useRef(true);
@@ -658,10 +598,7 @@ const TileView = memo(function TileView({
       return;
     }
     if (tile.power)
-      pop.value = withSequence(
-        withTiming(1.35, { duration: 130 }),
-        withSpring(1, { damping: 8 }),
-      );
+      pop.value = withSequence(withTiming(1.35, { duration: 130 }), withSpring(1, { damping: 8 }));
   }, [tile.power, pop]);
   useEffect(() => {
     if (hinted)
@@ -697,46 +634,38 @@ const TileView = memo(function TileView({
     >
       {lit ? (
         <View
-          style={[
-            styles.glow,
-            { width: size - 4, height: size - 4, borderRadius: size / 4 },
-          ]}
+          style={[styles.glow, { width: size - 4, height: size - 4, borderRadius: size / 4 }]}
         />
       ) : null}
-      <TileArt
-        kind={tile.kind}
-        power={tile.power}
-        crate={tile.crate}
-        size={size * 0.9}
-      />
+      <TileArt kind={tile.kind} power={tile.power} crate={tile.crate} size={size * 0.9} />
     </Animated.View>
   );
 });
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  stripes: { flexDirection: "row" },
+  stripes: { flexDirection: 'row' },
   hud: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
   },
-  hudMid: { alignItems: "center" },
+  hudMid: { alignItems: 'center' },
   level: { fontSize: 15, color: L.ink, opacity: 0.75 },
   score: { fontSize: 28, lineHeight: 32, color: L.ink },
   goals: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
     marginTop: 8,
     paddingHorizontal: 14,
     minHeight: 40,
   },
   chip: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     borderWidth: 2,
     borderColor: L.ink,
@@ -746,15 +675,15 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     paddingVertical: 2,
   },
-  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: "center" },
-  stage: { flex: 1, alignItems: "center", justifyContent: "center" },
-  lit: { height: 34, justifyContent: "center" },
+  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: 'center' },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  lit: { height: 34, justifyContent: 'center' },
   litText: {
     fontSize: 18,
     color: L.ink,
     backgroundColor: L.cream,
     borderRadius: 999,
-    overflow: "hidden",
+    overflow: 'hidden',
     paddingHorizontal: 12,
     paddingVertical: 2,
   },
@@ -766,7 +695,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   goal: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 15,
     lineHeight: 20,
     color: L.ink,
@@ -774,14 +703,14 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   tile: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   glow: {
-    position: "absolute",
-    backgroundColor: "rgba(255,255,255,0.5)",
+    position: 'absolute',
+    backgroundColor: 'rgba(255,255,255,0.5)',
   },
 });

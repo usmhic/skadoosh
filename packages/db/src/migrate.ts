@@ -1,29 +1,29 @@
-import { access } from "node:fs/promises";
-import { resolve } from "node:path";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
-import { ensureDatabaseExists } from "./ensure-db";
+import { access } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import postgres from 'postgres';
+import { ensureDatabaseExists } from './ensure-db';
 
 async function existingMigrationsFolder() {
   const cwd = process.cwd();
   const candidates = [
     process.env.DRIZZLE_MIGRATIONS_DIR,
-    resolve(cwd, "packages/db/drizzle"),          // cwd = monorepo root
-    resolve(cwd, "../../packages/db/drizzle"),     // cwd = apps/web (Next.js standalone)
-    resolve(cwd, "drizzle"),
+    resolve(cwd, 'packages/db/drizzle'), // cwd = monorepo root
+    resolve(cwd, '../../packages/db/drizzle'), // cwd = apps/web (Next.js standalone)
+    resolve(cwd, 'drizzle'),
   ].filter((candidate): candidate is string => Boolean(candidate));
 
   for (const candidate of candidates) {
     try {
-      await access(resolve(candidate, "meta/_journal.json"));
+      await access(resolve(candidate, 'meta/_journal.json'));
       return candidate;
     } catch {
       // try next
     }
   }
 
-  throw new Error(`Could not find Drizzle migrations. Checked: ${candidates.join(", ")}`);
+  throw new Error(`Could not find Drizzle migrations. Checked: ${candidates.join(', ')}`);
 }
 
 function sleep(ms: number) {
@@ -42,7 +42,7 @@ async function acquireMigrationLock(client: postgres.Sql, lockId: number, lockTi
 
 export async function runMigrations() {
   const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not configured.");
+  if (!connectionString) throw new Error('DATABASE_URL is not configured.');
 
   await ensureDatabaseExists(connectionString);
 
@@ -56,15 +56,15 @@ export async function runMigrations() {
 
   const migrationsFolder = await existingMigrationsFolder();
 
-  await client`select set_config('statement_timeout', ${"120000"}, false)`;
+  await client`select set_config('statement_timeout', ${'120000'}, false)`;
   await acquireMigrationLock(client, 78_634_641, 60_000);
 
   try {
     // The migrations folder contains one generated baseline for clean installs.
     // Existing databases must already have this baseline recorded; see the
-    // database startup notes in ARCHITECTURE.md before adopting a pre-existing DB.
+    // database startup notes in docs/architecture.md before adopting a pre-existing DB.
     await migrate(drizzle(client), { migrationsFolder });
-    console.log("[skaddosh] Database migrations completed");
+    console.log('[skaddosh] Database migrations completed');
   } finally {
     await client`select pg_advisory_unlock(${78_634_641})`;
     await client.end();

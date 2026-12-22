@@ -1,34 +1,28 @@
-import { PLAY_KUDOS, type PlayState } from "@skaddosh/play-core";
-import { allBadges, badgeView } from "../lib/badges";
-import { cn } from "../lib/cn";
+import { PLAY_KUDOS, type PlayState } from '@skaddosh/play-core';
+import { allBadges, badgeView } from '../lib/badges';
+import { cn } from '../lib/cn';
 
 /** A small rosette: the mark every achievement badge shares. */
-export function Rosette({
-  className,
-  lit = true,
-}: {
-  className?: string;
-  lit?: boolean;
-}) {
+export function Rosette({ className, lit = true }: { className?: string; lit?: boolean }) {
   return (
-    <svg viewBox="0 0 20 24" className={cn("shrink-0", className)} aria-hidden>
+    <svg viewBox="0 0 20 24" className={cn('shrink-0', className)} aria-hidden>
       <path
         d="M6 13 L3 23 L7 21 L9 24 L10 15 Z M14 13 L17 23 L13 21 L11 24 L10 15 Z"
-        fill={lit ? "#e2583e" : "currentColor"}
+        fill={lit ? '#e2583e' : 'currentColor'}
         opacity={lit ? 1 : 0.3}
       />
       <circle
         cx={10}
         cy={9}
         r={7.5}
-        fill={lit ? "#f2c14e" : "transparent"}
+        fill={lit ? '#f2c14e' : 'transparent'}
         stroke="currentColor"
         strokeWidth={1.4}
         opacity={lit ? 1 : 0.5}
       />
       <path
         d="M10 5 L11.2 7.8 L14 8.1 L11.9 10 L12.5 12.8 L10 11.4 L7.5 12.8 L8.1 10 L6 8.1 L8.8 7.8 Z"
-        fill={lit ? "#1f1a17" : "currentColor"}
+        fill={lit ? '#1f1a17' : 'currentColor'}
         opacity={lit ? 0.85 : 0.4}
       />
     </svg>
@@ -36,13 +30,7 @@ export function Rosette({
 }
 
 /** Chips for badges just earned, on a result card. */
-export function NewBadges({
-  keys,
-  delay = 900,
-}: {
-  keys: string[];
-  delay?: number;
-}) {
+export function NewBadges({ keys, delay = 900 }: { keys: string[]; delay?: number }) {
   return (
     <>
       {keys.map((key, i) => {
@@ -57,9 +45,7 @@ export function NewBadges({
           >
             <Rosette className="h-4 w-3.5" />
             {badge.name}
-            <span className="font-semibold opacity-70">
-              +{PLAY_KUDOS.BADGE_KUDOS}
-            </span>
+            <span className="font-semibold opacity-70">+{PLAY_KUDOS.BADGE_KUDOS}</span>
           </span>
         );
       })}
@@ -73,7 +59,7 @@ export function BadgeShelf({ state }: { state: PlayState }) {
   const held = badges.filter((b) => state.badges?.[b.key]).length;
   const groups = new Map<string, typeof badges>();
   for (const badge of badges) {
-    const name = badge.game ?? "Gallery";
+    const name = badge.game ?? 'Gallery';
     groups.set(name, [...(groups.get(name) ?? []), badge]);
   }
   return (
@@ -100,18 +86,14 @@ export function BadgeShelf({ state }: { state: PlayState }) {
                   <li
                     key={badge.key}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-2 py-1.5",
-                      lit ? "bg-[#f2c14e]/25" : "opacity-70",
+                      'flex items-center gap-2.5 rounded-xl px-2 py-1.5',
+                      lit ? 'bg-[#f2c14e]/25' : 'opacity-70',
                     )}
                   >
                     <Rosette className="h-6 w-5" lit={lit} />
                     <span className="min-w-0 leading-tight">
-                      <span className="block text-sm font-semibold">
-                        {badge.name}
-                      </span>
-                      <span className="block text-xs text-muted-foreground">
-                        {badge.hint}
-                      </span>
+                      <span className="block text-sm font-semibold">{badge.name}</span>
+                      <span className="block text-xs text-muted-foreground">{badge.hint}</span>
                     </span>
                   </li>
                 );

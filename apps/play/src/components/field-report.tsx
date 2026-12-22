@@ -1,13 +1,8 @@
-import {
-  fill,
-  type Chapter,
-  type Field,
-  type Question,
-} from "@skaddosh/fields";
-import { CheckIcon, XIcon } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { cn } from "../lib/cn";
-import { sound } from "../lib/sound";
+import { fill, type Chapter, type Field, type Question } from '@skaddosh/fields';
+import { CheckIcon, XIcon } from 'lucide-react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { cn } from '../lib/cn';
+import { sound } from '../lib/sound';
 
 /** A game's colours for its reports. */
 export interface ReportLook {
@@ -94,7 +89,7 @@ export function FieldReport({
       {last ? (
         <div
           className="mt-4 rounded-2xl border-2 p-3"
-          style={{ borderColor: look.ink, background: "#ffffffaa" }}
+          style={{ borderColor: look.ink, background: '#ffffffaa' }}
         >
           <p className="text-lg" style={heading}>
             Field card: {field.name}
@@ -106,7 +101,7 @@ export function FieldReport({
       <button
         type="button"
         onClick={() => {
-          sound.play("tap");
+          sound.play('tap');
           onDone();
         }}
         className="mt-5 h-12 w-full rounded-full border-2 text-xl shadow-[0_4px_0_var(--report-ink)] transition-transform active:translate-y-1 active:shadow-[0_1px_0_var(--report-ink)]"
@@ -114,8 +109,8 @@ export function FieldReport({
           ...heading,
           borderColor: look.ink,
           background: look.accent,
-          color: "#fff",
-          ["--report-ink" as string]: look.ink,
+          color: '#fff',
+          ['--report-ink' as string]: look.ink,
         }}
       >
         {doneLabel}
@@ -126,12 +121,7 @@ export function FieldReport({
         <ul className="mt-1 grid gap-1">
           {chapter.sources.map((s) => (
             <li key={s.url}>
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noreferrer"
-                className="underline"
-              >
+              <a href={s.url} target="_blank" rel="noreferrer" className="underline">
                 {s.title}
               </a>
             </li>
@@ -142,15 +132,7 @@ export function FieldReport({
   );
 }
 
-function Section({
-  title,
-  font,
-  children,
-}: {
-  title: string;
-  font: string;
-  children: ReactNode;
-}) {
+function Section({ title, font, children }: { title: string; font: string; children: ReactNode }) {
   return (
     <section className="mt-4">
       <h3
@@ -191,20 +173,16 @@ export function Ask({
               onClick={() => {
                 setPicked(i);
                 const ok = i === question.answer;
-                sound.play(ok ? "right" : "wrong");
+                sound.play(ok ? 'right' : 'wrong');
                 onAnswer(ok);
               }}
               className={cn(
-                "flex min-h-11 items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left text-[15px] leading-snug transition-colors",
-                picked === null && "hover:bg-white",
+                'flex min-h-11 items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left text-[15px] leading-snug transition-colors',
+                picked === null && 'hover:bg-white',
               )}
               style={{
                 borderColor: look.ink,
-                background: shown
-                  ? isAnswer
-                    ? "#cdeccf"
-                    : "#f6d3c5"
-                  : "#ffffffcc",
+                background: shown ? (isAnswer ? '#cdeccf' : '#f6d3c5') : '#ffffffcc',
               }}
             >
               <span className="flex-1">{choice}</span>
@@ -212,10 +190,7 @@ export function Ask({
                 isAnswer ? (
                   <CheckIcon className="size-5 shrink-0" aria-label="Right" />
                 ) : (
-                  <XIcon
-                    className="size-5 shrink-0"
-                    aria-label="Not this one"
-                  />
+                  <XIcon className="size-5 shrink-0" aria-label="Not this one" />
                 )
               ) : null}
             </button>
@@ -224,7 +199,7 @@ export function Ask({
       </div>
       {picked !== null ? (
         <p className="animate-rise mt-2 text-sm leading-snug">
-          <strong>{right ? "Right. " : "Not quite. "}</strong>
+          <strong>{right ? 'Right. ' : 'Not quite. '}</strong>
           {question.why}
         </p>
       ) : null}
@@ -276,11 +251,11 @@ export function RecallCard({
           style={{
             ...heading,
             borderColor: look.ink,
-            background: answered ? look.accent : "#fff",
-            color: answered ? "#fff" : look.ink,
+            background: answered ? look.accent : '#fff',
+            color: answered ? '#fff' : look.ink,
           }}
         >
-          {answered ? "Play" : "Ask me later"}
+          {answered ? 'Play' : 'Ask me later'}
         </button>
       </div>
     </div>

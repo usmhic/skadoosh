@@ -1,9 +1,9 @@
-import { decorShapes, LEVEL_COUNT } from "@skaddosh/fizz";
-import Svg from "react-native-svg";
-import { LevelMap, type MapLook } from "../../ui/level-map";
-import { Shapes } from "../../ui/shapes";
-import { FIZZ_LOOK as L, FizzCover } from "./art";
-import { FizzLevel } from "./level";
+import { decorShapes, LEVEL_COUNT } from '@skaddosh/fizz';
+import Svg from 'react-native-svg';
+import { LevelMap, type MapLook } from '../../ui/level-map';
+import { Shapes } from '../../ui/shapes';
+import { FIZZ_LOOK as L, FizzCover } from './art';
+import { FizzLevel } from './level';
 
 /** Scenery beside the path: cans, bubbles, cups and ice. */
 function decor(i: number) {
@@ -18,9 +18,9 @@ const LOOK: MapLook = {
   ground: L.wall,
   path: L.path,
   pathEdge: L.pathEdge,
-  done: "#9fd77a",
+  done: '#9fd77a',
   next: L.gold,
-  locked: "#dcd6c6",
+  locked: '#dcd6c6',
   ink: L.ink,
   font: L.font,
   titleFont: L.fontBody,
@@ -28,9 +28,7 @@ const LOOK: MapLook = {
 };
 
 function FizzMap() {
-  return (
-    <LevelMap gameId="fizz" title="Fizz" count={LEVEL_COUNT} look={LOOK} />
-  );
+  return <LevelMap gameId="fizz" title="Fizz" count={LEVEL_COUNT} look={LOOK} />;
 }
 
 export const fizz = {

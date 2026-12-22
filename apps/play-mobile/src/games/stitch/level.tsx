@@ -1,5 +1,5 @@
-import type { Shape } from "@skaddosh/design";
-import { badgeKey, type RunAward } from "@skaddosh/play-core";
+import type { Shape } from '@skaddosh/design';
+import { badgeKey, type RunAward } from '@skaddosh/play-core';
 import {
   BEAD_NAMES,
   BEADS,
@@ -28,10 +28,10 @@ import {
   type GoalsLeft,
   type StitchState,
   type Tile,
-} from "@skaddosh/stitch";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+} from '@skaddosh/stitch';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -40,12 +40,12 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
-import { nav } from "../../nav";
-import { finishRun, spendKudos } from "../../store";
-import { buzz, IconButton, tick } from "../../ui";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+import { nav } from '../../nav';
+import { finishRun, spendKudos } from '../../store';
+import { buzz, IconButton, tick } from '../../ui';
 import {
   Burst,
   Cheer,
@@ -58,10 +58,10 @@ import {
   wait,
   type LevelEnd,
   type LevelLook,
-} from "../../ui/level-kit";
-import { Icon, SlotArt, STITCH_LOOK as L, TileArt } from "./art";
+} from '../../ui/level-kit';
+import { Icon, SlotArt, STITCH_LOOK as L, TileArt } from './art';
 
-const ID = "stitch";
+const ID = 'stitch';
 
 const KIT: LevelLook = {
   ink: L.ink,
@@ -69,7 +69,7 @@ const KIT: LevelLook = {
   fontBody: L.fontBody,
   paper: L.cloth,
   go: L.go,
-  goInk: "#ffffff",
+  goInk: '#ffffff',
 };
 
 interface Snap {
@@ -93,10 +93,10 @@ function snapOf(s: StitchState | Frame): Snap {
 interface BurstFx {
   key: string;
   cell: number;
-  kind: "sew" | "needle" | "mend" | "button";
+  kind: 'sew' | 'needle' | 'mend' | 'button';
 }
 
-const BURST_COLOUR: Record<BurstFx["kind"], string> = {
+const BURST_COLOUR: Record<BurstFx['kind'], string> = {
   sew: L.cloth,
   needle: L.steel,
   mend: L.patch,
@@ -106,10 +106,7 @@ const BURST_COLOUR: Record<BurstFx["kind"], string> = {
 /** One level of Stitch: the hoop, the goals, and the sheet at the end. */
 export function StitchLevel({ level }: { level: number }) {
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<StitchState>(null as unknown as StitchState);
   if (!game.current) game.current = createGame(spec, rng);
   const [view, setView] = useState<Snap>(() => snapOf(game.current));
@@ -127,9 +124,7 @@ export function StitchLevel({ level }: { level: number }) {
   const [finger, setFinger] = useState<{ x: number; y: number } | null>(null);
   const [hint, setHint] = useState<number[]>([]);
   const [bursts, setBursts] = useState<BurstFx[]>([]);
-  const [ghosts, setGhosts] = useState<
-    Array<{ key: string; tile: Tile; cell: number }>
-  >([]);
+  const [ghosts, setGhosts] = useState<Array<{ key: string; tile: Tile; cell: number }>>([]);
   const [cheer, setCheer] = useState<{
     key: number;
     text: string;
@@ -150,11 +145,7 @@ export function StitchLevel({ level }: { level: number }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const size = Math.floor(
-    Math.min(
-      58,
-      (width - 44) / spec.cols,
-      (height - insets.top - insets.bottom - 250) / spec.rows,
-    ),
+    Math.min(58, (width - 44) / spec.cols, (height - insets.top - insets.bottom - 250) / spec.rows),
   );
 
   // A nudge when the player has been still a while: the best thread's beads bob.
@@ -162,10 +153,7 @@ export function StitchLevel({ level }: { level: number }) {
   useEffect(() => {
     setHint([]);
     if (busy || end || threading) return;
-    const t = setTimeout(
-      () => setHint(suggestThread(game.current) ?? []),
-      6000,
-    );
+    const t = setTimeout(() => setHint(suggestThread(game.current) ?? []), 6000);
     return () => clearTimeout(t);
   }, [busy, end, threading, view]);
 
@@ -178,7 +166,7 @@ export function StitchLevel({ level }: { level: number }) {
         gameId: ID,
         score: g.score,
         galaxy: level,
-        stageName: "Hoops",
+        stageName: 'Hoops',
         clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
         feats: featsOf(g, won).map((id) => badgeKey(id, ID)),
       });
@@ -189,10 +177,7 @@ export function StitchLevel({ level }: { level: number }) {
   const flash = useCallback((fx: BurstFx[]) => {
     if (!fx.length) return;
     setBursts((b) => [...b, ...fx]);
-    setTimeout(
-      () => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))),
-      520,
-    );
+    setTimeout(() => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))), 520);
   }, []);
 
   const play = useCallback(
@@ -212,60 +197,49 @@ export function StitchLevel({ level }: { level: number }) {
         if (gone.length) {
           setGhosts((g) => [...g, ...gone]);
           setTimeout(
-            () =>
-              alive.current &&
-              setGhosts((g) => g.filter((x) => !gone.includes(x))),
+            () => alive.current && setGhosts((g) => g.filter((x) => !gone.includes(x))),
             260,
           );
         }
-        if (step.type === "fall") setDrops(step.drops);
-        if (step.type === "sew") {
+        if (step.type === 'fall') setDrops(step.drops);
+        if (step.type === 'sew') {
           flash([
-            ...step.cells.map(
-              (cell): BurstFx => ({ key: `${k}-${cell}`, cell, kind: "sew" }),
-            ),
+            ...step.cells.map((cell): BurstFx => ({ key: `${k}-${cell}`, cell, kind: 'sew' })),
             ...step.needles.map(
               (cell): BurstFx => ({
                 key: `${k}-n${cell}`,
                 cell,
-                kind: "needle",
+                kind: 'needle',
               }),
             ),
-            ...step.tears.map(
-              (cell): BurstFx => ({ key: `${k}-t${cell}`, cell, kind: "mend" }),
-            ),
+            ...step.tears.map((cell): BurstFx => ({ key: `${k}-t${cell}`, cell, kind: 'mend' })),
             ...step.loosened.map(
               (cell): BurstFx => ({
                 key: `${k}-b${cell}`,
                 cell,
-                kind: "button",
+                kind: 'button',
               }),
             ),
           ]);
           tick(
-            step.loop || step.needles.length
-              ? "heavy"
-              : step.made !== null
-                ? "medium"
-                : "light",
+            step.loop || step.needles.length ? 'heavy' : step.made !== null ? 'medium' : 'light',
           );
           const text = cheerOf(step);
           if (text) setCheer({ key: k, text, points: step.points });
         }
-        if (step.type === "shuffle")
-          setNote("No threads left, so the beads swap places");
+        if (step.type === 'shuffle') setNote('No threads left, so the beads swap places');
         setView(next);
         await wait(beatOf(step));
         before = next;
-        if (step.type === "end") {
-          if (step.result === "won") {
-            buzz("success");
+        if (step.type === 'end') {
+          if (step.result === 'won') {
+            buzz('success');
             await wait(500);
             const stars = starsFor(spec, game.current.spare);
             const award = report(true, stars);
             if (award && alive.current) setEnd({ won: true, stars, award });
           } else {
-            buzz("error");
+            buzz('error');
             await wait(400);
             if (alive.current) setEnd({ won: false, helped: helped.current });
           }
@@ -303,8 +277,8 @@ export function StitchLevel({ level }: { level: number }) {
       const cell = cellAt(x, y, false);
       const t = game.current.tiles[cell];
       if (t?.button) {
-        setNote("Sew beads off next to a button to loosen it");
-        buzz("warning");
+        setNote('Sew beads off next to a button to loosen it');
+        buzz('warning');
         return;
       }
       if (!isBead(t)) return;
@@ -313,7 +287,7 @@ export function StitchLevel({ level }: { level: number }) {
       setFinger({ x, y });
       setHint([]);
       setNote(null);
-      tick("select");
+      tick('select');
     },
     [busy, cellAt, end],
   );
@@ -329,15 +303,15 @@ export function StitchLevel({ level }: { level: number }) {
       if (cell === p[p.length - 2]) {
         thread.current = p.slice(0, -1);
         setPath(thread.current);
-        tick("light");
+        tick('light');
         return;
       }
       const go = canGo(game.current, p, cell);
-      if (go === "no") return;
+      if (go === 'no') return;
       thread.current = [...p, cell];
       setPath(thread.current);
-      if (go === "loop") tick("heavy");
-      else tick("select");
+      if (go === 'loop') tick('heavy');
+      else tick('select');
     },
     [cellAt],
   );
@@ -348,7 +322,7 @@ export function StitchLevel({ level }: { level: number }) {
     setFinger(null);
     if (p.length < 2) {
       setPath([]);
-      if (p.length === 1) setNote("Drag to a touching bead of the same colour");
+      if (p.length === 1) setNote('Drag to a touching bead of the same colour');
       return;
     }
     const start = view;
@@ -379,7 +353,7 @@ export function StitchLevel({ level }: { level: number }) {
     g.movesLeft += EXTRA_MOVES;
     setView(snapOf(g));
     setEnd(null);
-    tick("medium");
+    tick('medium');
   };
 
   const giveUp = (then: () => void) => {
@@ -388,30 +362,28 @@ export function StitchLevel({ level }: { level: number }) {
   };
 
   const left = goalsLeft({ spec, ...view });
-  const letters = spec.layout.join("");
+  const letters = spec.layout.join('');
   const lowMoves = view.movesLeft <= 3 && !end;
   const tileIds = new Set(view.tiles.map((t) => t.id));
   const loop = isLoop(path);
   const kind = path.length ? view.tiles[path[0]!]!.kind : -1;
   // What letting go would sew: the thread, or for a loop every bead of its colour.
   const lit = new Set(
-    path.length >= 2
-      ? threadCells({ ...game.current, tiles: view.tiles }, path)
-      : path,
+    path.length >= 2 ? threadCells({ ...game.current, tiles: view.tiles }, path) : path,
   );
   const hintSet = new Set(hint);
   const beads = new Set(path).size;
   const label = loop
     ? `Loop · every ${BEAD_NAMES[kind]}`
     : beads >= 2
-      ? `${beads} beads${beads >= STITCH.NEEDLE_AT ? " · needle" : ""}`
+      ? `${beads} beads${beads >= STITCH.NEEDLE_AT ? ' · needle' : ''}`
       : null;
   const centre = (cell: number) =>
     `${(cell % spec.cols) * size + size / 2} ${Math.floor(cell / spec.cols) * size + size / 2}`;
   const threadD =
     path.length > 0
-      ? `M${path.map(centre).join(" L")}${finger && !loop ? ` L${finger.x} ${finger.y}` : ""}`
-      : "";
+      ? `M${path.map(centre).join(' L')}${finger && !loop ? ` L${finger.x} ${finger.y}` : ''}`
+      : '';
 
   return (
     <View
@@ -435,12 +407,8 @@ export function StitchLevel({ level }: { level: number }) {
           color={L.ink}
         />
         <View style={styles.hudMid}>
-          <Text style={[styles.level, { fontFamily: L.fontBody }]}>
-            Level {level}
-          </Text>
-          <Text style={[styles.score, { fontFamily: L.font }]}>
-            {view.score.toLocaleString()}
-          </Text>
+          <Text style={[styles.level, { fontFamily: L.fontBody }]}>Level {level}</Text>
+          <Text style={[styles.score, { fontFamily: L.font }]}>{view.score.toLocaleString()}</Text>
         </View>
         <Moves left={view.movesLeft} low={lowMoves} look={KIT} />
       </View>
@@ -456,18 +424,10 @@ export function StitchLevel({ level }: { level: number }) {
           ) : null,
         )}
         {/[tT]/.test(letters) ? (
-          <Goal
-            left={left.tears}
-            label="tears to mend"
-            art={slotShapes(1).slice(2)}
-          />
+          <Goal left={left.tears} label="tears to mend" art={slotShapes(1).slice(2)} />
         ) : null}
         {/[bB]/.test(letters) ? (
-          <Goal
-            left={left.buttons}
-            label="button loosenings left"
-            art={buttonShapes(1)}
-          />
+          <Goal left={left.buttons} label="button loosenings left" art={buttonShapes(1)} />
         ) : null}
       </View>
 
@@ -478,7 +438,7 @@ export function StitchLevel({ level }: { level: number }) {
               style={[
                 styles.litText,
                 { fontFamily: L.font },
-                loop ? { backgroundColor: BEADS[kind], color: "#fff" } : null,
+                loop ? { backgroundColor: BEADS[kind], color: '#fff' } : null,
               ]}
             >
               {label}
@@ -491,14 +451,14 @@ export function StitchLevel({ level }: { level: number }) {
               style={{
                 width: size * spec.cols,
                 height: size * spec.rows,
-                overflow: "hidden",
+                overflow: 'hidden',
               }}
             >
               {view.tears.map((tear, i) => (
                 <View
                   key={i}
                   style={{
-                    position: "absolute",
+                    position: 'absolute',
                     left: (i % spec.cols) * size,
                     top: Math.floor(i / spec.cols) * size,
                   }}
@@ -530,7 +490,7 @@ export function StitchLevel({ level }: { level: number }) {
                   cols={spec.cols}
                   size={size}
                   colour={BURST_COLOUR[b.kind]}
-                  ring={b.kind !== "mend"}
+                  ring={b.kind !== 'mend'}
                 />
               ))}
               {threadD ? (
@@ -575,30 +535,19 @@ export function StitchLevel({ level }: { level: number }) {
                 .filter((g) => !tileIds.has(g.tile.id))
                 .map((g) => (
                   <Ghost key={g.key} cell={g.cell} cols={spec.cols} size={size}>
-                    <TileArt
-                      kind={g.tile.kind}
-                      needle={g.tile.needle}
-                      size={size * 0.82}
-                    />
+                    <TileArt kind={g.tile.kind} needle={g.tile.needle} size={size * 0.82} />
                   </Ghost>
                 ))}
             </View>
           </GestureDetector>
         </View>
         {cheer ? (
-          <Cheer
-            key={cheer.key}
-            text={cheer.text}
-            points={cheer.points}
-            look={KIT}
-          />
+          <Cheer key={cheer.key} text={cheer.text} points={cheer.points} look={KIT} />
         ) : null}
         {note ? <Note text={note} look={KIT} /> : null}
       </View>
 
-      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>
-        {goalOf(spec)}
-      </Text>
+      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>{goalOf(spec)}</Text>
 
       {end ? (
         <EndSheet
@@ -611,14 +560,12 @@ export function StitchLevel({ level }: { level: number }) {
           last={level >= LEVEL_COUNT}
           onNext={() =>
             nav.replace({
-              name: "level",
+              name: 'level',
               id: ID,
               level: Math.min(level + 1, LEVEL_COUNT),
             })
           }
-          onAgain={() =>
-            giveUp(() => nav.replace({ name: "level", id: ID, level }))
-          }
+          onAgain={() => giveUp(() => nav.replace({ name: 'level', id: ID, level }))}
           onMap={() => giveUp(() => nav.back())}
           onMore={moreMoves}
         />
@@ -631,45 +578,27 @@ export function StitchLevel({ level }: { level: number }) {
 function stillToDo(left: GoalsLeft): string {
   const parts = [
     ...left.orders.flatMap((n, k) => (n ? [`${n} ${BEAD_NAMES[k]}`] : [])),
-    ...(left.tears
-      ? [`${left.tears} ${left.tears === 1 ? "tear" : "tears"}`]
-      : []),
+    ...(left.tears ? [`${left.tears} ${left.tears === 1 ? 'tear' : 'tears'}`] : []),
     ...(left.buttons
-      ? [
-          `${left.buttons} button ${left.buttons === 1 ? "loosening" : "loosenings"}`,
-        ]
+      ? [`${left.buttons} button ${left.buttons === 1 ? 'loosening' : 'loosenings'}`]
       : []),
   ];
-  return parts.length ? `Still to go: ${parts.join(", ")}.` : "So close.";
+  return parts.length ? `Still to go: ${parts.join(', ')}.` : 'So close.';
 }
 
 /** A gingham tablecloth behind everything. */
 function Gingham() {
   return (
-    <View
-      style={[StyleSheet.absoluteFill, styles.gingham]}
-      pointerEvents="none"
-    >
+    <View style={[StyleSheet.absoluteFill, styles.gingham]} pointerEvents="none">
       {Array.from({ length: 8 }, (_, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, backgroundColor: i % 2 ? L.table : L.tableDark }}
-        />
+        <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? L.table : L.tableDark }} />
       ))}
     </View>
   );
 }
 
 /** One goal: its picture and how many are left, ticked when done. */
-function Goal({
-  left,
-  label,
-  art,
-}: {
-  left: number;
-  label: string;
-  art: Shape[];
-}) {
+function Goal({ left, label, art }: { left: number; label: string; art: Shape[] }) {
   const s = useSharedValue(1);
   useEffect(() => {
     s.value = withSequence(withTiming(1.2, { duration: 90 }), withSpring(1));
@@ -681,15 +610,13 @@ function Goal({
       accessibilityLabel={left ? `${left} ${label}` : `${label}: done`}
     >
       <Icon shapes={art} size={28} />
-      <Text style={[styles.chipText, { fontFamily: L.font }]}>
-        {left ? left : "✓"}
-      </Text>
+      <Text style={[styles.chipText, { fontFamily: L.font }]}>{left ? left : '✓'}</Text>
     </Animated.View>
   );
 }
 
 function nameOf(tile: Tile): string {
-  if (tile.button) return tile.button > 1 ? "big button" : "button";
+  if (tile.button) return tile.button > 1 ? 'big button' : 'button';
   const colour = BEAD_NAMES[tile.kind];
   return tile.needle ? `${colour} bead with a needle` : `${colour} bead`;
 }
@@ -725,8 +652,7 @@ const TileView = memo(function TileView({
     const rows = Math.abs(y.value / size - row);
     y.value = withTiming(row * size, {
       duration: rows > 1.1 ? 140 + Math.min(rows, 6) * 45 : 160,
-      easing:
-        rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
+      easing: rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
     });
   }, [col, row, size, x, y]);
   const first = useRef(true);
@@ -735,18 +661,12 @@ const TileView = memo(function TileView({
       first.current = false;
       return;
     }
-    pop.value = withSequence(
-      withTiming(1.3, { duration: 130 }),
-      withSpring(1, { damping: 8 }),
-    );
+    pop.value = withSequence(withTiming(1.3, { duration: 130 }), withSpring(1, { damping: 8 }));
   }, [tile.needle, tile.button, pop]);
   useEffect(() => {
     if (hinted)
       bob.value = withRepeat(
-        withSequence(
-          withTiming(1.14, { duration: 220 }),
-          withTiming(1, { duration: 260 }),
-        ),
+        withSequence(withTiming(1.14, { duration: 220 }), withTiming(1, { duration: 260 })),
         3,
       );
     else bob.value = withTiming(1, { duration: 80 });
@@ -764,40 +684,35 @@ const TileView = memo(function TileView({
       accessibilityLabel={nameOf(tile)}
       style={[styles.tile, { width: size, height: size }, style]}
     >
-      <TileArt
-        kind={tile.kind}
-        needle={tile.needle}
-        button={tile.button}
-        size={size * 0.82}
-      />
+      <TileArt kind={tile.kind} needle={tile.needle} button={tile.button} size={size * 0.82} />
     </Animated.View>
   );
 });
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  gingham: { flexDirection: "row" },
+  gingham: { flexDirection: 'row' },
   hud: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
   },
-  hudMid: { alignItems: "center" },
+  hudMid: { alignItems: 'center' },
   level: { fontSize: 15, color: L.ink, opacity: 0.75 },
   score: { fontSize: 28, lineHeight: 32, color: L.ink },
   goals: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
     marginTop: 8,
     paddingHorizontal: 14,
     minHeight: 40,
   },
   chip: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
     borderWidth: 2,
     borderColor: L.ink,
@@ -807,15 +722,15 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     paddingVertical: 2,
   },
-  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: "center" },
-  stage: { flex: 1, alignItems: "center", justifyContent: "center" },
-  lit: { height: 34, justifyContent: "center" },
+  chipText: { fontSize: 20, color: L.ink, minWidth: 18, textAlign: 'center' },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  lit: { height: 34, justifyContent: 'center' },
   litText: {
     fontSize: 18,
     color: L.ink,
     backgroundColor: L.cloth,
     borderRadius: 999,
-    overflow: "hidden",
+    overflow: 'hidden',
     paddingHorizontal: 12,
     paddingVertical: 2,
   },
@@ -827,7 +742,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   goal: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 15,
     lineHeight: 20,
     color: L.ink,
@@ -835,15 +750,15 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   tile: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   glow: {
-    position: "absolute",
-    backgroundColor: "rgba(255,255,255,0.6)",
+    position: 'absolute',
+    backgroundColor: 'rgba(255,255,255,0.6)',
     borderWidth: 3,
   },
 });

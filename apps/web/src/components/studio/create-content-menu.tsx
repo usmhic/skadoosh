@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { PlusIcon } from "lucide-react";
-import { CreateItemDialog } from "./create-item-dialog";
+import { useState } from 'react';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { PlusIcon } from 'lucide-react';
+import { CreateItemDialog } from './create-item-dialog';
 
-type ContentType = "article" | "project" | "gallery";
+type ContentType = 'article' | 'project' | 'gallery';
 
 export function CreateContentMenu({
-  buttonLabel = "New",
+  buttonLabel = 'New',
   iconOnly = false,
   initialType,
 }: {
@@ -27,8 +27,8 @@ export function CreateContentMenu({
   return (
     <>
       <Button
-        id={!initialType ? "studio-create-btn" : undefined}
-        size={iconOnly ? "icon" : "sm"}
+        id={!initialType ? 'studio-create-btn' : undefined}
+        size={iconOnly ? 'icon' : 'sm'}
         aria-label="Create new item"
         onClick={handleOpen}
       >

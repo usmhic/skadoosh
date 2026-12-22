@@ -53,10 +53,7 @@ export interface Field {
 }
 
 /** Fills a line's {placeholders} from a run's numbers; unknown ones stay as they are. */
-export function fill(
-  text: string,
-  values: Record<string, string | number>,
-): string {
+export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) =>
     key in values ? String(values[key]) : whole,
   );

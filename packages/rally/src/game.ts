@@ -114,21 +114,19 @@ export interface Beach {
 
 /** The beaches in order. From the last one on, the court stays the same and the crab sharpens. */
 export const BEACHES: readonly Beach[] = [
-  { name: "Sunny Cove", rocks: 0, wind: 0, gulls: 0 },
-  { name: "Tide Pools", rocks: 2, wind: 0, gulls: 0 },
-  { name: "Windy Point", rocks: 0, wind: 24, gulls: 0 },
-  { name: "Gull Bay", rocks: 0, wind: 0, gulls: 1 },
-  { name: "Shell Reef", rocks: 3, wind: 18, gulls: 0 },
-  { name: "Lighthouse Rocks", rocks: 2, wind: 0, gulls: 1 },
-  { name: "Stormy Shore", rocks: 0, wind: 30, gulls: 2 },
-  { name: "Crab Cup", rocks: 2, wind: 24, gulls: 1 },
+  { name: 'Sunny Cove', rocks: 0, wind: 0, gulls: 0 },
+  { name: 'Tide Pools', rocks: 2, wind: 0, gulls: 0 },
+  { name: 'Windy Point', rocks: 0, wind: 24, gulls: 0 },
+  { name: 'Gull Bay', rocks: 0, wind: 0, gulls: 1 },
+  { name: 'Shell Reef', rocks: 3, wind: 18, gulls: 0 },
+  { name: 'Lighthouse Rocks', rocks: 2, wind: 0, gulls: 1 },
+  { name: 'Stormy Shore', rocks: 0, wind: 30, gulls: 2 },
+  { name: 'Crab Cup', rocks: 2, wind: 24, gulls: 1 },
 ];
 
 export function beachOf(n: number): Beach {
   const b = BEACHES[Math.min(n, BEACHES.length) - 1]!;
-  return n > BEACHES.length
-    ? { ...b, name: `${b.name} ${n - BEACHES.length + 1}` }
-    : b;
+  return n > BEACHES.length ? { ...b, name: `${b.name} ${n - BEACHES.length + 1}` } : b;
 }
 
 /** How the crab across the net plays on beach `n`. */
@@ -157,9 +155,9 @@ export function cpuFor(n: number): Cpu {
 }
 
 export type RallyEvent =
-  | { type: "serve"; side: Side }
+  | { type: 'serve'; side: Side }
   | {
-      type: "hit";
+      type: 'hit';
       side: Side;
       x: number;
       y: number;
@@ -167,20 +165,20 @@ export type RallyEvent =
       speed: number;
       spin: number;
     }
-  | { type: "wall"; x: number; y: number }
-  | { type: "rock"; x: number; y: number }
-  | { type: "gull"; x: number; y: number }
+  | { type: 'wall'; x: number; y: number }
+  | { type: 'rock'; x: number; y: number }
+  | { type: 'gull'; x: number; y: number }
   | {
-      type: "point";
+      type: 'point';
       winner: Side;
       x: number;
       rally: number;
       points: number;
       curve: boolean;
     }
-  | { type: "match"; winner: Side; beach: number; flawless: boolean }
-  | { type: "beach"; beach: number }
-  | { type: "over" };
+  | { type: 'match'; winner: Side; beach: number; flawless: boolean }
+  | { type: 'beach'; beach: number }
+  | { type: 'over' };
 
 export interface Match {
   beach: number;
@@ -247,8 +245,7 @@ function placeRocks(n: number, rng: Rng): Rock[] {
     const r = 4.5 + rng() * 2.5;
     const x = 18 + rng() * 64;
     const y = 58 + rng() * 44;
-    if (rocks.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r + 14))
-      continue;
+    if (rocks.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r + 14)) continue;
     rocks.push({ x, y, r });
   }
   return rocks;
@@ -318,8 +315,7 @@ export function starsForBeach(conceded: number): 1 | 2 | 3 {
 function steer(crab: Crab, control: Control, top: number, dt: number): void {
   const { HALF, W } = RALLY;
   let want = 0;
-  if (control.target !== null)
-    want = Math.max(-top, Math.min(top, (control.target - crab.x) * 16));
+  if (control.target !== null) want = Math.max(-top, Math.min(top, (control.target - crab.x) * 16));
   else want = Math.sign(control.dir) * top;
   crab.vx += (want - crab.vx) * Math.min(1, dt * 22);
   crab.x += crab.vx * dt;
@@ -335,7 +331,8 @@ function steer(crab: Crab, control: Control, top: number, dt: number): void {
 /** Where the ball will cross a crab's line, following walls, spin and wind but not obstacles. */
 export function predictX(match: Match, side: Side): number {
   const { W, BALL, LINE, CURVE, SPIN_FADE } = RALLY;
-  let { x, y, vx, vy, spin } = match.ball;
+  let { x, y, vx, spin } = match.ball;
+  const { vy } = match.ball;
   const wind = match.wind?.ax ?? 0;
   const line = LINE[side];
   const dt = 1 / 60;
@@ -436,7 +433,7 @@ function hit(state: RallyState, side: Side): void {
   state.cpu.think = 0;
   state.bestRally = Math.max(state.bestRally, m.rally);
   state.events.push({
-    type: "hit",
+    type: 'hit',
     side,
     x: ball.x,
     y: ball.y,
@@ -447,14 +444,7 @@ function hit(state: RallyState, side: Side): void {
 }
 
 /** Bounces the ball off a round obstacle, moving with velocity (ox, oy). */
-function bounceOff(
-  ball: Ball,
-  cx: number,
-  cy: number,
-  r: number,
-  ox = 0,
-  oy = 0,
-): boolean {
+function bounceOff(ball: Ball, cx: number, cy: number, r: number, ox = 0, oy = 0): boolean {
   const dx = ball.x - cx;
   const dy = ball.y - cy;
   const d = Math.hypot(dx, dy);
@@ -513,12 +503,12 @@ function moveBall(state: RallyState, dt: number, rng: Rng): void {
     ball.x = ball.x < BALL ? 2 * BALL - ball.x : 2 * (W - BALL) - ball.x;
     ball.vx = -ball.vx;
     ball.spin *= -0.6;
-    state.events.push({ type: "wall", x: ball.x, y: ball.y });
+    state.events.push({ type: 'wall', x: ball.x, y: ball.y });
   }
   for (const rock of m.rocks)
     if (bounceOff(ball, rock.x, rock.y, rock.r)) {
       keepHeading(ball);
-      state.events.push({ type: "rock", x: ball.x, y: ball.y });
+      state.events.push({ type: 'rock', x: ball.x, y: ball.y });
     }
   for (const g of m.gulls) {
     if (g.away > 0) continue;
@@ -527,7 +517,7 @@ function moveBall(state: RallyState, dt: number, rng: Rng): void {
       g.startled = 1.2;
       g.vy = -30 - rng() * 10;
       g.vx = Math.sign(g.vx || 1) * 70;
-      state.events.push({ type: "gull", x: ball.x, y: ball.y });
+      state.events.push({ type: 'gull', x: ball.x, y: ball.y });
     }
   }
 
@@ -555,8 +545,7 @@ function moveBall(state: RallyState, dt: number, rng: Rng): void {
 function point(state: RallyState, winner: Side): void {
   const m = state.match;
   m.score[winner]++;
-  const curve =
-    m.last?.side === winner && Math.abs(m.last.spin) >= 0.6 && m.rally > 0;
+  const curve = m.last?.side === winner && Math.abs(m.last.spin) >= 0.6 && m.rally > 0;
   let points = 0;
   if (state.players === 1 && winner === 0) {
     points = RALLY.POINT + RALLY.PER_HIT * m.rally;
@@ -564,7 +553,7 @@ function point(state: RallyState, winner: Side): void {
   }
   state.score += points;
   state.events.push({
-    type: "point",
+    type: 'point',
     winner,
     x: m.ball.x,
     rally: m.rally,
@@ -578,10 +567,10 @@ function point(state: RallyState, winner: Side): void {
   if (m.score[winner] >= RALLY.TO_WIN) {
     m.winner = winner;
     const flawless = m.score[winner === 0 ? 1 : 0] === 0;
-    state.events.push({ type: "match", winner, beach: m.beach, flawless });
+    state.events.push({ type: 'match', winner, beach: m.beach, flawless });
     if (state.players === 2) {
       state.over = true;
-      state.events.push({ type: "over" });
+      state.events.push({ type: 'over' });
       return;
     }
     if (winner === 0) {
@@ -590,7 +579,7 @@ function point(state: RallyState, winner: Side): void {
       state.between = RALLY.BEACH_PAUSE;
     } else {
       state.over = true;
-      state.events.push({ type: "over" });
+      state.events.push({ type: 'over' });
     }
     return;
   }
@@ -639,12 +628,7 @@ function blowWind(m: Match, dt: number, rng: Rng): void {
 }
 
 /** One step of `dt` seconds. */
-export function step(
-  state: RallyState,
-  dt: number,
-  controls: Controls,
-  rng: Rng,
-): void {
+export function step(state: RallyState, dt: number, controls: Controls, rng: Rng): void {
   if (state.over) return;
   const m = state.match;
 
@@ -654,15 +638,13 @@ export function step(
     if (state.between <= 0) {
       const beach = m.beach + 1;
       state.match = createMatch(beach, rng, 0);
-      state.events.push({ type: "beach", beach });
+      state.events.push({ type: 'beach', beach });
     }
     return;
   }
 
-  const top =
-    state.players === 2 ? (controls.top ?? IDLE) : thinkCpu(state, dt, rng);
-  const topSpeed =
-    state.players === 2 ? RALLY.CRAB_SPEED : cpuFor(m.beach).speed;
+  const top = state.players === 2 ? (controls.top ?? IDLE) : thinkCpu(state, dt, rng);
+  const topSpeed = state.players === 2 ? RALLY.CRAB_SPEED : cpuFor(m.beach).speed;
   steer(m.crabs[0], controls.bottom, RALLY.CRAB_SPEED, dt);
   steer(m.crabs[1], top, topSpeed, dt);
   moveGulls(m, dt, rng);
@@ -676,13 +658,10 @@ export function step(
   if (m.serve) {
     const crab = m.crabs[m.serve.side];
     m.ball.x = crab.x;
-    m.ball.y =
-      m.serve.side === 0
-        ? RALLY.LINE[0] - RALLY.BALL - 1
-        : RALLY.LINE[1] + RALLY.BALL + 1;
+    m.ball.y = m.serve.side === 0 ? RALLY.LINE[0] - RALLY.BALL - 1 : RALLY.LINE[1] + RALLY.BALL + 1;
     if (!m.serve.told) {
       m.serve.told = true;
-      state.events.push({ type: "serve", side: m.serve.side });
+      state.events.push({ type: 'serve', side: m.serve.side });
     }
     m.serve.wait -= dt;
     if (m.serve.wait <= 0) launch(m, m.serve.side, rng);

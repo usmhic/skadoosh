@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
-import { Button } from "@skaddosh/ui/components/ui/button";
+import { AlertTriangleIcon, Loader2Icon } from 'lucide-react';
+import { Button } from '@skaddosh/ui/components/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -10,15 +10,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@skaddosh/ui/components/ui/dialog";
+} from '@skaddosh/ui/components/ui/dialog';
 
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   pending = false,
   destructive = false,
   onConfirm,
@@ -51,12 +51,12 @@ export function ConfirmDialog({
           </DialogClose>
           <Button
             type="button"
-            variant={destructive ? "destructive" : "default"}
+            variant={destructive ? 'destructive' : 'default'}
             disabled={pending}
             onClick={onConfirm}
           >
             {pending ? <Loader2Icon className="size-4 animate-spin" /> : null}
-            {pending ? "Working..." : confirmLabel}
+            {pending ? 'Working...' : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

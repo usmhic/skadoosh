@@ -10,7 +10,7 @@ skaddosh works fully without a blockchain. When on-chain features are switched o
 
 Nothing about ownership changes on-chain. Holding Kudos never grants a share of anyone's work, and the
 registry stores fingerprints (hashes), not people or content. Why Base, and the alternatives considered,
-are in [RESEARCH.md](RESEARCH.md#4-network-choice-base).
+are in [RESEARCH.md](research.md#4-network-choice-base).
 
 ## Contracts
 
@@ -22,13 +22,13 @@ One token equals one app Kudo. The off-chain ledger stays the source of truth: s
 because a member exported Kudos, and every mint or burn has a matching `export_onchain`,
 `export_refund`, or `import_onchain` row in `kudos_ledger`.
 
-| Role | Holder | Can do |
-| --- | --- | --- |
-| `DEFAULT_ADMIN_ROLE` | A Safe multisig | Grant and revoke roles, unpause, `openTransfers()`. Handover needs a 2-day (at least 1-day) delay via `AccessControlDefaultAdminRules`. |
-| `MINTER_ROLE` | Operator (server hot key) | `mint(to, amount, ref)` when a member exports. |
-| `REDEEMER_ROLE` | Operator | `redeemWithPermit` / `redeem` to burn Kudos a member brings back. |
-| `PAUSER_ROLE` | Operator | `pause()` in an incident. Only the admin can unpause. |
-| `VAULT_ROLE` | Optional, admin-granted | An address members may transfer to and from while transfers are restricted. |
+| Role                 | Holder                    | Can do                                                                                                                                  |
+| -------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_ADMIN_ROLE` | A Safe multisig           | Grant and revoke roles, unpause, `openTransfers()`. Handover needs a 2-day (at least 1-day) delay via `AccessControlDefaultAdminRules`. |
+| `MINTER_ROLE`        | Operator (server hot key) | `mint(to, amount, ref)` when a member exports.                                                                                          |
+| `REDEEMER_ROLE`      | Operator                  | `redeemWithPermit` / `redeem` to burn Kudos a member brings back.                                                                       |
+| `PAUSER_ROLE`        | Operator                  | `pause()` in an incident. Only the admin can unpause.                                                                                   |
+| `VAULT_ROLE`         | Optional, admin-granted   | An address members may transfer to and from while transfers are restricted.                                                             |
 
 Other properties:
 
@@ -45,11 +45,11 @@ Other properties:
 
 Hash-only attestations, written by the operator (`REGISTRAR_ROLE`):
 
-| Record | Written when | Stored |
-| --- | --- | --- |
-| Work | A project is first published | `workId`, SHA-256 of a manifest (title, creator, medium, created date), `creatorRef` |
-| Contribution | Both people accept a contributor agreement | Work, `contributorRef`, split in bps, co-owner flag, SHA-256 of the agreement text |
-| Licence | A licence is bought | Work, tier, `licenseeRef`, SHA-256 of the rendered terms |
+| Record       | Written when                               | Stored                                                                               |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Work         | A project is first published               | `workId`, SHA-256 of a manifest (title, creator, medium, created date), `creatorRef` |
+| Contribution | Both people accept a contributor agreement | Work, `contributorRef`, split in bps, co-owner flag, SHA-256 of the agreement text   |
+| Licence      | A licence is bought                        | Work, tier, `licenseeRef`, SHA-256 of the rendered terms                             |
 
 `creatorRef`, `contributorRef`, and `licenseeRef` are `HMAC-SHA256(CHAIN_REF_SALT, userId)`. They're
 stable per person, but can't be linked to an account without the salt. Revocations (an ended
@@ -84,7 +84,7 @@ pending → submitting → submitted → confirmed
 `chain.status` decides eligibility. A member needs all of the following:
 
 1. On-chain features are enabled.
-2. They are identity-verified (see [IDENTITY.md](IDENTITY.md)).
+2. They are identity-verified (see [IDENTITY.md](identity.md)).
 3. The country on their verified ID is listed in `CHAIN_ALLOWED_COUNTRIES`.
 4. They have linked a wallet by signing a one-time message (`personal_sign`). The nonce is an HMAC
    with a 10-minute lifetime. Smart-contract wallets are supported through ERC-1271 via the RPC.
@@ -108,16 +108,16 @@ countries on purpose. Before listing a country, check local rules on virtual ass
 
 App (server-only, never `NEXT_PUBLIC_*`):
 
-| Variable | Meaning |
-| --- | --- |
-| `CHAIN_ENABLED` | `true` to switch on. Anything else keeps it off. |
-| `CHAIN_ID` | `8453` Base, `84532` Base Sepolia, `31337` Anvil |
-| `CHAIN_RPC_URL` | An RPC endpoint you trust. Use a paid provider in production. |
-| `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS` | From `packages/contracts/deployments/<chainId>.json` |
-| `CHAIN_OPERATOR_PRIVATE_KEY` | Hot key holding MINTER, REDEEMER, PAUSER, and REGISTRAR. Keep it funded with a little ETH on Base. |
-| `CHAIN_REF_SALT` | 32+ random bytes. Never change it after launch, or account references stop matching. |
-| `CHAIN_ALLOWED_COUNTRIES` | Comma-separated ISO codes, for example `FR,DE,NL` |
-| `CRON_SECRET` | Bearer token for the reconcile route |
+| Variable                                           | Meaning                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `CHAIN_ENABLED`                                    | `true` to switch on. Anything else keeps it off.                                                   |
+| `CHAIN_ID`                                         | `8453` Base, `84532` Base Sepolia, `31337` Anvil                                                   |
+| `CHAIN_RPC_URL`                                    | An RPC endpoint you trust. Use a paid provider in production.                                      |
+| `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS` | From `packages/contracts/deployments/<chainId>.json`                                               |
+| `CHAIN_OPERATOR_PRIVATE_KEY`                       | Hot key holding MINTER, REDEEMER, PAUSER, and REGISTRAR. Keep it funded with a little ETH on Base. |
+| `CHAIN_REF_SALT`                                   | 32+ random bytes. Never change it after launch, or account references stop matching.               |
+| `CHAIN_ALLOWED_COUNTRIES`                          | Comma-separated ISO codes, for example `FR,DE,NL`                                                  |
+| `CRON_SECRET`                                      | Bearer token for the reconcile route                                                               |
 
 Deployment (`script/Deploy.s.sol`): `KUDOS_ADMIN_ADDRESS` (the Safe), `CHAIN_OPERATOR_ADDRESS`
 (the address of the operator key; it must differ from the admin), and optionally
@@ -153,7 +153,7 @@ with `CHAIN_ID=31337`.
    `KUDOS_ADMIN_ADDRESS`, `CHAIN_OPERATOR_ADDRESS`, and optionally `KUDOS_VAULT_ADDRESS` and
    `KUDOS_SUPPLY_CAP`.
 3. Run **Deploy contracts** with `network` and `broadcast`. Without `broadcast` it only simulates.
-   Pushes to `dev` that touch contract sources re-run the Base Sepolia deployment, which does nothing
+   Pushes to `main` that touch contract sources re-run the Base Sepolia deployment, which does nothing
    when the contracts already exist. Until the secrets exist, the job skips with a notice.
 4. Download the `deployments-<network>` artifact, commit the JSON, and set the addresses in the app
    environment.

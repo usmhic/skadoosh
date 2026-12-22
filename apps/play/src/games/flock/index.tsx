@@ -1,19 +1,19 @@
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/sniglet/400.css";
-import "@fontsource/sniglet/800.css";
-import type { GameModule } from "../types";
-import { LOOK, SheepMark } from "./art";
-import { FlockLevelPage } from "./level-page";
-import { FlockMapPage } from "./map-page";
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/sniglet/400.css';
+import '@fontsource/sniglet/800.css';
+import type { GameModule } from '../types';
+import { LOOK, SheepMark } from './art';
+import { FlockLevelPage } from './level-page';
+import { FlockMapPage } from './map-page';
 
 const LEVEL = /^\/flock\/(\d{1,2})$/;
 
 /** Night Flock has a map at /flock and one page per meadow at /flock/<n>. */
 export const flockGame: GameModule = {
-  info: gameInfo("flock"),
+  info: gameInfo('flock'),
   card: { background: LOOK.grass, Cover: FlockCover },
   page: (path) => {
-    if (path === "/flock") return <FlockMapPage />;
+    if (path === '/flock') return <FlockMapPage />;
     const m = LEVEL.exec(path);
     return m ? <FlockLevelPage key={m[1]} level={Number(m[1])} /> : null;
   },
@@ -62,15 +62,7 @@ function FlockCover() {
         [38, 50],
         [62, 44],
       ].map(([x, y]) => (
-        <circle
-          key={x}
-          cx={x}
-          cy={y}
-          r={3}
-          fill={LOOK.wood}
-          stroke={LOOK.ink}
-          strokeWidth={1}
-        />
+        <circle key={x} cx={x} cy={y} r={3} fill={LOOK.wood} stroke={LOOK.ink} strokeWidth={1} />
       ))}
       {sheep.map(([x, y, w]) => (
         <SheepMark key={`${x}-${y}`} at={{ x, y }} wool={w} scale={1.7} />

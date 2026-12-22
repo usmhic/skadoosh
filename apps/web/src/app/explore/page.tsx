@@ -1,12 +1,12 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { Header } from "@/components/header";
-import { Explore } from "@/components/gallery/explore";
-import { SiteFooter } from "@/components/site-footer";
+import { Suspense } from 'react';
+import type { Metadata } from 'next';
+import { Header } from '@/components/header';
+import { Explore } from '@/components/gallery/explore';
+import { SiteFooter } from '@/components/site-footer';
 
 export const metadata: Metadata = {
-  title: "Explore",
-  description: "Original art, design, software, music, writing, and research by verified creators.",
+  title: 'Explore',
+  description: 'Original art, design, software, music, writing, and research by verified creators.',
 };
 
 export default function ExplorePage() {

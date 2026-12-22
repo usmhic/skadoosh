@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import {
   addPost,
   closeGate,
@@ -21,7 +21,7 @@ import {
   visible,
   type Pt,
   type Sheep,
-} from "./game";
+} from './game';
 
 const sheep = (x: number, y: number, wool: 0 | 1, id = 0): Sheep => ({
   x,
@@ -40,19 +40,16 @@ test("a fence runs from the meadow's edge, through its posts, to the edge", () =
   assert.deepEqual(line[3], { x: 100, y: 75 });
 });
 
-test("a straight fence splits the meadow into two sides", () => {
+test('a straight fence splits the meadow into two sides', () => {
   const posts = [
     { x: 20, y: 50 },
     { x: 80, y: 50 },
   ];
-  assert.notEqual(
-    sideOf(posts, { x: 50, y: 20 }),
-    sideOf(posts, { x: 50, y: 80 }),
-  );
+  assert.notEqual(sideOf(posts, { x: 50, y: 20 }), sideOf(posts, { x: 50, y: 80 }));
   assert.equal(sideOf(posts, { x: 5, y: 10 }), sideOf(posts, { x: 95, y: 30 }));
 });
 
-test("a bent fence round a corner puts the corner on its own side", () => {
+test('a bent fence round a corner puts the corner on its own side', () => {
   const posts = [
     { x: 40, y: 2 },
     { x: 40, y: 40 },
@@ -64,23 +61,18 @@ test("a bent fence round a corner puts the corner on its own side", () => {
   assert.notEqual(corner, sideOf(posts, { x: 80, y: 10 }));
 });
 
-test("a fence wears whichever wool fits the day flock on each side", () => {
+test('a fence wears whichever wool fits the day flock on each side', () => {
   const posts = [
     { x: 20, y: 50 },
     { x: 80, y: 50 },
   ];
-  const flock = [
-    sheep(50, 20, 0),
-    sheep(40, 30, 0),
-    sheep(50, 80, 1),
-    sheep(60, 70, 1),
-  ];
+  const flock = [sheep(50, 20, 0), sheep(40, 30, 0), sheep(50, 80, 1), sheep(60, 70, 1)];
   assert.equal(countRight(posts, darkSide(posts, flock), flock), 4);
   const flipped = flock.map((s) => ({ ...s, wool: (1 - s.wool) as 0 | 1 }));
   assert.equal(countRight(posts, darkSide(posts, flipped), flipped), 4);
 });
 
-test("posts are added on the longest stretch and never fewer than two", () => {
+test('posts are added on the longest stretch and never fewer than two', () => {
   const two: Pt[] = [
     { x: 10, y: 50 },
     { x: 90, y: 50 },
@@ -92,7 +84,7 @@ test("posts are added on the longest stretch and never fewer than two", () => {
   assert.equal(removePost(three, 1).length, 2);
 });
 
-test("every level has a sensible day flock to split", () => {
+test('every level has a sensible day flock to split', () => {
   for (let n = 1; n <= LEVEL_COUNT; n++) {
     const spec = levelSpec(n);
     assert.equal(spec.chapter, Math.ceil(n / 5));
@@ -104,7 +96,7 @@ test("every level has a sensible day flock to split", () => {
   }
 });
 
-test("a fence along the true edge earns three stars on every level", () => {
+test('a fence along the true edge earns three stars on every level', () => {
   for (let n = 1; n <= LEVEL_COUNT; n++) {
     const spec = levelSpec(n);
     for (let s = 1; s <= 4; s++) {
@@ -130,14 +122,11 @@ test("on a curved meadow, a straight fence can't match the true edge", () => {
       state.posts = trueFence(spec.truth, spec.maxPosts);
       curved += closeGate(state, seeded(s)).held;
     }
-    assert.ok(
-      curved - straight >= 4 * 6,
-      `level ${n}: ${straight} vs ${curved}`,
-    );
+    assert.ok(curved - straight >= 4 * 6, `level ${n}: ${straight} vs ${curved}`);
   }
 });
 
-test("the true edge itself loses about the share of sheep that wander", () => {
+test('the true edge itself loses about the share of sheep that wander', () => {
   const spec = levelSpec(10);
   let lost = 0;
   let seen = 0;
@@ -151,7 +140,7 @@ test("the true edge itself loses about the share of sheep that wander", () => {
   assert.ok(Math.abs(lost / seen - spec.noise) < 0.03);
 });
 
-test("the fog hides most of the day flock until lanterns are lit", () => {
+test('the fog hides most of the day flock until lanterns are lit', () => {
   const spec = levelSpec(16);
   const state = createGame(spec, seeded(3));
   assert.equal(dayCount(state).of, spec.seen);
@@ -163,14 +152,11 @@ test("the fog hides most of the day flock until lanterns are lit", () => {
   assert.equal(night.lanternsUsed, spec.lanterns);
 });
 
-test("stars count how close the fence came to the true edge", () => {
+test('stars count how close the fence came to the true edge', () => {
   assert.equal(starsFor(80, 80), 3);
   assert.equal(starsFor(76, 80), 3);
   assert.equal(starsFor(72, 80), 2);
   assert.equal(starsFor(64, 80), 1);
   assert.equal(starsFor(50, 80), 0);
-  assert.equal(
-    trueWool({ kind: "round", c: { x: 0, y: 0 }, r: 50 }, { x: 10, y: 10 }),
-    1,
-  );
+  assert.equal(trueWool({ kind: 'round', c: { x: 0, y: 0 }, r: 50 }, { x: 10, y: 10 }), 1);
 });

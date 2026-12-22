@@ -24,9 +24,9 @@ import {
   type FizzState,
   type Frame,
   type Tile,
-} from "@skaddosh/fizz";
-import { badgeKey, PLAY_KUDOS, type RunAward } from "@skaddosh/play-core";
-import { CheckIcon } from "lucide-react";
+} from '@skaddosh/fizz';
+import { badgeKey, PLAY_KUDOS, type RunAward } from '@skaddosh/play-core';
+import { CheckIcon } from 'lucide-react';
 import {
   memo,
   useEffect,
@@ -35,19 +35,19 @@ import {
   useRef,
   useState,
   type PointerEvent,
-} from "react";
-import { NewBadges } from "../../components/badges";
-import { KudosAmount, StarRow } from "../../components/kudos";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
-import { href, navigate } from "../../lib/router";
-import { sound } from "../../lib/sound";
-import { BoardFrame, Overlay } from "../shared/arcade-shell";
-import { Shapes } from "../shared/shapes";
+} from 'react';
+import { NewBadges } from '../../components/badges';
+import { KudosAmount, StarRow } from '../../components/kudos';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
+import { href, navigate } from '../../lib/router';
+import { sound } from '../../lib/sound';
+import { BoardFrame, Overlay } from '../shared/arcade-shell';
+import { Shapes } from '../shared/shapes';
 
-const ID = "fizz";
+const ID = 'fizz';
 const EXTRA_MOVES = 5;
-const FONT = { fontFamily: "Sniglet", fontWeight: 800 } as const;
+const FONT = { fontFamily: 'Sniglet', fontWeight: 800 } as const;
 
 interface Snap {
   tiles: Array<Tile | null>;
@@ -71,7 +71,7 @@ type End = { won: true; stars: 1 | 2 | 3; award: RunAward } | { won: false };
 type Fx = {
   key: string;
   cell: number;
-  kind: "pop" | "blast" | "crack" | "melt";
+  kind: 'pop' | 'blast' | 'crack' | 'melt';
 };
 
 /** One level of Fizz on the web: the same rules and beats as the phone app, drawn in the DOM. */
@@ -79,43 +79,28 @@ export function FizzLevelPage({ level }: { level: number }) {
   // Trying again starts a fresh crate on the same page.
   const [attempt, setAttempt] = useState(0);
   if (level < 1 || level > LEVEL_COUNT) return null;
-  return (
-    <Level
-      key={attempt}
-      level={level}
-      onAgain={() => setAttempt((n) => n + 1)}
-    />
-  );
+  return <Level key={attempt} level={level} onAgain={() => setAttempt((n) => n + 1)} />;
 }
 
 function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
   const { finishRun, spendHint, state: progress } = usePlay();
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<FizzState | null>(null);
   game.current ??= createGame(spec, rng);
   const g = () => game.current!;
   const [view, setView] = useState<Snap>(() => snapOf(g()));
   const [drops, setDrops] = useState<Record<number, number>>(() =>
     Object.fromEntries(
-      g().tiles.flatMap((t, i) =>
-        t ? [[t.id, Math.floor(i / spec.cols) + 2]] : [],
-      ),
+      g().tiles.flatMap((t, i) => (t ? [[t.id, Math.floor(i / spec.cols) + 2]] : [])),
     ),
   );
   const [busy, setBusy] = useState(false);
   const [lit, setLit] = useState<number[]>([]);
-  const [shake, setShake] = useState<{ cell: number; key: number } | null>(
-    null,
-  );
+  const [shake, setShake] = useState<{ cell: number; key: number } | null>(null);
   const [hint, setHint] = useState<number[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
-  const [ghosts, setGhosts] = useState<
-    Array<{ key: string; tile: Tile; cell: number }>
-  >([]);
+  const [ghosts, setGhosts] = useState<Array<{ key: string; tile: Tile; cell: number }>>([]);
   const [cheer, setCheer] = useState<{
     key: number;
     text: string;
@@ -144,13 +129,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       setSize(
         Math.max(
           28,
-          Math.floor(
-            Math.min(
-              64,
-              (r.width - 16) / spec.cols,
-              (r.height - 16) / spec.rows,
-            ),
-          ),
+          Math.floor(Math.min(64, (r.width - 16) / spec.cols, (r.height - 16) / spec.rows)),
         ),
       );
     };
@@ -180,7 +159,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       gameId: ID,
       score: g().score,
       galaxy: level,
-      stageName: "Crates",
+      stageName: 'Crates',
       clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
       feats: featsOf(g(), won).map((id) => badgeKey(id, ID)),
     });
@@ -189,11 +168,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
   const flash = (list: Fx[]) => {
     if (!list.length) return;
     setFx((all) => [...all, ...list]);
-    setTimeout(
-      () =>
-        alive.current && setFx((all) => all.filter((x) => !list.includes(x))),
-      560,
-    );
+    setTimeout(() => alive.current && setFx((all) => all.filter((x) => !list.includes(x))), 560);
   };
 
   const play = async (frames: Frame[]) => {
@@ -212,60 +187,49 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       if (gone.length) {
         setGhosts((list) => [...list, ...gone]);
         setTimeout(
-          () =>
-            alive.current &&
-            setGhosts((list) => list.filter((x) => !gone.includes(x))),
+          () => alive.current && setGhosts((list) => list.filter((x) => !gone.includes(x))),
           280,
         );
       }
-      if (step.type === "fall") setDrops(step.drops);
-      if (step.type === "pop") {
+      if (step.type === 'fall') setDrops(step.drops);
+      if (step.type === 'pop') {
         const blast = step.fired.length > 0;
         flash([
           ...step.cells.map(
             (cell): Fx => ({
               key: `${k}-${cell}`,
               cell,
-              kind: blast ? "blast" : "pop",
+              kind: blast ? 'blast' : 'pop',
             }),
           ),
-          ...step.crates.map(
-            (cell): Fx => ({ key: `${k}-c${cell}`, cell, kind: "crack" }),
-          ),
-          ...step.ice.map(
-            (cell): Fx => ({ key: `${k}-i${cell}`, cell, kind: "melt" }),
-          ),
+          ...step.crates.map((cell): Fx => ({ key: `${k}-c${cell}`, cell, kind: 'crack' })),
+          ...step.ice.map((cell): Fx => ({ key: `${k}-i${cell}`, cell, kind: 'melt' })),
         ]);
-        sound.play(blast ? "cork" : step.made ? "fizz" : "bubble");
-        if (step.crates.length) sound.play("crack");
-        if (step.made) sound.play("cork");
+        sound.play(blast ? 'cork' : step.made ? 'fizz' : 'bubble');
+        if (step.crates.length) sound.play('crack');
+        if (step.made) sound.play('cork');
         buzz(blast ? 20 : step.made ? 14 : 8);
         const text = cheerOf(step);
         if (text) setCheer({ key: k, text, points: step.points });
       }
-      if (step.type === "charge") {
-        flash(
-          step.cells.map(
-            (cell): Fx => ({ key: `${k}-g${cell}`, cell, kind: "blast" }),
-          ),
-        );
-        sound.play("fizz");
+      if (step.type === 'charge') {
+        flash(step.cells.map((cell): Fx => ({ key: `${k}-g${cell}`, cell, kind: 'blast' })));
+        sound.play('fizz');
       }
-      if (step.type === "shuffle")
-        setNote("No taps left, so the bottles swap places");
-      if (step.type === "shower") sound.play("pick");
+      if (step.type === 'shuffle') setNote('No taps left, so the bottles swap places');
+      if (step.type === 'shower') sound.play('pick');
       setView(next);
       await wait(beatOf(step));
       before = next;
-      if (step.type === "end") {
-        await wait(step.result === "won" ? 500 : 400);
+      if (step.type === 'end') {
+        await wait(step.result === 'won' ? 500 : 400);
         if (!alive.current) return;
-        if (step.result === "won") {
+        if (step.result === 'won') {
           const stars = starsFor(spec, g().spare);
           const award = report(true, stars);
           if (award) setEnd({ won: true, stars, award });
         } else {
-          sound.play("over");
+          sound.play('over');
           setEnd({ won: false });
         }
       }
@@ -278,12 +242,12 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
     if (busy || end || cell < 0) return;
     if (!canTap(g(), cell)) {
       if (g().tiles[cell]?.crate) {
-        setNote("Pour bottles beside a crate to break it");
+        setNote('Pour bottles beside a crate to break it');
       } else {
-        setNote("Tap two or more touching bottles");
+        setNote('Tap two or more touching bottles');
         setShake({ cell, key: Date.now() });
       }
-      sound.play("wrong");
+      sound.play('wrong');
       return;
     }
     setNote(null);
@@ -311,7 +275,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
   };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const cell = cellAt(e);
-    if (e.pointerType === "mouse" && down.current < 0) return light(cell);
+    if (e.pointerType === 'mouse' && down.current < 0) return light(cell);
     if (down.current >= 0 && cell !== down.current) {
       down.current = cell;
       light(cell);
@@ -321,7 +285,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
     const cell = cellAt(e);
     const was = down.current;
     down.current = -1;
-    if (e.pointerType !== "mouse") setLit([]);
+    if (e.pointerType !== 'mouse') setLit([]);
     if (cell === was) press(cell);
   };
 
@@ -345,9 +309,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
   const hintSet = new Set(hint);
   const low = view.movesLeft <= 3 && !end;
   const litCount =
-    lit.length >= 2 || (lit.length === 1 && view.tiles[lit[0]!]?.power)
-      ? lit.length
-      : 0;
+    lit.length >= 2 || (lit.length === 1 && view.tiles[lit[0]!]?.power) ? lit.length : 0;
 
   return (
     <BoardFrame
@@ -355,10 +317,10 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       background={`repeating-linear-gradient(90deg, ${LOOK.wall} 0 44px, ${LOOK.wallDark} 44px 88px)`}
       tone="light"
       mood="soda"
-      back={{ path: "/fizz", label: "Back to the map" }}
+      back={{ path: '/fizz', label: 'Back to the map' }}
       center={
         <div className="text-center leading-none" style={{ color: LOOK.ink }}>
-          <p className="text-sm" style={{ fontFamily: "Sniglet" }}>
+          <p className="text-sm" style={{ fontFamily: 'Sniglet' }}>
             Level {level}
           </p>
           <p className="text-3xl tabular-nums" style={FONT}>
@@ -369,16 +331,13 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
       bottom={
         <p
           className="safe-x mx-auto max-w-md pb-1 text-center text-[15px] leading-snug"
-          style={{ fontFamily: "Sniglet", color: LOOK.ink }}
+          style={{ fontFamily: 'Sniglet', color: LOOK.ink }}
         >
           {goalOf(spec)}
         </p>
       }
     >
-      <div
-        className="flex w-full items-center gap-3"
-        style={{ color: LOOK.ink }}
-      >
+      <div className="flex w-full items-center gap-3" style={{ color: LOOK.ink }}>
         <ul className="flex flex-1 flex-wrap gap-2" aria-label="Goals">
           {spec.pour.map((n, k) =>
             n ? (
@@ -390,19 +349,11 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
               />
             ) : null,
           )}
-          {spec.layout.join("").match(/[iI]/) ? (
-            <Goal
-              left={left.ice}
-              label="layers of ice to melt"
-              art={slotShapes(1).slice(2)}
-            />
+          {spec.layout.join('').match(/[iI]/) ? (
+            <Goal left={left.ice} label="layers of ice to melt" art={slotShapes(1).slice(2)} />
           ) : null}
-          {spec.layout.join("").match(/[cC]/) ? (
-            <Goal
-              left={left.crates}
-              label="crate knocks left"
-              art={crateShapes(1)}
-            />
+          {spec.layout.join('').match(/[cC]/) ? (
+            <Goal left={left.crates} label="crate knocks left" art={crateShapes(1)} />
           ) : null}
         </ul>
         <div
@@ -410,8 +361,8 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           className="animate-pop grid size-16 shrink-0 place-items-center rounded-full border-[3px] leading-none"
           style={{
             borderColor: LOOK.ink,
-            background: low ? "#f6d3c5" : LOOK.cream,
-            color: low ? "#b2381f" : LOOK.ink,
+            background: low ? '#f6d3c5' : LOOK.cream,
+            color: low ? '#b2381f' : LOOK.ink,
           }}
           aria-label={`${view.movesLeft} moves left`}
         >
@@ -419,10 +370,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             <span className="block text-[26px]" style={FONT}>
               {view.movesLeft}
             </span>
-            <span
-              className="block text-[11px]"
-              style={{ fontFamily: "Sniglet" }}
-            >
+            <span className="block text-[11px]" style={{ fontFamily: 'Sniglet' }}>
               moves
             </span>
           </span>
@@ -482,17 +430,13 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                   width: size,
                   height: size,
                   border:
-                    b.kind === "pop"
+                    b.kind === 'pop'
                       ? `4px dotted ${LOOK.cream}`
-                      : b.kind === "melt"
+                      : b.kind === 'melt'
                         ? `4px solid ${LOOK.iceDark}`
                         : undefined,
                   background:
-                    b.kind === "blast"
-                      ? "#fffbe0"
-                      : b.kind === "crack"
-                        ? LOOK.cork
-                        : undefined,
+                    b.kind === 'blast' ? '#fffbe0' : b.kind === 'crack' ? LOOK.cork : undefined,
                 }}
               />
             ))}
@@ -534,8 +478,8 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             className="pointer-events-none absolute -top-1 rounded-full px-3 py-0.5 text-lg"
             style={{ ...FONT, background: LOOK.cream, color: LOOK.ink }}
           >
-            {view.tiles[lit[0]!]?.power ? "Pop!" : `${litCount} bottles`}
-            {litCount >= 9 ? " · fountain" : litCount >= 6 ? " · cork" : ""}
+            {view.tiles[lit[0]!]?.power ? 'Pop!' : `${litCount} bottles`}
+            {litCount >= 9 ? ' · fountain' : litCount >= 6 ? ' · cork' : ''}
           </p>
         ) : null}
         {cheer ? (
@@ -546,7 +490,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           >
             <span
               className="block text-5xl text-white [text-shadow:0_3px_0_var(--fizz-ink)]"
-              style={{ ["--fizz-ink" as string]: LOOK.ink }}
+              style={{ ['--fizz-ink' as string]: LOOK.ink }}
             >
               {cheer.text}
             </span>
@@ -557,9 +501,9 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
           <p
             className="animate-rise absolute bottom-0 rounded-full px-4 py-1.5"
             style={{
-              fontFamily: "Sniglet",
+              fontFamily: 'Sniglet',
               color: LOOK.ink,
-              background: "#ffffffe6",
+              background: '#ffffffe6',
             }}
           >
             {note}
@@ -578,7 +522,7 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
             }}
           >
             <h2 className="text-3xl leading-tight" style={FONT}>
-              {end.won ? "Cheers!" : "Out of moves"}
+              {end.won ? 'Cheers!' : 'Out of moves'}
             </h2>
             {end.won ? (
               <>
@@ -607,12 +551,12 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                       Next level
                     </SheetButton>
                   ) : null}
-                  <SheetButton href={href("/fizz")}>Map</SheetButton>
+                  <SheetButton href={href('/fizz')}>Map</SheetButton>
                 </div>
               </>
             ) : (
               <>
-                <p className="mt-2" style={{ fontFamily: "Sniglet" }}>
+                <p className="mt-2" style={{ fontFamily: 'Sniglet' }}>
                   {stillToDo(left)}
                 </p>
                 <div className="mt-5 grid gap-3">
@@ -622,16 +566,11 @@ function Level({ level, onAgain }: { level: number; onAgain: () => void }) {
                       onClick={moreMoves}
                       disabled={progress.kudos < PLAY_KUDOS.HINT_COST}
                     >
-                      +{EXTRA_MOVES} moves for{" "}
-                      <KudosAmount value={PLAY_KUDOS.HINT_COST} />
+                      +{EXTRA_MOVES} moves for <KudosAmount value={PLAY_KUDOS.HINT_COST} />
                     </SheetButton>
                   ) : null}
-                  <SheetButton onClick={() => leave(onAgain)}>
-                    Try again
-                  </SheetButton>
-                  <SheetButton onClick={() => leave(() => navigate("/fizz"))}>
-                    Map
-                  </SheetButton>
+                  <SheetButton onClick={() => leave(onAgain)}>Try again</SheetButton>
+                  <SheetButton onClick={() => leave(() => navigate('/fizz'))}>Map</SheetButton>
                 </div>
               </>
             )}
@@ -647,11 +586,9 @@ function stillToDo(left: ReturnType<typeof goalsLeft>): string {
   const parts = [
     ...left.pour.flatMap((n, k) => (n ? [`${n} ${FLAVOUR_NAMES[k]}`] : [])),
     ...(left.ice ? [`${left.ice} ice`] : []),
-    ...(left.crates
-      ? [`${left.crates} crate ${left.crates === 1 ? "knock" : "knocks"}`]
-      : []),
+    ...(left.crates ? [`${left.crates} crate ${left.crates === 1 ? 'knock' : 'knocks'}`] : []),
   ];
-  return parts.length ? `Still to go: ${parts.join(", ")}.` : "So close.";
+  return parts.length ? `Still to go: ${parts.join(', ')}.` : 'So close.';
 }
 
 /** One goal: its picture and how many are left, ticked when done. */
@@ -674,19 +611,11 @@ function Goal({
         <Shapes shapes={art} />
       </svg>
       {left ? (
-        <span
-          key={left}
-          className="animate-pop text-xl tabular-nums"
-          style={FONT}
-        >
+        <span key={left} className="animate-pop text-xl tabular-nums" style={FONT}>
           {left}
         </span>
       ) : (
-        <CheckIcon
-          className="size-5"
-          style={{ color: FLAVOURS[2] }}
-          strokeWidth={3.5}
-        />
+        <CheckIcon className="size-5" style={{ color: FLAVOURS[2] }} strokeWidth={3.5} />
       )}
     </li>
   );
@@ -706,31 +635,20 @@ function SheetButton({
   disabled?: boolean;
 }) {
   const className =
-    "inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 text-xl shadow-[0_4px_0_var(--fizz-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--fizz-ink)] disabled:opacity-50";
+    'inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 text-xl shadow-[0_4px_0_var(--fizz-ink)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--fizz-ink)] disabled:opacity-50';
   const style = {
     ...FONT,
     borderColor: LOOK.ink,
-    background: primary ? LOOK.go : "#fff",
-    color: primary ? "#fff" : LOOK.ink,
-    ["--fizz-ink" as string]: LOOK.ink,
+    background: primary ? LOOK.go : '#fff',
+    color: primary ? '#fff' : LOOK.ink,
+    ['--fizz-ink' as string]: LOOK.ink,
   };
   return to ? (
-    <a
-      href={to}
-      className={className}
-      style={style}
-      onClick={() => sound.play("tap")}
-    >
+    <a href={to} className={className} style={style} onClick={() => sound.play('tap')}>
       {children}
     </a>
   ) : (
-    <button
-      type="button"
-      className={className}
-      style={style}
-      onClick={onClick}
-      disabled={disabled}
-    >
+    <button type="button" className={className} style={style} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );
@@ -745,7 +663,7 @@ function TileSvg({ tile, size }: { tile: Tile; size: number }) {
 }
 
 function nameOf(tile: Tile): string {
-  if (tile.crate) return tile.crate > 1 ? "big crate" : "crate";
+  if (tile.crate) return tile.crate > 1 ? 'big crate' : 'crate';
   const flavour = FLAVOUR_NAMES[tile.kind];
   return tile.power ? `${flavour} ${tile.power}` : `${flavour} bottle`;
 }
@@ -776,9 +694,7 @@ const TileView = memo(function TileView({
   const [placed, setPlaced] = useState(drop === 0);
   useEffect(() => {
     if (placed) return;
-    const id = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setPlaced(true)),
-    );
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setPlaced(true)));
     return () => cancelAnimationFrame(id);
   }, [placed]);
   const last = useRef(row);
@@ -795,32 +711,25 @@ const TileView = memo(function TileView({
         width: size,
         height: size,
         transform: `translate(${col * size}px, ${y * size}px)`,
-        transition: placed
-          ? `transform ${ms}ms cubic-bezier(.3,0,.6,${fell ? 1.25 : 1})`
-          : "none",
+        transition: placed ? `transform ${ms}ms cubic-bezier(.3,0,.6,${fell ? 1.25 : 1})` : 'none',
       }}
     >
       <div
-        key={shake || "still"}
+        key={shake || 'still'}
         className={
           hinted
-            ? "relative animate-[tile-wiggle_440ms_ease-in-out_3]"
+            ? 'relative animate-[tile-wiggle_440ms_ease-in-out_3]'
             : shake
-              ? "relative animate-[tile-wiggle_300ms_ease-in-out_1]"
-              : "relative"
+              ? 'relative animate-[tile-wiggle_300ms_ease-in-out_1]'
+              : 'relative'
         }
         style={{
-          transform: lit ? "translateY(-8%) scale(1.08)" : undefined,
-          transition: "transform 110ms",
+          transform: lit ? 'translateY(-8%) scale(1.08)' : undefined,
+          transition: 'transform 110ms',
         }}
       >
-        {lit ? (
-          <span className="absolute inset-0.5 rounded-xl bg-white/45" />
-        ) : null}
-        <span
-          key={tile.power ?? "plain"}
-          className={tile.power ? "animate-pop block" : "block"}
-        >
+        {lit ? <span className="absolute inset-0.5 rounded-xl bg-white/45" /> : null}
+        <span key={tile.power ?? 'plain'} className={tile.power ? 'animate-pop block' : 'block'}>
           <TileSvg tile={tile} size={size * 0.9} />
         </span>
       </div>

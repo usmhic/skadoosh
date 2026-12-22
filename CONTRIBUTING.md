@@ -1,186 +1,92 @@
-# Contributing to skaddosh
+# Contributing
 
-Thanks for contributing. skaddosh is built for creators, so every improvement should help people write, publish, and be discovered with less friction. By participating, you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
+Thanks for helping. This repository holds the skaddosh creator platform and the skadoosh play
+games; improvements to either are welcome. By taking part you agree to the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Prerequisites
+## Set up
 
-| Tool | Version | Purpose |
-|---|---|---|
-| Node.js | 24.18.0 | Web + mobile + shared packages |
-| pnpm | 11.6.0 | Workspace package manager |
-| PostgreSQL | 15+ running locally | Shared database |
-
-Recommended: use [mise](https://mise.jdx.dev) — run `mise install` from the repo root to get the pinned Node/pnpm versions automatically (see `mise.toml`).
-
-## Getting started
+You need Node.js 24.18 and pnpm 11.6 (`mise install` reads both from `mise.toml`), Docker, and
+for some areas Foundry (contracts) or the Android/iOS toolchains (native phone builds).
 
 ```bash
-# 1. Clone
 git clone https://github.com/usmhic/skadoosh.git && cd skadoosh
-
-# 2. Install all workspace dependencies
-pnpm install --frozen-lockfile # skips database work until .env exists
-
-# 3. Environment
-cp .env.example .env        # then open .env and fill in required values (see below)
-
-# 4. Prepare the local database
-pnpm db:prepare
-```
-
-**Minimum `.env` values to fill in:**
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string for the selected runtime |
-| `AUTH_SECRET` | Any 32+ character random string — `openssl rand -base64 32` |
-
-For native development, also fill the local Postgres credentials used by the
-Compose database service; keep `DATABASE_URL` consistent with them. The Compose stack also needs
-`POSTGRES_PASSWORD`, `MINIO_ACCESS_KEY`, and `MINIO_SECRET_KEY`. MinIO uploads
-fall back to the local filesystem outside Compose; Paddle, email, and OAuth are
-skipped when keys are empty. See [LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment)
-for the shared `.env` / `.env.example` / `.env.prod` layout.
-
-```bash
-# 5. Start development servers
-pnpm dev                    # starts web on :3000 and mobile bundler
-pnpm dev:web                # web only
-pnpm dev:mobile             # mobile Expo bundler only
-```
-
-Alternatively, run `docker compose up --build` from the repo root to start Postgres, MinIO, and the web app together — see the root [README](./README.md#quick-start).
-
-## Repository structure
-
-```
-skadoosh/
-├── apps/
-│   ├── web/                Next.js 16 web app (tRPC, Drizzle, Better Auth)
-│   └── mobile/              Expo mobile app
-├── packages/
-│   ├── api/                tRPC router definitions
-│   ├── auth/                Better Auth config
-│   ├── db/                  Drizzle schema + migrations
-│   ├── i18n/                Internationalisation (i18next)
-│   └── ui/                  Shared component library
-├── scripts/                Build helpers (env loader, Turbo wrappers)
-├── ARCHITECTURE.md         Why the repo is organized this way
-└── STANDARDS.md            Shared engineering standards across the workspace
-```
-
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the reasoning behind these boundaries.
-
-## Database commands (run from repo root)
-
-```bash
-pnpm db:sync        # synchronize the local schema with migration awareness
-pnpm db:migrate     # apply named migrations (production)
-pnpm db:generate    # regenerate migration files after schema changes
-pnpm db:seed        # seed sample data
-pnpm db:studio      # open Drizzle Studio
-```
-
-## Branching strategy
-
-| Branch | Purpose |
-|---|---|
-| `dev` | Default branch, integration, and release base. |
-
-| Type | Branch prefix | Example |
-|---|---|---|
-| Feature | `feat/` | `feat/creator-portfolios` |
-| Bug fix | `fix/` | `fix/otp-expiry` |
-| Chore/tooling | `chore/` | `chore/update-deps` |
-| Docs | `docs/` | `docs/contributing` |
-
-Branch off `dev` and open PRs against `dev`. Maintainers may prepare changes
-directly on `dev`; check the diff and run the relevant checks before committing.
-Avoid persistent bot branches.
-
-## Commit message conventions
-
-We follow [Conventional Commits](https://www.conventionalcommits.org/): imperative mood, lowercase, no trailing period.
-
-```
-feat: add creator portfolio sections
-fix: invalidate expired OTP sessions
-```
-
-## Code style & quality
-
-```bash
-pnpm lint           # type-check configured packages, via turbo
-pnpm format         # Prettier
-```
-
-> Note: `pnpm lint` runs TypeScript's `tsc --noEmit` per package, **not** ESLint — this repo has no ESLint dependency configured. If you want stricter linting on a package you're touching, that's a welcome contribution, but it isn't currently enforced in CI. Formatting for `.ts`/`.tsx`/`.md` files uses Prettier (no committed `.prettierrc`, so defaults apply) and the repo's [`.editorconfig`](./.editorconfig) for everything else.
-
-## Testing
-
-Run `pnpm test` for the focused API tests covering Kudos economy rules.
-These do not replace database-ledger integration tests or end-to-end testing of authentication,
-publishing, payments, or mobile delivery. Exercise affected flows locally and
-add focused tests for meaningful behavior changes.
-
-## Pull request guidelines
-
-1. Fork → branch off `dev`
-2. Keep PRs focused — one logical change per PR
-3. Describe *why* in the PR body, not just what changed — use the [PR template](./.github/PULL_REQUEST_TEMPLATE.md)
-4. All CI checks must pass before merge
-
-## Adding a new package
-
-1. Create `packages/<name>/` with a `package.json` using `"name": "@skaddosh/<name>"`
-2. Add it as a workspace dependency where needed: `"@skaddosh/<name>": "workspace:*"`
-3. Run `pnpm install` to link it
-
-## Dependency updates
-
-After pulling a branch that changes any `package.json`, re-run from the repo root to sync all lockfile entries:
-
-```bash
 pnpm install
+cp .env.example .env          # set DATABASE_URL and AUTH_SECRET
+docker compose up -d db       # a local Postgres, or bring your own
+pnpm db:prepare
+pnpm dev
 ```
 
-Review framework and Expo compatibility before upgrading. Scheduled bot version
-PRs are paused; dependency maintenance and security-alert triage remain manual.
+[docs/development.md](docs/development.md) has the details: commands, tests, ports, phones and
+contracts. To try everything without setting anything up, run `docker compose up --build`.
 
-## Release process
+## Branches and commits
 
-1. Bump the version in the relevant manifest(s) (root `package.json`, and the `apps/*`/`packages/*` package you changed) following [SemVer](https://semver.org)
-2. Add an entry under `[Unreleased]` in [`CHANGELOG.md`](./CHANGELOG.md), then move it under a new `[X.Y.Z] - YYYY-MM-DD` heading
-3. Tag the release: `git tag vX.Y.Z && git push origin vX.Y.Z`
-4. `release.yml` automatically creates a GitHub Release with generated notes
-5. `web-ci.yml` builds and pushes `dev` and immutable SHA images on pushes to `dev`; there is no automatic `latest` promotion
+- `main` is the released branch and is always green. Work on a branch from `main` named
+  `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, `refactor/…` or `test/…`.
+- Write commits as [Conventional Commits](https://www.conventionalcommits.org/), imperative and
+  scoped where it helps: `feat(play): add Stitch`, `fix(mobile): send the session cookie`,
+  `docs: explain uploads`. Keep the subject under about 72 characters.
+- Keep each pull request to one logical change.
 
-Mobile store releases use manual dispatch of `mobile-android-release.yml` or
-`mobile-ios-release.yml` from `dev`, with the production environment and required
-credentials. Tester builds use the `*-dev.yml` workflows. See
-[MOBILE_DELIVERY.md](./MOBILE_DELIVERY.md). Release tags must point to a commit
-reachable from `dev`.
+## Before you open a pull request
 
-## CI overview
+Run what CI runs:
 
-| Workflow | What it gates |
-|---|---|
-| `web-ci.yml` | type-check + focused tests + production build, check logs, Docker smoke test |
-| `mobile-android-dev.yml` / `mobile-ios-dev.yml` | Native tester builds; Android on `dev` pushes, iOS manual |
-| `mobile-android-release.yml` / `mobile-ios-release.yml` | Manual signed store submissions from `dev` |
-| `release.yml` | Creates a GitHub Release on `v*.*.*` tag push |
+```bash
+pnpm format:check   # or pnpm format to fix
+pnpm lint
+pnpm typecheck
+pnpm test           # the play server's tests need TEST_DATABASE_URL (see docs/development.md)
+pnpm build
+```
 
-## Creative invite
+Then:
 
-Pick a lane and ship a focused improvement:
+- Add or update tests for behaviour you change. Tests never call third-party services.
+- Update docs, [`.env.example`](.env.example) and [docs/configuration.md](docs/configuration.md)
+  when you add, rename or remove a setting.
+- Keep database changes together: schema, generated migration (`pnpm db:generate`), seed and docs.
+- Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) for anything users notice.
+- Don't break public routes, API procedures, environment variable names or data without a
+  migration path and a CHANGELOG entry under "Breaking".
 
-- Creator lane: studio UX, writing flow, publishing confidence.
-- Reader lane: discovery, reading comfort, Kudos interactions.
-- Portfolio lane: storytelling layouts, analytics clarity, contact quality.
-- Platform lane: reliability, type safety, and operational simplicity.
+Open the pull request against `main` and fill in the template. CI must pass before it merges.
+Maintainers merge with a merge commit and delete the branch.
 
-If your PR improves one real user journey end-to-end, it is high-value even if the diff is small.
+## Project rules worth knowing
 
-## Getting help
+The guardrails in [AGENTS.md](AGENTS.md) apply to everyone. The main ones:
 
-Open an [issue](https://github.com/usmhic/skadoosh/issues) or start a discussion — that's the fastest way to reach the maintainer.
+- Keep tRPC types end to end; don't copy API contracts into a client.
+- Move Kudos only through `packages/api/src/lib/kudos-ledger.ts`, inside a transaction.
+- Chain writes go through the `chain_operation` queue; regenerate the ABI after contract changes.
+- Never store identity documents, and never put personal data on-chain.
+- Never expose server secrets through `NEXT_PUBLIC_*` or `EXPO_PUBLIC_*`.
+- Keep the `skadoosh` (repository, games) / `skaddosh` (creator platform, packages) spelling.
+
+## Adding a package or a game
+
+1. Create `packages/<name>/` with `"name": "@skaddosh/<name>"` and `typecheck` and `test` scripts.
+2. Depend on it with `"@skaddosh/<name>": "workspace:*"` and run `pnpm install`.
+3. Add its `package.json` to both Dockerfiles (`node scripts/check-docker-manifests.mjs` tells you
+   if you forget).
+4. For a game, add it to `packages/play-core/src/catalogue.ts` and
+   `apps/play/src/games/registry.ts`; see [apps/play/README.md](apps/play/README.md).
+
+## Dependencies
+
+Dependabot's scheduled version PRs are paused; security updates still arrive. When you upgrade,
+check framework and Expo SDK compatibility, run `pnpm install`, and review the lockfile diff.
+
+## Releases
+
+See [docs/deployment.md](docs/deployment.md#releases): update the CHANGELOG in a pull request,
+merge it, then tag `vX.Y.Z` on `main`. Phone store releases run by hand from their workflows
+([docs/mobile-delivery.md](docs/mobile-delivery.md)).
+
+## Questions
+
+Open an [issue](https://github.com/usmhic/skadoosh/issues). For security problems, follow
+[SECURITY.md](SECURITY.md) instead.

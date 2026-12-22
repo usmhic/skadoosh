@@ -1,4 +1,4 @@
-import { createRandom, type Random } from "./random";
+import { createRandom, type Random } from './random';
 
 /**
  * Pulsar. You are a pulsar at the heart of a small galaxy, and meteors fall toward you from every
@@ -47,7 +47,7 @@ export const PULSAR = {
  * rocks. Streaks are fast and announced by a line before they fly. Gold refills your energy and
  * pays well, but spirals in, so it's harder to catch.
  */
-export type MeteorKind = "rock" | "boulder" | "streak" | "gold";
+export type MeteorKind = 'rock' | 'boulder' | 'streak' | 'gold';
 
 export interface Meteor {
   id: number;
@@ -76,9 +76,9 @@ export interface Wave {
 }
 
 export type PulsarEvent =
-  | { type: "pulse"; wave: Wave }
+  | { type: 'pulse'; wave: Wave }
   | {
-      type: "break";
+      type: 'break';
       x: number;
       y: number;
       kind: MeteorKind;
@@ -89,19 +89,19 @@ export type PulsarEvent =
       clutch: boolean;
       destroyed: boolean;
     }
-  | { type: "fizzle"; wave: Wave }
-  | { type: "multi"; wave: Wave; count: number; points: number }
-  | { type: "hit"; x: number; y: number; shields: number }
+  | { type: 'fizzle'; wave: Wave }
+  | { type: 'multi'; wave: Wave; count: number; points: number }
+  | { type: 'hit'; x: number; y: number; shields: number }
   | {
-      type: "waveClear";
+      type: 'waveClear';
       wave: number;
       lost: number;
       perfect: boolean;
       points: number;
       seconds: number;
     }
-  | { type: "waveStart"; wave: number }
-  | { type: "over" };
+  | { type: 'waveStart'; wave: number }
+  | { type: 'over' };
 
 export interface RunStats {
   score: number;
@@ -182,7 +182,7 @@ export function createGame({
   };
 }
 
-function newWave(number: number, now: number, pause: number): Game["wave"] {
+function newWave(number: number, now: number, pause: number): Game['wave'] {
   return {
     number,
     toSpawn: waveSize(number),
@@ -235,8 +235,7 @@ export function release(game: Game): Wave | null {
   // A partial hold reaches part of the way between a tap and a full charge.
   const reachUnits =
     PULSAR.WAVE_REACH +
-    (PULSAR.WAVE_REACH_CHARGED - PULSAR.WAVE_REACH) *
-      (charged ? 1 : Math.min(0.6, charge * 0.6));
+    (PULSAR.WAVE_REACH_CHARGED - PULSAR.WAVE_REACH) * (charged ? 1 : Math.min(0.6, charge * 0.6));
   const wave: Wave = {
     id: game.nextId++,
     r: PULSAR.CORE_RADIUS * game.unit,
@@ -254,8 +253,7 @@ export function previewReach(game: Game): number {
   const full = charge >= 1 && game.energy >= 2;
   return (
     (PULSAR.WAVE_REACH +
-      (PULSAR.WAVE_REACH_CHARGED - PULSAR.WAVE_REACH) *
-        (full ? 1 : Math.min(0.6, charge * 0.6))) *
+      (PULSAR.WAVE_REACH_CHARGED - PULSAR.WAVE_REACH) * (full ? 1 : Math.min(0.6, charge * 0.6))) *
     game.unit
   );
 }
@@ -274,10 +272,10 @@ function spawnRadius(game: Game, angle: number): number {
 function pickKind(game: Game): MeteorKind {
   const n = game.wave.number;
   const roll = game.rng.next();
-  if (n >= 2 && roll < 0.06) return "gold";
-  if (n >= 3 && roll < 0.2) return "streak";
-  if (n >= 2 && roll < 0.38) return "boulder";
-  return "rock";
+  if (n >= 2 && roll < 0.06) return 'gold';
+  if (n >= 3 && roll < 0.2) return 'streak';
+  if (n >= 2 && roll < 0.38) return 'boulder';
+  return 'rock';
 }
 
 export function spawnMeteor(
@@ -293,24 +291,24 @@ export function spawnMeteor(
     x: game.cx + Math.cos(angle) * distance,
     y: game.cy + Math.sin(angle) * distance,
     speed:
-      (kind === "boulder"
+      (kind === 'boulder'
         ? 9
-        : kind === "streak"
+        : kind === 'streak'
           ? 36
-          : kind === "gold"
+          : kind === 'gold'
             ? 12
             : game.rng.range(12, 16)) * sf,
-    spin: kind === "gold" ? (game.rng.next() < 0.5 ? -1 : 1) * 0.5 : 0,
+    spin: kind === 'gold' ? (game.rng.next() < 0.5 ? -1 : 1) * 0.5 : 0,
     r:
-      (kind === "boulder"
+      (kind === 'boulder'
         ? 5.4
-        : kind === "streak"
+        : kind === 'streak'
           ? 2.4
-          : kind === "gold"
+          : kind === 'gold'
             ? 3.2
             : game.rng.range(2.9, 3.7)) * game.unit,
-    hp: kind === "boulder" ? 2 : 1,
-    warn: kind === "streak" ? 0.9 : 0,
+    hp: kind === 'boulder' ? 2 : 1,
+    warn: kind === 'streak' ? 0.9 : 0,
     struck: [],
   };
   game.meteors.push(meteor);
@@ -325,12 +323,8 @@ export function step(game: Game, dt: number): PulsarEvent[] {
   game.time += dt;
   game.stats.seconds = game.time;
   game.grace = Math.max(0, game.grace - dt);
-  game.energy = Math.min(
-    PULSAR.ENERGY_MAX,
-    game.energy + dt / PULSAR.ENERGY_REGEN,
-  );
-  if (game.charge !== null)
-    game.charge = Math.min(1, game.charge + dt / PULSAR.CHARGE_TIME);
+  game.energy = Math.min(PULSAR.ENERGY_MAX, game.energy + dt / PULSAR.ENERGY_REGEN);
+  if (game.charge !== null) game.charge = Math.min(1, game.charge + dt / PULSAR.CHARGE_TIME);
 
   // Waves spread out; one that dies having caught nothing breaks the streak.
   for (const wave of game.waves) wave.r += PULSAR.WAVE_SPEED * unit * dt;
@@ -338,13 +332,12 @@ export function step(game: Game, dt: number): PulsarEvent[] {
     if (wave.r < wave.reach) return true;
     if (wave.caught === 0) {
       game.streak = 0;
-      events.push({ type: "fizzle", wave });
+      events.push({ type: 'fizzle', wave });
     } else if (wave.caught >= 2) {
-      const points =
-        PULSAR.POINTS_HIT * wave.caught * wave.caught * game.wave.number;
+      const points = PULSAR.POINTS_HIT * wave.caught * wave.caught * game.wave.number;
       game.stats.score += points;
       game.stats.bestMulti = Math.max(game.stats.bestMulti, wave.caught);
-      events.push({ type: "multi", wave, count: wave.caught, points });
+      events.push({ type: 'multi', wave, count: wave.caught, points });
     }
     return false;
   });
@@ -379,20 +372,18 @@ export function step(game: Game, dt: number): PulsarEvent[] {
       const clutch = nd < (PULSAR.CORE_RADIUS + PULSAR.CLUTCH_RANGE) * unit;
       game.streak += 1;
       const streakBonus = 1 + Math.min(8, game.streak - 1) * 0.25;
-      let points = Math.round(
-        PULSAR.POINTS_HIT * wave.caught * game.wave.number * streakBonus,
-      );
+      let points = Math.round(PULSAR.POINTS_HIT * wave.caught * game.wave.number * streakBonus);
       if (clutch) {
         points += PULSAR.POINTS_CLUTCH * game.wave.number;
         game.stats.clutches += 1;
       }
-      if (m.kind === "gold") {
+      if (m.kind === 'gold') {
         points += PULSAR.POINTS_GOLD * game.wave.number;
         game.energy = PULSAR.ENERGY_MAX;
       }
       game.stats.score += points;
       events.push({
-        type: "break",
+        type: 'break',
         x: m.x,
         y: m.y,
         kind: m.kind,
@@ -404,10 +395,10 @@ export function step(game: Game, dt: number): PulsarEvent[] {
       });
       if (destroyed) {
         game.stats.broken += 1;
-        if (m.kind === "boulder") {
+        if (m.kind === 'boulder') {
           // Splits into two rocks, flung a little outward to either side.
           for (const side of [-0.5, 0.5]) {
-            const rock = spawnMeteor(game, "rock", angle + side, nd + 6 * unit);
+            const rock = spawnMeteor(game, 'rock', angle + side, nd + 6 * unit);
             rock.struck.push(wave.id);
             rock.speed *= 0.8;
           }
@@ -428,7 +419,7 @@ export function step(game: Game, dt: number): PulsarEvent[] {
         game.wave.lost += 1;
         game.grace = PULSAR.GRACE;
         game.streak = 0;
-        events.push({ type: "hit", x: m.x, y: m.y, shields: game.shields });
+        events.push({ type: 'hit', x: m.x, y: m.y, shields: game.shields });
       }
       continue;
     }
@@ -440,7 +431,7 @@ export function step(game: Game, dt: number): PulsarEvent[] {
 
   if (game.shields <= 0) {
     game.over = true;
-    events.push({ type: "over" });
+    events.push({ type: 'over' });
     return events;
   }
 
@@ -448,7 +439,7 @@ export function step(game: Game, dt: number): PulsarEvent[] {
   const w = game.wave;
   if (w.pause > 0) {
     w.pause -= dt;
-    if (w.pause <= 0) events.push({ type: "waveStart", wave: w.number });
+    if (w.pause <= 0) events.push({ type: 'waveStart', wave: w.number });
     return events;
   }
   if (w.toSpawn > 0) {
@@ -466,7 +457,7 @@ export function step(game: Game, dt: number): PulsarEvent[] {
     game.stats.score += points;
     game.stats.cleared.push({ wave: w.number, lost: w.lost, seconds });
     events.push({
-      type: "waveClear",
+      type: 'waveClear',
       wave: w.number,
       lost: w.lost,
       perfect,

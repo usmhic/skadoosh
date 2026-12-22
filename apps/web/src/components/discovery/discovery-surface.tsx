@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslation } from "react-i18next";
-import { useSession } from "@/lib/auth";
-import { useLang } from "@/lib/lang-context";
-import { trpc } from "@/lib/trpc/provider";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { cn } from "@skaddosh/ui/lib/utils";
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
+import { useSession } from '@/lib/auth';
+import { useLang } from '@/lib/lang-context';
+import { trpc } from '@/lib/trpc/provider';
+import { Badge } from '@skaddosh/ui/components/ui/badge';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   ClockIcon,
   PlusIcon,
@@ -18,49 +18,37 @@ import {
   SlidersHorizontalIcon,
   TagIcon,
   XIcon,
-} from "lucide-react";
-import { SEED_CREATOR, SEED_WORKS } from "@skaddosh/db/seed-data";
-import { KudosMark } from "@/components/kudos/kudos-ui";
+} from 'lucide-react';
+import { SEED_CREATOR, SEED_WORKS } from '@skaddosh/db/seed-data';
+import { KudosMark } from '@/components/kudos/kudos-ui';
 
-const WORK_TYPES = [
-  "story",
-  "novel",
-  "poem",
-  "essay",
-  "article",
-  "journal",
-  "script",
-] as const;
+const WORK_TYPES = ['story', 'novel', 'poem', 'essay', 'article', 'journal', 'script'] as const;
 const SORTS = [
-  { value: "popular", label: "Popular" },
-  { value: "newest", label: "Newest" },
-  { value: "discussed", label: "Discussed" },
+  { value: 'popular', label: 'Popular' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'discussed', label: 'Discussed' },
 ] as const;
 
 const CATEGORIES = [
-  "intellectual-property",
-  "science",
-  "technology",
-  "philosophy",
-  "literature",
-  "history",
-  "politics",
-  "economics",
-  "art",
-  "culture",
-  "society",
-  "environment",
+  'intellectual-property',
+  'science',
+  'technology',
+  'philosophy',
+  'literature',
+  'history',
+  'politics',
+  'economics',
+  'art',
+  'culture',
+  'society',
+  'environment',
 ] as const;
-const LANG_ORDER = ["ar", "en", "fr", "es"] as const;
+const LANG_ORDER = ['ar', 'en', 'fr', 'es'] as const;
 
 type WorkType = (typeof WORK_TYPES)[number];
-type Sort = (typeof SORTS)[number]["value"];
+type Sort = (typeof SORTS)[number]['value'];
 
-export function DiscoverySurface({
-  basePath = "/read",
-}: {
-  basePath?: "/" | "/read";
-}) {
+export function DiscoverySurface({ basePath = '/read' }: { basePath?: '/' | '/read' }) {
   const { t } = useTranslation();
   const { lang } = useLang();
   const { data: session } = useSession();
@@ -68,36 +56,30 @@ export function DiscoverySurface({
   const searchParams = useSearchParams();
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  const activeSearch = searchParams.get("q") ?? "";
-  const activeTag = searchParams.get("tag") ?? "";
-  const activeType = searchParams.get("type") ?? "";
-  const activeSort = (searchParams.get("sort") as Sort | null) ?? "popular";
-  const hasFilters = Boolean(
-    activeSearch || activeTag || activeType || activeSort !== "popular",
-  );
+  const activeSearch = searchParams.get('q') ?? '';
+  const activeTag = searchParams.get('tag') ?? '';
+  const activeType = searchParams.get('type') ?? '';
+  const activeSort = (searchParams.get('sort') as Sort | null) ?? 'popular';
+  const hasFilters = Boolean(activeSearch || activeTag || activeType || activeSort !== 'popular');
 
-  const { data: meData, isLoading: interestsLoading } = trpc.users.me.useQuery(
-    undefined,
-    { enabled: !!session },
-  );
+  const { data: meData, isLoading: interestsLoading } = trpc.users.me.useQuery(undefined, {
+    enabled: !!session,
+  });
   const interests = useMemo(() => {
     try {
-      return JSON.parse(
-        meData?.settings?.contentCategories ?? "[]",
-      ) as string[];
+      return JSON.parse(meData?.settings?.contentCategories ?? '[]') as string[];
     } catch {
       return [];
     }
   }, [meData?.settings?.contentCategories]);
-  const interestFilter =
-    !activeSearch && !activeTag && !activeType ? interests : [];
+  const interestFilter = !activeSearch && !activeTag && !activeType ? interests : [];
 
   const setParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set(key, value);
     else params.delete(key);
     const qs = params.toString();
-    router.push(`${basePath}${qs ? `?${qs}` : ""}`);
+    router.push(`${basePath}${qs ? `?${qs}` : ''}`);
   };
 
   const clearAll = () => {
@@ -125,7 +107,7 @@ export function DiscoverySurface({
           kudosCount: 0,
         }));
   const works = worksQuery.data ?? (worksQuery.isLoading ? [] : seedWorks);
-  const rtl = lang === "ar";
+  const rtl = lang === 'ar';
 
   return (
     <div className="mx-auto w-full max-w-[90rem] px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
@@ -136,9 +118,9 @@ export function DiscoverySurface({
             {interestFilter.length
               ? `Tuned to ${interestFilter
                   .slice(0, 3)
-                  .map((item) => item.replace(/-/g, " "))
-                  .join(", ")}`
-              : t("read.discoverSubtitle")}
+                  .map((item) => item.replace(/-/g, ' '))
+                  .join(', ')}`
+              : t('read.discoverSubtitle')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -162,14 +144,12 @@ export function DiscoverySurface({
       {advancedOpen ? (
         <div className="mb-5 animate-in rounded-2xl border border-border bg-card p-4 shadow-sm fade-in slide-in-from-top-2 duration-200">
           <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
-            <FilterGroup label={t("read.typeLabel")}>
+            <FilterGroup label={t('read.typeLabel')}>
               {WORK_TYPES.map((type) => (
                 <FilterPill
                   key={type}
                   active={activeType === type}
-                  onClick={() =>
-                    setParam("type", activeType === type ? "" : type)
-                  }
+                  onClick={() => setParam('type', activeType === type ? '' : type)}
                 >
                   {type}
                 </FilterPill>
@@ -180,9 +160,7 @@ export function DiscoverySurface({
                 <FilterPill
                   key={sort.value}
                   active={activeSort === sort.value}
-                  onClick={() =>
-                    setParam("sort", sort.value === "popular" ? "" : sort.value)
-                  }
+                  onClick={() => setParam('sort', sort.value === 'popular' ? '' : sort.value)}
                 >
                   {sort.label}
                 </FilterPill>
@@ -194,11 +172,9 @@ export function DiscoverySurface({
                   <FilterPill
                     key={category}
                     active={activeTag === category}
-                    onClick={() =>
-                      setParam("tag", activeTag === category ? "" : category)
-                    }
+                    onClick={() => setParam('tag', activeTag === category ? '' : category)}
                   >
-                    {category.replace(/-/g, " ")}
+                    {category.replace(/-/g, ' ')}
                   </FilterPill>
                 ))}
                 {hasFilters ? (
@@ -207,7 +183,7 @@ export function DiscoverySurface({
                     className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground"
                   >
                     <XIcon className="size-3" />
-                    {t("read.clear")}
+                    {t('read.clear')}
                   </button>
                 ) : null}
               </FilterGroup>
@@ -217,9 +193,7 @@ export function DiscoverySurface({
       ) : null}
 
       {!hasFilters && interestsLoading && session ? (
-        <p className="mb-4 text-xs text-muted-foreground">
-          Loading your interests...
-        </p>
+        <p className="mb-4 text-xs text-muted-foreground">Loading your interests...</p>
       ) : null}
 
       {worksQuery.isLoading ? (
@@ -233,18 +207,12 @@ export function DiscoverySurface({
             <SearchIcon className="size-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold">
-              We couldn’t load these works
-            </p>
+            <p className="text-sm font-semibold">We couldn’t load these works</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Check your connection and try once more.
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void worksQuery.refetch()}
-          >
+          <Button variant="outline" size="sm" onClick={() => void worksQuery.refetch()}>
             <RefreshCwIcon className="size-3.5" /> Try again
           </Button>
         </div>
@@ -254,13 +222,10 @@ export function DiscoverySurface({
             <SearchIcon className="size-5 text-muted-foreground/60" />
           </div>
           <p className="text-sm font-medium">
-            {activeSearch
-              ? t("read.noWorksFor", { query: activeSearch })
-              : t("read.noWorksFound")}
+            {activeSearch ? t('read.noWorksFor', { query: activeSearch }) : t('read.noWorksFound')}
           </p>
           <p className="max-w-sm text-xs leading-5 text-muted-foreground">
-            Try a broader search or remove a filter to discover more creative
-            work.
+            Try a broader search or remove a filter to discover more creative work.
           </p>
           {hasFilters ? (
             <Button variant="outline" size="sm" onClick={clearAll}>
@@ -279,13 +244,7 @@ export function DiscoverySurface({
   );
 }
 
-function FilterGroup({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
       <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -310,10 +269,10 @@ function FilterPill({
     <button
       onClick={onClick}
       className={cn(
-        "min-h-8 rounded-full border px-3 py-1 text-xs font-medium capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40",
+        'min-h-8 rounded-full border px-3 py-1 text-xs font-medium capitalize outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40',
         active
-          ? "border-primary bg-primary/5 text-primary"
-          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+          ? 'border-primary bg-primary/5 text-primary'
+          : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
       )}
     >
       {children}
@@ -325,10 +284,7 @@ function DiscoverySkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="rounded-xl border border-border bg-card p-5"
-        >
+        <div key={index} className="rounded-xl border border-border bg-card p-5">
           <div className="h-3 w-20 animate-pulse rounded bg-muted" />
           <div className="mt-5 h-5 w-4/5 animate-pulse rounded bg-muted" />
           <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-muted" />
@@ -359,13 +315,11 @@ function WorkCard({
   rtl: boolean;
 }) {
   const { t } = useTranslation();
-  const originalLang =
-    LANG_ORDER.find((code) => work.title[code]?.trim()) ?? "en";
-  const originalTitle =
-    work.title[originalLang] ?? work.title.en ?? work.title.ar ?? "Untitled";
-  const translatedTitle = lang !== originalLang ? work.title[lang] : "";
-  const tag = work.tag[originalLang] ?? work.tag.en ?? "";
-  const accent = work.accentColor ?? "#6366f1";
+  const originalLang = LANG_ORDER.find((code) => work.title[code]?.trim()) ?? 'en';
+  const originalTitle = work.title[originalLang] ?? work.title.en ?? work.title.ar ?? 'Untitled';
+  const translatedTitle = lang !== originalLang ? work.title[lang] : '';
+  const tag = work.tag[originalLang] ?? work.tag.en ?? '';
+  const accent = work.accentColor ?? '#6366f1';
   const tags = work.tags ?? [];
 
   return (
@@ -377,18 +331,13 @@ function WorkCard({
         className="absolute inset-x-0 top-0 h-0.5 transition-all group-hover:h-1"
         style={{ background: accent }}
       />
-      <div
-        className={cn(
-          "flex items-center justify-between gap-2",
-          rtl && "flex-row-reverse",
-        )}
-      >
+      <div className={cn('flex items-center justify-between gap-2', rtl && 'flex-row-reverse')}>
         <Badge
           variant="outline"
           className="text-[0.58rem] font-semibold uppercase tracking-wider"
           style={{ color: accent, borderColor: `${accent}40` }}
         >
-          {work.type ?? "story"}
+          {work.type ?? 'story'}
         </Badge>
         {translatedTitle ? (
           <Badge className="text-[0.55rem] font-semibold uppercase tracking-wider">
@@ -398,38 +347,30 @@ function WorkCard({
         {work.readingTime ? (
           <span className="flex items-center gap-1 text-[0.6rem] text-muted-foreground">
             <ClockIcon className="size-3" />
-            {t("read.minutesShort", { count: work.readingTime })}
+            {t('read.minutesShort', { count: work.readingTime })}
           </span>
         ) : null}
       </div>
-      <div className={rtl ? "text-right" : "text-left"}>
+      <div className={rtl ? 'text-right' : 'text-left'}>
         <h2
           className={cn(
-            "text-base font-bold leading-snug text-foreground",
-            originalLang === "ar" ? "font-arabic" : "font-display",
+            'text-base font-bold leading-snug text-foreground',
+            originalLang === 'ar' ? 'font-arabic' : 'font-display',
           )}
-          dir={originalLang === "ar" ? "rtl" : "ltr"}
+          dir={originalLang === 'ar' ? 'rtl' : 'ltr'}
         >
           {originalTitle}
         </h2>
         {translatedTitle ? (
           <p
-            className={cn(
-              "mt-1 text-sm text-muted-foreground",
-              lang === "ar" && "font-arabic",
-            )}
-            dir={lang === "ar" ? "rtl" : "ltr"}
+            className={cn('mt-1 text-sm text-muted-foreground', lang === 'ar' && 'font-arabic')}
+            dir={lang === 'ar' ? 'rtl' : 'ltr'}
           >
             {translatedTitle}
           </p>
         ) : null}
       </div>
-      <p
-        className={cn(
-          "text-xs text-muted-foreground",
-          rtl ? "font-arabic text-right" : "",
-        )}
-      >
+      <p className={cn('text-xs text-muted-foreground', rtl ? 'font-arabic text-right' : '')}>
         {tag}
       </p>
       {tags.length > 0 ? (
@@ -439,23 +380,21 @@ function WorkCard({
               key={item}
               className="rounded-full bg-muted px-2 py-0.5 text-[0.58rem] capitalize text-muted-foreground"
             >
-              {item.replace(/-/g, " ")}
+              {item.replace(/-/g, ' ')}
             </span>
           ))}
         </div>
       ) : null}
       <div
         className={cn(
-          "mt-auto flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground",
-          rtl && "flex-row-reverse",
+          'mt-auto flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground',
+          rtl && 'flex-row-reverse',
         )}
       >
         <div className="flex size-5 items-center justify-center rounded-full bg-muted text-[0.6rem] font-bold">
-          {work.creator?.name?.charAt(0) ?? "?"}
+          {work.creator?.name?.charAt(0) ?? '?'}
         </div>
-        <span className={rtl ? "font-arabic" : "font-medium"}>
-          {work.creator?.name}
-        </span>
+        <span className={rtl ? 'font-arabic' : 'font-medium'}>{work.creator?.name}</span>
         {work.kudosCount ? (
           <span className="ml-auto flex items-center gap-1">
             <KudosMark temp="hot" size="xs" />

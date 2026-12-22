@@ -1,8 +1,8 @@
-import { starsForSector, type RunStats } from "@skaddosh/orbit";
-import { gameOf, type RunAward } from "@skaddosh/play-core";
-import { useEffect, useRef, useState } from "react";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
+import { starsForSector, type RunStats } from '@skaddosh/orbit';
+import { gameOf, type RunAward } from '@skaddosh/play-core';
+import { useEffect, useRef, useState } from 'react';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
 import {
   ArcadeFrame,
   Legend,
@@ -10,10 +10,10 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { OrbitRunner, type Hud } from "./runner";
+} from '../shared/arcade-shell';
+import { OrbitRunner, type Hud } from './runner';
 
-export const ORBIT_ID = "orbit";
+export const ORBIT_ID = 'orbit';
 
 interface Result {
   stats: RunStats;
@@ -28,7 +28,7 @@ export function OrbitPage() {
   const runnerRef = useRef<OrbitRunner | null>(null);
   const finishRef = useRef(finishRun);
   finishRef.current = finishRun;
-  const [phase, setPhase] = useState<"ready" | "play" | "over">("ready");
+  const [phase, setPhase] = useState<'ready' | 'play' | 'over'>('ready');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [result, setResult] = useState<Result | null>(null);
   const best = gameOf(state, ORBIT_ID).best?.score ?? 0;
@@ -43,16 +43,16 @@ export function OrbitPage() {
           gameId: ORBIT_ID,
           score: stats.score,
           galaxy: stats.cleared.length + 1,
-          stageName: "Fields",
+          stageName: 'Fields',
           clears: stats.cleared.map((c) => ({
             id: `sector-${c.sector}`,
             stars: starsForSector(c.seconds),
           })),
         });
         setResult({ stats, award });
-        setPhase("over");
+        setPhase('over');
       },
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     runnerRef.current = runner;
     return () => runner.destroy();
@@ -62,10 +62,10 @@ export function OrbitPage() {
     runnerRef.current?.start();
     setResult(null);
     setHud(EMPTY_HUD);
-    setPhase("play");
+    setPhase('play');
     buzz(8);
   };
-  useStartKeys(phase !== "play", start);
+  useStartKeys(phase !== 'play', start);
 
   const stars = result?.stats.cleared.length
     ? Math.max(...result.stats.cleared.map((c) => starsForSector(c.seconds)))
@@ -79,7 +79,7 @@ export function OrbitPage() {
       background="#e6ebcd"
       tone="light"
       center={
-        phase === "play" ? (
+        phase === 'play' ? (
           <>
             <span className="font-display text-4xl font-bold tabular-nums short:text-3xl">
               {hud.score.toLocaleString()}
@@ -96,11 +96,9 @@ export function OrbitPage() {
         ) : null
       }
       bottom={
-        phase === "play" ? (
+        phase === 'play' ? (
           <div className="mx-auto flex max-w-md items-center gap-3">
-            <span className="shrink-0 text-sm font-semibold opacity-80">
-              Field {hud.sector}
-            </span>
+            <span className="shrink-0 text-sm font-semibold opacity-80">Field {hud.sector}</span>
             <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-[var(--ink)] bg-[var(--paper)]">
               <div
                 className="h-full bg-[#f2c14e] transition-[width] duration-150"
@@ -114,7 +112,7 @@ export function OrbitPage() {
         ) : null
       }
     >
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl short:text-4xl">
             Bumble
@@ -134,21 +132,19 @@ export function OrbitPage() {
           </div>
           <PlayButton onClick={start} label="Play" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
-          title={`${result.stats.hops} ${result.stats.hops === 1 ? "flower" : "flowers"}`}
+          title={`${result.stats.hops} ${result.stats.hops === 1 ? 'flower' : 'flowers'}`}
           score={result.stats.score}
           award={result.award}
           stars={stars}
           starLabel={`${result.stats.cleared.length} ${
-            result.stats.cleared.length === 1 ? "field" : "fields"
+            result.stats.cleared.length === 1 ? 'field' : 'fields'
           } cleared`}
           onAgain={start}
         />

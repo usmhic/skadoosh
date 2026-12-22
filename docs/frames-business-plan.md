@@ -59,7 +59,7 @@ earned by playing, never money. **(decision to confirm)**
 Creators would design rooms with the level maker that already exists in `packages/frames`
 (`buildRoom` and `validateRoom`). A room goes live only if it passes the fairness check. When
 players complete it, the creator earns Kudos. Those Kudos must move through the account ledger
-(`kudos-ledger.ts`) like every other Kudos, and docs/KUDOS.md needs a new earning source before
+(`kudos-ledger.ts`) like every other Kudos, and docs/kudos.md needs a new earning source before
 this ships. Today, play Kudos stay on the device and never touch an account.
 
 This is the edge over other puzzle apps: a steady supply of new rooms from a community that is

@@ -49,7 +49,7 @@ export const FIZZ = {
 } as const;
 
 /** A cork pops its row and column; a fountain pours every bottle of its flavour. */
-export type Power = "cork" | "fountain";
+export type Power = 'cork' | 'fountain';
 
 export interface Tile {
   id: number;
@@ -90,7 +90,7 @@ export interface FizzState extends Board {
   /** Bottles poured of each flavour so far. */
   poured: number[];
   /** Set once every goal is met (won) or the moves run out (lost). */
-  result: "won" | "lost" | null;
+  result: 'won' | 'lost' | null;
   /** Moves left at the moment of winning, for the stars. */
   spare: number;
   /** The biggest single pour, powers set off and double powers, for feats. */
@@ -102,7 +102,7 @@ export interface FizzState extends Board {
 /** One beat of a tap, with the board as it stands after it. */
 export type Step =
   | {
-      type: "pop";
+      type: 'pop';
       /** Slots whose bottles went. */
       cells: number[];
       /** Powers that went off in this wave. */
@@ -116,11 +116,11 @@ export type Step =
       /** 0 for the tap itself, then 1, 2... for powers it set off. */
       wave: number;
     }
-  | { type: "charge"; cells: number[] }
-  | { type: "fall"; drops: Record<number, number> }
-  | { type: "shuffle" }
-  | { type: "shower"; cell: number }
-  | { type: "end"; result: "won" | "lost" };
+  | { type: 'charge'; cells: number[] }
+  | { type: 'fall'; drops: Record<number, number> }
+  | { type: 'shuffle' }
+  | { type: 'shower'; cell: number }
+  | { type: 'end'; result: 'won' | 'lost' };
 
 export interface Frame {
   step: Step;
@@ -137,129 +137,49 @@ export interface Frame {
 /** The crates, hand-drawn; letters as in LevelSpec.layout. */
 const CRATES: string[][] = [
   // 0: a small crate, to learn the tap.
-  ["ooooooo", "ooooooo", "ooooooo", "ooooooo", "ooooooo", "ooooooo", "ooooooo"],
+  ['ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo'],
   // 1: a full crate.
-  [
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-    "ooooooo",
-  ],
+  ['ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo', 'ooooooo'],
   // 2: ice along the bottom.
-  [
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "iiiiiiii",
-    "iiiiiiii",
-  ],
+  ['oooooooo', 'oooooooo', 'oooooooo', 'oooooooo', 'oooooooo', 'oooooooo', 'iiiiiiii', 'iiiiiiii'],
   // 3: a shelf of crates.
-  [
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "cccccccc",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-  ],
+  ['oooooooo', 'oooooooo', 'oooooooo', 'cccccccc', 'oooooooo', 'oooooooo', 'oooooooo', 'oooooooo'],
   // 4: a block of thick ice in the middle.
-  [
-    "oooooooo",
-    "oooooooo",
-    "ooIIIIoo",
-    "ooIIIIoo",
-    "ooIIIIoo",
-    "ooIIIIoo",
-    "oooooooo",
-    "oooooooo",
-  ],
+  ['oooooooo', 'oooooooo', 'ooIIIIoo', 'ooIIIIoo', 'ooIIIIoo', 'ooIIIIoo', 'oooooooo', 'oooooooo'],
   // 5: a six-pack with the corners cut.
-  [
-    "..oooo..",
-    ".oooooo.",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    ".oooooo.",
-    "..oooo..",
-  ],
+  ['..oooo..', '.oooooo.', 'oooooooo', 'oooooooo', 'oooooooo', 'oooooooo', '.oooooo.', '..oooo..'],
   // 6: crates stacked in two towers.
-  [
-    "oooooooo",
-    "ocoooocc",
-    "ocoooooc",
-    "occoocco",
-    "oooooooo",
-    "ocoooocc",
-    "occoocco",
-    "oooooooo",
-  ],
+  ['oooooooo', 'ocoooocc', 'ocoooooc', 'occoocco', 'oooooooo', 'ocoooocc', 'occoocco', 'oooooooo'],
   // 7: ice everywhere.
-  [
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
-  ],
+  ['iiiiiiii', 'iiiiiiii', 'iiiiiiii', 'iiiiiiii', 'iiiiiiii', 'iiiiiiii', 'iiiiiiii', 'iiiiiiii'],
   // 8: big crates up top, ice below.
   [
-    "CCoooCCo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
-    "iiiiiiii",
-    "iiiiiiii",
-    "iiiiiiii",
+    'CCoooCCo',
+    'oooooooo',
+    'oooooooo',
+    'oooooooo',
+    'oooooooo',
+    'oooooooo',
+    'iiiiiiii',
+    'iiiiiiii',
+    'iiiiiiii',
   ],
   // 9: a heart of ice.
-  [
-    ".oo..oo.",
-    "oiioioio",
-    "oiiiiiio",
-    "oiiiiiio",
-    ".oiiiio.",
-    "..oiio..",
-    "...oo...",
-  ],
+  ['.oo..oo.', 'oiioioio', 'oiiiiiio', 'oiiiiiio', '.oiiiio.', '..oiio..', '...oo...'],
   // 10: a chequer of crates.
   [
-    "oooooooo",
-    "ocococoo",
-    "oooooooo",
-    "oocococo",
-    "oooooooo",
-    "ocococoo",
-    "oooooooo",
-    "oooooooo",
-    "oooooooo",
+    'oooooooo',
+    'ocococoo',
+    'oooooooo',
+    'oocococo',
+    'oooooooo',
+    'ocococoo',
+    'oooooooo',
+    'oooooooo',
+    'oooooooo',
   ],
   // 11: thick ice in the corners, crates in the middle.
-  [
-    "IIooooII",
-    "IIooooII",
-    "oooccooo",
-    "ooCooCoo",
-    "ooCooCoo",
-    "oooccooo",
-    "IIooooII",
-    "IIooooII",
-  ],
+  ['IIooooII', 'IIooooII', 'oooccooo', 'ooCooCoo', 'ooCooCoo', 'oooccooo', 'IIooooII', 'IIooooII'],
 ];
 
 /**
@@ -268,26 +188,26 @@ const CRATES: string[][] = [
  * down to luck, so only levels that just ask for pouring use five.
  */
 const PLAN: Array<[number, number, string]> = [
-  [0, 3, "0:20"],
-  [0, 3, "1:20 2:20"],
-  [1, 4, "0:20"],
-  [2, 4, ""],
-  [1, 4, "2:20 3:20"],
-  [3, 4, ""],
-  [4, 4, ""],
-  [5, 4, "0:15 1:15 2:15"],
-  [6, 4, "3:20"],
-  [7, 4, ""],
-  [8, 4, ""],
-  [9, 4, "1:15"],
-  [10, 4, ""],
-  [11, 4, ""],
-  [2, 4, "0:20"],
-  [3, 4, "3:20"],
-  [4, 4, ""],
-  [5, 5, "0:20 3:20"],
-  [6, 4, ""],
-  [7, 5, "2:20"],
+  [0, 3, '0:20'],
+  [0, 3, '1:20 2:20'],
+  [1, 4, '0:20'],
+  [2, 4, ''],
+  [1, 4, '2:20 3:20'],
+  [3, 4, ''],
+  [4, 4, ''],
+  [5, 4, '0:15 1:15 2:15'],
+  [6, 4, '3:20'],
+  [7, 4, ''],
+  [8, 4, ''],
+  [9, 4, '1:15'],
+  [10, 4, ''],
+  [11, 4, ''],
+  [2, 4, '0:20'],
+  [3, 4, '3:20'],
+  [4, 4, ''],
+  [5, 5, '0:20 3:20'],
+  [6, 4, ''],
+  [7, 5, '2:20'],
 ];
 
 export const LEVEL_COUNT = 40;
@@ -298,8 +218,8 @@ export const LEVEL_COUNT = 40;
  * times by the end.
  */
 const MOVES = [
-  13, 15, 21, 8, 30, 10, 11, 20, 26, 16, 17, 20, 9, 26, 20, 22, 11, 35, 13, 38,
-  16, 20, 19, 16, 30, 16, 10, 26, 53, 29, 26, 19, 15, 30, 26, 25, 9, 46, 29, 52,
+  13, 15, 21, 8, 30, 10, 11, 20, 26, 16, 17, 20, 9, 26, 20, 22, 11, 35, 13, 38, 16, 20, 19, 16, 30,
+  16, 10, 26, 53, 29, 26, 19, 15, 30, 26, 25, 9, 46, 29, 52,
 ];
 
 /** The spec of a level, 1-based. */
@@ -309,11 +229,10 @@ export function levelSpec(level: number): LevelSpec {
   const [crate, flavours, pourText] = PLAN[(n - 1) % PLAN.length]!;
   let layout = CRATES[crate]!;
   // The second time round, ice is thicker and crates are bigger.
-  if (hard)
-    layout = layout.map((row) => row.replace(/i/g, "I").replace(/c/g, "C"));
+  if (hard) layout = layout.map((row) => row.replace(/i/g, 'I').replace(/c/g, 'C'));
   const pour = Array.from({ length: FIZZ.KINDS }, () => 0);
-  for (const part of pourText.split(" ").filter(Boolean)) {
-    const [k, count] = part.split(":").map(Number);
+  for (const part of pourText.split(' ').filter(Boolean)) {
+    const [k, count] = part.split(':').map(Number);
     pour[k!] = hard ? Math.round((count! * 1.3) / 5) * 5 : count!;
   }
   return {
@@ -331,14 +250,14 @@ export function levelSpec(level: number): LevelSpec {
 // Setting up
 
 export function createGame(spec: LevelSpec, rng: Rng): FizzState {
-  const letters = spec.layout.join("").split("");
+  const letters = spec.layout.join('').split('');
   const state: FizzState = {
     spec,
     cols: spec.cols,
     rows: spec.rows,
-    cells: letters.map((c) => c !== "."),
+    cells: letters.map((c) => c !== '.'),
     tiles: letters.map(() => null),
-    ice: letters.map((c) => (c === "I" ? 2 : c === "i" ? 1 : 0)),
+    ice: letters.map((c) => (c === 'I' ? 2 : c === 'i' ? 1 : 0)),
     movesLeft: spec.moves,
     score: 0,
     nextId: 1,
@@ -350,17 +269,16 @@ export function createGame(spec: LevelSpec, rng: Rng): FizzState {
     doubles: 0,
   };
   letters.forEach((c, i) => {
-    if (c === "c" || c === "C")
+    if (c === 'c' || c === 'C')
       state.tiles[i] = {
         id: state.nextId++,
         kind: -1,
-        crate: c === "C" ? 2 : 1,
+        crate: c === 'C' ? 2 : 1,
       };
   });
   for (let tries = 0; tries < 50; tries++) {
     letters.forEach((c, i) => {
-      if (state.cells[i] && !state.tiles[i]?.crate)
-        state.tiles[i] = bottle(state, rng);
+      if (state.cells[i] && !state.tiles[i]?.crate) state.tiles[i] = bottle(state, rng);
     });
     if (hasMove(state)) break;
   }
@@ -389,8 +307,7 @@ export function neighbours(state: Board, i: number): number[] {
   return out.filter((j) => isCell(state, j));
 }
 
-const isBottle = (t: Tile | null | undefined): t is Tile =>
-  !!t && t.kind >= 0 && !t.power;
+const isBottle = (t: Tile | null | undefined): t is Tile => !!t && t.kind >= 0 && !t.power;
 
 /** The touching bottles of one flavour around a slot, powers and crates aside. */
 export function groupAt(state: Board, cell: number): number[] {
@@ -432,9 +349,7 @@ export function canTap(state: Board, cell: number): boolean {
 }
 
 export function hasMove(state: Board): boolean {
-  return state.tiles.some(
-    (t, i) => !!t?.power || (isBottle(t) && canTap(state, i)),
-  );
+  return state.tiles.some((t, i) => !!t?.power || (isBottle(t) && canTap(state, i)));
 }
 
 /** A good tap to suggest when the player is stuck: a power, else the biggest group. */
@@ -446,8 +361,8 @@ export function suggestTap(state: Board): number | null {
 
 /** The power a pour of this many leaves behind, if any. */
 export function powerFor(size: number): Power | null {
-  if (size >= FIZZ.FOUNTAIN_AT) return "fountain";
-  if (size >= FIZZ.CORK_AT) return "cork";
+  if (size >= FIZZ.FOUNTAIN_AT) return 'fountain';
+  if (size >= FIZZ.CORK_AT) return 'cork';
   return null;
 }
 
@@ -462,9 +377,7 @@ export interface GoalsLeft {
   crates: number;
 }
 
-export function goalsLeft(
-  state: Pick<FizzState, "spec" | "poured" | "ice" | "tiles">,
-): GoalsLeft {
+export function goalsLeft(state: Pick<FizzState, 'spec' | 'poured' | 'ice' | 'tiles'>): GoalsLeft {
   return {
     pour: state.spec.pour.map((n, k) => Math.max(0, n - state.poured[k]!)),
     ice: state.ice.reduce((a, b) => a + b, 0),
@@ -485,11 +398,11 @@ export function progressOf(state: FizzState): number {
 }
 
 function createGoalsTotal(spec: LevelSpec): number {
-  const letters = spec.layout.join("");
+  const letters = spec.layout.join('');
   let total = spec.pour.reduce((a, b) => a + b, 0);
   for (const c of letters) {
-    if (c === "i" || c === "c") total += 3;
-    if (c === "I" || c === "C") total += 6;
+    if (c === 'i' || c === 'c') total += 3;
+    if (c === 'I' || c === 'C') total += 6;
   }
   return total;
 }
@@ -557,7 +470,7 @@ function pour(state: FizzState, cell: number, frames: Frame[]): void {
   state.biggest = Math.max(state.biggest, n);
   frames.push(
     frame(state, {
-      type: "pop",
+      type: 'pop',
       cells: gone,
       fired: [],
       made: power ? { cell, power } : null,
@@ -588,22 +501,15 @@ function line(state: Board, cell: number, rowsToo: number): number[] {
   const c = cell % cols;
   const out = new Set<number>();
   for (let d = -rowsToo; d <= rowsToo; d++) {
-    if (r + d >= 0 && r + d < rows)
-      for (let x = 0; x < cols; x++) out.add((r + d) * cols + x);
-    if (c + d >= 0 && c + d < cols)
-      for (let y = 0; y < rows; y++) out.add(y * cols + c + d);
+    if (r + d >= 0 && r + d < rows) for (let x = 0; x < cols; x++) out.add((r + d) * cols + x);
+    if (c + d >= 0 && c + d < cols) for (let y = 0; y < rows; y++) out.add(y * cols + c + d);
   }
   return [...out].filter((i) => isCell(state, i));
 }
 
 /** The slots a power reaches when it goes off by itself. */
-function reach(
-  state: Board,
-  cell: number,
-  power: Power,
-  kind: number,
-): number[] {
-  if (power === "cork") return line(state, cell, 0);
+function reach(state: Board, cell: number, power: Power, kind: number): number[] {
+  if (power === 'cork') return line(state, cell, 0);
   return state.tiles.flatMap((t, i) =>
     i === cell || (t && t.kind === kind && !t.crate) ? [i] : [],
   );
@@ -613,13 +519,10 @@ function reach(
 function fire(state: FizzState, cell: number, frames: Frame[]): void {
   const me = state.tiles[cell]!;
   const around = neighbours(state, cell).filter((j) => state.tiles[j]?.power);
-  const partner =
-    around.find((j) => state.tiles[j]!.power === "fountain") ?? around[0];
+  const partner = around.find((j) => state.tiles[j]!.power === 'fountain') ?? around[0];
   const fired = new Set<number>([cell]);
   let hits: number[];
-  const firstFired: Array<{ cell: number; power: Power }> = [
-    { cell, power: me.power! },
-  ];
+  const firstFired: Array<{ cell: number; power: Power }> = [{ cell, power: me.power! }];
   if (partner === undefined) {
     hits = reach(state, cell, me.power!, me.kind);
   } else {
@@ -628,22 +531,22 @@ function fire(state: FizzState, cell: number, frames: Frame[]): void {
     firstFired.push({ cell: partner, power: other.power! });
     state.doubles++;
     const powers = [me.power, other.power];
-    if (powers.every((p) => p === "fountain")) {
+    if (powers.every((p) => p === 'fountain')) {
       hits = state.tiles.flatMap((_, i) => (isCell(state, i) ? [i] : []));
-    } else if (powers.every((p) => p === "cork")) {
+    } else if (powers.every((p) => p === 'cork')) {
       hits = [...new Set([...line(state, cell, 1), partner])];
     } else {
       // A fountain and a cork: every bottle of the fountain's flavour turns into a cork.
-      const fountain = me.power === "fountain" ? me : other;
+      const fountain = me.power === 'fountain' ? me : other;
       const charged = state.tiles.flatMap((t, i) =>
         isBottle(t) && t.kind === fountain.kind ? [i] : [],
       );
       for (const i of charged) {
-        state.tiles[i] = { ...state.tiles[i]!, power: "cork" };
+        state.tiles[i] = { ...state.tiles[i]!, power: 'cork' };
         fired.add(i);
-        firstFired.push({ cell: i, power: "cork" });
+        firstFired.push({ cell: i, power: 'cork' });
       }
-      frames.push(frame(state, { type: "charge", cells: charged }));
+      frames.push(frame(state, { type: 'charge', cells: charged }));
       const all = new Set<number>([cell, partner]);
       for (const i of charged) for (const j of line(state, i, 0)) all.add(j);
       hits = [...all];
@@ -696,7 +599,7 @@ function blast(
     state.score += points;
     frames.push(
       frame(state, {
-        type: "pop",
+        type: 'pop',
         cells: gone,
         fired: goingOff,
         made: null,
@@ -723,11 +626,8 @@ function settle(state: FizzState, rng: Rng, frames: Frame[]): void {
   const drops: Record<number, number> = {};
   for (let c = 0; c < cols; c++) {
     const slots: number[] = [];
-    for (let i = c; i < state.cells.length; i += cols)
-      if (state.cells[i]) slots.push(i);
-    const kept = slots.flatMap((i) =>
-      state.tiles[i] ? [{ tile: state.tiles[i]!, from: i }] : [],
-    );
+    for (let i = c; i < state.cells.length; i += cols) if (state.cells[i]) slots.push(i);
+    const kept = slots.flatMap((i) => (state.tiles[i] ? [{ tile: state.tiles[i]!, from: i }] : []));
     const fresh = slots.length - kept.length;
     if (!fresh) continue;
     const row = (i: number) => Math.floor(i / cols);
@@ -743,29 +643,28 @@ function settle(state: FizzState, rng: Rng, frames: Frame[]): void {
       }
     });
   }
-  if (Object.keys(drops).length)
-    frames.push(frame(state, { type: "fall", drops }));
+  if (Object.keys(drops).length) frames.push(frame(state, { type: 'fall', drops }));
 }
 
 function endOfTap(state: FizzState, rng: Rng, frames: Frame[]): void {
   if (workLeft(state) === 0) {
-    state.result = "won";
+    state.result = 'won';
     state.spare = state.movesLeft;
     // The shower's fireworks are a reward, not play: they don't count toward feats.
     const { biggest, powersUsed, doubles } = state;
     shower(state, rng, frames);
     Object.assign(state, { biggest, powersUsed, doubles });
-    frames.push(frame(state, { type: "end", result: "won" }));
+    frames.push(frame(state, { type: 'end', result: 'won' }));
     return;
   }
   if (state.movesLeft <= 0) {
-    state.result = "lost";
-    frames.push(frame(state, { type: "end", result: "lost" }));
+    state.result = 'lost';
+    frames.push(frame(state, { type: 'end', result: 'lost' }));
     return;
   }
   if (!hasMove(state)) {
     shuffle(state, rng);
-    frames.push(frame(state, { type: "shuffle" }));
+    frames.push(frame(state, { type: 'shuffle' }));
   }
 }
 
@@ -784,7 +683,7 @@ export function shuffle(state: FizzState, rng: Rng): void {
   // A crate this stuck is rare: bring fresh bottles.
   for (const i of cells) state.tiles[i] = bottle(state, rng);
   if (!hasMove(state) && cells.length >= 2) {
-    state.tiles[cells[1]!] = { ...state.tiles[cells[1]!]!, power: "cork" };
+    state.tiles[cells[1]!] = { ...state.tiles[cells[1]!]!, power: 'cork' };
   }
 }
 
@@ -800,16 +699,10 @@ function shower(state: FizzState, rng: Rng, frames: Frame[]): void {
     const cells = state.tiles.flatMap((t, i) => (isBottle(t) ? [i] : []));
     if (!cells.length) break;
     const cell = cells[Math.floor(rng() * cells.length)]!;
-    state.tiles[cell] = { ...state.tiles[cell]!, power: "cork" };
+    state.tiles[cell] = { ...state.tiles[cell]!, power: 'cork' };
     state.movesLeft--;
-    frames.push(frame(state, { type: "shower", cell }));
-    blast(
-      state,
-      line(state, cell, 0),
-      new Set([cell]),
-      [{ cell, power: "cork" }],
-      frames,
-    );
+    frames.push(frame(state, { type: 'shower', cell }));
+    blast(state, line(state, cell, 0), new Set([cell]), [{ cell, power: 'cork' }], frames);
     settle(state, rng, frames);
   }
   state.movesLeft = 0;

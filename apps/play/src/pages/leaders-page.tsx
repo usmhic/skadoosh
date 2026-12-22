@@ -1,16 +1,16 @@
-import { RANKS } from "@skaddosh/play-core";
-import { ChevronLeftIcon, TrophyIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { GAME_MODULES } from "../games/registry";
-import { cn } from "../lib/cn";
-import { countriesByName, countryName } from "../lib/countries";
-import { fetchBoard, useGuest, type Board } from "../lib/guest";
-import { href } from "../lib/router";
+import { RANKS } from '@skaddosh/play-core';
+import { ChevronLeftIcon, TrophyIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { GAME_MODULES } from '../games/registry';
+import { cn } from '../lib/cn';
+import { countriesByName, countryName } from '../lib/countries';
+import { fetchBoard, useGuest, type Board } from '../lib/guest';
+import { href } from '../lib/router';
 
 const RANGES = [
-  { id: "day", label: "Today" },
-  { id: "week", label: "This week" },
-  { id: "all", label: "All time" },
+  { id: 'day', label: 'Today' },
+  { id: 'week', label: 'This week' },
+  { id: 'all', label: 'All time' },
 ] as const;
 
 const BOARD_GAMES = GAME_MODULES.map((game) => game.info).filter(
@@ -18,29 +18,29 @@ const BOARD_GAMES = GAME_MODULES.map((game) => game.info).filter(
 );
 
 type Load =
-  | { state: "loading" }
-  | { state: "ready"; board: Board }
-  | { state: "error"; message: string };
+  | { state: 'loading' }
+  | { state: 'ready'; board: Board }
+  | { state: 'error'; message: string };
 
 /** The world leaderboard: everyone's rank points, or one game's best scores, with filters. */
 export function LeadersPage() {
   const guest = useGuest();
   const countries = useMemo(countriesByName, []);
-  const [game, setGame] = useState("all");
-  const [country, setCountry] = useState("all");
-  const [range, setRange] = useState<string>("all");
-  const [load, setLoad] = useState<Load>({ state: "loading" });
+  const [game, setGame] = useState('all');
+  const [country, setCountry] = useState('all');
+  const [range, setRange] = useState<string>('all');
+  const [load, setLoad] = useState<Load>({ state: 'loading' });
 
   useEffect(() => {
     let live = true;
-    setLoad({ state: "loading" });
+    setLoad({ state: 'loading' });
     fetchBoard({ game, country, range })
-      .then((board) => live && setLoad({ state: "ready", board }))
+      .then((board) => live && setLoad({ state: 'ready', board }))
       .catch(
         (error: unknown) =>
           live &&
           setLoad({
-            state: "error",
+            state: 'error',
             message:
               error instanceof Error
                 ? error.message
@@ -52,13 +52,13 @@ export function LeadersPage() {
     };
   }, [game, country, range, guest?.id]);
 
-  const unit = game === "all" ? "pts" : "best";
+  const unit = game === 'all' ? 'pts' : 'best';
   const mine = guest?.country;
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 p-4 pb-10">
       <a
-        href={href("/")}
+        href={href('/')}
         className="-ml-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ChevronLeftIcon className="size-4" /> Games
@@ -91,9 +91,7 @@ export function LeadersPage() {
             className="rounded-xl border-2 border-foreground/80 bg-card px-2 py-2 text-sm font-semibold text-foreground"
           >
             <option value="all">The whole world</option>
-            {mine ? (
-              <option value={mine}>{countryName(mine)} (yours)</option>
-            ) : null}
+            {mine ? <option value={mine}>{countryName(mine)} (yours)</option> : null}
             <optgroup label="Other countries">
               {countries
                 .filter((c) => c.code !== mine)
@@ -119,10 +117,10 @@ export function LeadersPage() {
             onClick={() => setRange(r.id)}
             aria-pressed={range === r.id}
             className={cn(
-              "rounded-full py-1.5 text-sm font-semibold",
+              'rounded-full py-1.5 text-sm font-semibold',
               range === r.id
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground",
+                ? 'bg-foreground text-background'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {r.label}
@@ -130,12 +128,11 @@ export function LeadersPage() {
         ))}
       </div>
 
-      {load.state === "loading" ? (
+      {load.state === 'loading' ? (
         <p className="py-10 text-center text-muted-foreground">Loading…</p>
-      ) : load.state === "error" ? (
+      ) : load.state === 'error' ? (
         <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-6 text-center text-muted-foreground">
-          {load.message} Your games still count here, and they'll show up once
-          it's back.
+          {load.message} Your games still count here, and they'll show up once it's back.
         </p>
       ) : load.board.rows.length === 0 ? (
         <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-6 text-center text-muted-foreground">
@@ -149,11 +146,10 @@ export function LeadersPage() {
             ))}
           </ol>
           <p className="text-center text-xs text-muted-foreground">
-            {load.board.total.toLocaleString()}{" "}
-            {load.board.total === 1 ? "player" : "players"}
+            {load.board.total.toLocaleString()} {load.board.total === 1 ? 'player' : 'players'}
             {load.board.me && !load.board.rows.some((r) => r.me)
               ? ` · you're #${load.board.me.place} with ${load.board.me.value.toLocaleString()}`
-              : ""}
+              : ''}
           </p>
         </>
       )}
@@ -161,19 +157,14 @@ export function LeadersPage() {
   );
 }
 
-function Row({ row, unit }: { row: Board["rows"][number]; unit: string }) {
+function Row({ row, unit }: { row: Board['rows'][number]; unit: string }) {
   const rank = RANKS.find((r) => r.id === row.rank);
   return (
-    <li
-      className={cn(
-        "flex items-center gap-3 px-3 py-2.5",
-        row.me && "bg-[#f2c14e]/35",
-      )}
-    >
+    <li className={cn('flex items-center gap-3 px-3 py-2.5', row.me && 'bg-[#f2c14e]/35')}>
       <span
         className={cn(
-          "w-7 shrink-0 text-right font-display text-lg font-extrabold tabular-nums",
-          row.place > 3 && "text-muted-foreground",
+          'w-7 shrink-0 text-right font-display text-lg font-extrabold tabular-nums',
+          row.place > 3 && 'text-muted-foreground',
         )}
       >
         {row.place}
@@ -187,9 +178,7 @@ function Row({ row, unit }: { row: Board["rows"][number]; unit: string }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">
           {row.name}
-          {row.me ? (
-            <span className="text-muted-foreground"> (you)</span>
-          ) : null}
+          {row.me ? <span className="text-muted-foreground"> (you)</span> : null}
         </span>
         {rank ? (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -203,9 +192,7 @@ function Row({ row, unit }: { row: Board["rows"][number]; unit: string }) {
       </span>
       <span className="text-right tabular-nums">
         <span className="block font-bold">{row.value.toLocaleString()}</span>
-        <span className="block text-[0.65rem] text-muted-foreground">
-          {unit}
-        </span>
+        <span className="block text-[0.65rem] text-muted-foreground">{unit}</span>
       </span>
     </li>
   );

@@ -1,5 +1,5 @@
-import type { Rank, RunAward } from "@skaddosh/play-core";
-import type { MoodName } from "@skaddosh/sound";
+import type { Rank, RunAward } from '@skaddosh/play-core';
+import type { MoodName } from '@skaddosh/sound';
 import {
   ArrowLeftIcon,
   Maximize2Icon,
@@ -7,26 +7,21 @@ import {
   PlayIcon,
   RotateCcwIcon,
   ShareIcon,
-} from "lucide-react";
-import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
-import { NewBadges } from "../../components/badges";
-import { KudosAmount, StarRow, SupernovaStar } from "../../components/kudos";
-import { SoundToggles } from "../../components/sound-toggle";
-import { cn } from "../../lib/cn";
-import {
-  canFullscreen,
-  enterImmersive,
-  isStandalone,
-  useImmersive,
-} from "../../lib/immersive";
-import { href } from "../../lib/router";
-import { sound } from "../../lib/sound";
+} from 'lucide-react';
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react';
+import { NewBadges } from '../../components/badges';
+import { KudosAmount, StarRow, SupernovaStar } from '../../components/kudos';
+import { SoundToggles } from '../../components/sound-toggle';
+import { cn } from '../../lib/cn';
+import { canFullscreen, enterImmersive, isStandalone, useImmersive } from '../../lib/immersive';
+import { href } from '../../lib/router';
+import { sound } from '../../lib/sound';
 
 interface FrameProps {
   label: string;
   background: string;
   /** "light" for a daylight scene: ink text and a paper scrim instead of white on dark. */
-  tone?: "light" | "dark";
+  tone?: 'light' | 'dark';
   /** The background tune while this game is open, if music is on. */
   mood?: MoodName;
   /** The score and anything else that sits between the top buttons. */
@@ -47,11 +42,11 @@ interface FrameProps {
 function GameFrame({
   label,
   background,
-  tone = "dark",
+  tone = 'dark',
   mood,
   center,
   bottom,
-  back = { path: "/", label: "All games" },
+  back = { path: '/', label: 'All games' },
   children,
   canvas,
 }: FrameProps & { canvas?: ReactNode }) {
@@ -63,11 +58,9 @@ function GameFrame({
   return (
     <div
       className={cn(
-        "relative select-none overflow-hidden overscroll-none",
-        tone === "light" ? "text-[var(--ink)]" : "text-white",
-        immersive
-          ? "fixed inset-0 z-30 h-dvh"
-          : "h-[calc(100dvh-var(--header-h))]",
+        'relative select-none overflow-hidden overscroll-none',
+        tone === 'light' ? 'text-[var(--ink)]' : 'text-white',
+        immersive ? 'fixed inset-0 z-30 h-dvh' : 'h-[calc(100dvh-var(--header-h))]',
       )}
       style={{ background }}
       data-tone={tone}
@@ -100,8 +93,8 @@ function GameFrame({
             type="button"
             onClick={toggle}
             className="pointer-events-auto grid size-11 place-items-center hud-chip rounded-full backdrop-blur"
-            aria-label={immersive ? "Leave full screen" : "Full screen"}
-            title={immersive ? "Leave full screen" : "Full screen"}
+            aria-label={immersive ? 'Leave full screen' : 'Full screen'}
+            title={immersive ? 'Leave full screen' : 'Full screen'}
           >
             {immersive ? (
               <Minimize2Icon className="size-5" />
@@ -142,9 +135,7 @@ export function BoardFrame({ children, ...props }: FrameProps) {
   return (
     <GameFrame {...props}>
       <div className="safe-x absolute inset-x-0 bottom-14 top-16 flex flex-col items-center justify-center overflow-y-auto">
-        <div className="flex w-full max-w-xl flex-col items-center px-3">
-          {children}
-        </div>
+        <div className="flex w-full max-w-xl flex-col items-center px-3">{children}</div>
       </div>
     </GameFrame>
   );
@@ -159,8 +150,8 @@ function HomeScreenTip() {
   useEffect(() => {
     if (canFullscreen() || isStandalone()) return;
     try {
-      if (sessionStorage.getItem("skaddosh.play.tip")) return;
-      sessionStorage.setItem("skaddosh.play.tip", "1");
+      if (sessionStorage.getItem('skaddosh.play.tip')) return;
+      sessionStorage.setItem('skaddosh.play.tip', '1');
     } catch {
       // Private mode: show it anyway.
     }
@@ -176,10 +167,7 @@ function HomeScreenTip() {
       className="animate-rise absolute inset-x-16 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-black/70 p-3 text-left text-sm text-white backdrop-blur"
     >
       <ShareIcon className="size-5 shrink-0" />
-      <span>
-        For full screen with no browser bars, tap Share, then Add to Home
-        Screen.
-      </span>
+      <span>For full screen with no browser bars, tap Share, then Add to Home Screen.</span>
     </button>
   );
 }
@@ -210,16 +198,12 @@ export function PlayButton({
       onClick={() => {
         // On a phone, a run fills the screen from the first tap: that's where the game plays best.
         if (isPhone()) enterImmersive();
-        sound.play("start");
+        sound.play('start');
         onClick();
       }}
       className="mt-6 inline-flex h-16 items-center gap-3 rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] px-10 font-display text-2xl font-bold text-[var(--ink)] shadow-[0_5px_0_var(--ink)] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] short:mt-3 short:h-12"
     >
-      {again ? (
-        <RotateCcwIcon className="size-6" />
-      ) : (
-        <PlayIcon className="size-6 fill-current" />
-      )}{" "}
+      {again ? <RotateCcwIcon className="size-6" /> : <PlayIcon className="size-6 fill-current" />}{' '}
       {label}
     </button>
   );
@@ -227,8 +211,7 @@ export function PlayButton({
 
 function isPhone(): boolean {
   return (
-    matchMedia("(pointer: coarse)").matches &&
-    Math.min(window.innerWidth, window.innerHeight) < 600
+    matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) < 600
   );
 }
 
@@ -239,13 +222,13 @@ export function useStartKeys(active: boolean, start: () => void) {
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === " " || e.key === "Enter") {
+      if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         startRef.current();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [active]);
 }
 
@@ -271,22 +254,19 @@ export function RunResult({
 }) {
   const gap = award.bestScore - score;
   useEffect(() => {
-    sound.play(stars > 0 || (award.best && score > 0) ? "clear" : "over");
+    sound.play(stars > 0 || (award.best && score > 0) ? 'clear' : 'over');
     const later: Array<ReturnType<typeof setTimeout>> = [];
-    if (award.kudos > 0) later.push(setTimeout(() => sound.play("coin"), 350));
-    if (stars > 0) later.push(setTimeout(() => sound.play("star"), 500));
-    if (award.rankUp) later.push(setTimeout(() => sound.play("rankUp"), 800));
-    if (award.badges.length)
-      later.push(setTimeout(() => sound.play("star"), 950));
+    if (award.kudos > 0) later.push(setTimeout(() => sound.play('coin'), 350));
+    if (stars > 0) later.push(setTimeout(() => sound.play('star'), 500));
+    if (award.rankUp) later.push(setTimeout(() => sound.play('rankUp'), 800));
+    if (award.badges.length) later.push(setTimeout(() => sound.play('star'), 950));
     return () => later.forEach(clearTimeout);
     // Once per result card.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <Overlay>
-      <p className="text-sm font-semibold uppercase tracking-widest opacity-70">
-        {title}
-      </p>
+      <p className="text-sm font-semibold uppercase tracking-widest opacity-70">{title}</p>
       <p className="animate-pop mt-1 font-display text-6xl font-extrabold tabular-nums short:text-5xl">
         {score.toLocaleString()}
       </p>
@@ -294,7 +274,7 @@ export function RunResult({
         {award.best && score > 0 ? (
           <span
             className="animate-pop brand-gradient rounded-full px-3 py-1 font-bold"
-            style={{ animationDelay: "200ms" }}
+            style={{ animationDelay: '200ms' }}
           >
             New best
           </span>
@@ -308,7 +288,7 @@ export function RunResult({
         {award.kudos > 0 ? (
           <span
             className="animate-pop hud-chip rounded-full px-3 py-1"
-            style={{ animationDelay: "350ms" }}
+            style={{ animationDelay: '350ms' }}
           >
             <KudosAmount value={award.kudos} sign />
           </span>
@@ -316,7 +296,7 @@ export function RunResult({
         {stars > 0 ? (
           <span
             className="animate-pop inline-flex items-center gap-1.5 hud-chip rounded-full px-3 py-1"
-            style={{ animationDelay: "500ms" }}
+            style={{ animationDelay: '500ms' }}
           >
             <StarRow stars={stars} size="size-3.5" />
             {starLabel}
@@ -343,14 +323,14 @@ export function RunResult({
 export function RankUp({ rank, delay = 0 }: { rank: Rank; delay?: number }) {
   return (
     <a
-      href={href("/rank")}
+      href={href('/rank')}
       className="animate-pop inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--ink)] bg-[var(--paper)] px-3 py-1 font-bold text-[var(--ink)]"
       style={{ animationDelay: `${delay}ms` }}
     >
       <span
         aria-hidden="true"
         className="size-3 rounded-full"
-        style={{ background: rank.colour, border: "1.5px solid var(--ink)" }}
+        style={{ background: rank.colour, border: '1.5px solid var(--ink)' }}
       />
       New rank: {rank.name}
     </a>
@@ -358,13 +338,7 @@ export function RankUp({ rank, delay = 0 }: { rank: Rank; delay?: number }) {
 }
 
 /** One line of a start screen's how-to-play row: a small picture over a few words. */
-export function Legend({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+export function Legend({ label, children }: { label: string; children: ReactNode }) {
   return (
     <span className="flex flex-col items-center gap-2">
       <span className="grid h-6 place-items-center">{children}</span>

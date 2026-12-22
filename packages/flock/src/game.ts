@@ -65,10 +65,10 @@ export interface Sheep extends Pt {
  * - vee: y = top + slope * |x - tip|; dark below it.
  */
 export type Truth =
-  | { kind: "line"; a: Pt; b: Pt }
-  | { kind: "round"; c: Pt; r: number }
-  | { kind: "wave"; mid: number; amp: number; period: number; phase: number }
-  | { kind: "vee"; tip: number; top: number; slope: number };
+  | { kind: 'line'; a: Pt; b: Pt }
+  | { kind: 'round'; c: Pt; r: number }
+  | { kind: 'wave'; mid: number; amp: number; period: number; phase: number }
+  | { kind: 'vee'; tip: number; top: number; slope: number };
 
 export interface LevelSpec {
   level: number;
@@ -90,30 +90,30 @@ export interface LevelSpec {
 
 export function trueWool(truth: Truth, p: Pt): Wool {
   switch (truth.kind) {
-    case "line": {
+    case 'line': {
       const { a, b } = truth;
       const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
       return cross < 0 ? 1 : 0;
     }
-    case "round":
+    case 'round':
       return Math.hypot(p.x - truth.c.x, p.y - truth.c.y) < truth.r ? 1 : 0;
-    case "wave":
+    case 'wave':
       return p.y > waveY(truth, p.x) ? 1 : 0;
-    case "vee":
+    case 'vee':
       return p.y > truth.top + truth.slope * Math.abs(p.x - truth.tip) ? 1 : 0;
   }
 }
 
-function waveY(t: Extract<Truth, { kind: "wave" }>, x: number): number {
+function waveY(t: Extract<Truth, { kind: 'wave' }>, x: number): number {
   return t.mid + t.amp * Math.sin((2 * Math.PI * x) / t.period + t.phase);
 }
 
 /** Points along the true edge inside the meadow, for drawing it and for a fence that follows it. */
 export function truthPath(truth: Truth, n = 24): Pt[] {
   switch (truth.kind) {
-    case "line":
+    case 'line':
       return [truth.a, truth.b];
-    case "round": {
+    case 'round': {
       // The arc of the circle that lies in the meadow, from one end to the other.
       const { c, r } = truth;
       const steps = 144;
@@ -122,13 +122,8 @@ export function truthPath(truth: Truth, n = 24): Pt[] {
         return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
       };
       const ok = (p: Pt) =>
-        p.x >= -1e-9 &&
-        p.x <= MEADOW + 1e-9 &&
-        p.y >= -1e-9 &&
-        p.y <= MEADOW + 1e-9;
-      const out = Array.from({ length: steps }, (_, i) => i).findIndex(
-        (i) => !ok(at(i)),
-      );
+        p.x >= -1e-9 && p.x <= MEADOW + 1e-9 && p.y >= -1e-9 && p.y <= MEADOW + 1e-9;
+      const out = Array.from({ length: steps }, (_, i) => i).findIndex((i) => !ok(at(i)));
       const arc: Pt[] = [];
       for (let k = 1; k <= steps; k++) {
         const p = at((out + k) % steps);
@@ -140,12 +135,12 @@ export function truthPath(truth: Truth, n = 24): Pt[] {
         (_, i) => arc[Math.round((i * (arc.length - 1)) / (keep - 1))]!,
       );
     }
-    case "wave":
+    case 'wave':
       return Array.from({ length: n }, (_, i) => {
         const x = (MEADOW * i) / (n - 1);
         return { x, y: waveY(truth, x) };
       });
-    case "vee":
+    case 'vee':
       return [0, truth.tip, MEADOW].map((x) => ({
         x,
         y: truth.top + truth.slope * Math.abs(x - truth.tip),
@@ -157,7 +152,7 @@ export function truthPath(truth: Truth, n = 24): Pt[] {
 // Levels
 
 const line = (ax: number, ay: number, bx: number, by: number): Truth => ({
-  kind: "line",
+  kind: 'line',
   a: { x: ax, y: ay },
   b: { x: bx, y: by },
 });
@@ -174,48 +169,20 @@ const LEVELS: Array<[Truth, number, number, number, number, number]> = [
   [line(0, 50, 100, 44), 0.1, 30, 30, 0, 8],
   [line(0, 24, 100, 78), 0.12, 28, 28, 0, 8],
   [line(52, 0, 40, 100), 0.15, 26, 26, 0, 8],
-  [
-    { kind: "wave", mid: 50, amp: 6, period: 200, phase: 0.6 },
-    0.1,
-    30,
-    30,
-    0,
-    8,
-  ],
+  [{ kind: 'wave', mid: 50, amp: 6, period: 200, phase: 0.6 }, 0.1, 30, 30, 0, 8],
   [line(0, 62, 100, 38), 0.18, 26, 26, 0, 8],
   // Chapter 3: curved meadows.
-  [{ kind: "round", c: { x: 50, y: 100 }, r: 44 }, 0.04, 30, 30, 0, 10],
-  [
-    { kind: "wave", mid: 50, amp: 18, period: 100, phase: 0 },
-    0.05,
-    34,
-    34,
-    0,
-    10,
-  ],
-  [{ kind: "vee", tip: 50, top: 28, slope: 0.9 }, 0.06, 32, 32, 0, 10],
-  [{ kind: "round", c: { x: 0, y: 50 }, r: 40 }, 0.08, 30, 30, 0, 10],
-  [
-    { kind: "wave", mid: 52, amp: 14, period: 60, phase: 1 },
-    0.08,
-    40,
-    40,
-    0,
-    10,
-  ],
+  [{ kind: 'round', c: { x: 50, y: 100 }, r: 44 }, 0.04, 30, 30, 0, 10],
+  [{ kind: 'wave', mid: 50, amp: 18, period: 100, phase: 0 }, 0.05, 34, 34, 0, 10],
+  [{ kind: 'vee', tip: 50, top: 28, slope: 0.9 }, 0.06, 32, 32, 0, 10],
+  [{ kind: 'round', c: { x: 0, y: 50 }, r: 40 }, 0.08, 30, 30, 0, 10],
+  [{ kind: 'wave', mid: 52, amp: 14, period: 60, phase: 1 }, 0.08, 40, 40, 0, 10],
   // Chapter 4: fog. Only a few sheep show until a lantern is lit.
   [line(0, 40, 100, 60), 0.05, 26, 6, 3, 6],
   [line(40, 0, 64, 100), 0.08, 24, 6, 3, 6],
-  [{ kind: "round", c: { x: 0, y: 0 }, r: 60 }, 0.05, 32, 8, 4, 8],
-  [
-    { kind: "wave", mid: 50, amp: 16, period: 100, phase: 2 },
-    0.06,
-    32,
-    8,
-    4,
-    8,
-  ],
-  [{ kind: "vee", tip: 46, top: 30, slope: 0.8 }, 0.08, 32, 8, 4, 8],
+  [{ kind: 'round', c: { x: 0, y: 0 }, r: 60 }, 0.05, 32, 8, 4, 8],
+  [{ kind: 'wave', mid: 50, amp: 16, period: 100, phase: 2 }, 0.06, 32, 8, 4, 8],
+  [{ kind: 'vee', tip: 46, top: 30, slope: 0.8 }, 0.08, 32, 8, 4, 8],
 ];
 
 export const LEVEL_COUNT = LEVELS.length;
@@ -350,10 +317,7 @@ function inside(shape: Pt[], p: Pt): boolean {
   for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
     const a = shape[i]!;
     const b = shape[j]!;
-    if (
-      a.y > p.y !== b.y > p.y &&
-      p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
-    )
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
       hit = !hit;
   }
   return hit;
@@ -422,11 +386,7 @@ export function addPost(posts: Pt[]): Pt[] {
     x: (a.x + b.x) / 2 + (b.y - a.y) * 0.08,
     y: (a.y + b.y) / 2 - (b.x - a.x) * 0.08,
   };
-  return [
-    ...posts.slice(0, best + 1),
-    placePost(mid),
-    ...posts.slice(best + 1),
-  ];
+  return [...posts.slice(0, best + 1), placePost(mid), ...posts.slice(best + 1)];
 }
 
 /** The fence with one post taken out, keeping at least two. */
@@ -511,9 +471,7 @@ export function closeGate(state: FlockState, rng: Rng): NightResult {
   const night = drawFlock(state.spec, FLOCK.NIGHT, rng);
   const right = night.map((s) => predict(state.posts, dark, s) === s.wool);
   const held = right.filter(Boolean).length;
-  const best = night.filter(
-    (s) => trueWool(state.spec.truth, s) === s.wool,
-  ).length;
+  const best = night.filter((s) => trueWool(state.spec.truth, s) === s.wool).length;
   const stars = starsFor(held, best);
   const lanternsUsed = state.spec.lanterns - state.lanternsLeft;
   const score = Math.max(

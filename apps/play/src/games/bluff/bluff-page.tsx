@@ -15,14 +15,14 @@ import {
   type BluffEvent,
   type BluffState,
   type Rng,
-} from "@skaddosh/bluff";
-import { badgeKey, gameOf, type RunAward } from "@skaddosh/play-core";
-import { MinusIcon, PlusIcon } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { cn } from "../../lib/cn";
-import { buzz } from "../../lib/haptics";
-import { usePlay } from "../../lib/play-store";
-import { sound } from "../../lib/sound";
+} from '@skaddosh/bluff';
+import { badgeKey, gameOf, type RunAward } from '@skaddosh/play-core';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { cn } from '../../lib/cn';
+import { buzz } from '../../lib/haptics';
+import { usePlay } from '../../lib/play-store';
+import { sound } from '../../lib/sound';
 import {
   BoardFrame,
   Legend,
@@ -30,30 +30,30 @@ import {
   PlayButton,
   RunResult,
   useStartKeys,
-} from "../shared/arcade-shell";
-import { BRASS, Die, INK, RED } from "./dice";
-import { Regular } from "./regular";
+} from '../shared/arcade-shell';
+import { BRASS, Die, INK, RED } from './dice';
+import { Regular } from './regular';
 
-export const BLUFF_ID = "bluff";
-export const FELT = "#1d4536";
+export const BLUFF_ID = 'bluff';
+export const FELT = '#1d4536';
 export const DECO = '"Limelight", "Fraunces Variable", serif';
 
-const FACE_WORDS = ["", "ones", "twos", "threes", "fours", "fives", "sixes"];
+const FACE_WORDS = ['', 'ones', 'twos', 'threes', 'fours', 'fives', 'sixes'];
 
-const FACE_WORD = ["", "one", "two", "three", "four", "five", "six"];
+const FACE_WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 export function bidText(b: Bid): string {
   return `${b.count} ${b.count === 1 ? FACE_WORD[b.face] : FACE_WORDS[b.face]}`;
 }
 
-type Say = { text: string; tone: "bid" | "call" | "win" | "lose" };
+type Say = { text: string; tone: 'bid' | 'call' | 'win' | 'lose' };
 
 /** The feats a finished run earned, as badge keys. */
 export function featsOf(game: BluffState): string[] {
   const feats: string[] = [];
-  if (game.goodCalls >= 3) feats.push("sharp-eye");
-  if (game.cleared.some((c) => c.lost === 0)) feats.push("poker-face");
-  if (game.cleared.length >= 3) feats.push("high-roller");
+  if (game.goodCalls >= 3) feats.push('sharp-eye');
+  if (game.cleared.some((c) => c.lost === 0)) feats.push('poker-face');
+  if (game.cleared.length >= 3) feats.push('high-roller');
   return feats.map((id) => badgeKey(id, BLUFF_ID));
 }
 
@@ -63,9 +63,7 @@ export function BluffPage() {
   const rngRef = useRef<Rng>(seeded(1));
   const [, setVersion] = useState(0);
   const rerender = () => setVersion((v) => v + 1);
-  const [phase, setPhase] = useState<"ready" | "play" | "between" | "over">(
-    "ready",
-  );
+  const [phase, setPhase] = useState<'ready' | 'play' | 'between' | 'over'>('ready');
   const [says, setSays] = useState<Record<number, Say>>({});
   const [pick, setPick] = useState<Bid>({ count: 1, face: 2 });
   const [result, setResult] = useState<{
@@ -82,41 +80,41 @@ export function BluffPage() {
   const react = useCallback((events: BluffEvent[]) => {
     const g = gameRef.current!;
     for (const e of events) {
-      if (e.type === "roll") {
+      if (e.type === 'roll') {
         setSays({});
         setLifted(false);
-        sound.play("rattle");
-      } else if (e.type === "bid") {
+        sound.play('rattle');
+      } else if (e.type === 'bid') {
         setSays((s) => ({
           ...s,
-          [e.seat]: { text: bidText(e.bid), tone: "bid" },
+          [e.seat]: { text: bidText(e.bid), tone: 'bid' },
         }));
-        sound.play("place", { pitch: 0.9 + e.bid.count * 0.03 });
-      } else if (e.type === "call") {
-        setSays((s) => ({ ...s, [e.seat]: { text: "Liar!", tone: "call" } }));
-        sound.play("slam");
+        sound.play('place', { pitch: 0.9 + e.bid.count * 0.03 });
+      } else if (e.type === 'call') {
+        setSays((s) => ({ ...s, [e.seat]: { text: 'Liar!', tone: 'call' } }));
+        sound.play('slam');
         buzz(20);
-      } else if (e.type === "reveal") {
+      } else if (e.type === 'reveal') {
         setTimeout(() => {
           setLifted(true);
-          sound.play(e.loser === 0 ? "wrong" : "right");
+          sound.play(e.loser === 0 ? 'wrong' : 'right');
           if (e.loser === 0) buzz([30, 40, 30]);
         }, 650);
-      } else if (e.type === "table-won") {
-        sound.play("clear");
+      } else if (e.type === 'table-won') {
+        sound.play('clear');
         setBanner(`Table ${e.table} is yours`);
-        setPhase("between");
+        setPhase('between');
         setTimeout(() => {
           setBanner(null);
-          setPhase((p) => (p === "between" ? "play" : p));
+          setPhase((p) => (p === 'between' ? 'play' : p));
         }, 2000);
-      } else if (e.type === "over") {
-        sound.play("over");
+      } else if (e.type === 'over') {
+        sound.play('over');
         const award = finishRef.current({
           gameId: BLUFF_ID,
           score: g.score,
           galaxy: g.table,
-          stageName: "Tables",
+          stageName: 'Tables',
           clears: g.cleared.map((c) => ({
             id: `table-${c.table}`,
             stars: starsForTable(c.lost),
@@ -125,7 +123,7 @@ export function BluffPage() {
         });
         setTimeout(() => {
           setResult({ game: g, award });
-          setPhase("over");
+          setPhase('over');
         }, 900);
       }
     }
@@ -137,21 +135,21 @@ export function BluffPage() {
     gameRef.current = g;
     setResult(null);
     setBanner(null);
-    setPhase("play");
+    setPhase('play');
     react(drain(g));
     rerender();
     buzz(8);
   };
-  useStartKeys(phase === "ready" || phase === "over", start);
+  useStartKeys(phase === 'ready' || phase === 'over', start);
 
   // The regulars take their turns, with a pause to think.
   useEffect(() => {
     const g = gameRef.current;
-    if (phase !== "play" || !g || g.over || g.reveal || g.turn === 0) return;
+    if (phase !== 'play' || !g || g.over || g.reveal || g.turn === 0) return;
     const think = 750 + Math.random() * 650 + (g.bid ? 0 : 300);
     const timer = setTimeout(() => {
       const move = botMove(g, g.turn, rngRef.current);
-      if (move.type === "call") call(g, g.turn);
+      if (move.type === 'call') call(g, g.turn);
       else placeBid(g, g.turn, move.bid);
       react(drain(g));
       rerender();
@@ -168,14 +166,13 @@ export function BluffPage() {
     rerender();
   }, [react]);
   useEffect(() => {
-    if (phase !== "play" || !game?.reveal || !lifted) return;
+    if (phase !== 'play' || !game?.reveal || !lifted) return;
     const timer = setTimeout(next, 3600);
     return () => clearTimeout(timer);
   });
 
   // On your turn, start the picker at the lowest raise.
-  const yourTurn =
-    phase === "play" && !!game && game.turn === 0 && !game.reveal && !game.over;
+  const yourTurn = phase === 'play' && !!game && game.turn === 0 && !game.reveal && !game.over;
   const currentBid = game?.bid ?? null;
   useEffect(() => {
     if (!yourTurn) return;
@@ -186,9 +183,7 @@ export function BluffPage() {
         face: p.face,
         count: Math.max(
           low.count,
-          currentBid && p.face <= currentBid.face
-            ? currentBid.count + 1
-            : low.count,
+          currentBid && p.face <= currentBid.face ? currentBid.count + 1 : low.count,
         ),
       };
       return isRaise(currentBid, keep) ? keep : low;
@@ -221,7 +216,7 @@ export function BluffPage() {
       background={`radial-gradient(120% 80% at 50% 40%, #2a5e49 0%, ${FELT} 55%, #0f2a20 100%)`}
       mood="parlour"
       center={
-        phase === "play" || phase === "between" ? (
+        phase === 'play' || phase === 'between' ? (
           <span
             className="font-display text-3xl font-bold tabular-nums short:text-2xl"
             style={{ color: BRASS }}
@@ -231,18 +226,16 @@ export function BluffPage() {
         ) : null
       }
       bottom={
-        game && (phase === "play" || phase === "between") ? (
+        game && (phase === 'play' || phase === 'between') ? (
           <div className="mx-auto flex max-w-md items-center justify-between px-4 text-sm font-semibold text-[#e9dcc0]">
             <span style={{ fontFamily: DECO }}>Table {game.table}</span>
-            <span className="opacity-80">
-              {total} dice on the table · ones are wild
-            </span>
+            <span className="opacity-80">{total} dice on the table · ones are wild</span>
           </div>
         ) : null
       }
     >
       <Smoke />
-      {game && (phase === "play" || phase === "between") ? (
+      {game && (phase === 'play' || phase === 'between') ? (
         <div className="relative flex w-full flex-col items-center gap-3 text-[#f3ead6] short:gap-2">
           {/* The regulars. */}
           <div className="grid w-full grid-cols-3 gap-2">
@@ -255,10 +248,10 @@ export function BluffPage() {
                 <div
                   key={seat}
                   className={cn(
-                    "relative flex flex-col items-center rounded-2xl border-2 px-1 pb-2 pt-1 transition-colors",
+                    'relative flex flex-col items-center rounded-2xl border-2 px-1 pb-2 pt-1 transition-colors',
                     game.turn === seat && !reveal && !out
-                      ? "border-[#d4a64a] bg-[#d4a64a]/10"
-                      : "border-transparent",
+                      ? 'border-[#d4a64a] bg-[#d4a64a]/10'
+                      : 'border-transparent',
                   )}
                 >
                   <Regular
@@ -266,18 +259,15 @@ export function BluffPage() {
                     size={52}
                     mood={
                       out
-                        ? "out"
-                        : say?.tone === "call"
-                          ? "sharp"
-                          : say?.tone === "bid" && game.bidder === seat
-                            ? "sly"
-                            : "calm"
+                        ? 'out'
+                        : say?.tone === 'call'
+                          ? 'sharp'
+                          : say?.tone === 'bid' && game.bidder === seat
+                            ? 'sly'
+                            : 'calm'
                     }
                   />
-                  <span
-                    className="text-sm font-semibold"
-                    style={{ fontFamily: DECO }}
-                  >
+                  <span className="text-sm font-semibold" style={{ fontFamily: DECO }}>
                     {s.name}
                   </span>
                   <div className="mt-1 flex min-h-[22px] flex-wrap justify-center gap-0.5">
@@ -287,28 +277,20 @@ export function BluffPage() {
                         face={d}
                         size={20}
                         hidden={!lifted || !reveal}
-                        lit={
-                          lifted &&
-                          !!reveal &&
-                          (d === reveal.bid.face || d === 1)
-                        }
-                        dim={
-                          lifted && !!reveal && d !== reveal.bid.face && d !== 1
-                        }
+                        lit={lifted && !!reveal && (d === reveal.bid.face || d === 1)}
+                        dim={lifted && !!reveal && d !== reveal.bid.face && d !== 1}
                       />
                     ))}
-                    {out ? (
-                      <span className="text-xs opacity-60">out</span>
-                    ) : null}
+                    {out ? <span className="text-xs opacity-60">out</span> : null}
                   </div>
                   {say ? (
                     <span
                       key={say.text}
                       className={cn(
-                        "animate-pop absolute -bottom-3 z-10 whitespace-nowrap rounded-full border-2 px-2 py-0.5 text-xs font-bold",
-                        say.tone === "call"
-                          ? "border-[#1b1410] bg-[#b8322a] text-white"
-                          : "border-[#1b1410] bg-[#f3ead6] text-[#1b1410]",
+                        'animate-pop absolute -bottom-3 z-10 whitespace-nowrap rounded-full border-2 px-2 py-0.5 text-xs font-bold',
+                        say.tone === 'call'
+                          ? 'border-[#1b1410] bg-[#b8322a] text-white'
+                          : 'border-[#1b1410] bg-[#f3ead6] text-[#1b1410]',
                       )}
                     >
                       {say.text}
@@ -322,10 +304,7 @@ export function BluffPage() {
           {/* The bid on the table, or what the cups showed. */}
           <div className="mt-3 flex min-h-[132px] w-full flex-col items-center justify-center rounded-3xl border-2 border-[#d4a64a]/60 bg-black/20 px-4 py-3 text-center short:min-h-[104px]">
             {banner ? (
-              <p
-                className="animate-pop text-3xl"
-                style={{ fontFamily: DECO, color: BRASS }}
-              >
+              <p className="animate-pop text-3xl" style={{ fontFamily: DECO, color: BRASS }}>
                 {banner}
               </p>
             ) : game.reveal && lifted ? (
@@ -343,16 +322,14 @@ export function BluffPage() {
                   <Die face={game.bid.face} size={48} />
                 </div>
                 <p className="mt-1 text-sm opacity-80">
-                  {game.bidder === 0
-                    ? "Your bid"
-                    : `${game.seats[game.bidder]!.name}'s bid`}
-                  : at least {bidText(game.bid)} on the table
+                  {game.bidder === 0 ? 'Your bid' : `${game.seats[game.bidder]!.name}'s bid`}: at
+                  least {bidText(game.bid)} on the table
                 </p>
               </>
             ) : (
               <p className="text-sm opacity-80">
                 {game.turn === 0
-                  ? "You open the bidding."
+                  ? 'You open the bidding.'
                   : `${game.seats[game.turn]!.name} opens the bidding…`}
               </p>
             )}
@@ -366,24 +343,18 @@ export function BluffPage() {
                   key={i}
                   face={d}
                   size={46}
-                  lit={
-                    !!game.reveal &&
-                    lifted &&
-                    (d === game.reveal.bid.face || d === 1)
-                  }
+                  lit={!!game.reveal && lifted && (d === game.reveal.bid.face || d === 1)}
                   className="drop-shadow-[0_3px_0_rgba(0,0,0,0.35)]"
                 />
               ))}
             </div>
-            <span className="text-xs opacity-70">
-              Your dice. Nobody else can see them.
-            </span>
+            <span className="text-xs opacity-70">Your dice. Nobody else can see them.</span>
           </div>
 
           <div
             className={cn(
-              "w-full max-w-sm transition-opacity",
-              yourTurn ? "opacity-100" : "pointer-events-none opacity-40",
+              'w-full max-w-sm transition-opacity',
+              yourTurn ? 'opacity-100' : 'pointer-events-none opacity-40',
             )}
           >
             <div className="flex items-center justify-between gap-3">
@@ -392,9 +363,7 @@ export function BluffPage() {
                   type="button"
                   className="grid size-9 place-items-center rounded-full hover:bg-black/10"
                   aria-label="Fewer"
-                  onClick={() =>
-                    setPick((p) => ({ ...p, count: Math.max(1, p.count - 1) }))
-                  }
+                  onClick={() => setPick((p) => ({ ...p, count: Math.max(1, p.count - 1) }))}
                 >
                   <MinusIcon className="size-4" />
                 </button>
@@ -427,8 +396,8 @@ export function BluffPage() {
                     aria-checked={pick.face === f}
                     onClick={() => setPick((p) => ({ ...p, face: f }))}
                     className={cn(
-                      "rounded-lg p-0.5 transition-transform",
-                      pick.face === f ? "scale-110 bg-[#d4a64a]" : "opacity-80",
+                      'rounded-lg p-0.5 transition-transform',
+                      pick.face === f ? 'scale-110 bg-[#d4a64a]' : 'opacity-80',
                     )}
                   >
                     <Die face={f} size={30} />
@@ -463,14 +432,12 @@ export function BluffPage() {
             ) : null}
           </div>
           {!yourTurn && !game.reveal && game.turn !== 0 ? (
-            <p className="-mt-1 text-xs opacity-70">
-              {game.seats[game.turn]!.name} is thinking…
-            </p>
+            <p className="-mt-1 text-xs opacity-70">{game.seats[game.turn]!.name} is thinking…</p>
           ) : null}
         </div>
       ) : null}
 
-      {phase === "ready" ? (
+      {phase === 'ready' ? (
         <Overlay>
           <h1
             className="text-5xl leading-none sm:text-6xl short:text-4xl"
@@ -495,31 +462,26 @@ export function BluffPage() {
             </Legend>
           </div>
           <p className="mt-5 max-w-xs text-sm opacity-80 short:mt-2">
-            Wrong call or caught bid: lose a die. Last one with dice wins the
-            table.
+            Wrong call or caught bid: lose a die. Last one with dice wins the table.
           </p>
           <PlayButton onClick={start} label="Take a seat" />
           {best ? (
-            <p className="mt-4 text-sm opacity-70 short:mt-2">
-              Best {best.toLocaleString()}
-            </p>
+            <p className="mt-4 text-sm opacity-70 short:mt-2">Best {best.toLocaleString()}</p>
           ) : null}
         </Overlay>
       ) : null}
 
-      {phase === "over" && result ? (
+      {phase === 'over' && result ? (
         <RunResult
           title={`Table ${result.game.table}`}
           score={result.game.score}
           award={result.award}
           stars={
             result.game.cleared.length
-              ? Math.max(
-                  ...result.game.cleared.map((c) => starsForTable(c.lost)),
-                )
+              ? Math.max(...result.game.cleared.map((c) => starsForTable(c.lost)))
               : 0
           }
-          starLabel={`${result.game.cleared.length} ${result.game.cleared.length === 1 ? "table" : "tables"} won`}
+          starLabel={`${result.game.cleared.length} ${result.game.cleared.length === 1 ? 'table' : 'tables'} won`}
           onAgain={start}
         />
       ) : null}
@@ -527,32 +489,17 @@ export function BluffPage() {
   );
 }
 
-function RevealLine({
-  game,
-  onNext,
-}: {
-  game: BluffState;
-  onNext: () => void;
-}) {
+function RevealLine({ game, onNext }: { game: BluffState; onNext: () => void }) {
   const r = game.reveal!;
-  const loser =
-    r.loser === 0 ? "You lose" : `${game.seats[r.loser]!.name} loses`;
+  const loser = r.loser === 0 ? 'You lose' : `${game.seats[r.loser]!.name} loses`;
   return (
-    <button
-      type="button"
-      onClick={onNext}
-      className="animate-pop flex flex-col items-center"
-    >
+    <button type="button" onClick={onNext} className="animate-pop flex flex-col items-center">
       <span className="text-2xl" style={{ fontFamily: DECO }}>
-        {r.actual}{" "}
-        {r.actual === 1 ? FACE_WORD[r.bid.face] : FACE_WORDS[r.bid.face]}{" "}
-        showing
+        {r.actual} {r.actual === 1 ? FACE_WORD[r.bid.face] : FACE_WORDS[r.bid.face]} showing
       </span>
       <span className="mt-1 text-sm">
-        The bid was {r.bid.count}, so it {r.holds ? "holds" : "was a lie"}.{" "}
-        <b className={r.loser === 0 ? "text-[#ff8a7a]" : "text-[#d4a64a]"}>
-          {loser} a die.
-        </b>
+        The bid was {r.bid.count}, so it {r.holds ? 'holds' : 'was a lie'}.{' '}
+        <b className={r.loser === 0 ? 'text-[#ff8a7a]' : 'text-[#d4a64a]'}>{loser} a die.</b>
       </span>
       <span className="mt-2 text-xs opacity-60">Tap for the next hand</span>
     </button>

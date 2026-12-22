@@ -17,11 +17,11 @@ import {
   type Frame,
   type Soil,
   type Tile,
-} from "@skaddosh/bloom";
-import { badgeKey, type RunAward } from "@skaddosh/play-core";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+} from '@skaddosh/bloom';
+import { badgeKey, type RunAward } from '@skaddosh/play-core';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -30,11 +30,11 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { nav } from "../../nav";
-import { finishRun, spendKudos } from "../../store";
-import { buzz, IconButton, tick } from "../../ui";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { nav } from '../../nav';
+import { finishRun, spendKudos } from '../../store';
+import { buzz, IconButton, tick } from '../../ui';
 import {
   Burst,
   Cheer,
@@ -47,10 +47,10 @@ import {
   wait,
   type LevelEnd,
   type LevelLook,
-} from "../../ui/level-kit";
-import { BLOOM_LOOK as L, SoilArt, TileArt } from "./art";
+} from '../../ui/level-kit';
+import { BLOOM_LOOK as L, SoilArt, TileArt } from './art';
 
-const ID = "bloom";
+const ID = 'bloom';
 
 const KIT: LevelLook = {
   ink: L.ink,
@@ -80,7 +80,7 @@ function snapOf(s: BloomState | Frame): Snap {
 interface BurstFx {
   key: string;
   cell: number;
-  kind: "water" | "root" | "weed";
+  kind: 'water' | 'root' | 'weed';
 }
 
 interface GhostTile {
@@ -92,10 +92,7 @@ interface GhostTile {
 /** One level of Bloom: the bed, the moves, and the sheet at the end. */
 export function BloomLevel({ level }: { level: number }) {
   const spec = useMemo(() => levelSpec(level), [level]);
-  const rng = useMemo(
-    () => seeded((Date.now() ^ (level * 7919)) >>> 0),
-    [level],
-  );
+  const rng = useMemo(() => seeded((Date.now() ^ (level * 7919)) >>> 0), [level]);
   const game = useRef<BloomState>(null as unknown as BloomState);
   if (!game.current) game.current = createGame(spec, rng);
   const [view, setView] = useState<Snap>(() => snapOf(game.current));
@@ -132,11 +129,7 @@ export function BloomLevel({ level }: { level: number }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const size = Math.floor(
-    Math.min(
-      58,
-      (width - 32) / spec.cols,
-      (height - insets.top - insets.bottom - 230) / spec.rows,
-    ),
+    Math.min(58, (width - 32) / spec.cols, (height - insets.top - insets.bottom - 230) / spec.rows),
   );
 
   // A nudge when the player has been still a while: two flowers wiggle.
@@ -157,7 +150,7 @@ export function BloomLevel({ level }: { level: number }) {
         gameId: ID,
         score: g.score,
         galaxy: level,
-        stageName: "Beds",
+        stageName: 'Beds',
         clears: won && stars ? [{ id: `level-${level}`, stars }] : [],
         feats,
       });
@@ -182,53 +175,43 @@ export function BloomLevel({ level }: { level: number }) {
         if (gone.length) {
           setGhosts((g) => [...g, ...gone]);
           setTimeout(
-            () =>
-              alive.current &&
-              setGhosts((g) => g.filter((x) => !gone.includes(x))),
+            () => alive.current && setGhosts((g) => g.filter((x) => !gone.includes(x))),
             260,
           );
         }
-        if (step.type === "fall") setDrops(step.drops);
+        if (step.type === 'fall') setDrops(step.drops);
         const fx: BurstFx[] = [];
-        if (step.type === "clear") {
-          for (const cell of step.cells)
-            fx.push({ key: `${k}-${cell}`, cell, kind: "water" });
-          if (step.fired.length) tick("heavy");
-          else tick(step.combo > 1 ? "medium" : "light");
+        if (step.type === 'clear') {
+          for (const cell of step.cells) fx.push({ key: `${k}-${cell}`, cell, kind: 'water' });
+          if (step.fired.length) tick('heavy');
+          else tick(step.combo > 1 ? 'medium' : 'light');
           const text = cheerOf(step);
           if (text) setCheer({ key: k, text, points: step.points });
         }
-        if (step.type === "roots") {
-          for (const cell of step.cells)
-            fx.push({ key: `${k}-r${cell}`, cell, kind: "root" });
-          tick("select");
+        if (step.type === 'roots') {
+          for (const cell of step.cells) fx.push({ key: `${k}-r${cell}`, cell, kind: 'root' });
+          tick('select');
         }
-        if (step.type === "weeds") {
-          fx.push({ key: `${k}-w`, cell: step.to, kind: "weed" });
-          buzz("warning");
-          setNote("A weed spread");
+        if (step.type === 'weeds') {
+          fx.push({ key: `${k}-w`, cell: step.to, kind: 'weed' });
+          buzz('warning');
+          setNote('A weed spread');
         }
-        if (step.type === "shuffle")
-          setNote("No moves left, so the flowers swap places");
-        if (step.type === "shower") tick("light");
+        if (step.type === 'shuffle') setNote('No moves left, so the flowers swap places');
+        if (step.type === 'shower') tick('light');
         if (fx.length) {
           setBursts((b) => [...b, ...fx]);
           setTimeout(
-            () =>
-              alive.current &&
-              setBursts((b) => b.filter((x) => !fx.includes(x))),
+            () => alive.current && setBursts((b) => b.filter((x) => !fx.includes(x))),
             520,
           );
         }
-        if (step.type === "swap" && step.back) {
+        if (step.type === 'swap' && step.back) {
           // Not a match: the two trade places and come straight back.
           const swapped = [...before.tiles];
-          [swapped[step.a], swapped[step.b]] = [
-            swapped[step.b]!,
-            swapped[step.a]!,
-          ];
+          [swapped[step.a], swapped[step.b]] = [swapped[step.b]!, swapped[step.a]!];
           setView({ ...before, tiles: swapped });
-          tick("select");
+          tick('select');
           await wait(170);
           setView(before);
           await wait(170);
@@ -237,15 +220,15 @@ export function BloomLevel({ level }: { level: number }) {
         setView(next);
         await wait(beatOf(step));
         before = next;
-        if (step.type === "end") {
-          if (step.result === "won") {
-            buzz("success");
+        if (step.type === 'end') {
+          if (step.result === 'won') {
+            buzz('success');
             await wait(500);
             const stars = starsFor(spec, game.current.spare);
             const award = report(true, stars);
             if (award && alive.current) setEnd({ won: true, stars, award });
           } else {
-            buzz("error");
+            buzz('error');
             await wait(400);
             if (alive.current) setEnd({ won: false, helped: helped.current });
           }
@@ -283,7 +266,7 @@ export function BloomLevel({ level }: { level: number }) {
       if (busy || end || cell < 0) return;
       if (selected === null || selected === cell) {
         setSelected(selected === cell ? null : cell);
-        tick("select");
+        tick('select');
         return;
       }
       const sc = selected % spec.cols;
@@ -293,7 +276,7 @@ export function BloomLevel({ level }: { level: number }) {
       if (Math.abs(sc - cc) + Math.abs(sr - cr) === 1) trySwap(selected, cell);
       else {
         setSelected(cell);
-        tick("select");
+        tick('select');
       }
     },
     [busy, end, selected, spec.cols, trySwap],
@@ -315,14 +298,9 @@ export function BloomLevel({ level }: { level: number }) {
           const d = drag.current;
           if (d.done || d.cell < 0) return;
           const reach = size * 0.38;
-          if (
-            Math.abs(e.translationX) < reach &&
-            Math.abs(e.translationY) < reach
-          )
-            return;
+          if (Math.abs(e.translationX) < reach && Math.abs(e.translationY) < reach) return;
           d.done = true;
-          const horizontal =
-            Math.abs(e.translationX) > Math.abs(e.translationY);
+          const horizontal = Math.abs(e.translationX) > Math.abs(e.translationY);
           const col = d.cell % spec.cols;
           const row = Math.floor(d.cell / spec.cols);
           const c2 = horizontal ? col + Math.sign(e.translationX) : col;
@@ -346,7 +324,7 @@ export function BloomLevel({ level }: { level: number }) {
     g.movesLeft += EXTRA_MOVES;
     setView(snapOf(g));
     setEnd(null);
-    tick("medium");
+    tick('medium');
   };
 
   const giveUp = (then: () => void) => {
@@ -385,12 +363,8 @@ export function BloomLevel({ level }: { level: number }) {
           color={L.ink}
         />
         <View style={styles.hudMid}>
-          <Text style={[styles.level, { fontFamily: L.fontBody }]}>
-            Level {level}
-          </Text>
-          <Text style={[styles.score, { fontFamily: L.font }]}>
-            {view.score.toLocaleString()}
-          </Text>
+          <Text style={[styles.level, { fontFamily: L.fontBody }]}>Level {level}</Text>
+          <Text style={[styles.score, { fontFamily: L.font }]}>{view.score.toLocaleString()}</Text>
         </View>
         <Moves left={view.movesLeft} low={lowMoves} look={KIT} />
       </View>
@@ -398,9 +372,7 @@ export function BloomLevel({ level }: { level: number }) {
         style={styles.meter}
         accessibilityLabel={`${Math.round(share * 100)} percent of the bed is green`}
       >
-        <View
-          style={[styles.meterFill, { width: `${Math.round(share * 100)}%` }]}
-        />
+        <View style={[styles.meterFill, { width: `${Math.round(share * 100)}%` }]} />
         <Text style={[styles.meterText, { fontFamily: L.fontBody }]}>
           {Math.round(share * 100)}% green
         </Text>
@@ -413,15 +385,15 @@ export function BloomLevel({ level }: { level: number }) {
               style={{
                 width: size * spec.cols,
                 height: size * spec.rows,
-                overflow: "hidden",
+                overflow: 'hidden',
               }}
             >
               {view.soil.map((s, i) =>
-                s === "none" ? null : (
+                s === 'none' ? null : (
                   <View
                     key={i}
                     style={{
-                      position: "absolute",
+                      position: 'absolute',
                       left: (i % spec.cols) * size,
                       top: Math.floor(i / spec.cols) * size,
                     }}
@@ -436,14 +408,8 @@ export function BloomLevel({ level }: { level: number }) {
                   cell={b.cell}
                   cols={spec.cols}
                   size={size}
-                  ring={b.kind === "water"}
-                  colour={
-                    b.kind === "water"
-                      ? L.water
-                      : b.kind === "root"
-                        ? "#e9f7a8"
-                        : "#2c4419"
-                  }
+                  ring={b.kind === 'water'}
+                  colour={b.kind === 'water' ? L.water : b.kind === 'root' ? '#e9f7a8' : '#2c4419'}
                 />
               ))}
               {view.tiles.map((t, cell) =>
@@ -464,30 +430,19 @@ export function BloomLevel({ level }: { level: number }) {
                 .filter((g) => !tileIds.has(g.tile.id))
                 .map((g) => (
                   <Ghost key={g.key} cell={g.cell} cols={spec.cols} size={size}>
-                    <TileArt
-                      kind={g.tile.kind}
-                      power={g.tile.power}
-                      size={size * 0.88}
-                    />
+                    <TileArt kind={g.tile.kind} power={g.tile.power} size={size * 0.88} />
                   </Ghost>
                 ))}
             </View>
           </GestureDetector>
         </View>
         {cheer ? (
-          <Cheer
-            key={cheer.key}
-            text={cheer.text}
-            points={cheer.points}
-            look={KIT}
-          />
+          <Cheer key={cheer.key} text={cheer.text} points={cheer.points} look={KIT} />
         ) : null}
         {note ? <Note text={note} look={KIT} /> : null}
       </View>
 
-      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>
-        {goalOf(level, view.soil)}
-      </Text>
+      <Text style={[styles.goal, { fontFamily: L.fontBody }]}>{goalOf(level, view.soil)}</Text>
 
       {end ? (
         <EndSheet
@@ -496,23 +451,19 @@ export function BloomLevel({ level }: { level: number }) {
           end={end}
           wonTitle="The bed's in bloom!"
           lostLine={(() => {
-            const left = view.soil.filter(
-              (s) => s === "dry" || s === "weed",
-            ).length;
-            return `${left === 1 ? "One patch is" : `${left} patches are`} still dry.`;
+            const left = view.soil.filter((s) => s === 'dry' || s === 'weed').length;
+            return `${left === 1 ? 'One patch is' : `${left} patches are`} still dry.`;
           })()}
           score={game.current.score}
           last={level >= LEVEL_COUNT}
           onNext={() =>
             nav.replace({
-              name: "level",
+              name: 'level',
               id: ID,
               level: Math.min(level + 1, LEVEL_COUNT),
             })
           }
-          onAgain={() =>
-            giveUp(() => nav.replace({ name: "level", id: ID, level }))
-          }
+          onAgain={() => giveUp(() => nav.replace({ name: 'level', id: ID, level }))}
           onMap={() => giveUp(() => nav.back())}
           onMore={moreMoves}
         />
@@ -570,8 +521,7 @@ const TileView = memo(function TileView({
     const rows = Math.abs(y.value / size - row);
     y.value = withTiming(row * size, {
       duration: rows > 1.1 ? 140 + Math.min(rows, 6) * 45 : 160,
-      easing:
-        rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
+      easing: rows > 1.1 ? Easing.bezier(0.3, 0, 0.6, 1.25) : Easing.out(Easing.quad),
     });
   }, [col, row, size, x, y]);
   const first = useRef(true);
@@ -581,10 +531,7 @@ const TileView = memo(function TileView({
       return;
     }
     if (tile.power)
-      pop.value = withSequence(
-        withTiming(1.35, { duration: 130 }),
-        withSpring(1, { damping: 8 }),
-      );
+      pop.value = withSequence(withTiming(1.35, { duration: 130 }), withSpring(1, { damping: 8 }));
   }, [tile.power, pop]);
   useEffect(() => {
     wig.value = hinted
@@ -610,18 +557,15 @@ const TileView = memo(function TileView({
     <Animated.View
       accessible
       accessibilityLabel={
-        tile.power === "rain"
-          ? "rain cloud"
-          : `${FLOWER_NAMES[tile.kind]}${tile.power ? ` ${tile.power === "bee" ? "bee" : "sprinkler"}` : ""}`
+        tile.power === 'rain'
+          ? 'rain cloud'
+          : `${FLOWER_NAMES[tile.kind]}${tile.power ? ` ${tile.power === 'bee' ? 'bee' : 'sprinkler'}` : ''}`
       }
       style={[styles.tile, { width: size, height: size }, style]}
     >
       {selected ? (
         <View
-          style={[
-            styles.ring,
-            { width: size - 2, height: size - 2, borderRadius: size / 2 },
-          ]}
+          style={[styles.ring, { width: size - 2, height: size - 2, borderRadius: size / 2 }]}
         />
       ) : null}
       <TileArt kind={tile.kind} power={tile.power} size={size * 0.88} />
@@ -632,12 +576,12 @@ const TileView = memo(function TileView({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hud: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 14,
   },
-  hudMid: { alignItems: "center" },
+  hudMid: { alignItems: 'center' },
   level: { fontSize: 15, color: L.ink, opacity: 0.75 },
   score: { fontSize: 28, lineHeight: 32, color: L.ink },
   meter: {
@@ -648,20 +592,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: L.ink,
     backgroundColor: L.dry,
-    overflow: "hidden",
-    justifyContent: "center",
+    overflow: 'hidden',
+    justifyContent: 'center',
   },
   meterFill: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
     backgroundColor: L.green,
   },
-  meterText: { textAlign: "center", fontSize: 13, color: L.ink },
-  stage: { flex: 1, alignItems: "center", justifyContent: "center" },
+  meterText: { textAlign: 'center', fontSize: 13, color: L.ink },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   goal: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 15,
     lineHeight: 20,
     color: L.ink,
@@ -675,16 +619,16 @@ const styles = StyleSheet.create({
     backgroundColor: L.fence,
   },
   tile: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   ring: {
-    position: "absolute",
+    position: 'absolute',
     borderWidth: 3,
-    borderColor: "#ffffff",
-    backgroundColor: "rgba(255,255,255,0.35)",
+    borderColor: '#ffffff',
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
 });

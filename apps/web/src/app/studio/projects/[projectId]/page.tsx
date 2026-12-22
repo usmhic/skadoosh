@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { use, useState, useEffect, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { ImageUpload } from "@/components/studio/image-upload";
-import type { AiUsage } from "@skaddosh/db/schema";
+import { use, useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { ImageUpload } from '@/components/studio/image-upload';
+import type { AiUsage } from '@skaddosh/db/schema';
 import {
   AccessControlFields,
   type AccessControlValue,
-} from "@/components/studio/access-control-fields";
+} from '@/components/studio/access-control-fields';
 import {
   BackingTermsFields,
   HumanMadeFields,
@@ -16,19 +16,19 @@ import {
   ProjectLifecycle,
   type BackingTerms,
   type OpenRole,
-} from "@/components/studio/project-kudos-fields";
+} from '@/components/studio/project-kudos-fields';
 import {
   CollaboratorsPanel,
   LicensingPanel,
   MediumPicker,
-} from "@/components/studio/project-ownership-panels";
-import type { Medium } from "@skaddosh/db/schema";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { ConfirmDialog } from "@skaddosh/ui/components/confirm-dialog";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
-import { cn } from "@skaddosh/ui/lib/utils";
-import Link from "next/link";
+} from '@/components/studio/project-ownership-panels';
+import type { Medium } from '@skaddosh/db/schema';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { ConfirmDialog } from '@skaddosh/ui/components/confirm-dialog';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
+import { cn } from '@skaddosh/ui/lib/utils';
+import Link from 'next/link';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -40,54 +40,51 @@ import {
   SaveIcon,
   TrashIcon,
   XIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
-const ACCENT_PRESETS = [
-  "#6366f1",
-  "#ec4899",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#8b5cf6",
-];
+const ACCENT_PRESETS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
 
-export default function ProjectEditorPage({
-  params,
-}: {
-  params: Promise<{ projectId: string }>;
-}) {
+export default function ProjectEditorPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = use(params);
   const router = useRouter();
   const utils = trpc.useUtils();
 
-  const { data: project, isPending, refetch } = trpc.projects.byId.useQuery({
+  const {
+    data: project,
+    isPending,
+    refetch,
+  } = trpc.projects.byId.useQuery({
     id: projectId,
   });
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
-  const [url, setUrl] = useState("");
-  const [repoUrl, setRepoUrl] = useState("");
-  const [tagInput, setTagInput] = useState("");
+  const [url, setUrl] = useState('');
+  const [repoUrl, setRepoUrl] = useState('');
+  const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [medium, setMedium] = useState<Medium>("other");
-  const [accentColor, setAccentColor] = useState("#6366f1");
+  const [medium, setMedium] = useState<Medium>('other');
+  const [accentColor, setAccentColor] = useState('#6366f1');
   const [access, setAccess] = useState<AccessControlValue>({
-    visibility: "public",
-    unlockMethod: "request",
+    visibility: 'public',
+    unlockMethod: 'request',
     kudosPrice: 0,
   });
   const [published, setPublished] = useState(false);
-  const [pitch, setPitch] = useState("");
-  const [terms, setTerms] = useState<BackingTerms>({ backingGoal: 0, backerSharePercent: 10, returnCapPercent: 200 });
+  const [pitch, setPitch] = useState('');
+  const [terms, setTerms] = useState<BackingTerms>({
+    backingGoal: 0,
+    backerSharePercent: 10,
+    returnCapPercent: 200,
+  });
   const [openRoles, setOpenRoles] = useState<OpenRole[]>([]);
   const [aiUsage, setAiUsage] = useState<string[]>([]);
   const [humanMade, setHumanMade] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
+  const [saveError, setSaveError] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // Initialise the form once per project. Later refetches (after saving milestones, posting an
@@ -100,8 +97,8 @@ export default function ProjectEditorPage({
     setDescription(project.description);
     setCoverImage(project.coverImage ?? null);
     setImages(project.images);
-    setUrl(project.url ?? "");
-    setRepoUrl(project.repoUrl ?? "");
+    setUrl(project.url ?? '');
+    setRepoUrl(project.repoUrl ?? '');
     setTags(project.tags);
     setMedium(project.medium as Medium);
     setAccentColor(project.accentColor);
@@ -110,7 +107,7 @@ export default function ProjectEditorPage({
       unlockMethod: project.unlockMethod,
       kudosPrice: project.kudosPrice,
     });
-    setPublished(project.status === "published");
+    setPublished(project.status === 'published');
     setPitch(project.pitch);
     setTerms({
       backingGoal: project.backingGoal,
@@ -131,20 +128,20 @@ export default function ProjectEditorPage({
   });
 
   const deleteMutation = trpc.projects.delete.useMutation({
-    onSuccess: () => router.push("/studio"),
+    onSuccess: () => router.push('/studio'),
     onError: (error) => setSaveError(error.message),
   });
 
   const save = useCallback(
     async (nextPublished?: boolean) => {
       setSaving(true);
-      setSaveError("");
+      setSaveError('');
       try {
         await update.mutateAsync({
           id: projectId,
           title: title.trim(),
           description,
-          status: (nextPublished ?? published) ? "published" : "draft",
+          status: (nextPublished ?? published) ? 'published' : 'draft',
           coverImage: coverImage ?? null,
           images,
           url: url.trim() || null,
@@ -164,11 +161,7 @@ export default function ProjectEditorPage({
         if (nextPublished !== undefined) setPublished(nextPublished);
         await refetch();
       } catch (error) {
-        setSaveError(
-          error instanceof Error
-            ? error.message
-            : "Could not save this project.",
-        );
+        setSaveError(error instanceof Error ? error.message : 'Could not save this project.');
       } finally {
         setSaving(false);
       }
@@ -201,7 +194,7 @@ export default function ProjectEditorPage({
     if (t && !tags.includes(t) && tags.length < 10) {
       setTags([...tags, t]);
     }
-    setTagInput("");
+    setTagInput('');
   }
 
   function removeTag(t: string) {
@@ -232,7 +225,7 @@ export default function ProjectEditorPage({
           variant="ghost"
           size="icon"
           className="size-8 text-muted-foreground"
-          onClick={() => router.push("/studio")}
+          onClick={() => router.push('/studio')}
         >
           <ArrowLeftIcon className="size-4" />
         </Button>
@@ -254,7 +247,7 @@ export default function ProjectEditorPage({
             </Button>
           ) : null}
           <Button
-            variant={published ? "outline" : "default"}
+            variant={published ? 'outline' : 'default'}
             size="sm"
             onClick={() => save(!published)}
             disabled={saving}
@@ -264,13 +257,13 @@ export default function ProjectEditorPage({
             ) : (
               <EyeIcon className="size-3.5 mr-1.5" />
             )}
-            {published ? "Unpublish" : "Publish"}
+            {published ? 'Unpublish' : 'Publish'}
           </Button>
           <Button
             size="sm"
             onClick={() => save()}
             disabled={saving}
-            className={cn(saved && "bg-green-600 hover:bg-green-600")}
+            className={cn(saved && 'bg-green-600 hover:bg-green-600')}
           >
             {saving ? (
               <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />
@@ -279,7 +272,7 @@ export default function ProjectEditorPage({
             ) : (
               <SaveIcon className="size-3.5 mr-1.5" />
             )}
-            {saved ? "Saved" : "Save"}
+            {saved ? 'Saved' : 'Save'}
           </Button>
         </div>
       </div>
@@ -366,7 +359,7 @@ export default function ProjectEditorPage({
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === ",") {
+                  if (e.key === 'Enter' || e.key === ',') {
                     e.preventDefault();
                     addTag();
                   }
@@ -374,12 +367,7 @@ export default function ProjectEditorPage({
                 placeholder="Add a tag and press Enter"
                 className="flex-1"
               />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={addTag}
-                type="button"
-              >
+              <Button variant="outline" size="icon" onClick={addTag} type="button">
                 <PlusIcon className="size-4" />
               </Button>
             </div>
@@ -414,10 +402,8 @@ export default function ProjectEditorPage({
                   type="button"
                   onClick={() => setAccentColor(c)}
                   className={cn(
-                    "size-6 rounded-full border-2 transition-transform",
-                    accentColor === c
-                      ? "scale-125 border-foreground"
-                      : "border-transparent",
+                    'size-6 rounded-full border-2 transition-transform',
+                    accentColor === c ? 'scale-125 border-foreground' : 'border-transparent',
                   )}
                   style={{ background: c }}
                 />
@@ -487,9 +473,7 @@ export default function ProjectEditorPage({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>Screenshots / additional images</Label>
-              <span className="text-xs text-muted-foreground">
-                {images.length} / 20
-              </span>
+              <span className="text-xs text-muted-foreground">{images.length} / 20</span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {images.map((img, idx) => (
@@ -497,12 +481,8 @@ export default function ProjectEditorPage({
                   key={idx}
                   className="group relative aspect-video overflow-hidden rounded-lg border border-border"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  {}
+                  <img src={img} alt="" className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeImage(idx)}
@@ -545,18 +525,18 @@ export default function ProjectEditorPage({
       {/* Mobile bottom bar */}
       <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-3 sm:hidden">
         <Button
-          variant={published ? "outline" : "default"}
+          variant={published ? 'outline' : 'default'}
           size="sm"
           onClick={() => save(!published)}
           disabled={saving}
         >
-          {published ? "Unpublish" : "Publish"}
+          {published ? 'Unpublish' : 'Publish'}
         </Button>
         <Button
           size="sm"
           onClick={() => save()}
           disabled={saving}
-          className={cn(saved && "bg-green-600 hover:bg-green-600")}
+          className={cn(saved && 'bg-green-600 hover:bg-green-600')}
         >
           {saving ? (
             <Loader2Icon className="size-4 mr-1.5 animate-spin" />
@@ -565,14 +545,14 @@ export default function ProjectEditorPage({
           ) : (
             <SaveIcon className="size-4 mr-1.5" />
           )}
-          {saved ? "Saved" : "Save"}
+          {saved ? 'Saved' : 'Save'}
         </Button>
       </div>
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete this project?"
-        description={`“${title || "Untitled project"}” will be permanently removed. Any Cold Kudos still locked go back to their backers first. This cannot be undone.`}
+        description={`“${title || 'Untitled project'}” will be permanently removed. Any Cold Kudos still locked go back to their backers first. This cannot be undone.`}
         confirmLabel="Delete project"
         destructive
         pending={deleteMutation.isPending}

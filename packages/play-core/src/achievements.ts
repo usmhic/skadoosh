@@ -1,10 +1,5 @@
-import {
-  PLAY_KUDOS,
-  supernovaCount,
-  totalStars,
-  type PlayState,
-} from "./progress";
-import { rankOf } from "./rank";
+import { PLAY_KUDOS, supernovaCount, totalStars, type PlayState } from './progress';
+import { rankOf } from './rank';
 
 /**
  * Achievements: small badges for milestones, each paid once in Kudos. Some belong to the whole
@@ -39,62 +34,61 @@ interface GalleryBadge extends Badge {
   earned(state: PlayState): boolean;
 }
 
-const rankAtLeast = (level: number) => (state: PlayState) =>
-  rankOf(state).level >= level;
+const rankAtLeast = (level: number) => (state: PlayState) => rankOf(state).level >= level;
 
 export const GALLERY_BADGES: GalleryBadge[] = [
   {
-    id: "first-go",
-    name: "First go",
-    hint: "Finish a round of any game",
+    id: 'first-go',
+    name: 'First go',
+    hint: 'Finish a round of any game',
     earned: (s) => gamesPlayed(s) >= 1,
   },
   {
-    id: "explorer",
-    name: "Explorer",
-    hint: "Play 5 different games",
+    id: 'explorer',
+    name: 'Explorer',
+    hint: 'Play 5 different games',
     earned: (s) => gamesPlayed(s) >= 5,
   },
   {
-    id: "full-house",
-    name: "Full house",
-    hint: "Play 12 different games",
+    id: 'full-house',
+    name: 'Full house',
+    hint: 'Play 12 different games',
     earned: (s) => gamesPlayed(s) >= 12,
   },
   {
-    id: "star-catcher",
-    name: "Star catcher",
-    hint: "Earn 25 stars",
+    id: 'star-catcher',
+    name: 'Star catcher',
+    hint: 'Earn 25 stars',
     earned: (s) => totalStars(s) >= 25,
   },
   {
-    id: "star-hoard",
-    name: "Star hoard",
-    hint: "Earn 100 stars",
+    id: 'star-hoard',
+    name: 'Star hoard',
+    hint: 'Earn 100 stars',
     earned: (s) => totalStars(s) >= 100,
   },
   {
-    id: "supernova",
-    name: "Supernova",
-    hint: "Three-star a whole group of stages",
+    id: 'supernova',
+    name: 'Supernova',
+    hint: 'Three-star a whole group of stages',
     earned: (s) => supernovaCount(s) >= 1,
   },
   {
-    id: "comet",
-    name: "Comet",
-    hint: "Reach the Comet rank",
+    id: 'comet',
+    name: 'Comet',
+    hint: 'Reach the Comet rank',
     earned: rankAtLeast(2),
   },
   {
-    id: "planet",
-    name: "Planet",
-    hint: "Reach the Planet rank",
+    id: 'planet',
+    name: 'Planet',
+    hint: 'Reach the Planet rank',
     earned: rankAtLeast(4),
   },
   {
-    id: "regular",
-    name: "Regular",
-    hint: "Solve the daily room 7 days running",
+    id: 'regular',
+    name: 'Regular',
+    hint: 'Solve the daily room 7 days running',
     earned: (s) => Object.values(s.games).some((g) => g.streak.best >= 7),
   },
 ];
@@ -116,10 +110,7 @@ export function grantBadges(
   feats: string[],
   at: string,
 ): { state: PlayState; granted: string[] } {
-  const keys = [
-    ...GALLERY_BADGES.filter((b) => b.earned(state)).map((b) => b.id),
-    ...feats,
-  ];
+  const keys = [...GALLERY_BADGES.filter((b) => b.earned(state)).map((b) => b.id), ...feats];
   const granted = [...new Set(keys)].filter((k) => !hasBadge(state, k));
   if (granted.length === 0) return { state, granted };
   let kudos = state.kudos;
@@ -129,7 +120,7 @@ export function grantBadges(
     ledger.push({
       at,
       amount: PLAY_KUDOS.BADGE_KUDOS,
-      reason: "badge",
+      reason: 'badge',
       ref: key,
     });
   }
@@ -158,10 +149,6 @@ export function scoreFeats(
 }
 
 /** For tests and the rank page: how many of a game's badges are held. */
-export function heldCount(
-  state: PlayState,
-  gameId: string,
-  badges: GameBadge[],
-): number {
+export function heldCount(state: PlayState, gameId: string, badges: GameBadge[]): number {
   return badges.filter((b) => hasBadge(state, badgeKey(b.id, gameId))).length;
 }

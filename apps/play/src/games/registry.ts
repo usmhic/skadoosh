@@ -1,25 +1,25 @@
-import type { GameInfo } from "@skaddosh/play-core";
-import { balanceGame } from "./balance";
-import { bloomGame } from "./bloom";
-import { mow } from "./constellation";
-import { bluffGame } from "./bluff";
-import { conveyorGame } from "./conveyor";
-import { cutterGame } from "./cutter";
-import { fizzGame } from "./fizz";
-import { flockGame } from "./flock";
-import { frames } from "./frames";
-import { glueGame } from "./glue";
-import { lastDropGame } from "./lastdrop";
-import { moonBase } from "./moonbase";
-import { bigFish } from "./nova";
-import { bumble } from "./orbit";
-import { pantryGame } from "./pantry";
-import { postRoomGame } from "./postroom";
-import { seatingGame } from "./seating";
-import { croak } from "./pulsar";
-import { rallyGame } from "./rally";
-import type { GameModule } from "./types";
-import { magnetGolf } from "./wormhole";
+import type { GameInfo } from '@skaddosh/play-core';
+import { balanceGame } from './balance';
+import { bloomGame } from './bloom';
+import { mow } from './constellation';
+import { bluffGame } from './bluff';
+import { conveyorGame } from './conveyor';
+import { cutterGame } from './cutter';
+import { fizzGame } from './fizz';
+import { flockGame } from './flock';
+import { frames } from './frames';
+import { glueGame } from './glue';
+import { lastDropGame } from './lastdrop';
+import { moonBase } from './moonbase';
+import { bigFish } from './nova';
+import { bumble } from './orbit';
+import { pantryGame } from './pantry';
+import { postRoomGame } from './postroom';
+import { seatingGame } from './seating';
+import { croak } from './pulsar';
+import { rallyGame } from './rally';
+import type { GameModule } from './types';
+import { magnetGolf } from './wormhole';
 
 /**
  * Every game in the gallery, in the order a new player sees them. To add a game, give it a

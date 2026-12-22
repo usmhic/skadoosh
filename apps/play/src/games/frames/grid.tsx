@@ -1,16 +1,16 @@
-import { colorName, PAINTS, type Color, type Grid } from "@skaddosh/frames";
-import { EraserIcon } from "lucide-react";
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { cn } from "../../lib/cn";
+import { colorName, PAINTS, type Color, type Grid } from '@skaddosh/frames';
+import { EraserIcon } from 'lucide-react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { cn } from '../../lib/cn';
 
 // Static class names so Tailwind keeps them.
 export const PAINT_BG: Record<Color, string> = {
-  0: "bg-paint-0",
-  1: "bg-paint-1",
-  2: "bg-paint-2",
-  3: "bg-paint-3",
-  4: "bg-paint-4",
-  5: "bg-paint-5",
+  0: 'bg-paint-0',
+  1: 'bg-paint-1',
+  2: 'bg-paint-2',
+  3: 'bg-paint-3',
+  4: 'bg-paint-4',
+  5: 'bg-paint-5',
 };
 
 /** A small framed picture, read-only. */
@@ -29,7 +29,7 @@ export function Picture({
     <div
       role="img"
       aria-label={label}
-      className={cn("grid aspect-square gap-[2px]", className)}
+      className={cn('grid aspect-square gap-[2px]', className)}
       style={{ gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr))` }}
     >
       {grid.flatMap((row, r) =>
@@ -38,11 +38,7 @@ export function Picture({
             key={`${r}-${c}`}
             // With morph, colours sweep in from the top-left corner when the picture changes.
             style={morph ? { transitionDelay: `${(r + c) * 55}ms` } : undefined}
-            className={cn(
-              "rounded-[2px]",
-              PAINT_BG[v],
-              morph && "transition-colors duration-300",
-            )}
+            className={cn('rounded-[2px]', PAINT_BG[v], morph && 'transition-colors duration-300')}
           />
         )),
       )}
@@ -57,9 +53,9 @@ export function describeGrid(grid: Grid): string {
       const painted = row
         .map((v, c) => (v ? `${colorName(v)} in column ${c + 1}` : null))
         .filter(Boolean);
-      return `Row ${r + 1}: ${painted.length ? painted.join(", ") : "bare"}`;
+      return `Row ${r + 1}: ${painted.length ? painted.join(', ') : 'bare'}`;
     })
-    .join(". ");
+    .join('. ');
 }
 
 /**
@@ -89,7 +85,7 @@ export function Canvas({
 
   const cellAt = (x: number, y: number): [number, number] | null => {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
-    const cell = el?.closest<HTMLElement>("[data-cell]");
+    const cell = el?.closest<HTMLElement>('[data-cell]');
     if (!cell) return null;
     return [Number(cell.dataset.r), Number(cell.dataset.c)];
   };
@@ -107,18 +103,13 @@ export function Canvas({
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (stroke.current === null) return;
     const at = cellAt(e.clientX, e.clientY);
-    if (at && grid[at[0]]![at[1]] !== stroke.current)
-      onPaint(at[0], at[1], stroke.current);
+    if (at && grid[at[0]]![at[1]] !== stroke.current) onPaint(at[0], at[1], stroke.current);
   };
   const end = () => {
     stroke.current = null;
   };
-  const onKeyDown = (
-    e: KeyboardEvent<HTMLButtonElement>,
-    r: number,
-    c: number,
-  ) => {
-    if (disabled || (e.key !== "Enter" && e.key !== " ")) return;
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, r: number, c: number) => {
+    if (disabled || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     onPaint(r, c, grid[r]![c] === selected ? 0 : selected);
   };
@@ -128,8 +119,8 @@ export function Canvas({
       role="grid"
       aria-label="Your canvas"
       className={cn(
-        "grid touch-none select-none items-center gap-1 sm:gap-1.5",
-        disabled && "pointer-events-none",
+        'grid touch-none select-none items-center gap-1 sm:gap-1.5',
+        disabled && 'pointer-events-none',
       )}
       style={{
         gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr)) 0.5rem`,
@@ -153,15 +144,13 @@ export function Canvas({
               tabIndex={disabled ? -1 : 0}
               onKeyDown={(e) => onKeyDown(e, r, c)}
               aria-label={`Row ${r + 1}, column ${c + 1}: ${colorName(v)}`}
-              style={
-                celebrate ? { animationDelay: `${(r + c) * 60}ms` } : undefined
-              }
+              style={celebrate ? { animationDelay: `${(r + c) * 60}ms` } : undefined}
               className={cn(
-                "relative aspect-square rounded-md bg-paint-0 transition-transform duration-100 active:scale-90",
-                v === 0 && "shadow-[inset_0_0_0_1px_var(--border)]",
+                'relative aspect-square rounded-md bg-paint-0 transition-transform duration-100 active:scale-90',
+                v === 0 && 'shadow-[inset_0_0_0_1px_var(--border)]',
                 hinted.has(`${r},${c}`) &&
-                  "ring-2 ring-foreground/70 ring-offset-2 ring-offset-[var(--mat)]",
-                celebrate && "animate-wave",
+                  'ring-2 ring-foreground/70 ring-offset-2 ring-offset-[var(--mat)]',
+                celebrate && 'animate-wave',
               )}
             >
               {/* Keyed by colour so every new dab of paint pops in. */}
@@ -169,10 +158,7 @@ export function Canvas({
                 <span
                   key={v}
                   aria-hidden="true"
-                  className={cn(
-                    "animate-pop absolute inset-0 rounded-md",
-                    PAINT_BG[v],
-                  )}
+                  className={cn('animate-pop absolute inset-0 rounded-md', PAINT_BG[v])}
                 />
               ) : null}
             </button>
@@ -180,12 +166,8 @@ export function Canvas({
           <span
             aria-hidden="true"
             className={cn(
-              "size-2 justify-self-center rounded-full transition-all duration-300",
-              !rows
-                ? "scale-0 opacity-0"
-                : rows[r]
-                  ? "bg-verified"
-                  : "bg-muted-foreground/30",
+              'size-2 justify-self-center rounded-full transition-all duration-300',
+              !rows ? 'scale-0 opacity-0' : rows[r] ? 'bg-verified' : 'bg-muted-foreground/30',
             )}
             style={rows ? { transitionDelay: `${r * 70}ms` } : undefined}
           />
@@ -195,13 +177,7 @@ export function Canvas({
   );
 }
 
-export function Palette({
-  selected,
-  onSelect,
-}: {
-  selected: Color;
-  onSelect: (c: Color) => void;
-}) {
+export function Palette({ selected, onSelect }: { selected: Color; onSelect: (c: Color) => void }) {
   const options: Color[] = [...PAINTS, 0];
   return (
     <div
@@ -215,19 +191,17 @@ export function Palette({
           type="button"
           role="radio"
           aria-checked={selected === color}
-          aria-label={
-            color === 0 ? "Eraser (0)" : `${colorName(color)} (${i + 1})`
-          }
-          title={color === 0 ? "Eraser (0)" : `${colorName(color)} (${i + 1})`}
+          aria-label={color === 0 ? 'Eraser (0)' : `${colorName(color)} (${i + 1})`}
+          title={color === 0 ? 'Eraser (0)' : `${colorName(color)} (${i + 1})`}
           onClick={() => onSelect(color)}
           className={cn(
-            "relative grid size-11 place-items-center rounded-full border-2 transition-transform duration-150 active:scale-90",
+            'relative grid size-11 place-items-center rounded-full border-2 transition-transform duration-150 active:scale-90',
             color === 0
-              ? "border-border bg-card text-muted-foreground"
-              : cn(PAINT_BG[color], "border-transparent"),
+              ? 'border-border bg-card text-muted-foreground'
+              : cn(PAINT_BG[color], 'border-transparent'),
             selected === color
-              ? "-translate-y-1 scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background"
-              : "hover:scale-105",
+              ? '-translate-y-1 scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background'
+              : 'hover:scale-105',
           )}
         >
           {color === 0 ? <EraserIcon className="size-4" /> : null}

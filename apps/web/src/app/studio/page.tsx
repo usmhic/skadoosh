@@ -1,16 +1,20 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { CreateContentMenu } from "@/components/studio/create-content-menu";
-import { LicensesSold, StudioInbox } from "@/components/studio/studio-inbox";
-import { KudosMark } from "@/components/kudos/kudos-ui";
-import { mediumLabel } from "@/lib/mediums";
-import { StudioHero, StudioMain, StudioSectionSkeleton } from "@/components/studio/studio-page-shell";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
-import { cn } from "@skaddosh/ui/lib/utils";
+import Link from 'next/link';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { CreateContentMenu } from '@/components/studio/create-content-menu';
+import { LicensesSold, StudioInbox } from '@/components/studio/studio-inbox';
+import { KudosMark } from '@/components/kudos/kudos-ui';
+import { mediumLabel } from '@/lib/mediums';
+import {
+  StudioHero,
+  StudioMain,
+  StudioSectionSkeleton,
+} from '@/components/studio/studio-page-shell';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { Badge } from '@skaddosh/ui/components/ui/badge';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   BookOpenIcon,
   FolderOpenIcon,
@@ -18,7 +22,7 @@ import {
   MapIcon,
   PencilIcon,
   SparklesIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 // ── Shared item row ────────────────────────────────────────────────────────────
 
@@ -49,10 +53,8 @@ function ItemRow({
         <Badge
           variant="outline"
           className={cn(
-            "shrink-0 text-[0.6rem]",
-            badge.published
-              ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
-              : "",
+            'shrink-0 text-[0.6rem]',
+            badge.published ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400' : '',
           )}
         >
           {badge.label}
@@ -65,7 +67,7 @@ function ItemRow({
 
 // ── Section block ──────────────────────────────────────────────────────────────
 
-type ContentType = "article" | "project" | "gallery";
+type ContentType = 'article' | 'project' | 'gallery';
 
 function Section({
   icon: Icon,
@@ -90,7 +92,9 @@ function Section({
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{title}</p>
-          <p className="text-xs text-muted-foreground">{count} item{count !== 1 ? "s" : ""}</p>
+          <p className="text-xs text-muted-foreground">
+            {count} item{count !== 1 ? 's' : ''}
+          </p>
         </div>
         <CreateContentMenu iconOnly buttonLabel="New" initialType={contentType} />
       </div>
@@ -123,24 +127,24 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; la
 
 export default function StudioPage() {
   const { data: session } = useSession();
-  const worksQuery    = trpc.works.mine.useQuery();
+  const worksQuery = trpc.works.mine.useQuery();
   const projectsQuery = trpc.projects.mine.useQuery();
-  const galleryQuery  = trpc.gallery.mine.useQuery();
+  const galleryQuery = trpc.gallery.mine.useQuery();
 
-  const works    = worksQuery.data    ?? [];
+  const works = worksQuery.data ?? [];
   const projects = projectsQuery.data ?? [];
-  const gallery  = galleryQuery.data  ?? [];
+  const gallery = galleryQuery.data ?? [];
 
-  const publishedWorks    = works.filter((w) => w.published).length;
-  const publishedProjects = projects.filter((p) => p.status === "published").length;
-  const totalKudos        = works.reduce((s, w) => s + (w.kudosCount ?? 0), 0);
+  const publishedWorks = works.filter((w) => w.published).length;
+  const publishedProjects = projects.filter((p) => p.status === 'published').length;
+  const totalKudos = works.reduce((s, w) => s + (w.kudosCount ?? 0), 0);
 
   const isPending = worksQuery.isPending || projectsQuery.isPending || galleryQuery.isPending;
 
   return (
     <div className="min-h-full">
       <StudioHero
-        title={session?.user.name ? `${session.user.name}'s Studio` : "Studio"}
+        title={session?.user.name ? `${session.user.name}'s Studio` : 'Studio'}
         description="Make things, show the process, and keep track of who helped."
         actions={<CreateContentMenu buttonLabel="New" />}
       />
@@ -158,11 +162,7 @@ export default function StudioPage() {
             value={publishedProjects}
             label="projects live"
           />
-          <Stat
-            icon={<KudosMark size="xs" />}
-            value={totalKudos}
-            label="kudos"
-          />
+          <Stat icon={<KudosMark size="xs" />} value={totalKudos} label="kudos" />
           <Stat
             icon={<SparklesIcon className="size-4 text-muted-foreground" />}
             value={works.length - publishedWorks}
@@ -190,15 +190,18 @@ export default function StudioPage() {
                   const title =
                     (w.title as Record<string, string>).en ||
                     (w.title as Record<string, string>).ar ||
-                    "Untitled";
+                    'Untitled';
                   return (
                     <div key={w.id} className="px-2 py-1">
                       <ItemRow
                         href={`/studio/works/${w.id}`}
-                        accent={(w as { accentColor?: string }).accentColor ?? "#6366f1"}
+                        accent={(w as { accentColor?: string }).accentColor ?? '#6366f1'}
                         title={title}
                         meta={`${(w as { type?: string }).type} · ${(w as { kudosCount?: number }).kudosCount ?? 0} kudos`}
-                        badge={{ label: w.published ? "Published" : "Draft", published: w.published }}
+                        badge={{
+                          label: w.published ? 'Published' : 'Draft',
+                          published: w.published,
+                        }}
                       />
                     </div>
                   );
@@ -218,9 +221,12 @@ export default function StudioPage() {
                     <ItemRow
                       href={`/studio/projects/${p.id}`}
                       accent={p.accentColor}
-                      title={p.title || "Untitled project"}
-                      meta={[mediumLabel(p.medium), ...p.tags.slice(0, 3)].join(" · ")}
-                      badge={{ label: p.status === "published" ? "Published" : "Draft", published: p.status === "published" }}
+                      title={p.title || 'Untitled project'}
+                      meta={[mediumLabel(p.medium), ...p.tags.slice(0, 3)].join(' · ')}
+                      badge={{
+                        label: p.status === 'published' ? 'Published' : 'Draft',
+                        published: p.status === 'published',
+                      }}
                     />
                   </div>
                 ))}
@@ -239,9 +245,12 @@ export default function StudioPage() {
                     <ItemRow
                       href={`/studio/gallery/${g.id}`}
                       accent={g.accentColor}
-                      title={g.name || "Untitled collection"}
-                      meta={`${g.images.length} photo${g.images.length !== 1 ? "s" : ""}`}
-                      badge={{ label: g.status === "published" ? "Published" : "Draft", published: g.status === "published" }}
+                      title={g.name || 'Untitled collection'}
+                      meta={`${g.images.length} photo${g.images.length !== 1 ? 's' : ''}`}
+                      badge={{
+                        label: g.status === 'published' ? 'Published' : 'Draft',
+                        published: g.status === 'published',
+                      }}
                     />
                   </div>
                 ))}
@@ -269,7 +278,9 @@ function StudioTravel() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Travel collections</p>
-          <p className="text-xs text-muted-foreground">{list.length} collection{list.length !== 1 ? "s" : ""}</p>
+          <p className="text-xs text-muted-foreground">
+            {list.length} collection{list.length !== 1 ? 's' : ''}
+          </p>
         </div>
         <Button asChild size="sm" variant="outline" className="h-8">
           <Link href="/travel">Open travel</Link>
@@ -283,13 +294,23 @@ function StudioTravel() {
                 href={`/travel/${t.id}`}
                 accent={t.accentColor}
                 title={t.title}
-                meta={`${t.stopCount} place${t.stopCount === 1 ? "" : "s"} · ${t.photoCount} photo${t.photoCount === 1 ? "" : "s"}${t.from ? ` · ${t.from}${t.to ? ` → ${t.to}` : ""}` : ""}`}
-                badge={{ label: t.visibility === "public" ? "Public" : t.visibility === "unlisted" ? "Link only" : "Private", published: t.visibility === "public" }}
+                meta={`${t.stopCount} place${t.stopCount === 1 ? '' : 's'} · ${t.photoCount} photo${t.photoCount === 1 ? '' : 's'}${t.from ? ` · ${t.from}${t.to ? ` → ${t.to}` : ''}` : ''}`}
+                badge={{
+                  label:
+                    t.visibility === 'public'
+                      ? 'Public'
+                      : t.visibility === 'unlisted'
+                        ? 'Link only'
+                        : 'Private',
+                  published: t.visibility === 'public',
+                }}
               />
             </div>
           ))
         ) : (
-          <p className="py-10 text-center text-sm text-muted-foreground">No travel collections yet. Pin the places behind your work, with photos and stories.</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            No travel collections yet. Pin the places behind your work, with photos and stories.
+          </p>
         )}
       </div>
     </div>

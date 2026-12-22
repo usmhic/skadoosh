@@ -2,10 +2,10 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./base.json",
   "compilerOptions": {
-    "module":           "ESNext",
+    "module": "ESNext",
     "moduleResolution": "Bundler",
-    "plugins":          [{ "name": "next" }],
-    "jsx":              "preserve",
-    "noEmit":           true
+    "plugins": [{ "name": "next" }],
+    "jsx": "preserve",
+    "noEmit": true
   }
 }

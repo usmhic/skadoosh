@@ -1,20 +1,14 @@
-import { gameInfo, loadState, type PlayState } from "@skaddosh/play-core";
-import { useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Linking,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { WebView, type WebViewMessageEvent } from "react-native-webview";
-import { isOwnPage, readMessage, shellScript } from "../bridge";
-import { nav } from "../nav";
-import { adoptToken, player, serverUrl } from "../player";
-import { playState, replaceState } from "../store";
-import { useTheme } from "../theme";
-import { IconButton, PrintButton, T } from "../ui";
+import { gameInfo, loadState, type PlayState } from '@skaddosh/play-core';
+import { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { isOwnPage, readMessage, shellScript } from '../bridge';
+import { nav } from '../nav';
+import { adoptToken, player, serverUrl } from '../player';
+import { playState, replaceState } from '../store';
+import { useTheme } from '../theme';
+import { IconButton, PrintButton, T } from '../ui';
 
 /**
  * A game built for the web, played inside the app. The page gets the app's player, sign-in
@@ -48,15 +42,15 @@ export function WebGame({ id }: { id: string }) {
   const onMessage = (event: WebViewMessageEvent) => {
     const message = readMessage(event.nativeEvent.data);
     if (!message) return;
-    if (message.type === "close") nav.back();
-    else if (message.type === "progress") {
+    if (message.type === 'close') nav.back();
+    else if (message.type === 'progress') {
       // Read through play-core so a malformed save can't break the app's own.
       const next: PlayState = loadState({
         getItem: () => JSON.stringify(message.state),
         setItem: () => undefined,
       });
       replaceState(next);
-    } else if (message.type === "token") void adoptToken(message.token);
+    } else if (message.type === 'token') void adoptToken(message.token);
   };
 
   if (!home) return null;
@@ -118,9 +112,7 @@ export function WebGame({ id }: { id: string }) {
           setSupportMultipleWindows={false}
           textZoom={100}
           startInLoadingState
-          renderLoading={() => (
-            <ActivityIndicator style={styles.cover} color={c.primary} />
-          )}
+          renderLoading={() => <ActivityIndicator style={styles.cover} color={c.primary} />}
         />
       )}
     </View>
@@ -131,8 +123,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 16,
     padding: 24,
   },

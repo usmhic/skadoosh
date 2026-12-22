@@ -1,5 +1,5 @@
 {
-  "$comment": "How skaddosh runs on Osas Cloud. `pnpm osascloud apply` makes the platform match this file; it only adds and updates, never deletes. See docs/OSASCLOUD.md.",
+  "$comment": "How skaddosh runs on Osas Cloud. `pnpm osascloud apply` makes the platform match this file; it only adds and updates, never deletes. See docs/osascloud.md.",
   "project": {
     "slug": "skaddosh",
     "name": "skaddosh",
@@ -11,14 +11,19 @@
     { "slug": "staging", "name": "Staging", "kind": "staging", "protected": false }
   ],
   "databases": [
-    { "slug": "postgres", "engine": "postgres", "version": "16", "environments": ["production", "staging"] }
+    {
+      "slug": "postgres",
+      "engine": "postgres",
+      "version": "16",
+      "environments": ["production", "staging"]
+    }
   ],
   "services": [
     {
       "slug": "web",
       "name": "Web",
       "environments": ["production", "staging"],
-      "image": "ghcr.io/usmhic/skadoosh:dev",
+      "image": "ghcr.io/usmhic/skadoosh-web:main",
       "port": 3000,
       "healthcheckPath": "/api/health",
       "variables": [{ "key": "DATABASE_URL", "value": "${{POSTGRES_URL}}" }]

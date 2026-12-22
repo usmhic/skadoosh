@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
 export default function PortfolioPage() {
-  redirect("/portfolio/edit");
+  redirect('/portfolio/edit');
 }

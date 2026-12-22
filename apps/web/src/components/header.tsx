@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useTheme } from "next-themes";
-import { BrandMark } from "@/components/brand-mark";
-import { signOut, useSession } from "@/lib/auth";
-import { SITE_LANGS, useLang } from "@/lib/lang-context";
-import { trpc } from "@/lib/trpc/provider";
-import { NotificationsDropdown } from "@/components/notifications-dropdown";
-import { KudosMark, initials } from "@/components/kudos/kudos-ui";
-import { CreateItemDialog } from "@/components/studio/create-item-dialog";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@skaddosh/ui/components/ui/avatar";
-import { Dialog, DialogContent, DialogTitle } from "@skaddosh/ui/components/ui/dialog";
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from 'next-themes';
+import { BrandMark } from '@/components/brand-mark';
+import { signOut, useSession } from '@/lib/auth';
+import { SITE_LANGS, useLang } from '@/lib/lang-context';
+import { trpc } from '@/lib/trpc/provider';
+import { NotificationsDropdown } from '@/components/notifications-dropdown';
+import { KudosMark, initials } from '@/components/kudos/kudos-ui';
+import { CreateItemDialog } from '@/components/studio/create-item-dialog';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@skaddosh/ui/components/ui/avatar';
+import { Dialog, DialogContent, DialogTitle } from '@skaddosh/ui/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,8 +22,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@skaddosh/ui/components/ui/dropdown-menu";
-import { cn } from "@skaddosh/ui/lib/utils";
+} from '@skaddosh/ui/components/ui/dropdown-menu';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -45,45 +45,65 @@ import {
   UserIcon,
   WalletIcon,
   type LucideIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (path: string) => boolean };
 
 export function primaryNav(signedIn: boolean): NavItem[] {
   const explore: NavItem = {
-    href: signedIn ? "/" : "/explore",
-    label: "Explore",
+    href: signedIn ? '/' : '/explore',
+    label: 'Explore',
     icon: CompassIcon,
-    match: (p) => (signedIn && p === "/") || p.startsWith("/explore") || p.startsWith("/read") || p.startsWith("/projects"),
+    match: (p) =>
+      (signedIn && p === '/') ||
+      p.startsWith('/explore') ||
+      p.startsWith('/read') ||
+      p.startsWith('/projects'),
   };
-  const travel: NavItem = { href: "/travel", label: "Travel", icon: MapIcon, match: (p) => p.startsWith("/travel") };
+  const travel: NavItem = {
+    href: '/travel',
+    label: 'Travel',
+    icon: MapIcon,
+    match: (p) => p.startsWith('/travel'),
+  };
   if (!signedIn) {
-    return [explore, travel, { href: "/how-it-works", label: "How it works", icon: BookOpenIcon, match: (p) => p.startsWith("/how-it-works") }];
+    return [
+      explore,
+      travel,
+      {
+        href: '/how-it-works',
+        label: 'How it works',
+        icon: BookOpenIcon,
+        match: (p) => p.startsWith('/how-it-works'),
+      },
+    ];
   }
   return [
     explore,
     travel,
-    { href: "/studio", label: "Studio", icon: PenToolIcon, match: (p) => p.startsWith("/studio") },
-    { href: "/kudos", label: "Kudos", icon: WalletIcon, match: (p) => p.startsWith("/kudos") },
+    { href: '/studio', label: 'Studio', icon: PenToolIcon, match: (p) => p.startsWith('/studio') },
+    { href: '/kudos', label: 'Kudos', icon: WalletIcon, match: (p) => p.startsWith('/kudos') },
   ];
 }
 
 export function Header() {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePathname() ?? '/';
   const { data: session } = useSession();
   const { data: me } = trpc.users.me.useQuery(undefined, { enabled: !!session });
   const [searchOpen, setSearchOpen] = useState(false);
-  const meUser = me?.user as { username?: string; image?: string | null; onboardingCompleted?: boolean } | undefined;
+  const meUser = me?.user as
+    | { username?: string; image?: string | null; onboardingCompleted?: boolean }
+    | undefined;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen(true);
       }
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   return (
@@ -98,10 +118,12 @@ export function Header() {
               <Link
                 key={href}
                 href={href}
-                aria-current={active ? "page" : undefined}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors",
-                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  'inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-accent text-accent-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
               >
                 <Icon className="size-4" strokeWidth={active ? 2.25 : 1.9} />
@@ -120,12 +142,22 @@ export function Header() {
                 <CreateMenu />
               </div>
               <NotificationsDropdown />
-              <UserMenu name={session.user.name ?? "Your account"} email={session.user.email ?? ""} image={meUser?.image ?? null} username={meUser?.username} />
+              <UserMenu
+                name={session.user.name ?? 'Your account'}
+                email={session.user.email ?? ''}
+                image={meUser?.image ?? null}
+                username={meUser?.username}
+              />
             </>
           ) : (
             <>
               <ThemeToggle className="hidden sm:inline-flex" />
-              <Button size="sm" variant="ghost" className="hidden h-9 px-3.5 sm:inline-flex" asChild>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="hidden h-9 px-3.5 sm:inline-flex"
+                asChild
+              >
                 <Link href="/auth/login">Sign in</Link>
               </Button>
               <Button size="sm" variant="brand" className="h-9 px-4" asChild>
@@ -136,7 +168,7 @@ export function Header() {
         </div>
       </div>
 
-      {meUser && meUser.onboardingCompleted === false && !pathname.startsWith("/welcome") ? (
+      {meUser && meUser.onboardingCompleted === false && !pathname.startsWith('/welcome') ? (
         <Link
           href="/welcome"
           className="flex items-center justify-center gap-2 border-t border-border/60 bg-accent/60 px-4 py-2 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent"
@@ -165,17 +197,23 @@ function SearchTrigger({ onOpen }: { onOpen: () => void }) {
       <SearchIcon className="size-4" />
       <span className="hidden flex-1 text-left lg:inline">Search skaddosh</span>
       <kbd className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.65rem] lg:inline">
-        {isMac ? "⌘K" : "Ctrl K"}
+        {isMac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </button>
   );
 }
 
 /** A command-palette style search over creators, pieces, and public travel collections. */
-function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function SearchDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const router = useRouter();
   const { t } = useTranslation();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const query = value.trim();
   const enabled = open && query.length >= 2;
@@ -185,31 +223,39 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   const tripMatches = useMemo(() => {
     const q = query.toLowerCase();
     return (trips.data ?? [])
-      .filter((tr) => [tr.title, tr.from, tr.to, tr.summary].join(" ").toLowerCase().includes(q))
+      .filter((tr) => [tr.title, tr.from, tr.to, tr.summary].join(' ').toLowerCase().includes(q))
       .slice(0, 4);
   }, [trips.data, query]);
 
   const go = useCallback(
     (href: string) => {
       onOpenChange(false);
-      setValue("");
+      setValue('');
       router.push(href);
     },
     [onOpenChange, router],
   );
 
   const loading = works.isFetching || creators.isFetching;
-  const nothing = enabled && !loading && !works.data?.length && !creators.data?.length && !tripMatches.length;
+  const nothing =
+    enabled && !loading && !works.data?.length && !creators.data?.length && !tripMatches.length;
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (!next) setValue("");
+        if (!next) setValue('');
       }}
     >
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:top-[12%] sm:max-w-xl sm:translate-y-0" showCloseButton={false} onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus(); }}>
+      <DialogContent
+        className="gap-0 overflow-hidden p-0 sm:top-[12%] sm:max-w-xl sm:translate-y-0"
+        showCloseButton={false}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
         <DialogTitle className="sr-only">Search</DialogTitle>
         <form
           onSubmit={(e) => {
@@ -223,23 +269,30 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             ref={inputRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder={t("read.searchPlaceholder")}
+            placeholder={t('read.searchPlaceholder')}
             aria-label="Search creators, pieces, and travel collections"
             className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {loading ? <Loader2Icon className="size-4 animate-spin text-muted-foreground" /> : null}
-          <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground">Esc</kbd>
+          <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground">
+            Esc
+          </kbd>
         </form>
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {!enabled ? (
             <div className="grid gap-1 p-1 sm:grid-cols-2">
               {[
-                { href: "/", label: "Explore the gallery", icon: CompassIcon },
-                { href: "/travel", label: "Travel collections", icon: MapIcon },
-                { href: "/read", label: "Read pieces", icon: BookOpenIcon },
-                { href: "/how-it-works", label: "How skaddosh works", icon: FileTextIcon },
+                { href: '/', label: 'Explore the gallery', icon: CompassIcon },
+                { href: '/travel', label: 'Travel collections', icon: MapIcon },
+                { href: '/read', label: 'Read pieces', icon: BookOpenIcon },
+                { href: '/how-it-works', label: 'How skaddosh works', icon: FileTextIcon },
               ].map(({ href, label, icon: Icon }) => (
-                <button key={href} type="button" onClick={() => go(href)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-muted">
+                <button
+                  key={href}
+                  type="button"
+                  onClick={() => go(href)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-muted"
+                >
                   <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                     <Icon className="size-4" />
                   </span>
@@ -251,18 +304,35 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
             <>
               <ResultGroup title="Creators" show={Boolean(creators.data?.length)}>
                 {creators.data?.map((c) => (
-                  <ResultRow key={c.id} onSelect={() => go(`/${c.username}`)} title={c.name ?? ""} subtitle={`@${c.username}`}>
+                  <ResultRow
+                    key={c.id}
+                    onSelect={() => go(`/${c.username}`)}
+                    title={c.name ?? ''}
+                    subtitle={`@${c.username}`}
+                  >
                     <Avatar className="size-8">
-                      {c.image ? <AvatarImage src={c.image} alt="" className="object-cover" /> : null}
-                      <AvatarFallback className="text-[0.65rem] font-semibold">{initials(c.name ?? "?")}</AvatarFallback>
+                      {c.image ? (
+                        <AvatarImage src={c.image} alt="" className="object-cover" />
+                      ) : null}
+                      <AvatarFallback className="text-[0.65rem] font-semibold">
+                        {initials(c.name ?? '?')}
+                      </AvatarFallback>
                     </Avatar>
                   </ResultRow>
                 ))}
               </ResultGroup>
               <ResultGroup title="Travel" show={tripMatches.length > 0}>
                 {tripMatches.map((tr) => (
-                  <ResultRow key={tr.id} onSelect={() => go(`/travel/${tr.id}`)} title={tr.title} subtitle={[tr.from, tr.to].filter(Boolean).join(" → ")}>
-                    <span className="flex size-8 items-center justify-center rounded-lg text-white" style={{ background: tr.accentColor }}>
+                  <ResultRow
+                    key={tr.id}
+                    onSelect={() => go(`/travel/${tr.id}`)}
+                    title={tr.title}
+                    subtitle={[tr.from, tr.to].filter(Boolean).join(' → ')}
+                  >
+                    <span
+                      className="flex size-8 items-center justify-center rounded-lg text-white"
+                      style={{ background: tr.accentColor }}
+                    >
                       <MapIcon className="size-4" />
                     </span>
                   </ResultRow>
@@ -270,9 +340,14 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
               </ResultGroup>
               <ResultGroup title="Pieces" show={Boolean(works.data?.length)}>
                 {works.data?.map((w) => {
-                  const title = (w.title as Record<string, string>);
+                  const title = w.title as Record<string, string>;
                   return (
-                    <ResultRow key={w.id} onSelect={() => go(`/read/${w.id}`)} title={title.en || title.ar || title.fr || title.es || "Untitled"} subtitle={w.type ?? "Piece"}>
+                    <ResultRow
+                      key={w.id}
+                      onSelect={() => go(`/read/${w.id}`)}
+                      title={title.en || title.ar || title.fr || title.es || 'Untitled'}
+                      subtitle={w.type ?? 'Piece'}
+                    >
                       <span className="flex size-8 items-center justify-center rounded-lg bg-muted">
                         <FileTextIcon className="size-4 text-muted-foreground" />
                       </span>
@@ -280,10 +355,20 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
                   );
                 })}
               </ResultGroup>
-              {nothing ? <p className="px-3 py-8 text-center text-sm text-muted-foreground">Nothing matches “{query}”.</p> : null}
-              <button type="button" onClick={() => go(`/read?q=${encodeURIComponent(query)}`)} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-muted">
+              {nothing ? (
+                <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+                  Nothing matches “{query}”.
+                </p>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => go(`/read?q=${encodeURIComponent(query)}`)}
+                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-muted"
+              >
                 <SearchIcon className="size-4 text-muted-foreground" />
-                Search all pieces for “{query}”
+                Search all pieces for “{
+                  query
+                }”
               </button>
             </>
           )}
@@ -293,23 +378,51 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   );
 }
 
-function ResultGroup({ title, show, children }: { title: string; show: boolean; children: React.ReactNode }) {
+function ResultGroup({
+  title,
+  show,
+  children,
+}: {
+  title: string;
+  show: boolean;
+  children: React.ReactNode;
+}) {
   if (!show) return null;
   return (
     <div className="mb-1">
-      <p className="px-3 pb-1 pt-2 text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">{title}</p>
+      <p className="px-3 pb-1 pt-2 text-[0.68rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </p>
       {children}
     </div>
   );
 }
 
-function ResultRow({ title, subtitle, onSelect, children }: { title: string; subtitle?: string; onSelect: () => void; children: React.ReactNode }) {
+function ResultRow({
+  title,
+  subtitle,
+  onSelect,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  onSelect: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <button type="button" onClick={onSelect} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-muted">
+    <button
+      type="button"
+      onClick={onSelect}
+      className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-muted"
+    >
       {children}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{title}</span>
-        {subtitle ? <span className="block truncate text-xs capitalize text-muted-foreground">{subtitle}</span> : null}
+        {subtitle ? (
+          <span className="block truncate text-xs capitalize text-muted-foreground">
+            {subtitle}
+          </span>
+        ) : null}
       </span>
     </button>
   );
@@ -318,26 +431,65 @@ function ResultRow({ title, subtitle, onSelect, children }: { title: string; sub
 /** One place to start anything: a project, a piece, a photo collection, or a travel collection. */
 export function CreateMenu({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
-  const [dialogType, setDialogType] = useState<"article" | "project" | "gallery" | null>(null);
-  const createTrip = trpc.trips.create.useMutation({ onSuccess: ({ id }) => router.push(`/travel/${id}`) });
+  const [dialogType, setDialogType] = useState<'article' | 'project' | 'gallery' | null>(null);
+  const createTrip = trpc.trips.create.useMutation({
+    onSuccess: ({ id }) => router.push(`/travel/${id}`),
+  });
   const items = [
-    { key: "project", label: "Project", hint: "Show work in progress and find backers", icon: FolderOpenIcon, onSelect: () => setDialogType("project") },
-    { key: "article", label: "Writing", hint: "A story, essay, or poem", icon: FileTextIcon, onSelect: () => setDialogType("article") },
-    { key: "gallery", label: "Photo collection", hint: "A set of photos or images", icon: ImageIcon, onSelect: () => setDialogType("gallery") },
-    { key: "trip", label: "Travel collection", hint: "Photos and stories pinned on a map", icon: MapIcon, onSelect: () => createTrip.mutate({}) },
+    {
+      key: 'project',
+      label: 'Project',
+      hint: 'Show work in progress and find backers',
+      icon: FolderOpenIcon,
+      onSelect: () => setDialogType('project'),
+    },
+    {
+      key: 'article',
+      label: 'Writing',
+      hint: 'A story, essay, or poem',
+      icon: FileTextIcon,
+      onSelect: () => setDialogType('article'),
+    },
+    {
+      key: 'gallery',
+      label: 'Photo collection',
+      hint: 'A set of photos or images',
+      icon: ImageIcon,
+      onSelect: () => setDialogType('gallery'),
+    },
+    {
+      key: 'trip',
+      label: 'Travel collection',
+      hint: 'Photos and stories pinned on a map',
+      icon: MapIcon,
+      onSelect: () => createTrip.mutate({}),
+    },
   ] as const;
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="brand" size="sm" className={cn("h-9", compact ? "size-11 p-0 [&_svg]:size-5" : "px-3.5")} aria-label="Create">
-            {createTrip.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <PlusIcon className="size-4" />}
+          <Button
+            variant="brand"
+            size="sm"
+            className={cn('h-9', compact ? 'size-11 p-0 [&_svg]:size-5' : 'px-3.5')}
+            aria-label="Create"
+          >
+            {createTrip.isPending ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : (
+              <PlusIcon className="size-4" />
+            )}
             {compact ? null : <span className="hidden sm:inline">Create</span>}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72 p-1.5">
           {items.map(({ key, label, hint, icon: Icon, onSelect }) => (
-            <DropdownMenuItem key={key} onSelect={onSelect} className="items-start gap-3 rounded-lg px-2.5 py-2">
+            <DropdownMenuItem
+              key={key}
+              onSelect={onSelect}
+              className="items-start gap-3 rounded-lg px-2.5 py-2"
+            >
               <span className="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                 <Icon className="size-4" />
               </span>
@@ -349,23 +501,39 @@ export function CreateMenu({ compact = false }: { compact?: boolean }) {
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateItemDialog open={dialogType !== null} onOpenChange={(open) => !open && setDialogType(null)} initialType={dialogType ?? undefined} />
+      <CreateItemDialog
+        open={dialogType !== null}
+        onOpenChange={(open) => !open && setDialogType(null)}
+        initialType={dialogType ?? undefined}
+      />
     </>
   );
 }
 
-function UserMenu({ name, email, image, username }: { name: string; email: string; image: string | null; username?: string }) {
+function UserMenu({
+  name,
+  email,
+  image,
+  username,
+}: {
+  name: string;
+  email: string;
+  image: string | null;
+  username?: string;
+}) {
   const router = useRouter();
   const { lang, setLang } = useLang();
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme === 'dark';
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="size-9 rounded-full p-0" aria-label="Open account menu">
           <Avatar className="size-8 ring-2 ring-background">
             {image ? <AvatarImage src={image} alt="" className="object-cover" /> : null}
-            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">{initials(name)}</AvatarFallback>
+            <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
+              {initials(name)}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
@@ -376,7 +544,7 @@ function UserMenu({ name, email, image, username }: { name: string; email: strin
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={username ? `/${username}` : "/profile"}>
+          <Link href={username ? `/${username}` : '/profile'}>
             <UserIcon /> Your profile
           </Link>
         </DropdownMenuItem>
@@ -415,22 +583,29 @@ function UserMenu({ name, email, image, username }: { name: string; email: strin
               onClick={() => setLang(item.code)}
               aria-pressed={lang === item.code}
               className={cn(
-                "rounded-md px-2 py-1 font-mono text-[0.68rem] font-semibold uppercase",
-                lang === item.code ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted",
+                'rounded-md px-2 py-1 font-mono text-[0.68rem] font-semibold uppercase',
+                lang === item.code
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-muted',
               )}
             >
               {item.short}
             </button>
           ))}
         </div>
-        <DropdownMenuItem onSelect={(e) => { e.preventDefault(); setTheme(isDark ? "light" : "dark"); }}>
-          {isDark ? <SunIcon /> : <MoonIcon />} {isDark ? "Light theme" : "Dark theme"}
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            setTheme(isDark ? 'light' : 'dark');
+          }}
+        >
+          {isDark ? <SunIcon /> : <MoonIcon />} {isDark ? 'Light theme' : 'Dark theme'}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={async () => {
             await signOut();
-            router.push("/");
+            router.push('/');
             router.refresh();
           }}
           className="text-destructive focus:text-destructive"
@@ -444,15 +619,15 @@ function UserMenu({ name, email, image, username }: { name: string; email: strin
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme === 'dark';
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
-      className={cn("size-9", className)}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      className={cn('size-9', className)}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
     >
       {isDark ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
     </Button>
@@ -465,14 +640,25 @@ export function LanguageDropdown() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-9 gap-1.5 px-2.5" aria-label="Change language">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-9 gap-1.5 px-2.5"
+          aria-label="Change language"
+        >
           <GlobeIcon className="size-4" />
-          <span className="font-mono text-[0.7rem] font-semibold uppercase">{active?.short ?? "EN"}</span>
+          <span className="font-mono text-[0.7rem] font-semibold uppercase">
+            {active?.short ?? 'EN'}
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
         {SITE_LANGS.map((item) => (
-          <DropdownMenuItem key={item.code} onClick={() => setLang(item.code)} className="flex items-center justify-between">
+          <DropdownMenuItem
+            key={item.code}
+            onClick={() => setLang(item.code)}
+            className="flex items-center justify-between"
+          >
             <span>{item.label}</span>
             <span className="font-mono text-[0.65rem] text-muted-foreground">{item.short}</span>
           </DropdownMenuItem>
@@ -493,12 +679,12 @@ function WalletChip() {
     >
       <span className="inline-flex items-center gap-1">
         <KudosMark temp="hot" size="xs" />
-        {wallet?.hot ?? "–"}
+        {wallet?.hot ?? '–'}
       </span>
       <span className="h-3.5 w-px bg-border" />
       <span className="inline-flex items-center gap-1">
         <KudosMark temp="cold" size="xs" />
-        {wallet?.cold ?? "–"}
+        {wallet?.cold ?? '–'}
       </span>
     </Link>
   );

@@ -1,20 +1,20 @@
-import { LOOK, soilShapes, tileShapes } from "@skaddosh/bloom";
-import { gameInfo } from "@skaddosh/play-core";
-import "@fontsource/sniglet/400.css";
-import "@fontsource/sniglet/800.css";
-import type { GameModule } from "../types";
-import { BloomLevelPage } from "./level-page";
-import { BloomMapPage } from "./map-page";
-import { Shapes } from "../shared/shapes";
+import { LOOK, soilShapes, tileShapes } from '@skaddosh/bloom';
+import { gameInfo } from '@skaddosh/play-core';
+import '@fontsource/sniglet/400.css';
+import '@fontsource/sniglet/800.css';
+import type { GameModule } from '../types';
+import { BloomLevelPage } from './level-page';
+import { BloomMapPage } from './map-page';
+import { Shapes } from '../shared/shapes';
 
 const LEVEL = /^\/bloom\/(\d{1,2})$/;
 
 /** Bloom has a map at /bloom and one page per level at /bloom/<n>. */
 export const bloomGame: GameModule = {
-  info: gameInfo("bloom"),
+  info: gameInfo('bloom'),
   card: { background: LOOK.lawn, Cover: BloomCover },
   page: (path) => {
-    if (path === "/bloom") return <BloomMapPage />;
+    if (path === '/bloom') return <BloomMapPage />;
     const m = LEVEL.exec(path);
     return m ? <BloomLevelPage key={m[1]} level={Number(m[1])} /> : null;
   },
@@ -36,17 +36,9 @@ function BloomCover() {
         const c = i % 5;
         const r = Math.floor(i / 5);
         return (
-          <g
-            key={i}
-            transform={`translate(${27 + c * 21.5} ${19 + r * 21.5}) scale(0.52)`}
-          >
-            <Shapes shapes={soilShapes(c + r < 4 ? "green" : "dry", i * 7)} />
-            <Shapes
-              shapes={tileShapes(
-                k,
-                i === 7 ? "row" : i === 11 ? "bee" : undefined,
-              )}
-            />
+          <g key={i} transform={`translate(${27 + c * 21.5} ${19 + r * 21.5}) scale(0.52)`}>
+            <Shapes shapes={soilShapes(c + r < 4 ? 'green' : 'dry', i * 7)} />
+            <Shapes shapes={tileShapes(k, i === 7 ? 'row' : i === 11 ? 'bee' : undefined)} />
           </g>
         );
       })}

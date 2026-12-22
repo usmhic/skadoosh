@@ -1,5 +1,5 @@
-import { hex } from "./color";
-import { colors, type ColorName, type Scheme } from "./tokens";
+import { hex } from './color';
+import { colors, type ColorName, type Scheme } from './tokens';
 
 export type Palette = Record<ColorName, string>;
 

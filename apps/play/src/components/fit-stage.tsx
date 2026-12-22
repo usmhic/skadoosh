@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "../lib/cn";
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cn } from '../lib/cn';
 
-export type StageMode = "tall" | "wide";
+export type StageMode = 'tall' | 'wide';
 
 export interface StageSize {
   w: number;
@@ -42,14 +42,14 @@ export function FitStage({
   }, []);
 
   const fit = (size: StageSize) => Math.min(box.w / size.w, box.h / size.h);
-  const mode: StageMode = fit(wide) > fit(tall) ? "wide" : "tall";
-  const size = mode === "wide" ? wide : tall;
+  const mode: StageMode = fit(wide) > fit(tall) ? 'wide' : 'tall';
+  const size = mode === 'wide' ? wide : tall;
   const scale = Math.min(maxScale, fit(size));
 
   return (
     <div
       ref={ref}
-      className={cn("relative min-h-0 flex-1 overflow-hidden", className)}
+      className={cn('relative min-h-0 flex-1 overflow-hidden', className)}
       data-stage={mode}
     >
       {box.w > 0 && box.h > 0 ? (

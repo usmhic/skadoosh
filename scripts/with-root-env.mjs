@@ -24,11 +24,17 @@ if (app === '--api') {
 if (app === '--mobile' && args[1] === 'start' && !args.includes('--port')) {
   args.push('--port', env.EXPO_PORT ?? '8081');
 }
-if (!args.length) throw new Error('Usage: with-root-env.mjs [--web|--api|--mobile] <command> [args...]');
+if (!args.length)
+  throw new Error('Usage: with-root-env.mjs [--web|--api|--mobile] <command> [args...]');
 const child = spawn(args[0], args.slice(1), {
   env,
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
-child.on('error', error => { console.error(error.message); process.exitCode = 1; });
-child.on('exit', code => { process.exitCode = code ?? 1; });
+child.on('error', (error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
+child.on('exit', (code) => {
+  process.exitCode = code ?? 1;
+});

@@ -1,1 +1,1 @@
-declare module "@skaddosh/ui/globals.css";
+declare module '@skaddosh/ui/globals.css';

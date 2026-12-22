@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { use, useState } from "react";
-import Link from "next/link";
-import { trpc } from "@/lib/trpc/provider";
-import type { PublicProject } from "@/lib/trpc/types";
-import { Avatar, AvatarFallback, AvatarImage } from "@skaddosh/ui/components/ui/avatar";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { cn } from "@skaddosh/ui/lib/utils";
+import { use, useState } from 'react';
+import Link from 'next/link';
+import { trpc } from '@/lib/trpc/provider';
+import type { PublicProject } from '@/lib/trpc/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@skaddosh/ui/components/ui/avatar';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   ArrowUpRightIcon,
   CheckCircle2Icon,
@@ -23,15 +23,15 @@ import {
   PenLineIcon,
   SparklesIcon,
   SproutIcon,
-} from "lucide-react";
-import { GenerativeCover } from "@/components/gallery/generative-cover";
-import { ContributeDialog, ContributorsSection } from "@/components/project/contributors-section";
-import { LicensesSection } from "@/components/project/licenses-section";
-import { ProjectTravel } from "@/components/project/project-travel";
-import { mediumLabel } from "@/lib/mediums";
-import { BodyContent } from "@/components/body-content";
-import { FollowButton } from "@/components/follow-button";
-import { BackProjectDialog, GiveKudosDialog } from "@/components/kudos/kudos-dialogs";
+} from 'lucide-react';
+import { GenerativeCover } from '@/components/gallery/generative-cover';
+import { ContributeDialog, ContributorsSection } from '@/components/project/contributors-section';
+import { LicensesSection } from '@/components/project/licenses-section';
+import { ProjectTravel } from '@/components/project/project-travel';
+import { mediumLabel } from '@/lib/mediums';
+import { BodyContent } from '@/components/body-content';
+import { FollowButton } from '@/components/follow-button';
+import { BackProjectDialog, GiveKudosDialog } from '@/components/kudos/kudos-dialogs';
 import {
   BackingProgress,
   HumanMadeNote,
@@ -40,7 +40,7 @@ import {
   VerifiedBadge,
   initials,
   timeAgo,
-} from "@/components/kudos/kudos-ui";
+} from '@/components/kudos/kudos-ui';
 
 export default function ProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = use(params);
@@ -52,7 +52,9 @@ export default function ProjectPage({ params }: { params: Promise<{ projectId: s
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <p className="font-display text-4xl">Project not found</p>
-        <p className="mt-2 text-sm text-muted-foreground">It may still be a draft, or it was removed.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          It may still be a draft, or it was removed.
+        </p>
         <Button asChild variant="outline" className="mt-6 rounded-full">
           <Link href="/">Explore the gallery</Link>
         </Button>
@@ -68,7 +70,7 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
   const [backOpen, setBackOpen] = useState(false);
   const [contribute, setContribute] = useState<{ role: string } | null>(null);
   const offers = trpc.licenses.offers.useQuery({ projectId: project.id });
-  const isCancelled = project.stage === "cancelled";
+  const isCancelled = project.stage === 'cancelled';
   const kudosNotes = project.recentKudos.filter((k) => k.message).slice(0, 6);
   const canLicense = (offers.data?.offers.length ?? 0) > 0;
   const signedIn = project.viewer.signedIn;
@@ -80,39 +82,66 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
           {project.coverImage ? (
             <img src={project.coverImage} alt="" className="size-full object-cover" />
           ) : (
-            <GenerativeCover id={project.id} accent={project.accentColor} medium={project.medium} title={project.title} />
+            <GenerativeCover
+              id={project.id}
+              accent={project.accentColor}
+              medium={project.medium}
+              title={project.title}
+            />
           )}
         </div>
 
         <header className="mt-8 max-w-4xl">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-muted px-2.5 py-1 font-medium">{mediumLabel(project.medium)}</span>
-            {project.stage !== "released" && project.stage !== "sustaining" ? <StageBadge stage={project.stage} /> : null}
+            <span className="rounded-full bg-muted px-2.5 py-1 font-medium">
+              {mediumLabel(project.medium)}
+            </span>
+            {project.stage !== 'released' && project.stage !== 'sustaining' ? (
+              <StageBadge stage={project.stage} />
+            ) : null}
             {project.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
-                {tag.replace(/-/g, " ")}
+              <span
+                key={tag}
+                className="rounded-full border border-border px-2.5 py-1 text-muted-foreground"
+              >
+                {tag.replace(/-/g, ' ')}
               </span>
             ))}
           </div>
           <h1 className="mt-5 text-balance font-display text-5xl leading-[0.95] tracking-tight sm:text-7xl">
-            {project.title || "Untitled project"}
+            {project.title || 'Untitled project'}
           </h1>
-          {project.pitch ? <p className="mt-5 max-w-2xl text-pretty text-xl leading-8 text-muted-foreground">{project.pitch}</p> : null}
+          {project.pitch ? (
+            <p className="mt-5 max-w-2xl text-pretty text-xl leading-8 text-muted-foreground">
+              {project.pitch}
+            </p>
+          ) : null}
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href={`/${project.creator.username ?? ""}`} className="flex items-center gap-3">
+            <Link href={`/${project.creator.username ?? ''}`} className="flex items-center gap-3">
               <Avatar className="size-10">
-                {project.creator.image ? <AvatarImage src={project.creator.image} alt="" className="object-cover" /> : null}
-                <AvatarFallback className="text-xs font-semibold">{initials(project.creator.name)}</AvatarFallback>
+                {project.creator.image ? (
+                  <AvatarImage src={project.creator.image} alt="" className="object-cover" />
+                ) : null}
+                <AvatarFallback className="text-xs font-semibold">
+                  {initials(project.creator.name)}
+                </AvatarFallback>
               </Avatar>
               <span>
                 <span className="flex items-center gap-1 text-sm font-medium">
                   {project.creator.name} <VerifiedBadge verified={project.creator.verified} />
                 </span>
-                <span className="block text-xs text-muted-foreground">@{project.creator.username}</span>
+                <span className="block text-xs text-muted-foreground">
+                  @{project.creator.username}
+                </span>
               </span>
             </Link>
             {!project.viewer.isOwner ? (
-              <FollowButton creatorId={project.creator.id} following={project.viewer.following} signedIn={signedIn} onChanged={refetch} />
+              <FollowButton
+                creatorId={project.creator.id}
+                following={project.viewer.following}
+                signedIn={signedIn}
+                onChanged={refetch}
+              />
             ) : (
               <Button asChild size="sm" variant="outline" className="rounded-full">
                 <Link href={`/studio/projects/${project.id}`}>
@@ -133,10 +162,16 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
               <>
                 {project.description ? (
                   <div className="max-w-2xl">
-                    <BodyContent text={project.description} lang="en" accent={project.accentColor} />
+                    <BodyContent
+                      text={project.description}
+                      lang="en"
+                      accent={project.accentColor}
+                    />
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">The creator hasn&apos;t written the story yet.</p>
+                  <p className="text-sm text-muted-foreground">
+                    The creator hasn&apos;t written the story yet.
+                  </p>
                 )}
                 {project.images.length ? (
                   <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -168,27 +203,45 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
           </Section>
 
           {project.milestones.length ? (
-            <Section title="Milestones" hint="Backing is released to the creator as each one is delivered.">
+            <Section
+              title="Milestones"
+              hint="Backing is released to the creator as each one is delivered."
+            >
               <ol className="relative max-w-2xl space-y-6 border-l border-border pl-7">
                 {project.milestones.map((m) => {
                   const delivered = Boolean(m.deliveredAt);
                   return (
                     <li key={m.id} className="relative">
-                      <span className={cn("absolute -left-[2.2rem] top-0.5 flex size-5 items-center justify-center rounded-full bg-background", delivered ? "text-cold" : "text-muted-foreground")}>
-                        {delivered ? <CheckCircle2Icon className="size-5" /> : <CircleDashedIcon className="size-5" />}
+                      <span
+                        className={cn(
+                          'absolute -left-[2.2rem] top-0.5 flex size-5 items-center justify-center rounded-full bg-background',
+                          delivered ? 'text-cold' : 'text-muted-foreground',
+                        )}
+                      >
+                        {delivered ? (
+                          <CheckCircle2Icon className="size-5" />
+                        ) : (
+                          <CircleDashedIcon className="size-5" />
+                        )}
                       </span>
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                         <p className="font-medium">{m.title}</p>
-                        <span className="text-xs text-cold tabular-nums">releases {m.releasePercent}%</span>
+                        <span className="text-xs text-cold tabular-nums">
+                          releases {m.releasePercent}%
+                        </span>
                         <span className="text-xs text-muted-foreground">
                           {delivered
                             ? `Delivered ${timeAgo(m.deliveredAt!)}`
                             : m.dueAt
-                              ? `Planned ${new Date(m.dueAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
-                              : "Planned"}
+                              ? `Planned ${new Date(m.dueAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+                              : 'Planned'}
                         </span>
                       </div>
-                      {m.description ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{m.description}</p> : null}
+                      {m.description ? (
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                          {m.description}
+                        </p>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -196,16 +249,32 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
             </Section>
           ) : null}
 
-          <Section title="Process" hint="Dated notes from the creator. Watching the work get made is how you know a person made it.">
+          <Section
+            title="Process"
+            hint="Dated notes from the creator. Watching the work get made is how you know a person made it."
+          >
             {project.updates.length ? (
               <ol className="max-w-2xl space-y-8">
                 {project.updates.map((u) => (
                   <li key={u.id}>
                     <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {u.kind === "milestone" ? <FlagIcon className="size-3 text-cold" /> : u.kind === "stage" ? <SparklesIcon className="size-3 text-hot" /> : <PenLineIcon className="size-3" />}
-                      {u.kind === "milestone" ? "Milestone delivered" : u.kind === "stage" ? "Stage change" : "Process note"} · {timeAgo(u.createdAt)}
+                      {u.kind === 'milestone' ? (
+                        <FlagIcon className="size-3 text-cold" />
+                      ) : u.kind === 'stage' ? (
+                        <SparklesIcon className="size-3 text-hot" />
+                      ) : (
+                        <PenLineIcon className="size-3" />
+                      )}
+                      {u.kind === 'milestone'
+                        ? 'Milestone delivered'
+                        : u.kind === 'stage'
+                          ? 'Stage change'
+                          : 'Process note'}{' '}
+                      · {timeAgo(u.createdAt)}
                     </p>
-                    <p className="mt-2 whitespace-pre-line font-serif text-lg leading-8">{u.body}</p>
+                    <p className="mt-2 whitespace-pre-line font-serif text-lg leading-8">
+                      {u.body}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -214,24 +283,48 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
             )}
           </Section>
 
-          <ContributorsSection projectId={project.id} creator={project.creator} isOwner={project.viewer.isOwner} />
+          <ContributorsSection
+            projectId={project.id}
+            creator={project.creator}
+            isOwner={project.viewer.isOwner}
+          />
 
           <ProjectTravel projectId={project.id} isOwner={project.viewer.isOwner} />
 
           {project.openRoles.length ? (
-            <Section title="Looking for" hint="Open roles on this project. Offer your skills and agree on credit and a share with the creator.">
+            <Section
+              title="Looking for"
+              hint="Open roles on this project. Offer your skills and agree on credit and a share with the creator."
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 {project.openRoles.map((role) => (
-                  <div key={role.title} className="flex flex-col rounded-3xl border border-border bg-card p-5">
+                  <div
+                    key={role.title}
+                    className="flex flex-col rounded-3xl border border-border bg-card p-5"
+                  >
                     <p className="font-medium">{role.title}</p>
-                    {role.description ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{role.description}</p> : null}
+                    {role.description ? (
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        {role.description}
+                      </p>
+                    ) : null}
                     {!project.viewer.isOwner ? (
                       signedIn ? (
-                        <Button size="sm" variant="outline" className="mt-4 w-fit rounded-full" onClick={() => setContribute({ role: role.title })}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="mt-4 w-fit rounded-full"
+                          onClick={() => setContribute({ role: role.title })}
+                        >
                           <HandIcon className="size-3.5" /> Offer to help
                         </Button>
                       ) : (
-                        <Button asChild size="sm" variant="outline" className="mt-4 w-fit rounded-full">
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="outline"
+                          className="mt-4 w-fit rounded-full"
+                        >
                           <Link href="/auth/login">Sign in to offer help</Link>
                         </Button>
                       )
@@ -242,30 +335,50 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
             </Section>
           ) : null}
 
-          <LicensesSection projectId={project.id} isOwner={project.viewer.isOwner} signedIn={signedIn} />
+          <LicensesSection
+            projectId={project.id}
+            isOwner={project.viewer.isOwner}
+            signedIn={signedIn}
+          />
 
-          <Section title="Backers" hint="Backer numbers are permanent. Early believers backed while this was still an idea.">
+          <Section
+            title="Backers"
+            hint="Backer numbers are permanent. Early believers backed while this was still an idea."
+          >
             {project.backers.length ? (
               <ul className="flex flex-wrap gap-2">
                 {project.backers.map((b) => (
                   <li key={b.backerNumber}>
                     <Link
-                      href={`/${b.backer.username ?? ""}`}
-                      className={cn("flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs transition-colors hover:bg-muted", b.earlyBeliever ? "border-cold/40 bg-cold-soft/60" : "border-border bg-card")}
+                      href={`/${b.backer.username ?? ''}`}
+                      className={cn(
+                        'flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs transition-colors hover:bg-muted',
+                        b.earlyBeliever
+                          ? 'border-cold/40 bg-cold-soft/60'
+                          : 'border-border bg-card',
+                      )}
                     >
                       <Avatar className="size-6">
-                        {b.backer.image ? <AvatarImage src={b.backer.image} alt="" className="object-cover" /> : null}
-                        <AvatarFallback className="text-[0.55rem] font-semibold">{initials(b.backer.name)}</AvatarFallback>
+                        {b.backer.image ? (
+                          <AvatarImage src={b.backer.image} alt="" className="object-cover" />
+                        ) : null}
+                        <AvatarFallback className="text-[0.55rem] font-semibold">
+                          {initials(b.backer.name)}
+                        </AvatarFallback>
                       </Avatar>
                       <span className="font-medium">{b.backer.name}</span>
                       <span className="font-mono text-muted-foreground">#{b.backerNumber}</span>
-                      {b.earlyBeliever ? <span className="font-semibold text-cold">early</span> : null}
+                      {b.earlyBeliever ? (
+                        <span className="font-semibold text-cold">early</span>
+                      ) : null}
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">No backers yet. The first one becomes backer #1.</p>
+              <p className="text-sm text-muted-foreground">
+                No backers yet. The first one becomes backer #1.
+              </p>
             )}
           </Section>
 
@@ -276,7 +389,8 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
                   <li key={k.id} className="rounded-3xl border border-border bg-card p-5">
                     <p className="font-serif text-lg leading-7">“{k.message}”</p>
                     <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                      <KudosAmount temp="hot" value={k.amount} size="xs" /> {k.giver?.name ?? "Someone"} · {timeAgo(k.createdAt)}
+                      <KudosAmount temp="hot" value={k.amount} size="xs" />{' '}
+                      {k.giver?.name ?? 'Someone'} · {timeAgo(k.createdAt)}
                     </p>
                   </li>
                 ))}
@@ -287,7 +401,9 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
 
         <aside className="order-first space-y-4 lg:order-none lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-            <p className="text-sm font-medium">{project.viewer.isOwner ? "How people support this" : "Support this work"}</p>
+            <p className="text-sm font-medium">
+              {project.viewer.isOwner ? 'How people support this' : 'Support this work'}
+            </p>
 
             <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
               <Stat label="Kudos" value={project.backing.kudosReceived} />
@@ -301,7 +417,11 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
               </p>
             ) : project.backing.goal > 0 && project.backing.acceptsBacking ? (
               <div className="mt-5">
-                <BackingProgress cold={project.backing.cold} goal={project.backing.goal} released={project.backing.releasedPercent} />
+                <BackingProgress
+                  cold={project.backing.cold}
+                  goal={project.backing.goal}
+                  released={project.backing.releasedPercent}
+                />
               </div>
             ) : null}
 
@@ -311,7 +431,7 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
                   icon={HandHeartIcon}
                   title="Appreciate"
                   body="Give Kudos as a thank-you. They go to the creator."
-                  href={signedIn ? undefined : "/auth/signup"}
+                  href={signedIn ? undefined : '/auth/signup'}
                   onClick={() => setGiveOpen(true)}
                 />
                 {project.backing.acceptsBacking ? (
@@ -319,36 +439,55 @@ function ProjectView({ project, refetch }: { project: PublicProject; refetch: ()
                     icon={SproutIcon}
                     title="Back"
                     body={`Fund what's next. Backing now counts ${(project.backing.stageWeightPercent ?? 100) / 100}× and early backers share in success.`}
-                    href={signedIn ? undefined : "/auth/signup"}
+                    href={signedIn ? undefined : '/auth/signup'}
                     onClick={() => setBackOpen(true)}
                   />
                 ) : null}
                 {canLicense ? (
-                  <SupportAction icon={FileBadgeIcon} title="License" body="Buy the right to use this work, with a verifiable certificate." href="#license" />
+                  <SupportAction
+                    icon={FileBadgeIcon}
+                    title="License"
+                    body="Buy the right to use this work, with a verifiable certificate."
+                    href="#license"
+                  />
                 ) : null}
                 <SupportAction
                   icon={HandshakeIcon}
                   title="Contribute"
                   body="Offer your skills for credit, and a share if you both agree."
-                  href={signedIn ? undefined : "/auth/signup"}
-                  onClick={() => setContribute({ role: "" })}
+                  href={signedIn ? undefined : '/auth/signup'}
+                  onClick={() => setContribute({ role: '' })}
                 />
               </div>
             ) : null}
 
             <p className="mt-5 text-xs leading-5 text-muted-foreground">
-              Kudos and backing are support, not ownership. Backers share {project.backing.backerSharePercent}% of what this
-              project earns, up to {project.backing.returnCapPercent / 100}×.{" "}
+              Kudos and backing are support, not ownership. Backers share{' '}
+              {project.backing.backerSharePercent}% of what this project earns, up to{' '}
+              {project.backing.returnCapPercent / 100}×.{' '}
               <Link href="/how-it-works" className="underline underline-offset-2">
                 How it works
               </Link>
             </p>
-            {project.lastUpdateAt ? <p className="mt-3 text-xs text-muted-foreground">Last update {timeAgo(project.lastUpdateAt)}</p> : null}
+            {project.lastUpdateAt ? (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Last update {timeAgo(project.lastUpdateAt)}
+              </p>
+            ) : null}
           </div>
 
-          {project.viewer.backing ? <YourBacking projectId={project.id} backing={project.viewer.backing} onChanged={refetch} /> : null}
+          {project.viewer.backing ? (
+            <YourBacking
+              projectId={project.id}
+              backing={project.viewer.backing}
+              onChanged={refetch}
+            />
+          ) : null}
 
-          <HumanMadeNote aiUsage={project.aiUsage} confirmed={Boolean(project.humanMadeConfirmedAt)} />
+          <HumanMadeNote
+            aiUsage={project.aiUsage}
+            confirmed={Boolean(project.humanMadeConfirmedAt)}
+          />
         </aside>
       </div>
 
@@ -412,7 +551,8 @@ function SupportAction({
       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
     </>
   );
-  const className = "group flex w-full items-center gap-3 bg-card p-3.5 text-left transition-colors hover:bg-muted/60";
+  const className =
+    'group flex w-full items-center gap-3 bg-card p-3.5 text-left transition-colors hover:bg-muted/60';
   return href ? (
     <Link href={href} className={className}>
       {content}
@@ -424,11 +564,21 @@ function SupportAction({
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section>
       <h2 className="font-display text-4xl tracking-tight">{title}</h2>
-      {hint ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{hint}</p>
+      ) : null}
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -449,7 +599,7 @@ function YourBacking({
   onChanged,
 }: {
   projectId: string;
-  backing: NonNullable<PublicProject["viewer"]["backing"]>;
+  backing: NonNullable<PublicProject['viewer']['backing']>;
   onChanged: () => void;
 }) {
   const utils = trpc.useUtils();
@@ -464,12 +614,18 @@ function YourBacking({
     <div className="rounded-3xl border border-cold/30 bg-cold-soft/50 p-5">
       <p className="text-xs font-semibold uppercase tracking-wider text-cold">
         You&apos;re backer #{backing.backerNumber}
-        {backing.earlyBeliever ? " · early believer" : ""}
+        {backing.earlyBeliever ? ' · early believer' : ''}
       </p>
       <dl className="mt-3 space-y-1.5 text-sm">
-        <Row label="Committed" value={<KudosAmount temp="cold" value={backing.amount} size="xs" />} />
+        <Row
+          label="Committed"
+          value={<KudosAmount temp="cold" value={backing.amount} size="xs" />}
+        />
         <Row label="Still locked" value={<span className="tabular-nums">{backing.locked}</span>} />
-        <Row label="Released to creator" value={<span className="tabular-nums">{backing.released}</span>} />
+        <Row
+          label="Released to creator"
+          value={<span className="tabular-nums">{backing.released}</span>}
+        />
         <Row
           label="Returned to you"
           value={
@@ -492,7 +648,9 @@ function YourBacking({
           Changed your mind? Withdraw (within 48 hours)
         </Button>
       ) : null}
-      {withdraw.error ? <p className="mt-2 text-xs text-destructive">{withdraw.error.message}</p> : null}
+      {withdraw.error ? (
+        <p className="mt-2 text-xs text-destructive">{withdraw.error.message}</p>
+      ) : null}
     </div>
   );
 }
@@ -506,7 +664,13 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function LockedStory({ project, onUnlocked }: { project: Extract<PublicProject, { locked: true }>; onUnlocked: () => void }) {
+function LockedStory({
+  project,
+  onUnlocked,
+}: {
+  project: Extract<PublicProject, { locked: true }>;
+  onUnlocked: () => void;
+}) {
   const [sent, setSent] = useState(false);
   const unlock = trpc.access.unlockWithKudos.useMutation({ onSuccess: onUnlocked });
   const request = trpc.access.request.useMutation({ onSuccess: () => setSent(true) });
@@ -521,19 +685,25 @@ function LockedStory({ project, onUnlocked }: { project: Extract<PublicProject, 
           <Button asChild size="sm" className="rounded-full">
             <Link href="/auth/login">Sign in to unlock</Link>
           </Button>
-        ) : project.unlockMethod === "kudos" ? (
+        ) : project.unlockMethod === 'kudos' ? (
           <Button
             size="sm"
             className="rounded-full bg-hot text-hot-foreground hover:bg-hot/90"
             disabled={unlock.isPending}
-            onClick={() => unlock.mutate({ contentType: "project", contentId: project.id })}
+            onClick={() => unlock.mutate({ contentType: 'project', contentId: project.id })}
           >
             Unlock for {project.kudosPrice} Kudos
           </Button>
         ) : sent ? (
           <p className="text-sm font-medium">Request sent</p>
         ) : (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={request.isPending} onClick={() => request.mutate({ contentType: "project", contentId: project.id })}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={request.isPending}
+            onClick={() => request.mutate({ contentType: 'project', contentId: project.id })}
+          >
             Request access
           </Button>
         )}

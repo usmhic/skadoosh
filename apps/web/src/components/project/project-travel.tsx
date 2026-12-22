@@ -1,16 +1,18 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { trpc } from "@/lib/trpc/provider";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Loader2Icon, MapPinIcon } from "lucide-react";
-import { CollectionCard } from "@/components/travel/collection-card";
+import { useRouter } from 'next/navigation';
+import { trpc } from '@/lib/trpc/provider';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { Loader2Icon, MapPinIcon } from 'lucide-react';
+import { CollectionCard } from '@/components/travel/collection-card';
 
 /** Travel collections linked to a project: where the work was researched, recorded, or made. */
 export function ProjectTravel({ projectId, isOwner }: { projectId: string; isOwner: boolean }) {
   const router = useRouter();
   const collections = trpc.trips.forProject.useQuery({ projectId });
-  const create = trpc.trips.create.useMutation({ onSuccess: ({ id }) => router.push(`/travel/${id}`) });
+  const create = trpc.trips.create.useMutation({
+    onSuccess: ({ id }) => router.push(`/travel/${id}`),
+  });
   if (!collections.data || (!collections.data.length && !isOwner)) return null;
 
   return (
@@ -18,11 +20,24 @@ export function ProjectTravel({ projectId, isOwner }: { projectId: string; isOwn
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-3xl tracking-tight">Places behind this work</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Photos and stories from where it was researched, recorded, or made.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            Photos and stories from where it was researched, recorded, or made.
+          </p>
         </div>
         {isOwner ? (
-          <Button variant="outline" size="sm" className="h-9" disabled={create.isPending} onClick={() => create.mutate({ projectId, title: "Places behind the work" })}>
-            {create.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <MapPinIcon className="size-4" />} New travel collection
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9"
+            disabled={create.isPending}
+            onClick={() => create.mutate({ projectId, title: 'Places behind the work' })}
+          >
+            {create.isPending ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : (
+              <MapPinIcon className="size-4" />
+            )}{' '}
+            New travel collection
           </Button>
         ) : null}
       </div>

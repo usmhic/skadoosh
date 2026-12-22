@@ -2,6 +2,7 @@
   "name": "@skaddosh/ui",
   "version": "0.1.0",
   "private": true,
+  "description": "Shared web components (shadcn-style) and styles for the skaddosh web app.",
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss": "./postcss.config.mjs",
@@ -11,7 +12,7 @@
     "./lib/*": "./src/lib/*.ts"
   },
   "scripts": {
-    "lint": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "1.1.2",

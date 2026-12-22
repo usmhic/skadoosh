@@ -1,24 +1,23 @@
-"use client";
-import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { useTheme } from "next-themes";
-import { useSession } from "@/lib/auth";
-import { trpc } from "@/lib/trpc/provider";
-import { useLang, SITE_LANGS } from "@/lib/lang-context";
-import { Button } from "@skaddosh/ui/components/ui/button";
-import { Input } from "@skaddosh/ui/components/ui/input";
-import { Label } from "@skaddosh/ui/components/ui/label";
+'use client';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useTheme } from 'next-themes';
+import { useSession } from '@/lib/auth';
+import { trpc } from '@/lib/trpc/provider';
+import { useLang, SITE_LANGS } from '@/lib/lang-context';
+import { Button } from '@skaddosh/ui/components/ui/button';
+import { Input } from '@skaddosh/ui/components/ui/input';
+import { Label } from '@skaddosh/ui/components/ui/label';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@skaddosh/ui/components/ui/card";
-import { Separator } from "@skaddosh/ui/components/ui/separator";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
-import { AvatarUpload } from "@/components/avatar-upload";
-import { cn } from "@skaddosh/ui/lib/utils";
+} from '@skaddosh/ui/components/ui/card';
+import { Separator } from '@skaddosh/ui/components/ui/separator';
+import { AvatarUpload } from '@/components/avatar-upload';
+import { cn } from '@skaddosh/ui/lib/utils';
 import {
   UserIcon,
   BellIcon,
@@ -31,31 +30,31 @@ import {
   MonitorIcon,
   MoonIcon,
   SunIcon,
-} from "lucide-react";
+} from 'lucide-react';
 
 const CATEGORIES = [
-  "intellectual-property",
-  "science",
-  "technology",
-  "philosophy",
-  "literature",
-  "history",
-  "politics",
-  "economics",
-  "art",
-  "culture",
-  "society",
-  "environment",
+  'intellectual-property',
+  'science',
+  'technology',
+  'philosophy',
+  'literature',
+  'history',
+  'politics',
+  'economics',
+  'art',
+  'culture',
+  'society',
+  'environment',
 ] as const;
 
-type SettingsTab = "profile" | "notifications" | "privacy" | "preferences";
+type SettingsTab = 'profile' | 'notifications' | 'privacy' | 'preferences';
 
 export default function SettingsPage() {
   const searchParams = useSearchParams();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const { lang, setLang } = useLang();
   const { data: session } = useSession();
-  type SessionUser = NonNullable<typeof session>["user"] & {
+  type SessionUser = NonNullable<typeof session>['user'] & {
     role?: string;
     username?: string;
     bio?: string;
@@ -64,28 +63,25 @@ export default function SettingsPage() {
   };
   const sessionUser = session?.user as SessionUser | undefined;
 
-  const initialTab = searchParams.get("tab") as SettingsTab | null;
+  const initialTab = searchParams.get('tab') as SettingsTab | null;
   const [tab, setTab] = useState<SettingsTab>(
-    initialTab &&
-      ["profile", "notifications", "privacy", "preferences"].includes(
-        initialTab,
-      )
+    initialTab && ['profile', 'notifications', 'privacy', 'preferences'].includes(initialTab)
       ? initialTab
-      : "profile",
+      : 'profile',
   );
   const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState("");
+  const [saveError, setSaveError] = useState('');
 
   // Profile form state
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
-  const [bio, setBio] = useState("");
-  const [website, setWebsite] = useState("");
-  const [location, setLocation] = useState("");
+  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const [bio, setBio] = useState('');
+  const [website, setWebsite] = useState('');
+  const [location, setLocation] = useState('');
   const [image, setImage] = useState<string | null>(null);
 
   // Settings state
-  const [prefLang, setPrefLang] = useState<"ar" | "en" | "fr" | "es">("en");
+  const [prefLang, setPrefLang] = useState<'ar' | 'en' | 'fr' | 'es'>('en');
   const [emailNotif, setEmailNotif] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
   const [profilePublic, setProfilePublic] = useState(true);
@@ -99,25 +95,21 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (userData) {
-      setName(userData.user.name ?? "");
-      setUsername(userData.user.username ?? "");
-      setBio(userData.user.bio ?? "");
-      setWebsite((userData.user as { website?: string }).website ?? "");
-      setLocation((userData.user as { location?: string }).location ?? "");
+      setName(userData.user.name ?? '');
+      setUsername(userData.user.username ?? '');
+      setBio(userData.user.bio ?? '');
+      setWebsite((userData.user as { website?: string }).website ?? '');
+      setLocation((userData.user as { location?: string }).location ?? '');
       setImage((userData.user as { image?: string | null }).image ?? null);
       if (userData.settings) {
-        const savedLang =
-          (userData.settings.preferredLang as "ar" | "en" | "fr" | "es") ??
-          lang;
+        const savedLang = (userData.settings.preferredLang as 'ar' | 'en' | 'fr' | 'es') ?? lang;
         setPrefLang(savedLang);
         setEmailNotif(userData.settings.emailNotifications);
         setMarketingEmails(userData.settings.marketingEmails);
         setProfilePublic(userData.settings.profilePublic);
         setShowKudos(userData.settings.showKudosBalance);
         try {
-          setCategories(
-            JSON.parse(userData.settings.contentCategories ?? "[]") as string[],
-          );
+          setCategories(JSON.parse(userData.settings.contentCategories ?? '[]') as string[]);
         } catch {
           setCategories([]);
         }
@@ -126,7 +118,7 @@ export default function SettingsPage() {
   }, [lang, userData]);
 
   const handleSaveProfile = async () => {
-    setSaveError("");
+    setSaveError('');
     try {
       await updateProfile.mutateAsync({
         name: name || undefined,
@@ -139,15 +131,13 @@ export default function SettingsPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Could not save your profile.",
-      );
+      setSaveError(error instanceof Error ? error.message : 'Could not save your profile.');
     }
   };
 
   const handleAvatarChange = async (url: string) => {
     setImage(url);
-    setSaveError("");
+    setSaveError('');
     try {
       await updateProfile.mutateAsync({ image: url });
       await utils.users.me.invalidate();
@@ -155,14 +145,12 @@ export default function SettingsPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Could not update your photo.",
-      );
+      setSaveError(error instanceof Error ? error.message : 'Could not update your photo.');
     }
   };
 
   const handleSaveSettings = async () => {
-    setSaveError("");
+    setSaveError('');
     try {
       await updateSettings.mutateAsync({
         preferredLang: prefLang,
@@ -176,36 +164,30 @@ export default function SettingsPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
-      setSaveError(
-        error instanceof Error
-          ? error.message
-          : "Could not save your preferences.",
-      );
+      setSaveError(error instanceof Error ? error.message : 'Could not save your preferences.');
     }
   };
 
   const toggleCategory = (c: string) =>
-    setCategories((prev) =>
-      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c],
-    );
+    setCategories((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
 
   const initials =
     sessionUser?.name
-      ?.split(" ")
+      ?.split(' ')
       .map((n) => n[0])
-      .join("")
+      .join('')
       .slice(0, 2)
-      .toUpperCase() ?? "??";
+      .toUpperCase() ?? '??';
 
   const TABS: {
     id: SettingsTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    { id: "profile", label: "Profile", icon: UserIcon },
-    { id: "preferences", label: "Preferences", icon: GlobeIcon },
-    { id: "notifications", label: "Notifications", icon: BellIcon },
-    { id: "privacy", label: "Privacy", icon: ShieldIcon },
+    { id: 'profile', label: 'Profile', icon: UserIcon },
+    { id: 'preferences', label: 'Preferences', icon: GlobeIcon },
+    { id: 'notifications', label: 'Notifications', icon: BellIcon },
+    { id: 'privacy', label: 'Privacy', icon: ShieldIcon },
   ];
 
   return (
@@ -238,12 +220,12 @@ export default function SettingsPage() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                aria-current={tab === id ? "page" : undefined}
+                aria-current={tab === id ? 'page' : undefined}
                 className={cn(
-                  "flex w-auto shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors sm:w-full",
+                  'flex w-auto shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors sm:w-full',
                   tab === id
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/50",
+                    ? 'bg-accent text-accent-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-accent/50',
                 )}
               >
                 <Icon className="size-4 shrink-0" />
@@ -256,13 +238,12 @@ export default function SettingsPage() {
         {/* Content */}
         <div className="flex-1 min-w-0">
           {/* ── Profile ────────────────────────────────────── */}
-          {tab === "profile" && (
+          {tab === 'profile' && (
             <Card>
               <CardHeader>
                 <CardTitle>Public profile</CardTitle>
                 <CardDescription>
-                  This information is visible to people who open your public
-                  profile.
+                  This information is visible to people who open your public profile.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -276,9 +257,7 @@ export default function SettingsPage() {
                   />
                   <div>
                     <p className="text-sm font-medium">{sessionUser?.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {sessionUser?.email}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{sessionUser?.email}</p>
                   </div>
                 </div>
                 <Separator />
@@ -301,22 +280,15 @@ export default function SettingsPage() {
                       <Input
                         id="username"
                         value={username}
-                        onChange={(e) =>
-                          setUsername(e.target.value.toLowerCase())
-                        }
+                        onChange={(e) => setUsername(e.target.value.toLowerCase())}
                         placeholder="username"
                         className="rounded-l-none"
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                      <span>skaddosh/{username || "username"}</span>
+                      <span>skaddosh/{username || 'username'}</span>
                       {username ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          asChild
-                        >
+                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" asChild>
                           <a href={`/${username}`}>
                             View profile <ArrowUpRightIcon className="size-3" />
                           </a>
@@ -336,9 +308,7 @@ export default function SettingsPage() {
                     placeholder="Tell people a little about yourself..."
                     className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                   />
-                  <p className="text-xs text-muted-foreground text-right">
-                    {bio.length}/300
-                  </p>
+                  <p className="text-xs text-muted-foreground text-right">{bio.length}/300</p>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
@@ -368,11 +338,7 @@ export default function SettingsPage() {
                       Saved!
                     </span>
                   )}
-                  <Button
-                    onClick={handleSaveProfile}
-                    disabled={updateProfile.isPending}
-                    size="sm"
-                  >
+                  <Button onClick={handleSaveProfile} disabled={updateProfile.isPending} size="sm">
                     {updateProfile.isPending && (
                       <Loader2Icon className="size-4 mr-1.5 animate-spin" />
                     )}
@@ -384,13 +350,11 @@ export default function SettingsPage() {
           )}
 
           {/* ── Preferences ─────────────────────────────────── */}
-          {tab === "preferences" && (
+          {tab === 'preferences' && (
             <Card>
               <CardHeader>
                 <CardTitle>Reading preferences</CardTitle>
-                <CardDescription>
-                  Personalise your skaddosh experience.
-                </CardDescription>
+                <CardDescription>Personalise your skaddosh experience.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Language */}
@@ -407,11 +371,11 @@ export default function SettingsPage() {
                           setLang(l.code);
                         }}
                         className={cn(
-                          "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
-                          l.code === "ar" ? "font-arabic" : "",
+                          'rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors',
+                          l.code === 'ar' ? 'font-arabic' : '',
                           prefLang === l.code
-                            ? "border-primary bg-primary/5 text-primary"
-                            : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
                         )}
                       >
                         {l.label}
@@ -424,24 +388,24 @@ export default function SettingsPage() {
                 <div className="space-y-2">
                   <Label>Theme</Label>
                   <p className="text-xs text-muted-foreground">
-                    Choose how the app looks on this device. Current:{" "}
-                    {resolvedTheme ?? theme ?? "system"}.
+                    Choose how the app looks on this device. Current:{' '}
+                    {resolvedTheme ?? theme ?? 'system'}.
                   </p>
                   <div className="grid gap-2 sm:grid-cols-3">
                     {[
-                      { value: "system", label: "System", icon: MonitorIcon },
-                      { value: "light", label: "Light", icon: SunIcon },
-                      { value: "dark", label: "Dark", icon: MoonIcon },
+                      { value: 'system', label: 'System', icon: MonitorIcon },
+                      { value: 'light', label: 'Light', icon: SunIcon },
+                      { value: 'dark', label: 'Dark', icon: MoonIcon },
                     ].map(({ value, label, icon: Icon }) => (
                       <button
                         key={value}
                         type="button"
                         onClick={() => setTheme(value)}
                         className={cn(
-                          "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                          'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
                           theme === value
-                            ? "border-primary bg-primary/5 text-primary"
-                            : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
                         )}
                       >
                         <Icon className="size-4" />
@@ -468,13 +432,13 @@ export default function SettingsPage() {
                         aria-pressed={categories.includes(c)}
                         onClick={() => toggleCategory(c)}
                         className={cn(
-                          "rounded-full border px-3 py-1 text-xs font-medium transition-colors capitalize",
+                          'rounded-full border px-3 py-1 text-xs font-medium transition-colors capitalize',
                           categories.includes(c)
-                            ? "border-primary bg-primary/5 text-primary"
-                            : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground',
                         )}
                       >
-                        {c.replace(/-/g, " ")}
+                        {c.replace(/-/g, ' ')}
                       </button>
                     ))}
                   </div>
@@ -502,25 +466,23 @@ export default function SettingsPage() {
           )}
 
           {/* ── Notifications ───────────────────────────────── */}
-          {tab === "notifications" && (
+          {tab === 'notifications' && (
             <Card>
               <CardHeader>
                 <CardTitle>Notifications</CardTitle>
-                <CardDescription>
-                  Choose what emails skaddosh sends you.
-                </CardDescription>
+                <CardDescription>Choose what emails skaddosh sends you.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
                 {[
                   {
-                    label: "Activity notifications",
-                    desc: "Kudos, comments, new followers.",
+                    label: 'Activity notifications',
+                    desc: 'Kudos, comments, new followers.',
                     value: emailNotif,
                     set: setEmailNotif,
                   },
                   {
-                    label: "Marketing emails",
-                    desc: "Platform announcements and featured works.",
+                    label: 'Marketing emails',
+                    desc: 'Platform announcements and featured works.',
                     value: marketingEmails,
                     set: setMarketingEmails,
                   },
@@ -540,14 +502,14 @@ export default function SettingsPage() {
                       aria-label={label}
                       onClick={() => set(!value)}
                       className={cn(
-                        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors",
-                        value ? "bg-primary" : "bg-muted",
+                        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
+                        value ? 'bg-primary' : 'bg-muted',
                       )}
                     >
                       <span
                         className={cn(
-                          "pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform",
-                          value ? "translate-x-4" : "translate-x-0",
+                          'pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform',
+                          value ? 'translate-x-4' : 'translate-x-0',
                         )}
                       />
                     </button>
@@ -576,25 +538,23 @@ export default function SettingsPage() {
           )}
 
           {/* ── Privacy ─────────────────────────────────────── */}
-          {tab === "privacy" && (
+          {tab === 'privacy' && (
             <Card>
               <CardHeader>
                 <CardTitle>Privacy</CardTitle>
-                <CardDescription>
-                  Control who can see your activity.
-                </CardDescription>
+                <CardDescription>Control who can see your activity.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
                 {[
                   {
-                    label: "Public profile",
-                    desc: "Other users can view your profile page.",
+                    label: 'Public profile',
+                    desc: 'Other users can view your profile page.',
                     value: profilePublic,
                     set: setProfilePublic,
                   },
                   {
-                    label: "Show Kudos received",
-                    desc: "Display the Kudos your work has received on your public profile. Your wallet balances always stay private.",
+                    label: 'Show Kudos received',
+                    desc: 'Display the Kudos your work has received on your public profile. Your wallet balances always stay private.',
                     value: showKudos,
                     set: setShowKudos,
                   },
@@ -614,14 +574,14 @@ export default function SettingsPage() {
                       aria-label={label}
                       onClick={() => set(!value)}
                       className={cn(
-                        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors",
-                        value ? "bg-primary" : "bg-muted",
+                        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
+                        value ? 'bg-primary' : 'bg-muted',
                       )}
                     >
                       <span
                         className={cn(
-                          "pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform",
-                          value ? "translate-x-4" : "translate-x-0",
+                          'pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform',
+                          value ? 'translate-x-4' : 'translate-x-0',
                         )}
                       />
                     </button>

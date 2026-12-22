@@ -1,12 +1,12 @@
-import { glue } from "@skaddosh/brain";
-import { useState } from "react";
-import { cn } from "../../lib/cn";
-import { sound } from "../../lib/sound";
-import { Legend } from "../shared/arcade-shell";
-import { BrainGame, type LevelProps } from "../shared/brain-shell";
+import { glue } from '@skaddosh/brain';
+import { useState } from 'react';
+import { cn } from '../../lib/cn';
+import { sound } from '../../lib/sound';
+import { Legend } from '../shared/arcade-shell';
+import { BrainGame, type LevelProps } from '../shared/brain-shell';
 
-export const GLUE_ID = "glue";
-export const NEWSPRINT = "#dcd5c5";
+export const GLUE_ID = 'glue';
+export const NEWSPRINT = '#dcd5c5';
 
 export function GluePage() {
   return (
@@ -49,7 +49,7 @@ function Page({ level, rnd, right, wrong, done }: LevelProps) {
     setBad([]);
     if (!held) {
       setHeld(tile);
-      sound.play("pick");
+      sound.play('pick');
       return;
     }
     if (held === tile) {
@@ -59,9 +59,7 @@ function Page({ level, rnd, right, wrong, done }: LevelProps) {
     const word = glue.wordOf(held, tile);
     if (word) {
       // Keep the halves in reading order.
-      const pair: [string, string] = word.startsWith(held)
-        ? [held, tile]
-        : [tile, held];
+      const pair: [string, string] = word.startsWith(held) ? [held, tile] : [tile, held];
       const next = [...words, pair];
       setWords(next);
       right(15);
@@ -104,9 +102,9 @@ function Page({ level, rnd, right, wrong, done }: LevelProps) {
               type="button"
               onClick={() => tap(tile)}
               className={cn(
-                "transition-transform",
-                held === tile && "-translate-y-1.5",
-                bad.includes(tile) && "animate-shake",
+                'transition-transform',
+                held === tile && '-translate-y-1.5',
+                bad.includes(tile) && 'animate-shake',
               )}
             >
               <Block text={tile} lifted={held === tile} />
@@ -131,11 +129,11 @@ export function Block({
   return (
     <span
       className={cn(
-        "grid place-items-center rounded-md border-2 border-[var(--ink)] bg-[#f4ead6] font-display font-bold uppercase tracking-wide text-[var(--ink)]",
+        'grid place-items-center rounded-md border-2 border-[var(--ink)] bg-[#f4ead6] font-display font-bold uppercase tracking-wide text-[var(--ink)]',
         small
-          ? "h-6 px-1.5 text-[10px] shadow-[0_2px_0_#a8784a,0_3px_0_var(--ink)]"
-          : "h-14 w-full px-1 text-lg shadow-[0_5px_0_#a8784a,0_7px_0_var(--ink)] sm:text-xl",
-        lifted && "bg-[#f2c14e]",
+          ? 'h-6 px-1.5 text-[10px] shadow-[0_2px_0_#a8784a,0_3px_0_var(--ink)]'
+          : 'h-14 w-full px-1 text-lg shadow-[0_5px_0_#a8784a,0_7px_0_var(--ink)] sm:text-xl',
+        lifted && 'bg-[#f2c14e]',
       )}
     >
       {text}

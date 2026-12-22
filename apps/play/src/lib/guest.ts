@@ -1,6 +1,6 @@
-import { rankOf, type PlayState, type RunInput } from "@skaddosh/play-core";
-import { useSyncExternalStore } from "react";
-import { appShell } from "./app-shell";
+import { rankOf, type PlayState, type RunInput } from '@skaddosh/play-core';
+import { useSyncExternalStore } from 'react';
+import { appShell } from './app-shell';
 
 /**
  * Who's playing on this device. Everyone starts as a guest: a name and a country, no sign-up.
@@ -22,7 +22,7 @@ export interface Account {
   email: string | null;
 }
 
-export type Provider = "google" | "apple";
+export type Provider = 'google' | 'apple';
 
 interface Snapshot {
   guest: Guest | null;
@@ -31,9 +31,9 @@ interface Snapshot {
   providers: Provider[];
 }
 
-const KEY = "skaddosh.play.player";
+const KEY = 'skaddosh.play.player';
 /** Where the first leaderboard kept the guest; its name and country carry over. */
-const OLD_KEY = "skaddosh.play.guest";
+const OLD_KEY = 'skaddosh.play.guest';
 
 function storage(): Storage | undefined {
   try {
@@ -50,15 +50,13 @@ function read(): Guest | null {
       const value: unknown = raw ? JSON.parse(raw) : null;
       if (
         value &&
-        typeof value === "object" &&
-        typeof (value as Guest).name === "string" &&
-        typeof (value as Guest).country === "string"
+        typeof value === 'object' &&
+        typeof (value as Guest).name === 'string' &&
+        typeof (value as Guest).country === 'string'
       ) {
         const { name, country, id } = value as Guest;
         // An id from the first leaderboard means nothing to this one.
-        return key === KEY && typeof id === "string"
-          ? { name, country, id }
-          : { name, country };
+        return key === KEY && typeof id === 'string' ? { name, country, id } : { name, country };
       }
     } catch {
       // Treat broken storage as no guest yet.
@@ -95,7 +93,7 @@ export function useGuest(): Guest | null {
   return useSyncExternalStore(subscribe, () => snapshot.guest);
 }
 
-export function useAccount(): Pick<Snapshot, "account" | "providers"> {
+export function useAccount(): Pick<Snapshot, 'account' | 'providers'> {
   const account = useSyncExternalStore(subscribe, () => snapshot.account);
   const providers = useSyncExternalStore(subscribe, () => snapshot.providers);
   return { account, providers };
@@ -120,11 +118,11 @@ async function call(
   const token = shell?.token;
   try {
     return await fetch(`/api/${path}`, {
-      method: init.method ?? "GET",
+      method: init.method ?? 'GET',
       // Inside the phone app the token is the only sign-in; the web view's cookies aren't used.
-      credentials: shell ? "omit" : "same-origin",
+      credentials: shell ? 'omit' : 'same-origin',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -134,21 +132,13 @@ async function call(
   }
 }
 
-async function api<T>(
-  path: string,
-  init: { method?: string; body?: unknown } = {},
-): Promise<T> {
+async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await call(path, init);
-  const type = res.headers.get("content-type") ?? "";
-  const data: unknown = type.includes("json")
-    ? await res.json().catch(() => null)
-    : null;
+  const type = res.headers.get('content-type') ?? '';
+  const data: unknown = type.includes('json') ? await res.json().catch(() => null) : null;
   if (!res.ok || !data) {
     const problem = data as { error?: string; message?: string } | null;
-    throw new ApiError(
-      problem?.error ?? problem?.message ?? UNREACHABLE,
-      res.status,
-    );
+    throw new ApiError(problem?.error ?? problem?.message ?? UNREACHABLE, res.status);
   }
   return data as T;
 }
@@ -166,14 +156,11 @@ function apply(player: Player | null): void {
   if (!player) {
     set({ account: null });
     // The server no longer knows this guest: meet it again when it next plays.
-    if (snapshot.guest?.id)
-      save({ name: snapshot.guest.name, country: snapshot.guest.country });
+    if (snapshot.guest?.id) save({ name: snapshot.guest.name, country: snapshot.guest.country });
     return;
   }
   set({
-    account: player.guest
-      ? null
-      : { providers: player.providers, email: player.email },
+    account: player.guest ? null : { providers: player.providers, email: player.email },
   });
   if (player.name && player.country)
     save({ name: player.name, country: player.country, id: player.id });
@@ -186,9 +173,9 @@ function apply(player: Player | null): void {
  */
 export async function connect(): Promise<void> {
   try {
-    const config = await api<{ providers: Provider[] }>("config");
+    const config = await api<{ providers: Provider[] }>('config');
     set({ providers: config.providers });
-    const { player } = await api<{ player: Player | null }>("me");
+    const { player } = await api<{ player: Player | null }>('me');
     apply(player);
   } catch {
     // No server here: the guest plays on, off the board.
@@ -201,17 +188,17 @@ async function register(force = false): Promise<void> {
   if (!guest || (guest.id && !force)) return;
   try {
     if (!snapshot.account) {
-      const res = await call("auth/sign-in/anonymous", {
-        method: "POST",
+      const res = await call('auth/sign-in/anonymous', {
+        method: 'POST',
         body: {},
       });
       // "Already signed in as a guest" is fine; anything else means no server.
       if (!res.ok && res.status !== 400) return;
-      const token = res.headers.get("set-auth-token");
-      if (token) appShell()?.send({ type: "token", token });
+      const token = res.headers.get('set-auth-token');
+      if (token) appShell()?.send({ type: 'token', token });
     }
-    const { player } = await api<{ player: Player }>("me", {
-      method: "PUT",
+    const { player } = await api<{ player: Player }>('me', {
+      method: 'PUT',
       body: { name: guest.name, country: guest.country },
     });
     if (snapshot.guest === guest) save({ ...guest, id: player.id });
@@ -232,7 +219,7 @@ export async function rename(name: string, country: string): Promise<void> {
   if (!guest) return welcome(name, country);
   if (guest.id) {
     try {
-      await api("me", { method: "PUT", body: { name, country } });
+      await api('me', { method: 'PUT', body: { name, country } });
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401)) throw error;
       // The server lost this guest: meet it again under the new name.
@@ -258,10 +245,10 @@ function clear(progressKeys: string[]): void {
  */
 export async function startOver(progressKeys: string[]): Promise<void> {
   if (snapshot.guest?.id || snapshot.account) {
-    const res = await call("me", { method: "DELETE" });
+    const res = await call('me', { method: 'DELETE' });
     if (!res.ok && res.status !== 401 && snapshot.account)
       throw new ApiError("Your account couldn't be deleted just now.");
-    appShell()?.send({ type: "signed-out" });
+    appShell()?.send({ type: 'signed-out' });
   }
   clear(progressKeys);
   set({ account: null });
@@ -275,12 +262,12 @@ export async function startOver(progressKeys: string[]): Promise<void> {
 export async function signIn(provider: Provider): Promise<void> {
   const shell = appShell();
   if (shell) {
-    shell.send({ type: "sign-in", provider });
+    shell.send({ type: 'sign-in', provider });
     return;
   }
   await register();
-  const { url } = await api<{ url: string }>("auth/sign-in/social", {
-    method: "POST",
+  const { url } = await api<{ url: string }>('auth/sign-in/social', {
+    method: 'POST',
     body: {
       provider,
       callbackURL: window.location.href,
@@ -296,8 +283,8 @@ export async function signIn(provider: Provider): Promise<void> {
  */
 export async function signOut(): Promise<void> {
   const shell = appShell();
-  if (shell) shell.send({ type: "sign-out" });
-  else await call("auth/sign-out", { method: "POST", body: {} });
+  if (shell) shell.send({ type: 'sign-out' });
+  else await call('auth/sign-out', { method: 'POST', body: {} });
   set({ account: null });
   save(null);
 }
@@ -305,15 +292,15 @@ export async function signOut(): Promise<void> {
 /** A signed-in player's progress from the server, if it has any. */
 export async function pullProgress(): Promise<PlayState | null> {
   if (!snapshot.account) return null;
-  const { state } = await api<{ state: PlayState | null }>("me/progress");
+  const { state } = await api<{ state: PlayState | null }>('me/progress');
   return state;
 }
 
 /** Saves a signed-in player's progress on the server, quietly. */
 export function pushProgress(state: PlayState): void {
   if (!snapshot.account) return;
-  api("me/progress", {
-    method: "PUT",
+  api('me/progress', {
+    method: 'PUT',
     body: { state, points: rankOf(state).points },
   }).catch(() => undefined);
 }
@@ -334,7 +321,7 @@ export function reportRun(input: RunInput, state: PlayState): void {
     if (!snapshot.guest?.id) await register();
     if (!snapshot.guest?.id) return;
     try {
-      await api("runs", { method: "POST", body });
+      await api('runs', { method: 'POST', body });
     } catch (error) {
       // The server forgot this guest: meet it again and try once more.
       if (again && error instanceof ApiError && error.status === 401) {
@@ -372,40 +359,40 @@ export function fetchBoard(filters: {
 }
 
 const ADJECTIVES = [
-  "Quiet",
-  "Brave",
-  "Lucky",
-  "Swift",
-  "Clever",
-  "Sunny",
-  "Gentle",
-  "Bold",
-  "Merry",
-  "Nimble",
-  "Plucky",
-  "Witty",
-  "Calm",
-  "Daring",
-  "Jolly",
-  "Keen",
+  'Quiet',
+  'Brave',
+  'Lucky',
+  'Swift',
+  'Clever',
+  'Sunny',
+  'Gentle',
+  'Bold',
+  'Merry',
+  'Nimble',
+  'Plucky',
+  'Witty',
+  'Calm',
+  'Daring',
+  'Jolly',
+  'Keen',
 ];
 const ANIMALS = [
-  "Otter",
-  "Heron",
-  "Fox",
-  "Badger",
-  "Wren",
-  "Hare",
-  "Puffin",
-  "Newt",
-  "Lynx",
-  "Robin",
-  "Marten",
-  "Gecko",
-  "Ibis",
-  "Mole",
-  "Stoat",
-  "Finch",
+  'Otter',
+  'Heron',
+  'Fox',
+  'Badger',
+  'Wren',
+  'Hare',
+  'Puffin',
+  'Newt',
+  'Lynx',
+  'Robin',
+  'Marten',
+  'Gecko',
+  'Ibis',
+  'Mole',
+  'Stoat',
+  'Finch',
 ];
 
 /** A friendly name to start from, so nobody has to think of one. */

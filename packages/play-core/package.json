@@ -9,7 +9,7 @@
     "./countries.json": "./src/countries.json"
   },
   "scripts": {
-    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "tsx --test src/*.test.ts"
   },
   "devDependencies": {

@@ -4,8 +4,8 @@ import {
   hasBadge,
   type Badge,
   type PlayState,
-} from "@skaddosh/play-core";
-import { GAME_MODULES } from "../games/registry";
+} from '@skaddosh/play-core';
+import { GAME_MODULES } from '../games/registry';
 
 export interface BadgeView extends Badge {
   key: string;

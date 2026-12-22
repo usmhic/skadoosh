@@ -1,11 +1,4 @@
-import {
-  allGroups,
-  seeded,
-  tap,
-  workLeft,
-  type FizzState,
-  type Rng,
-} from "./game";
+import { allGroups, seeded, tap, workLeft, type FizzState, type Rng } from './game';
 
 /**
  * A fair, greedy player for tests: tries every group and every power once and keeps the tap
@@ -23,7 +16,7 @@ export function botTap(state: FizzState): number | null {
     tap(trial, cell, seeded(cell * 31 + state.movesLeft));
     const powers = trial.tiles.filter((t) => t?.power).length;
     const value =
-      (trial.result === "won" ? 10000 : 0) -
+      (trial.result === 'won' ? 10000 : 0) -
       workLeft(trial) * 10 +
       powers * 12 +
       trial.score / 1000;

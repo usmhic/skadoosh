@@ -1,28 +1,24 @@
-import { gameInfo } from "@skaddosh/play-core";
-import { onePageGame } from "../types";
-import { INK } from "../shared/cover-kit";
-import { PulsarPage } from "./pulsar-page";
+import { gameInfo } from '@skaddosh/play-core';
+import { onePageGame } from '../types';
+import { INK } from '../shared/cover-kit';
+import { PulsarPage } from './pulsar-page';
 
 export const croak = onePageGame(
-  gameInfo("pulsar"),
-  { background: "#8fc3b8", Cover: CroakCover },
+  gameInfo('pulsar'),
+  { background: '#8fc3b8', Cover: CroakCover },
   PulsarPage,
 );
 
 /** A frog on its pad, a croak spreading out, bugs coming in. */
 function CroakCover() {
   const bugs: Array<[number, number, number, string]> = [
-    [18, 22, 20, "#3a332b"],
-    [82, 18, 160, "#f2c14e"],
-    [86, 62, 200, "#8a6142"],
-    [14, 64, -20, "#3a332b"],
+    [18, 22, 20, '#3a332b'],
+    [82, 18, 160, '#f2c14e'],
+    [86, 62, 200, '#8a6142'],
+    [14, 64, -20, '#3a332b'],
   ];
   return (
-    <svg
-      viewBox="0 0 100 80"
-      className="absolute inset-0 size-full"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 100 80" className="absolute inset-0 size-full" aria-hidden="true">
       <ellipse cx={24} cy={70} rx={18} ry={5} fill="#82b8ad" />
       <ellipse cx={80} cy={10} rx={14} ry={4} fill="#82b8ad" />
       <g className="origin-center transition-transform duration-700 [transform-box:fill-box] group-hover:scale-110">
@@ -35,14 +31,7 @@ function CroakCover() {
           strokeWidth={1.6}
           opacity={0.6}
         />
-        <circle
-          cx={50}
-          cy={42}
-          r={21}
-          fill="none"
-          stroke="#eef6ef"
-          strokeWidth={2.2}
-        />
+        <circle cx={50} cy={42} r={21} fill="none" stroke="#eef6ef" strokeWidth={2.2} />
       </g>
       <path
         d="M50 42 L 62.2 47 A 13 13 0 1 1 62.2 37 Z"
@@ -85,13 +74,7 @@ function CroakCover() {
             strokeWidth={0.6}
             transform="rotate(25)"
           />
-          <ellipse
-            rx={3.2}
-            ry={1.9}
-            fill={color}
-            stroke={INK}
-            strokeWidth={0.8}
-          />
+          <ellipse rx={3.2} ry={1.9} fill={color} stroke={INK} strokeWidth={0.8} />
         </g>
       ))}
     </svg>

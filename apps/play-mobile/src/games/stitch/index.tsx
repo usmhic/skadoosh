@@ -1,9 +1,9 @@
-import { decorShapes, LEVEL_COUNT } from "@skaddosh/stitch";
-import Svg from "react-native-svg";
-import { LevelMap, type MapLook } from "../../ui/level-map";
-import { Shapes } from "../../ui/shapes";
-import { STITCH_LOOK as L, StitchCover } from "./art";
-import { StitchLevel } from "./level";
+import { decorShapes, LEVEL_COUNT } from '@skaddosh/stitch';
+import Svg from 'react-native-svg';
+import { LevelMap, type MapLook } from '../../ui/level-map';
+import { Shapes } from '../../ui/shapes';
+import { STITCH_LOOK as L, StitchCover } from './art';
+import { StitchLevel } from './level';
 
 /** Scenery beside the path: spools, pincushions, scissors and thimbles. */
 function decor(i: number) {
@@ -18,9 +18,9 @@ const LOOK: MapLook = {
   ground: L.table,
   path: L.path,
   pathEdge: L.pathEdge,
-  done: "#9fd77a",
+  done: '#9fd77a',
   next: L.gold,
-  locked: "#dcd2c0",
+  locked: '#dcd2c0',
   ink: L.ink,
   font: L.font,
   titleFont: L.fontBody,
@@ -28,9 +28,7 @@ const LOOK: MapLook = {
 };
 
 function StitchMap() {
-  return (
-    <LevelMap gameId="stitch" title="Stitch" count={LEVEL_COUNT} look={LOOK} />
-  );
+  return <LevelMap gameId="stitch" title="Stitch" count={LEVEL_COUNT} look={LOOK} />;
 }
 
 export const stitch = {

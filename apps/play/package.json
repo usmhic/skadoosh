@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "tsx --test 'src/**/*.test.ts'",
     "tauri": "pnpm dlx @tauri-apps/cli@2.13.1",
     "tauri:icons": "pnpm dlx @tauri-apps/cli@2.13.1 icon public/brand/icon-512.png",

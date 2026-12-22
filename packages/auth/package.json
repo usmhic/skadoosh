@@ -2,6 +2,7 @@
   "name": "@skaddosh/auth",
   "version": "0.1.0",
   "private": true,
+  "description": "Better Auth server and client setup shared by the skaddosh web and mobile apps.",
   "exports": {
     "./server": {
       "import": "./src/server.ts",
@@ -17,7 +18,7 @@
     }
   },
   "scripts": {
-    "lint": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@better-auth/core": "1.7.29",

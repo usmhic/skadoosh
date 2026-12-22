@@ -12,10 +12,10 @@ import {
   type PlayState,
   type RunAward,
   type RunInput,
-} from "@skaddosh/play-core";
-import { useSyncExternalStore } from "react";
-import { pushProgress, reportRun } from "./player";
-import { kv } from "./storage";
+} from '@skaddosh/play-core';
+import { useSyncExternalStore } from 'react';
+import { pushProgress, reportRun } from './player';
+import { kv } from './storage';
 
 /**
  * The player's progress on this phone: Kudos, stars, bests and badges, in the same shape and
