@@ -11,7 +11,7 @@
     "./lib/*": "./src/lib/*.ts"
   },
   "scripts": {
-    "lint": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "1.1.2",

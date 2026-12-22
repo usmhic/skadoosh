@@ -43,7 +43,7 @@ export function LoginScreen({ navigation }: P) {
     setLoading(false);
     if (res.error) {
       const msg = res.error.message ?? "";
-      if (msg.toLowerCase().includes("verif") || (res.error as any).code === "EMAIL_NOT_VERIFIED") {
+      if (msg.toLowerCase().includes("verif") || (res.error as { code?: string }).code === "EMAIL_NOT_VERIFIED") {
         navigation.navigate("VerifyEmail", { email });
         return;
       }
@@ -56,14 +56,14 @@ export function LoginScreen({ navigation }: P) {
   async function handleGoogle() {
     setSsoLoading("google"); setError("");
     try { await signInWithGoogle(); }
-    catch (e: any) { setError(e.message ?? t("auth.googleSignInFailed")); }
+    catch (e) { setError(e instanceof Error ? e.message : t("auth.googleSignInFailed")); }
     finally { setSsoLoading(null); }
   }
 
   async function handleApple() {
     setSsoLoading("apple"); setError("");
     try { await signInWithApple(); }
-    catch (e: any) { setError(e.message ?? t("auth.appleSignInFailed")); }
+    catch (e) { setError(e instanceof Error ? e.message : t("auth.appleSignInFailed")); }
     finally { setSsoLoading(null); }
   }
 

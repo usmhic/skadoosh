@@ -225,12 +225,12 @@ function Tabs() {
       <Tab.Screen name="Kudos" component={KudosScreen} options={{ tabBarLabel: "Kudos" }} />
       <Tab.Screen
         name="Studio"
-        component={StudioScreen as React.ComponentType<any>}
+        component={StudioScreen as React.ComponentType<object>}
         options={{ tabBarLabel: "Studio" }}
       />
       <Tab.Screen
         name="Profile"
-        component={ProfileScreen as React.ComponentType<any>}
+        component={ProfileScreen as React.ComponentType<object>}
         options={{ tabBarLabel: t("common.profile") }}
       />
     </Tab.Navigator>

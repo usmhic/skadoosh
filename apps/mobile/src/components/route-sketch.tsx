@@ -29,7 +29,7 @@ export function RouteSketch({
   const step = Math.max(1, Math.ceil(line.length / 80));
   const sampled = line.filter((_, i) => i % step === 0 || i === line.length - 1);
 
-  let project = (p: Point) => [0, 0] as [number, number];
+  let project = (_p: Point) => [0, 0] as [number, number];
   if (width && points.length) {
     const all = [...sampled, ...points];
     const midLat = all.reduce((t, p) => t + p.lat, 0) / all.length;

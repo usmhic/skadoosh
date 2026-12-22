@@ -6,7 +6,7 @@
     "dev": "node ../../scripts/with-root-env.mjs --web next dev",
     "build": "node ../../scripts/with-root-env.mjs next build",
     "start": "node ../../scripts/with-root-env.mjs --web next start",
-    "lint": "node ../../scripts/with-root-env.mjs tsc --noEmit"
+    "typecheck": "node ../../scripts/with-root-env.mjs tsc --noEmit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1057.0",

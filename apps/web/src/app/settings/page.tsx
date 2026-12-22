@@ -16,7 +16,6 @@ import {
   CardDescription,
 } from "@skaddosh/ui/components/ui/card";
 import { Separator } from "@skaddosh/ui/components/ui/separator";
-import { Badge } from "@skaddosh/ui/components/ui/badge";
 import { AvatarUpload } from "@/components/avatar-upload";
 import { cn } from "@skaddosh/ui/lib/utils";
 import {

@@ -665,7 +665,7 @@ function specialSwap(
     state.tiles[rainCell] = null;
     if (other.power) {
       // Every flower of that kind becomes the same power, and they all go off.
-      state.tiles.forEach((t, i) => {
+      state.tiles.forEach((t) => {
         if (t && t.kind === other.kind)
           t.power = other.power === "bee" ? "bee" : rng() < 0.5 ? "row" : "col";
       });

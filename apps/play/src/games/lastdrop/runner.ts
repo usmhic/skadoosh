@@ -701,7 +701,6 @@ export class DropRunner extends ArcadeRunner {
     const age = 1.6 - v.t;
     const pop = Math.min(1, age * 8);
     // The verdict lights up in place of the sign on the counter.
-    const y = this.counterY + (this.height - this.counterY) * 0.36;
     ctx.fillStyle = COUNTER;
     ctx.fillRect(
       0,

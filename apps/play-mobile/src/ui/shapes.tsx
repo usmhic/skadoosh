@@ -1,5 +1,5 @@
 import type { Shape } from "@skaddosh/design";
-import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
+import { Circle, Ellipse, Path, Rect } from "react-native-svg";
 
 /** Draws a game's shared shapes (see @skaddosh/design shape.ts) with react-native-svg. */
 export function Shapes({ shapes }: { shapes: Shape[] }) {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Switch, ActivityIndicator, Alert, Animated, StatusBar, Appearance } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, Switch, ActivityIndicator, Alert, Animated, StatusBar, Appearance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";

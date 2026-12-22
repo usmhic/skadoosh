@@ -212,7 +212,7 @@ export function PortfolioScreen({ navigation, route }: P) {
         {isVisible("articles") && works.length ? (
           <Section title="Published work" eyebrow="03 - Articles">
             <View style={{ gap: 10 }}>
-              {works.map((work: any) => (
+              {works.map((work) => (
                 <TouchableOpacity
                   key={work.id}
                   onPress={() => navigation.navigate("Read", { workId: work.id })}

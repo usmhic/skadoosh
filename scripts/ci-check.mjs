@@ -30,6 +30,8 @@ const secrets = Object.entries(process.env)
 function record(line) {
   for (const secret of secrets) line = line.replaceAll(secret, "[REDACTED]");
   process.stdout.write(line);
+  // Strip ANSI colour codes (ESC [ ... m) from the saved log.
+  // eslint-disable-next-line no-control-regex
   appendFileSync(log, line.replace(/\x1b\[[0-9;]*m/g, ""));
 }
 const child = spawn(command, args, {

@@ -11,7 +11,6 @@ import { languageMeta, supportedLanguages, type AppLanguage } from "@skaddosh/i1
 
 type P = NativeStackScreenProps<RootStackParams, "Editor">;
 type Lang = AppLanguage;
-const BMAP: Record<Lang,"bodyAr"|"bodyEn"|"bodyFr"|"bodyEs"> = {ar:"bodyAr",en:"bodyEn",fr:"bodyFr",es:"bodyEs"};
 
 export function EditorScreen({ route, navigation }: P) {
   const { t, i18n } = useTranslation();

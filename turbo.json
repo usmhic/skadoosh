@@ -65,9 +65,9 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {
+    "typecheck": {
       "dependsOn": [
-        "^lint"
+        "^typecheck"
       ]
     },
     "test": {

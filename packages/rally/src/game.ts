@@ -335,7 +335,8 @@ function steer(crab: Crab, control: Control, top: number, dt: number): void {
 /** Where the ball will cross a crab's line, following walls, spin and wind but not obstacles. */
 export function predictX(match: Match, side: Side): number {
   const { W, BALL, LINE, CURVE, SPIN_FADE } = RALLY;
-  let { x, y, vx, vy, spin } = match.ball;
+  let { x, y, vx, spin } = match.ball;
+  const { vy } = match.ball;
   const wind = match.wind?.ax ?? 0;
   const line = LINE[side];
   const dt = 1 / 60;

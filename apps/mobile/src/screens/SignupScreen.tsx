@@ -50,14 +50,14 @@ export function SignupScreen({ navigation }: P) {
   async function handleGoogle() {
     setSsoLoading("google"); setError("");
     try { await signInWithGoogle(); }
-    catch (e: any) { setError(e.message ?? t("auth.googleSignInFailed")); }
+    catch (e) { setError(e instanceof Error ? e.message : t("auth.googleSignInFailed")); }
     finally { setSsoLoading(null); }
   }
 
   async function handleApple() {
     setSsoLoading("apple"); setError("");
     try { await signInWithApple(); }
-    catch (e: any) { setError(e.message ?? t("auth.appleSignInFailed")); }
+    catch (e) { setError(e instanceof Error ? e.message : t("auth.appleSignInFailed")); }
     finally { setSsoLoading(null); }
   }
 

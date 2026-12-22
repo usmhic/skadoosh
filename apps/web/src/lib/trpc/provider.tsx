@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCReact, httpBatchLink } from "@trpc/react-query";
 import superjson from "superjson";
@@ -8,7 +8,7 @@ import type { AppRouter } from "@skaddosh/api";
 type TrpcClient = ReturnType<typeof createTRPCReact<AppRouter>>;
 export const trpc: TrpcClient = createTRPCReact<AppRouter>();
 
-export function TRPCProvider({ children }: { children: any }) {
+export function TRPCProvider({ children }: { children: ReactNode }) {
   const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000 } } }));
   const [tc] = useState(() =>
     trpc.createClient({

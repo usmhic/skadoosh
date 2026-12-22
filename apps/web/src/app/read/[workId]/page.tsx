@@ -172,7 +172,7 @@ export default function ReadPage({ params }: { params: Promise<{ workId: string 
       await utils.works.byId.invalidate({ id: workId });
     },
   });
-  const { data: summaryData, isLoading: summaryLoading, refetch: fetchSummary } = trpc.works.summarize.useQuery(
+  const { data: summaryData, isLoading: summaryLoading } = trpc.works.summarize.useQuery(
     { workId, lang: targetLang },
     { enabled: showSummary }
   );

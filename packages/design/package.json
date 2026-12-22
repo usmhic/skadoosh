@@ -9,7 +9,7 @@
     "./tokens.css": "./tokens.css"
   },
   "scripts": {
-    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "tsx --test src/*.test.ts",
     "css": "tsx src/write-css.ts"
   },

@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { authClient } from "@/lib/auth";
 import { Button } from "@skaddosh/ui/components/ui/button";
@@ -29,7 +28,6 @@ function AppleIcon() {
 
 export function SsoButtons({ redirectTo = "/" }: { redirectTo?: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const [loading, setLoading] = useState<"google" | "apple" | null>(null);
   const [error, setError]     = useState("");
 

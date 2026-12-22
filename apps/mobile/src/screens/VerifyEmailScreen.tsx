@@ -92,8 +92,8 @@ export function VerifyEmailScreen({ navigation, route }: P) {
       const res = await authClient.sendVerificationEmail({ email, callbackURL: "/" });
       if (res.error) throw new Error(res.error.message ?? t("auth.genericError"));
       setSent(true);
-    } catch (e: any) {
-      setError(e.message ?? t("auth.networkError"));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("auth.networkError"));
     } finally {
       setLoading(false);
     }

@@ -24,7 +24,6 @@ import {
 import { badgeKey, PLAY_KUDOS, type RunAward } from "@skaddosh/play-core";
 import {
   memo,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,

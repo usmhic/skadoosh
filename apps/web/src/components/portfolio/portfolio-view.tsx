@@ -12,7 +12,6 @@ import { Label } from "@skaddosh/ui/components/ui/label";
 import { cn } from "@skaddosh/ui/lib/utils";
 import {
   ArrowUpRightIcon,
-  BookOpenTextIcon,
   GithubIcon,
   ImagesIcon,
   MailIcon,
