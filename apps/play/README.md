@@ -97,7 +97,8 @@ the image, smoke-tests it beside a throwaway Postgres and runs `examples/play-ap
 every change. After CI passes on `main`, `.github/workflows/docker.yml` publishes
 `ghcr.io/usmhic/skadoosh-play` as `edge` and `sha-<7>`, and a `vX.Y.Z` tag adds `X.Y.Z`, `X.Y` and
 `latest` (see [docs/deployment.md](../../docs/deployment.md#image-names-and-tags)). The old
-`ghcr.io/usmhic/skadoosh:play` tag still follows `edge` for existing servers. No secrets are baked in. To deploy against a Postgres you already run:
+`ghcr.io/usmhic/skadoosh:play` tag still follows `edge` for existing servers. No secrets are baked
+in. To deploy against a Postgres you already run:
 
 ```sh
 docker pull ghcr.io/usmhic/skadoosh-play:edge   # or a release, e.g. :0.1.0
