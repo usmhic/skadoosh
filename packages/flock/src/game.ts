@@ -243,7 +243,7 @@ export function drawFlock(spec: LevelSpec, size: number, rng: Rng): Sheep[] {
  */
 function reach(from: Pt, toward: Pt): Pt {
   let dx = from.x - toward.x;
-  let dy = from.y - toward.y;
+  const dy = from.y - toward.y;
   if (Math.abs(dx) + Math.abs(dy) < 1e-9) dx = 1;
   let t = Infinity;
   if (dx > 0) t = Math.min(t, (MEADOW - from.x) / dx);
