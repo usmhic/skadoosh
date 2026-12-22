@@ -44,7 +44,7 @@ const config: NextConfig = {
       'research-archives': 'research',
     };
     return [
-      // Trips became travel collections (docs/TRAVEL.md).
+      // Trips became travel collections (docs/travel.md).
       { source: '/trips', destination: '/travel', permanent: true },
       { source: '/trips/:id', destination: '/travel/:id', permanent: true },
       { source: '/circles', destination: '/', permanent: true },

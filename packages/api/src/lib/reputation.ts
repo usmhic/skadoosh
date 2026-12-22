@@ -1,6 +1,6 @@
 /**
  * Reputation is a handful of signals you can check, computed live. There is no single score.
- * See docs/PRODUCT.md § Reputation.
+ * See docs/product.md § Reputation.
  */
 import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 import {

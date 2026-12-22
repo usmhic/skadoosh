@@ -124,7 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a static Docker image (`apps/play/Dockerfile`, `pnpm play:docker`) with CI in `play-ci.yml`, and
   Tauri 2 templates for macOS, Windows, Android and iOS (`play-desktop.yml`, `play-mobile.yml`).
   Business plan in [docs/frames-business-plan.md](docs/frames-business-plan.md).
-- **Travel collections** ([docs/TRAVEL.md](docs/TRAVEL.md)): gallery collections of places in the
+- **Travel collections** ([docs/travel.md](docs/travel.md)): gallery collections of places in the
   order they happened, each with up to 12 photos, captions, and a story. They're shown on a Leaflet
   map with photo pins, the journey drawn between places, and a photo lightbox. Place search and
   journey lines come from OpenRouteService through a server-side client with a journey cache and
@@ -142,7 +142,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A floating mobile tab bar, a site footer, and redesigned auth pages with a brand panel.
   - Consistent widths and headings across Explore, Read, Studio, and project pages.
 
-- Gallery and ownership release ([docs/RESEARCH.md](docs/RESEARCH.md)): appreciation, backing,
+- Gallery and ownership release ([docs/research.md](docs/research.md)): appreciation, backing,
   licensing, and contribution are now four distinct, clearly explained ways to support work, and
   Kudos never grant ownership.
 - Licences: Personal, Commercial, and Exclusive tiers priced in Kudos, versioned plain-language
@@ -166,8 +166,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mobile: Explore gallery, project pages (give Kudos, buy licences, contributors), Kudos, and
   Verify screens, plus the new palette.
 - Migration `0002_creative_ownership` (verification, wallets, licences, contributors, chain
-  operations, mediums) with seed data, [docs/CHAIN.md](docs/CHAIN.md), and
-  [docs/IDENTITY.md](docs/IDENTITY.md).
+  operations, mediums) with seed data, [docs/chain.md](docs/chain.md), and
+  [docs/identity.md](docs/identity.md).
 - Logged web CI checks, pinned CI Node versions, corrected dev/release documentation, and a dated repository review/cleanup record. Scheduled dependency version PRs are paused.
 
 ### Changed
@@ -178,8 +178,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Circles became **mediums**. `/circles` URLs redirect to the matching Explore filter.
 - Licence income and contributor shares go through `distributeProjectIncome` and `payCreatorSide`.
 
-- Creator-platform direction and Kudos economy: product spec (`docs/PRODUCT.md`) and Kudos spec
-  (`docs/KUDOS.md`).
+- Creator-platform direction and Kudos economy: product spec (`docs/product.md`) and Kudos spec
+  (`docs/kudos.md`).
 - Hot/Cold Kudos: giving to pieces and projects (Kudos now reach the creator), backing projects
   in Idea or Making with stage weights, milestone-based releases, capped returns to backers,
   48-hour change of heart, cancel-and-thaw, and a weekly allowance.
@@ -199,7 +199,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared engineering standards, coding-agent guidance, Dependabot configuration,
   and a private security-reporting path.
 - Initial public documentation pass: `LICENSE`, `CODE_OF_CONDUCT.md`, issue/PR
-  templates, `ARCHITECTURE.md`, `STANDARDS.md`, restored root `.env.example`, and a
+  templates, `docs/architecture.md`, `docs/standards.md`, restored root `.env.example`, and a
   root `docker-compose.yml` for local development.
 
 ### Fixed

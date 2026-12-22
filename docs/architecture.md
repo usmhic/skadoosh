@@ -52,9 +52,9 @@ into the Docker image and has its own release path (EAS builds via `mobile-ci.ym
 | `packages/api/src/routers/`                                           | tRPC router definitions, one file per domain area (works, projects, kudos, discover, creators, users, etc.) — the actual "backend" logic                                                                                                                       |
 | `packages/api/src/lib/kudos-economy.ts`                               | Pure Kudos rules (stage weights, releases, returns, caps, allowance). No I/O, unit-tested, also exported to clients as `@skaddosh/api/kudos`                                                                                                                   |
 | `packages/api/src/lib/kudos-ledger.ts`                                | Transactional helpers that move Kudos and write `kudos_ledger` rows. Every balance change goes through here                                                                                                                                                    |
-| `packages/api/src/lib/chain.ts`, `chain-ops.ts`                       | Chain configuration, viem clients, and the `chain_operation` queue (exports, imports, attestations). See [docs/CHAIN.md](docs/CHAIN.md)                                                                                                                        |
-| `packages/api/src/lib/ors.ts`, `trip-planning.ts`, `routers/trips.ts` | Travel collections: the server-only OpenRouteService client (place search and journey lines), pure helpers (also exported to clients as `@skaddosh/api/trips`), and the trips router with a per-collection journey cache. See [docs/TRAVEL.md](docs/TRAVEL.md) |
-| `packages/api/src/lib/identity.ts`                                    | Identity provider (Veriff, plus a dev-only mock), webhook verification, and the `assertVerified` gate. See [docs/IDENTITY.md](docs/IDENTITY.md)                                                                                                                |
+| `packages/api/src/lib/chain.ts`, `chain-ops.ts`                       | Chain configuration, viem clients, and the `chain_operation` queue (exports, imports, attestations). See [docs/chain.md](chain.md)                                                                                                                        |
+| `packages/api/src/lib/ors.ts`, `trip-planning.ts`, `routers/trips.ts` | Travel collections: the server-only OpenRouteService client (place search and journey lines), pure helpers (also exported to clients as `@skaddosh/api/trips`), and the trips router with a per-collection journey cache. See [docs/travel.md](travel.md) |
+| `packages/api/src/lib/identity.ts`                                    | Identity provider (Veriff, plus a dev-only mock), webhook verification, and the `assertVerified` gate. See [docs/identity.md](identity.md)                                                                                                                |
 | `packages/api/src/lib/licensing.ts`, `packages/db/src/legal.ts`       | Versioned licence and contributor-agreement templates, rendering, and hashing                                                                                                                                                                                  |
 | `packages/contracts/`                                                 | Foundry project: `KudosToken`, `CreativeRegistry`, tests, the idempotent CREATE2 deploy script, and the generated ABI (`@skaddosh/contracts/abi`). Not part of the Docker image's build, and its scripts are prefixed `contracts:` so Turbo doesn't run Forge  |
 | `packages/auth/src/`                                                  | Better Auth server/client configuration, shared by web and mobile                                                                                                                                                                                              |
@@ -65,7 +65,7 @@ into the Docker image and has its own release path (EAS builds via `mobile-ci.ym
 | `packages/ui/`                                                        | Shared component library (shadcn-style), consumed by `apps/web`                                                                                                                                                                                                |
 | `packages/typescript-config/`                                         | Shared `tsconfig.json` bases (`base.json`, `nextjs.json`, `react-library.json`)                                                                                                                                                                                |
 | `scripts/with-root-env.mjs`                                           | Loads the root `.env` before running Turbo tasks, so every workspace package sees the same environment without duplicating `.env` files                                                                                                                        |
-| `ARCHITECTURE.md`                                                     | This file — engineering-facing architecture documentation                                                                                                                                                                                                      |
+| `docs/architecture.md`                                                     | This file — engineering-facing architecture documentation                                                                                                                                                                                                      |
 
 ## Data flow
 
@@ -119,7 +119,7 @@ migrations" means.
   directly (in-process) by `apps/web` and over HTTP by `apps/mobile`, so both clients share exact
   input/output types with zero codegen.
 - **CI/CD**: `web-ci.yml` checks and builds the Docker image. Osas Cloud runs the hosted
-  environments (`docs/OSASCLOUD.md`, layout in `deploy/osascloud/skaddosh.json`). `osascloud.yml`
+  environments (`docs/osascloud.md`, layout in `deploy/osascloud/skaddosh.json`). `osascloud.yml`
   builds a per-environment image, because `APP_URL` is baked in, and records it in Osas Cloud,
   which deploys it behind the `/api/health` check: staging on every green `dev` push, production
   on `v*.*.*` tags. Mobile ships independently via EAS, triggered by `mobile-v*` tags.
@@ -135,7 +135,7 @@ migrations" means.
   `kudos_ledger` row inside the same transaction. Debits are conditional updates
   (`balance >= amount`), and project-level operations lock the project row (`SELECT … FOR UPDATE`)
   so concurrent backings, releases, and returns serialize. The economy rules are pure functions so
-  they can be tested without a database. Product rules live in [`docs/KUDOS.md`](./docs/KUDOS.md).
+  they can be tested without a database. Product rules live in [`docs/kudos.md`](./kudos.md).
 - **Discovery ranks in-process**: `discover.feed` loads recent candidates and ranks them in
   TypeScript (distinct-supporter momentum, damped by creator size). That's simple and fast enough
   at current scale. Move ranking into SQL or a materialized view once candidate sets grow.

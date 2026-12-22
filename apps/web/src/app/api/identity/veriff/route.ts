@@ -3,7 +3,7 @@ import { applyDecision, parseVeriffDecision, verifyVeriffSignature } from '@skad
 
 /**
  * Veriff decision webhook. Only signature-verified requests are accepted, and only the decision
- * status, document country, and reason code are kept (docs/IDENTITY.md).
+ * status, document country, and reason code are kept (docs/identity.md).
  */
 export async function POST(request: Request) {
   const rawBody = await request.text();

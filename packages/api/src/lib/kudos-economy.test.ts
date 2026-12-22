@@ -108,7 +108,7 @@ describe('returns', () => {
   const amal = backing({ id: 'amal', amount: 40, weightedAmount: 60 });
   const theo = backing({ id: 'theo', amount: 40, weightedAmount: 50 });
 
-  it('matches the worked example in docs/KUDOS.md', () => {
+  it('matches the worked example in docs/kudos.md', () => {
     assert.deepEqual(splitIncomingKudos(5, [amal, theo], 10, 200), {
       creatorAmount: 5,
       portions: [],

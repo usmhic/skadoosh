@@ -1,7 +1,7 @@
 /**
  * OpenRouteService client (server-only). The key stays on the server, as HeiGIT's terms require:
  * browsers and the app call our tRPC API, which calls ORS. Response shapes follow the ORS API
- * reference (directions GeoJSON, Pelias geocoder); see docs/TRAVEL.md.
+ * reference (directions GeoJSON, Pelias geocoder); see docs/travel.md.
  */
 import { TRPCError } from '@trpc/server';
 import type { Leg } from './trip-planning';

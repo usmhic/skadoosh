@@ -7,10 +7,10 @@ care about it early, and turn the good ideas into projects that last. Kudos are 
 together.
 
 This document covers the product: who it's for, the core loop, and how each surface works. The
-Kudos economy has its own spec in [KUDOS.md](./KUDOS.md), on-chain Kudos and attestations are in
-[CHAIN.md](./CHAIN.md), identity verification is in [IDENTITY.md](./IDENTITY.md), and the market,
-regulatory, and business-model research is in [RESEARCH.md](./RESEARCH.md). Engineering boundaries
-are in [ARCHITECTURE.md](../ARCHITECTURE.md).
+Kudos economy has its own spec in [KUDOS.md](./kudos.md), on-chain Kudos and attestations are in
+[CHAIN.md](./chain.md), identity verification is in [IDENTITY.md](./identity.md), and the market,
+regulatory, and business-model research is in [RESEARCH.md](./research.md). Engineering boundaries
+are in [docs/architecture.md](architecture.md).
 
 ### Four ways to support, and what each one is not
 
@@ -58,7 +58,7 @@ understandable currency.
 6. **Simple first.** Each mechanic has to fit in one sentence on screen. Anything that doesn't
    waits.
 7. **A closed loop, not a market.** Kudos can't be traded between users, cashed out by
-   supporters, or speculated on. See [KUDOS.md § Guardrails](./KUDOS.md#guardrails).
+   supporters, or speculated on. See [KUDOS.md § Guardrails](./kudos.md#guardrails).
 
 ## 3. The core loop
 
@@ -92,7 +92,7 @@ A few destinations, always visible:
 | Destination                                            | Purpose                                                                                                     |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | **Explore** (`/` for members, `/explore` for everyone) | The gallery: every medium, filtered by chips, sorted by mode                                                |
-| **Travel** (`/travel`)                                 | Travel collections: photos and stories pinned to the places the work was made. See [TRAVEL.md](./TRAVEL.md) |
+| **Travel** (`/travel`)                                 | Travel collections: photos and stories pinned to the places the work was made. See [TRAVEL.md](./travel.md) |
 | **Studio** (`/studio`)                                 | Make things, plus a "Needs you" inbox and your trips                                                        |
 | **Kudos** (`/kudos`)                                   | Your wallet: Hot, Cold, backings, licences you hold, history, and optionally your own wallet                |
 | **How it works** (`/how-it-works`, signed out)         | The four ways to support, verification, originality, and on-chain Kudos in plain words                      |
@@ -171,7 +171,7 @@ book. A travel collection is a gallery item made of places in the order they hap
 photos and a story, on a map with the journey drawn between them. Photo pins show each place's
 first photo, and photos open in a lightbox. Collections appear in the Explore gallery, on profiles
 (Travel tab), and on linked project pages ("Places behind this work"). It isn't an itinerary
-planner: there are no days, schedules, or route optimisation. Full details are in [TRAVEL.md](./TRAVEL.md).
+planner: there are no days, schedules, or route optimisation. Full details are in [TRAVEL.md](./travel.md).
 
 ### Mediums
 
@@ -186,7 +186,7 @@ Projects list **open roles**. Anyone can **offer to help**, and the creator can 
 username. Both paths produce the same proposal: role, contribution, an optional split of the
 creator side of income (contributors share up to 90% in total), and optional co-ownership of the
 contribution. The proposal is only active once the other person accepts the exact agreement text,
-whose hash is recorded and attested. See [KUDOS.md § Contributor splits](./KUDOS.md#9-contributor-splits).
+whose hash is recorded and attested. See [KUDOS.md § Contributor splits](./kudos.md#9-contributor-splits).
 
 ### Licensing
 
@@ -199,7 +199,7 @@ Exclusive licence closes the other commercial tiers.
 
 Creators verify once, with Veriff, before publishing, selling licences, or starting a revenue split.
 skaddosh keeps only the result and the issuing country, never documents or selfies. Readers and
-supporters never need to verify. Verified people get a small green mark. See [IDENTITY.md](./IDENTITY.md).
+supporters never need to verify. Verified people get a small green mark. See [IDENTITY.md](./identity.md).
 
 ### Studio
 

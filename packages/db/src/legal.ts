@@ -6,7 +6,7 @@
  * To change wording, add a new version and keep the old one for existing records.
  *
  * These templates are deliberately short and plain. Have them reviewed by counsel in each launch
- * market before production (docs/RESEARCH.md §7).
+ * market before production (docs/research.md §7).
  */
 
 export type LicenseTierKey = 'personal' | 'commercial' | 'exclusive';

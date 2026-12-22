@@ -4,7 +4,7 @@ import { rankOf, type Rank } from './rank';
 /**
  * Progress for skadoosh play, kept on the player's device. No account, no server.
  *
- * Hot Kudos here are play Kudos: they look and behave like the Hot Kudos in docs/KUDOS.md (a
+ * Hot Kudos here are play Kudos: they look and behave like the Hot Kudos in docs/kudos.md (a
  * starter grant, earned by doing, spent on help), and every change writes a ledger row, but
  * they never touch the account wallet. Bridging them to real Kudos would go through
  * packages/api/src/lib/kudos-ledger.ts, as AGENTS.md requires.

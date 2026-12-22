@@ -39,7 +39,7 @@ For native development, also fill the local Postgres credentials used by the
 Compose database service; keep `DATABASE_URL` consistent with them. The Compose stack also needs
 `POSTGRES_PASSWORD`, `MINIO_ACCESS_KEY`, and `MINIO_SECRET_KEY`. MinIO uploads
 fall back to the local filesystem outside Compose; Paddle, email, and OAuth are
-skipped when keys are empty. See [LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment)
+skipped when keys are empty. See [docs/development.md](./docs/development.md#environment)
 for the shared `.env` / `.env.example` / `.env.prod` layout.
 
 ```bash
@@ -65,11 +65,11 @@ skadoosh/
 │   ├── i18n/                Internationalisation (i18next)
 │   └── ui/                  Shared component library
 ├── scripts/                Build helpers (env loader, Turbo wrappers)
-├── ARCHITECTURE.md         Why the repo is organized this way
-└── STANDARDS.md            Shared engineering standards across the workspace
+├── docs/architecture.md         Why the repo is organized this way
+└── docs/standards.md            Shared engineering standards across the workspace
 ```
 
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the reasoning behind these boundaries.
+See [`docs/architecture.md`](./docs/architecture.md) for the reasoning behind these boundaries.
 
 ## Database commands (run from repo root)
 
@@ -114,7 +114,7 @@ pnpm lint           # type-check configured packages, via turbo
 pnpm format         # Prettier
 ```
 
-> Note: `pnpm lint` runs TypeScript's `tsc --noEmit` per package, **not** ESLint — this repo has no ESLint dependency configured. If you want stricter linting on a package you're touching, that's a welcome contribution, but it isn't currently enforced in CI. Formatting for `.ts`/`.tsx`/`.md` files uses Prettier (no committed `.prettierrc`, so defaults apply) and the repo's [`.editorconfig`](./.editorconfig) for everything else.
+> Note: `pnpm lint` runs TypeScript's `tsc --noEmit` per package, **not** ESLint — this repo has no ESLint dependency configured. If you want stricter linting on a package you're touching, that's a welcome contribution, but it isn't currently enforced in CI. Formatting for `.ts`/`.tsx`/`.md` files uses Prettier (no committed `.prettierrc`, so defaults apply) and the repo's [`.editorconfig`](.editorconfig) for everything else.
 
 ## Testing
 
@@ -127,7 +127,7 @@ add focused tests for meaningful behavior changes.
 
 1. Fork → branch off `dev`
 2. Keep PRs focused — one logical change per PR
-3. Describe _why_ in the PR body, not just what changed — use the [PR template](./.github/PULL_REQUEST_TEMPLATE.md)
+3. Describe _why_ in the PR body, not just what changed — use the [PR template](.github/PULL_REQUEST_TEMPLATE.md)
 4. All CI checks must pass before merge
 
 ## Adding a new package
@@ -158,7 +158,7 @@ PRs are paused; dependency maintenance and security-alert triage remain manual.
 Mobile store releases use manual dispatch of `mobile-android-release.yml` or
 `mobile-ios-release.yml` from `dev`, with the production environment and required
 credentials. Tester builds use the `*-dev.yml` workflows. See
-[MOBILE_DELIVERY.md](./MOBILE_DELIVERY.md). Release tags must point to a commit
+[docs/mobile-delivery.md](./docs/mobile-delivery.md). Release tags must point to a commit
 reachable from `dev`.
 
 ## CI overview

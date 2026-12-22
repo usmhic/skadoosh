@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manage skaddosh on Osas Cloud through its REST API (/api/v1). Usage and setup: docs/OSASCLOUD.md.
+// Manage skaddosh on Osas Cloud through its REST API (/api/v1). Usage and setup: docs/osascloud.md.
 //
 //   OSASCLOUD_URL        platform address, e.g. https://osascloud.com or http://localhost:3000
 //   OSASCLOUD_TOKEN      workspace API token (apk_…), made by a project admin
@@ -123,7 +123,7 @@ function settings() {
   const missing = ['OSASCLOUD_URL', 'OSASCLOUD_TOKEN', 'OSASCLOUD_WORKSPACE'].filter(
     (key) => !process.env[key],
   );
-  if (missing.length) throw new Error(`Set ${missing.join(', ')} (see docs/OSASCLOUD.md)`);
+  if (missing.length) throw new Error(`Set ${missing.join(', ')} (see docs/osascloud.md)`);
   const manifest = loadManifest();
   const project = process.env.OSASCLOUD_PROJECT || manifest.project.slug;
   const api = client({ url: process.env.OSASCLOUD_URL, token: process.env.OSASCLOUD_TOKEN });

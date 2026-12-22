@@ -62,7 +62,7 @@ export async function runMigrations() {
   try {
     // The migrations folder contains one generated baseline for clean installs.
     // Existing databases must already have this baseline recorded; see the
-    // database startup notes in ARCHITECTURE.md before adopting a pre-existing DB.
+    // database startup notes in docs/architecture.md before adopting a pre-existing DB.
     await migrate(drizzle(client), { migrationsFolder });
     console.log('[skaddosh] Database migrations completed');
   } finally {

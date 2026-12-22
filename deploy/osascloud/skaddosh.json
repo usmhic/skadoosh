@@ -1,5 +1,5 @@
 {
-  "$comment": "How skaddosh runs on Osas Cloud. `pnpm osascloud apply` makes the platform match this file; it only adds and updates, never deletes. See docs/OSASCLOUD.md.",
+  "$comment": "How skaddosh runs on Osas Cloud. `pnpm osascloud apply` makes the platform match this file; it only adds and updates, never deletes. See docs/osascloud.md.",
   "project": {
     "slug": "skaddosh",
     "name": "skaddosh",

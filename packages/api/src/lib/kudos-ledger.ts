@@ -90,7 +90,7 @@ export async function lockProject(tx: Tx, projectId: string): Promise<Project> {
 
 /**
  * Pay the creator side of project income: accepted contributors get their agreed splits
- * (docs/KUDOS.md § Contributor splits), the creator keeps the rest.
+ * (docs/kudos.md § Contributor splits), the creator keeps the rest.
  */
 export async function payCreatorSide(
   tx: Tx,

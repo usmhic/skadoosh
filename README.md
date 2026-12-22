@@ -35,7 +35,7 @@ places the work was made, on a map.
 ---
 
 Local setup, shared workspace ports, environment conventions, and `dev` workflows:
-[Local development](./LOCAL_DEVELOPMENT.md).
+[Local development](./docs/development.md).
 Review scope, validation evidence, workflow changes, and bot cleanup:
 [Review log](docs/REVIEW_LOG.md).
 
@@ -56,7 +56,7 @@ Review scope, validation evidence, workflow changes, and bot cleanup:
 This repository lives at `github.com/usmhic/skadoosh` — the product and internal package scope
 (`@skaddosh/*`) are spelled **skaddosh**, while the GitHub repo name is **skadoosh**. Both are
 intentional; just be aware which one a given URL needs. See
-[PACKAGE_NAMING.md](./PACKAGE_NAMING.md).
+[docs/package-naming.md](./docs/package-naming.md).
 
 ## 🗺️ What's inside
 
@@ -154,7 +154,7 @@ skadoosh/
 
 A Turborepo monorepo: one deployable Next.js app (`apps/web`) that pulls in shared, typed
 packages, plus an Expo mobile app that talks to the web app's tRPC API. There's no separate
-backend service. Full breakdown in [ARCHITECTURE.md](./ARCHITECTURE.md).
+backend service. Full breakdown in [docs/architecture.md](./docs/architecture.md).
 
 ## 📁 Repository structure
 
@@ -172,14 +172,14 @@ backend service. Full breakdown in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## 🔧 Environment variables
 
-Copy [`.env.example`](./.env.example) to `.env` (and to `.env.prod` for production values) and fill
+Copy [`.env.example`](.env.example) to `.env` (and to `.env.prod` for production values) and fill
 values locally; the tracked template keeps secrets empty. Native development requires `DATABASE_URL` and `AUTH_SECRET`. The
 Compose stack also requires `POSTGRES_PASSWORD`, `MINIO_ACCESS_KEY`, and `MINIO_SECRET_KEY`.
-Paddle, OpenRouter (AI), Resend (email), OAuth, travel collections (`ORS_API_KEY`, see [docs/TRAVEL.md](./docs/TRAVEL.md)), identity verification (`IDENTITY_PROVIDER`, `VERIFF_*`), and
+Paddle, OpenRouter (AI), Resend (email), OAuth, travel collections (`ORS_API_KEY`, see [docs/travel.md](./docs/travel.md)), identity verification (`IDENTITY_PROVIDER`, `VERIFF_*`), and
 on-chain Kudos (`CHAIN_*`, `KUDOS_TOKEN_ADDRESS`, `CREATIVE_REGISTRY_ADDRESS`, `CRON_SECRET`)
 remain optional. Each feature switches itself off when its variables are missing. See
-[docs/IDENTITY.md](./docs/IDENTITY.md), [docs/CHAIN.md](./docs/CHAIN.md), and
-[LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment) for details.
+[docs/identity.md](./docs/identity.md), [docs/chain.md](./docs/chain.md), and
+[docs/development.md](./docs/development.md#environment) for details.
 
 ⚠️ The install hook prepares the database only when `.env` already exists. On a fresh clone,
 configure the environment first and run `pnpm db:prepare` explicitly. Set `SKIP_DB_PREPARE=true`
@@ -220,7 +220,7 @@ address when testing on a physical device. See [apps/mobile/](./apps/mobile).
 | `mobile-android-release.yml` | manual dispatch from `dev` (production environment)         | signed AAB → Google Play Console                                                                                                                 |
 | `mobile-ios-release.yml`     | manual dispatch from `dev` (production environment)         | signed IPA → App Store Connect                                                                                                                   |
 | `release.yml`                | push of tag `v*.*.*`                                        | creates a GitHub Release with auto-generated notes                                                                                               |
-| `osascloud.yml`              | green `CI - Web` on `dev`, tag `v*.*.*`, manual dispatch    | builds the staging or production image and deploys it on Osas Cloud ([docs/OSASCLOUD.md](./docs/OSASCLOUD.md)); off until `OSASCLOUD_URL` is set |
+| `osascloud.yml`              | green `CI - Web` on `dev`, tag `v*.*.*`, manual dispatch    | builds the staging or production image and deploys it on Osas Cloud ([docs/osascloud.md](./docs/osascloud.md)); off until `OSASCLOUD_URL` is set |
 | `contracts-ci.yml`           | changes under `packages/contracts`                          | forge fmt check, build, fuzz tests, ABI drift check, Slither                                                                                     |
 | `contracts-deploy.yml`       | manual dispatch, or push to `dev` touching contract sources | idempotent CREATE2 deploy to Base Sepolia or Base, behind environment approval; skips until secrets exist                                        |
 
@@ -230,29 +230,29 @@ ref are cancelled automatically.
 Required GitHub secrets/vars:
 
 - `APP_URL` as a repository variable (recommended for Docker/app metadata)
-- **Osas Cloud deploys** — variables `OSASCLOUD_URL`, `OSASCLOUD_WORKSPACE`, `OSASCLOUD_STAGING_APP_URL` (and optional `OSASCLOUD_PROJECT`), secret `OSASCLOUD_TOKEN`; see [docs/OSASCLOUD.md](./docs/OSASCLOUD.md)
+- **Osas Cloud deploys** — variables `OSASCLOUD_URL`, `OSASCLOUD_WORKSPACE`, `OSASCLOUD_STAGING_APP_URL` (and optional `OSASCLOUD_PROJECT`), secret `OSASCLOUD_TOKEN`; see [docs/osascloud.md](./docs/osascloud.md)
 - **Android signing/delivery** — `ANDROID_INTERNAL_*` and `ANDROID_RELEASE_*` keystore secrets, plus `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
 - **iOS signing/delivery** — `IOS_ADHOC_*`, `IOS_DISTRIBUTION_*`, `IOS_APPSTORE_PROVISIONING_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`, and the `APPSTORE_CONNECT_API_*` trio
 - **Tester distribution** — `FIREBASE_SERVICE_ACCOUNT_JSON`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`
 
 The full mobile signing and delivery setup is documented in
-[MOBILE_DELIVERY.md](./MOBILE_DELIVERY.md).
+[docs/mobile-delivery.md](./docs/mobile-delivery.md).
 
 ## 📚 Documentation
 
 | Doc                                                         | What's in it                                                                                |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Product direction](./docs/PRODUCT.md)                      | Vision, the core loop, every surface, originality and AI, roadmap                           |
-| [Kudos](./docs/KUDOS.md)                                    | Hot and Cold Kudos: rules, formulas, licences, contributor splits, guardrails               |
-| [Research](./docs/RESEARCH.md)                              | Market gaps, business model, network choice, ownership and licensing, identity providers    |
-| [Kudos on Base](./docs/CHAIN.md)                            | Contracts, roles, queue, jurisdictions, deployment runbook                                  |
-| [Identity](./docs/IDENTITY.md)                              | Verification flow, data minimisation, retention, accessibility                              |
-| [Travel collections](./docs/TRAVEL.md)                      | Places with photos on a map, OpenRouteService integration, caching, limits, configuration   |
-| [Osas Cloud](./docs/OSASCLOUD.md)                           | Hosted environments, onboarding, releases, rollbacks, secrets, and the `pnpm osascloud` CLI |
+| [Product direction](./docs/product.md)                      | Vision, the core loop, every surface, originality and AI, roadmap                           |
+| [Kudos](./docs/kudos.md)                                    | Hot and Cold Kudos: rules, formulas, licences, contributor splits, guardrails               |
+| [Research](./docs/research.md)                              | Market gaps, business model, network choice, ownership and licensing, identity providers    |
+| [Kudos on Base](./docs/chain.md)                            | Contracts, roles, queue, jurisdictions, deployment runbook                                  |
+| [Identity](./docs/identity.md)                              | Verification flow, data minimisation, retention, accessibility                              |
+| [Travel collections](./docs/travel.md)                      | Places with photos on a map, OpenRouteService integration, caching, limits, configuration   |
+| [Osas Cloud](./docs/osascloud.md)                           | Hosted environments, onboarding, releases, rollbacks, secrets, and the `pnpm osascloud` CLI |
 | [Contributing](./CONTRIBUTING.md)                           | Local setup, branch conventions, coding standards, release process                          |
-| [Architecture](./ARCHITECTURE.md)                           | How the pieces fit together, directory purposes                                             |
-| [Engineering standards](./STANDARDS.md)                     | Shared conventions across every usmhic project                                              |
-| [Package naming](./PACKAGE_NAMING.md)                       | Package scopes and the intentional `skadoosh` / `skaddosh` spelling                         |
+| [Architecture](./docs/architecture.md)                           | How the pieces fit together, directory purposes                                             |
+| [Engineering standards](./docs/standards.md)                     | Shared conventions across every usmhic project                                              |
+| [Package naming](./docs/package-naming.md)                       | Package scopes and the intentional `skadoosh` / `skaddosh` spelling                         |
 | [Coding-agent guide](./AGENTS.md)                           | Repository map, commands, and guardrails                                                    |
 | [Security policy](./SECURITY.md)                            | Private vulnerability reporting and deployment notes                                        |
 | [Web app](./apps/web) · [Mobile app](./apps/mobile)         | Per-app guides                                                                              |

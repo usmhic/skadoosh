@@ -169,7 +169,7 @@ should be reviewed by counsel before production ⚖️.
 Sumsub can be swapped in by configuration. skaddosh **never receives or stores identity
 documents or selfies**. The provider hosts the capture flow and sends us a signed decision. We keep
 only the status, the document's issuing country, the provider session id, a reason code, and
-timestamps. See [IDENTITY.md](./IDENTITY.md).
+timestamps. See [IDENTITY.md](./identity.md).
 
 **Who must verify:** anyone who _earns_ or _moves value_: publishing a project, selling licences,
 accepting a contributor split, or exporting Kudos on-chain. Readers and supporters can browse and

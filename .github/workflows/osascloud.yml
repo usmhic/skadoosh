@@ -1,6 +1,6 @@
 name: Deploy - Osas Cloud
 
-# Hands images to Osas Cloud, which runs them (docs/OSASCLOUD.md):
+# Hands images to Osas Cloud, which runs them (docs/osascloud.md):
 #   main passes "CI"         → build a staging image → record it in Osas Cloud staging and deploy
 #   tag v*.*.* on main     → build the production image → record it in production and deploy
 #   manual run             → deploy any image to either environment

@@ -1,6 +1,6 @@
 # Package Naming
 
-This repository follows the shared usmhic package-naming policy in `STANDARDS.md`.
+This repository follows the shared usmhic package-naming policy in `docs/standards.md`.
 Names below are public identifiers and should be treated as compatibility surfaces.
 
 ## Existing names

@@ -10,7 +10,7 @@ skaddosh works fully without a blockchain. When on-chain features are switched o
 
 Nothing about ownership changes on-chain. Holding Kudos never grants a share of anyone's work, and the
 registry stores fingerprints (hashes), not people or content. Why Base, and the alternatives considered,
-are in [RESEARCH.md](RESEARCH.md#4-network-choice-base).
+are in [RESEARCH.md](research.md#4-network-choice-base).
 
 ## Contracts
 
@@ -84,7 +84,7 @@ pending → submitting → submitted → confirmed
 `chain.status` decides eligibility. A member needs all of the following:
 
 1. On-chain features are enabled.
-2. They are identity-verified (see [IDENTITY.md](IDENTITY.md)).
+2. They are identity-verified (see [IDENTITY.md](identity.md)).
 3. The country on their verified ID is listed in `CHAIN_ALLOWED_COUNTRIES`.
 4. They have linked a wallet by signing a one-time message (`personal_sign`). The nonce is an HMAC
    with a 10-minute lifetime. Smart-contract wallets are supported through ERC-1271 via the RPC.

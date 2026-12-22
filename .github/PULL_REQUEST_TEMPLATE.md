@@ -24,6 +24,6 @@ Closes #
 
 - [ ] I followed the [branch and commit conventions](../CONTRIBUTING.md#branching-strategy) in CONTRIBUTING.md
 - [ ] `pnpm lint` (type-check) passes locally
-- [ ] I updated relevant documentation (README, CONTRIBUTING, `ARCHITECTURE.md`) if behavior or setup changed
+- [ ] I updated relevant documentation (README, CONTRIBUTING, `docs/architecture.md`) if behavior or setup changed
 - [ ] I updated `.env.example` if I added, renamed, or removed an environment variable
 - [ ] I added a `CHANGELOG.md` entry under `[Unreleased]` if this is user-facing

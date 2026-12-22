@@ -5,7 +5,7 @@ import { db } from '@skaddosh/db';
 export const dynamic = 'force-dynamic';
 
 /**
- * Liveness for deploy platforms (Osas Cloud health checks, docs/OSASCLOUD.md): 200 once the server
+ * Liveness for deploy platforms (Osas Cloud health checks, docs/osascloud.md): 200 once the server
  * can reach Postgres, 503 otherwise, so a new container never replaces a working one too early.
  */
 export async function GET() {

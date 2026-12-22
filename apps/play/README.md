@@ -289,7 +289,7 @@ shared by every game in the gallery.
 | Wormhole run       | 1 Kudos per 600 points, up to 10 a run, plus 2 per new Supernova star from levels cleared        |
 | Action supernova   | Three-star stages 1 to 5 (then 6 to 10, and so on) of an action game for 25 Kudos, once each     |
 
-**Play Kudos are local.** They look and behave like Hot Kudos (docs/KUDOS.md), and every change
+**Play Kudos are local.** They look and behave like Hot Kudos (docs/kudos.md), and every change
 writes a ledger row, but they never touch the account wallet. Connecting them to real Kudos must
 go through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, as `AGENTS.md` requires.
 

@@ -1,5 +1,5 @@
 /**
- * Durable, idempotent queue for on-chain actions (docs/CHAIN.md § Operations).
+ * Durable, idempotent queue for on-chain actions (docs/chain.md § Operations).
  *
  * Lifecycle: pending → submitting → submitted → confirmed | failed.
  * - Rows are unique on (kind, refId), so the same action can't be queued twice.

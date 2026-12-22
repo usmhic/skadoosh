@@ -9,7 +9,7 @@
 # Per-environment secrets: DEPLOYER_PRIVATE_KEY (funded, deploy-only key), CHAIN_RPC_URL,
 #   ETHERSCAN_API_KEY (optional, enables source verification).
 # Per-environment variables: KUDOS_ADMIN_ADDRESS (Safe multisig), CHAIN_OPERATOR_ADDRESS (relayer),
-#   KUDOS_VAULT_ADDRESS (optional), KUDOS_SUPPLY_CAP (optional). See docs/CHAIN.md.
+#   KUDOS_VAULT_ADDRESS (optional), KUDOS_SUPPLY_CAP (optional). See docs/chain.md.
 name: Deploy - Contracts
 
 on:

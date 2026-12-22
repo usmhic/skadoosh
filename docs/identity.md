@@ -2,7 +2,7 @@
 
 skaddosh is for original work made by real people. Verification proves that a person is behind an
 account, without skaddosh ever seeing their documents. The provider comparison is in
-[RESEARCH.md](RESEARCH.md#8-identity-verification).
+[RESEARCH.md](research.md#8-identity-verification).
 
 ## When it's needed
 
@@ -14,7 +14,7 @@ Verification is only required for actions that earn or move value:
 | Selling licences (activating an offer)          | `licenses.setOffers`                                  |
 | Buying Commercial or Exclusive rights           | `licenses.buy` (Personal licences don't need it)      |
 | Starting a revenue share with a contributor     | `contributors.respond` when the split is above 0      |
-| Sending Kudos to a wallet or bringing them back | `chain.status` eligibility (see [CHAIN.md](CHAIN.md)) |
+| Sending Kudos to a wallet or bringing them back | `chain.status` eligibility (see [CHAIN.md](chain.md)) |
 
 Exploring, reading, giving Kudos, backing, and credit-only collaboration never need it.
 `assertVerified` throws `PRECONDITION_FAILED` with a friendly sentence. On web, `ActionError` adds a

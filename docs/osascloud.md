@@ -129,7 +129,7 @@ Issue tracker**, choose `usmhic/skadoosh`:
 
 Osas Cloud has no scheduler, so `chain-cron` is a small service on the production network. Every
 five minutes it calls `POST http://web:3000/api/chain/reconcile` with `CRON_SECRET`, as
-`docs/CHAIN.md` requires. It does nothing unless `CHAIN_ENABLED=true` and `CRON_SECRET` are set.
+`docs/chain.md` requires. It does nothing unless `CHAIN_ENABLED=true` and `CRON_SECRET` are set.
 
 ## What stays outside Osas Cloud
 

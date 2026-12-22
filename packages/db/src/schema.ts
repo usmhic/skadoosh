@@ -624,7 +624,7 @@ export const chainOperation = pgTable(
 // A travel collection is a gallery of places: photos and stories pinned where they were made,
 // in the order they happened, with an optional journey line between them. Tables keep their
 // original names (`trip`, `trip_stop`). The journey line is a cache: `routeKey` hashes the mode
-// and place coordinates it was computed for, so the API knows when it's stale (docs/TRAVEL.md).
+// and place coordinates it was computed for, so the API knows when it's stale (docs/travel.md).
 
 export type PlacePhoto = { url: string; caption: string };
 

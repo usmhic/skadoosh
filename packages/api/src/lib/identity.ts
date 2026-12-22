@@ -1,5 +1,5 @@
 /**
- * Identity verification (docs/IDENTITY.md).
+ * Identity verification (docs/identity.md).
  *
  * Providers host the document and selfie capture. skaddosh only ever stores the outcome:
  * status, issuing country of the document, the provider session id, a reason code, and

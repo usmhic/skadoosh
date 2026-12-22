@@ -3,7 +3,7 @@
 This repository is part of the [usmhic](https://github.com/usmhic) open-source
 ecosystem. These standards are copied into each repository so every checkout is
 self-contained. Framework-native practices win when they are more specific;
-document intentional exceptions in `ARCHITECTURE.md`.
+document intentional exceptions in `docs/architecture.md`.
 
 ## Principles
 
@@ -21,7 +21,7 @@ document intentional exceptions in `ARCHITECTURE.md`.
 Every public repository includes:
 
 - `README.md` as the entry point;
-- `ARCHITECTURE.md` for boundaries and important decisions;
+- `docs/architecture.md` for boundaries and important decisions;
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and an MIT
   `LICENSE`;
 - `CHANGELOG.md` for versioned products;
@@ -47,7 +47,7 @@ ceremonial layers.
 | Environment variables | uppercase snake case; public browser variables use the framework prefix                      |
 | Packages/modules      | follow the language and framework convention already used by the project                     |
 
-See [PACKAGE_NAMING.md](./PACKAGE_NAMING.md) for this repository's concrete package identifiers and compatibility rules.
+See [docs/package-naming.md](./package-naming.md) for this repository's concrete package identifiers and compatibility rules.
 
 External URLs always use the real GitHub owner and repository name. Historical
 product spellings or package scopes may remain when renaming would break users;

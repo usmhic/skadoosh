@@ -167,7 +167,7 @@ buy one.
 
 ### 10. Kudos in your own wallet
 
-When on-chain features are enabled ([CHAIN.md](./CHAIN.md)), a verified member in an allowed
+When on-chain features are enabled ([CHAIN.md](./chain.md)), a verified member in an allowed
 country can link a wallet and:
 
 - **Send to wallet:** debit Hot (`export_onchain`) and mint the same amount of `KUDOS` on Base. If the
@@ -182,7 +182,7 @@ Kudos yourself, not to trade them.
 
 ## Reputation inputs
 
-Kudos feed reputation directly (see [PRODUCT.md § Reputation](./PRODUCT.md#reputation-signals-not-scores)):
+Kudos feed reputation directly (see [PRODUCT.md § Reputation](./product.md#reputation-signals-not-scores)):
 
 - **Backed by:** distinct givers plus backers, across all of a creator's pieces and projects.
 - **Supports:** distinct creators a person has given to or backed.

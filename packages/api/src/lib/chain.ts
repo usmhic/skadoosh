@@ -3,7 +3,7 @@
  *
  * Everything here is optional: when CHAIN_ENABLED is not "true", or the contracts aren't
  * configured, `chainConfig()` reports why and every on-chain feature stays off. The app works
- * fully without a chain. See docs/CHAIN.md.
+ * fully without a chain. See docs/chain.md.
  */
 import { createHmac } from 'node:crypto';
 import {

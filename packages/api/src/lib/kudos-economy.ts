@@ -2,7 +2,7 @@
  * Pure Kudos economy rules. No database access here. Routers load state, call these
  * functions, and persist the results inside a transaction.
  *
- * The constants and formulas are documented in docs/KUDOS.md. Keep the two in sync.
+ * The constants and formulas are documented in docs/kudos.md. Keep the two in sync.
  */
 
 export const KUDOS = {

@@ -88,4 +88,4 @@ Web CI retains check output and a GitHub job summary; logs are uploaded as
 are ignored. `scripts/ci-check.mjs` preserves the child exit status and redacts
 known secret environment values; do not deliberately print credentials.
 Scheduled dependency version PRs are paused; review dependency/security alerts
-manually on `dev`. See [docs/REVIEW_LOG.md](docs/REVIEW_LOG.md) for scope and evidence.
+manually on `dev`. See [docs/REVIEW_LOG.md](REVIEW_LOG.md) for scope and evidence.

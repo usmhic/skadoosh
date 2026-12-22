@@ -21,11 +21,11 @@ repository is named `skadoosh`; internal packages intentionally use the
   and the generated ABI. Run its tools with `pnpm --filter @skaddosh/contracts contracts:<build|test|abi>`.
 - `packages/i18n` and `packages/ui`: shared language and UI primitives.
 - `deploy/osascloud/skaddosh.json` and `scripts/osascloud.mjs`: the Osas Cloud layout for hosted
-  environments, and the `pnpm osascloud` CLI that applies it and deploys (`docs/OSASCLOUD.md`).
+  environments, and the `pnpm osascloud` CLI that applies it and deploys (`docs/osascloud.md`).
 
-Read `ARCHITECTURE.md` before changing boundaries or data flow, `docs/PRODUCT.md` /
-`docs/KUDOS.md` before changing product surfaces or anything that moves Kudos, and `docs/CHAIN.md` /
-`docs/IDENTITY.md` before touching contracts, chain operations, or verification, and `docs/TRAVEL.md` before
+Read `docs/architecture.md` before changing boundaries or data flow, `docs/product.md` /
+`docs/kudos.md` before changing product surfaces or anything that moves Kudos, and `docs/chain.md` /
+`docs/identity.md` before touching contracts, chain operations, or verification, and `docs/travel.md` before
 changing travel collections or OpenRouteService calls.
 
 ## Commands
@@ -50,15 +50,15 @@ Copy `.env.example` to `.env` before commands that require services.
 - Keep the `skadoosh` repository / `skaddosh` product spelling distinction.
 - Update `.env.example`, documentation, and tests with public behavior.
 - Move Kudos only through `packages/api/src/lib/kudos-ledger.ts` inside a transaction, so every
-  balance change has a ledger row. Keep `kudos-economy.ts`, its tests, and `docs/KUDOS.md` in sync.
+  balance change has a ledger row. Keep `kudos-economy.ts`, its tests, and `docs/kudos.md` in sync.
 - Chain writes go through the `chain_operation` queue (`lib/chain-ops.ts`), never directly. After
-  changing contracts, regenerate the ABI (`contracts:abi`) and keep `docs/CHAIN.md` current.
+  changing contracts, regenerate the ABI (`contracts:abi`) and keep `docs/chain.md` current.
 - Never store identity documents or selfies, and never put PII on-chain (hashes and HMAC refs only).
 - Giving or backing must never grant ownership. Rights come only from licences and contributor agreements.
 - Call OpenRouteService only from the server (`packages/api/src/lib/ors.ts`). Never expose `ORS_API_KEY`
-  to a client, and keep the hosted-API limits in `trip-planning.ts` and `docs/TRAVEL.md` in sync.
+  to a client, and keep the hosted-API limits in `trip-planning.ts` and `docs/travel.md` in sync.
 - Hosted environments are managed through Osas Cloud. Change their layout in
-  `deploy/osascloud/skaddosh.json` and keep `docs/OSASCLOUD.md` and `scripts/osascloud.test.mjs`
+  `deploy/osascloud/skaddosh.json` and keep `docs/osascloud.md` and `scripts/osascloud.test.mjs`
   in sync. Never promote images between environments, because `APP_URL` is baked in at build time.
 - Play Kudos (`packages/play-core`) are local to the device and never touch the account wallet. Any bridge
   to real Kudos goes through `kudos-ledger.ts`. Frames rooms must pass `validateRoom`; bump

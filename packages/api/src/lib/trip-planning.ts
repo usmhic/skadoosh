@@ -1,6 +1,6 @@
 /**
  * Pure helpers for travel collections, shared by the API and clients (`@skaddosh/api/trips`).
- * No I/O. Limits mirror the hosted OpenRouteService restrictions (docs/TRAVEL.md).
+ * No I/O. Limits mirror the hosted OpenRouteService restrictions (docs/travel.md).
  */
 
 export const TRAVEL_MODE_INFO = {
