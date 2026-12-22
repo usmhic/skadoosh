@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orsErrorMessage, parseDirections, parsePlaces } from './ors';
-import { rateLimit } from './rate-limit';
+import { rateLimit, rateLimitLocal } from './rate-limit';
 import {
   applyOrder,
   boundsOf,
@@ -183,10 +183,22 @@ test('ORS error codes become actionable sentences', () => {
   assert.match(orsErrorMessage(500, null), /Couldn't work out a route/);
 });
 
-test('rateLimit allows up to the limit per window, then refuses until it resets', () => {
+test('rateLimitLocal allows up to the limit per window, then refuses until it resets', () => {
   const key = `test:${Math.random()}`;
-  rateLimit(key, 2, 1000, 0);
-  rateLimit(key, 2, 1000, 10);
-  assert.throws(() => rateLimit(key, 2, 1000, 20), /Slow down/);
-  rateLimit(key, 2, 1000, 1001);
+  rateLimitLocal(key, 2, 1000, 0);
+  rateLimitLocal(key, 2, 1000, 10);
+  assert.throws(() => rateLimitLocal(key, 2, 1000, 20), /Slow down/);
+  rateLimitLocal(key, 2, 1000, 1001);
+});
+
+test('rateLimit uses the in-memory window when REDIS_URL is not set', async () => {
+  const saved = process.env.REDIS_URL;
+  delete process.env.REDIS_URL;
+  try {
+    const key = `test:${Math.random()}`;
+    await rateLimit(key, 1, 60_000);
+    await assert.rejects(() => rateLimit(key, 1, 60_000), /Slow down/);
+  } finally {
+    if (saved !== undefined) process.env.REDIS_URL = saved;
+  }
 });
