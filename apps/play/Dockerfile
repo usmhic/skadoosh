@@ -45,6 +45,8 @@ COPY packages/sushi/package.json              packages/sushi/package.json
 COPY packages/typescript-config/package.json  packages/typescript-config/package.json
 COPY packages/ui/package.json                 packages/ui/package.json
 COPY packages/wormhole/package.json           packages/wormhole/package.json
+COPY examples/play-api/package.json            examples/play-api/package.json
+COPY examples/trpc-client/package.json         examples/trpc-client/package.json
 RUN --mount=type=cache,id=skadoosh-play-pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --ignore-scripts --filter "@skaddosh/play..." --filter "@skaddosh/play-server..."
 

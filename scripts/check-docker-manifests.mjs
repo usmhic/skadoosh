@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dockerfiles = ['Dockerfile', 'apps/play/Dockerfile'];
 
-const manifests = ['apps', 'packages'].flatMap((dir) =>
+const manifests = ['apps', 'packages', 'examples'].flatMap((dir) =>
   readdirSync(join(root, dir), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => `${dir}/${entry.name}/package.json`)

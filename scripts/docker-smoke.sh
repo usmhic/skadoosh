@@ -47,4 +47,6 @@ done
 curl -fsS "$base/api/health" | grep -q '"ok":true'
 curl -fsS "$base/" -o /dev/null
 curl -fsS "$base/robots.txt" -o /dev/null
+# Optional extra checks against the running container (CI runs the examples here).
+if [ -n "${SMOKE_THEN:-}" ]; then bash -c "$SMOKE_THEN"; fi
 echo "Smoke test passed"

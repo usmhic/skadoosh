@@ -2,7 +2,8 @@
 #
 #   checks  format, lint, typecheck, unit + integration tests (Postgres service), build
 #   mobile  JS bundle for both Expo apps (no store builds here)
-#   docker  builds the web and play images and smoke-tests each beside a throwaway Postgres
+#   docker  builds the web and play images, smoke-tests each beside a throwaway Postgres, and
+#           runs the matching example in examples/ against the running container
 #
 # Deploys and store builds live in their own workflows (docker.yml, play-deploy.yml,
 # osascloud.yml, mobile-*.yml, play-android.yml); see docs/deployment.md.
@@ -130,10 +131,22 @@ jobs:
         include:
           - image: web
             file: Dockerfile
+            example: SKADDOSH_URL=http://localhost:3000 EXPECT_ITEMS=true pnpm --filter @skaddosh/example-trpc-client start
           - image: play
             file: apps/play/Dockerfile
+            example: PLAY_URL=http://localhost:8080 pnpm --filter @skaddosh/example-play-api start
     steps:
       - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install the examples
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter "./examples/**..."
 
       - uses: docker/setup-buildx-action@v3
 
@@ -148,5 +161,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
 
-      - name: Smoke test
+      - name: Smoke test and example
+        env:
+          SMOKE_THEN: ${{ matrix.example }}
         run: scripts/docker-smoke.sh ${{ matrix.image }} skadoosh-${{ matrix.image }}:ci
