@@ -24,10 +24,14 @@ const shots = [
   { name: 'web-explore', url: `${web}/explore` },
   { name: 'web-travel', url: `${web}/travel` },
   ...(project ? [{ name: 'web-project', url: `${web}/projects/${project.id}` }] : []),
+  // A seeded creator's portfolio (packages/db/src/seed.ts).
+  { name: 'web-portfolio', url: `${web}/nora-vale` },
   { name: 'web-explore-phone', url: `${web}/explore`, phone: true },
   { name: 'play-gallery', url: `${play}/` },
   { name: 'play-gallery-phone', url: `${play}/`, phone: true },
   { name: 'play-frames', url: `${play}/#/frames` },
+  { name: 'play-parrot', url: `${play}/#/parrot` },
+  { name: 'play-leaders', url: `${play}/#/leaders` },
 ];
 
 const browser = await chromium.launch();
