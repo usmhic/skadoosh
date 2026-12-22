@@ -86,6 +86,36 @@ clone. Those defaults are not secret, so don't expose this stack to the internet
 single-server deployment, copy it, set real values in `.env` (`POSTGRES_PASSWORD`, `AUTH_SECRET`,
 `MINIO_SECRET_KEY`, `APP_URL`) and put a TLS proxy in front.
 
+### Optional services
+
+Each is off until you name its profile, so the default stack stays the same.
+
+| Profile  | Starts                              | Use it for                                                                                          |
+| -------- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `cache`  | Valkey (`valkey/valkey:8-alpine`)   | Rate limits shared by several web replicas; also set `REDIS_URL=redis://cache:6379` in `.env`       |
+| `backup` | A daily `pg_dump` of both databases | One custom-format dump per database per weekday in the `backups` volume, each replaced a week later |
+
+```bash
+docker compose --profile cache --profile backup up -d
+```
+
+[`compose.scale.yml`](../compose.scale.yml) goes one step further: two web replicas behind a Caddy
+load balancer, with the cache always on ([scaling.md](scaling.md#try-it-locally)).
+
+### Backups
+
+The `backup` profile writes `skaddosh-<Mon…Sun>.dump` and `skadoosh_play-<Mon…Sun>.dump`. Keep a
+copy somewhere other than the server, and test a restore now and then:
+
+```bash
+docker compose cp backup:/backups/skaddosh-Mon.dump .        # copy one off the stack
+docker compose exec -T db createdb -U skaddosh restore_test
+docker compose exec -T db pg_restore -U skaddosh --dbname=restore_test --no-owner < skaddosh-Mon.dump
+```
+
+On Osas Cloud or another managed Postgres, use the provider's backups and point-in-time recovery
+instead.
+
 ## Hosted environments (Osas Cloud)
 
 Staging and production for the creator platform run on Osas Cloud. The layout lives in
