@@ -132,9 +132,10 @@ None are needed for CI on pull requests. Deploys turn on as their settings appea
 The project follows [Semantic Versioning](https://semver.org) and keeps
 [CHANGELOG.md](../CHANGELOG.md). To release:
 
-1. Open a pull request that moves the `Unreleased` entries under a new version heading.
-2. Merge it into `main` once CI is green.
+1. On `dev`, move the `Unreleased` entries under a new version heading (through a pull request).
+2. Open a release pull request from `dev` into `main` and merge it once CI is green.
 3. Tag the merge commit: `git tag v0.1.0 && git push origin v0.1.0`.
+4. Bring `dev` level with `main`: `git push origin origin/main:refs/heads/dev`.
 
 The tag creates the GitHub release, publishes both images as `X.Y.Z`, `X.Y` and `latest`, and,
 when Osas Cloud is configured, builds and deploys the production image. The phone apps are released by hand from their workflows.
