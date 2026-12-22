@@ -119,6 +119,7 @@ The Docker image also sets `PORT=3000`, `HOSTNAME=0.0.0.0`, `UPLOADS_DIR` and
 | `TRUSTED_ORIGINS`                          | empty                      |            | More origins allowed to sign in, comma separated.                                                                |
 | `PORT`                                     | `8080`                     |            | Port inside the container.                                                                                       |
 | `POSTGRES_PASSWORD`                        | `skadoosh`                 |            | Only for `apps/play/compose.yaml`'s bundled database.                                                            |
+| `PLAY_PORT`                                | `8080`                     |            | Only for `apps/play/compose.yaml`: the host port.                                                                |
 | `DIST_DIR`, `MIGRATIONS_DIR`               | set by the image           |            | Where the built app and migrations are.                                                                          |
 
 ## Phone app builds
