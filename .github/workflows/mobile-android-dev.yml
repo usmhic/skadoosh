@@ -1,15 +1,19 @@
 ####################################################################
-# dev branch → signed Android APK → Firebase App Distribution
+# main → signed Android APK → Firebase App Distribution (testers)
 #
-# This is the only pipeline that fires automatically on `dev`. The iOS
-# equivalent (mobile-ios-dev.yml) is fully configured but manual-only,
-# by design — see MOBILE_DELIVERY.md.
+# Runs on pushes to main that touch the creator app, and by hand. The
+# type-check and JS bundle are verified on every pull request by
+# ci.yml; this workflow only builds and distributes. Until the
+# `development` environment has its signing and Firebase secrets, the
+# job skips the build with a notice instead of failing. The iOS
+# equivalent (mobile-ios-dev.yml) is manual-only. See
+# docs/mobile-delivery.md.
 ####################################################################
-name: Dev - Mobile Android (App Distribution)
+name: Mobile - Android (App Distribution)
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/mobile-android-dev.yml'
@@ -28,40 +32,28 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    if: github.ref == 'refs/heads/dev'
-    name: Type-check
+  credentials:
+    name: Check signing and Firebase secrets
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/mobile
-
+    environment: development
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.6.0
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.18.0'
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install workspace dependencies
-        working-directory: .
-        run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Type-check
-        working-directory: .
-        run: ./node_modules/.bin/tsc -p apps/mobile/tsconfig.json --noEmit
+      - id: check
+        env:
+          READY: ${{ secrets.ANDROID_INTERNAL_KEYSTORE_BASE64 != '' && secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' && secrets.FIREBASE_ANDROID_APP_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::notice::Add the development environment's signing and Firebase secrets to distribute Android builds (docs/mobile-delivery.md)."
+          fi
 
   distribute:
-    if: github.ref == 'refs/heads/dev'
     name: Build & distribute to testers
     runs-on: ubuntu-latest
-    needs: checks
+    needs: credentials
+    if: needs.credentials.outputs.ready == 'true'
     environment: development
     defaults:
       run:
@@ -120,7 +112,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_JSON_PATH: ${{ runner.temp }}/firebase-service-account.json
           FIREBASE_TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
           FIREBASE_RELEASE_NOTES: >-
-            ${{ inputs.release_notes || format('dev {0} — {1}', github.sha, github.event.head_commit.message) }}
+            ${{ inputs.release_notes || format('main {0} — {1}', github.sha, github.event.head_commit.message) }}
 
       - name: Remove decoded credentials
         if: always()

@@ -1,5 +1,5 @@
 ####################################################################
-# Manual release from dev; production environment approvals still apply.
+# Manual release from main; production environment approvals still apply.
 #
 # Independent of the Android release pipeline: if the Play upload
 # fails, this one is unaffected, and vice versa.
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/main'
     name: Build & publish to App Store Connect
     runs-on: macos-14
     environment: production

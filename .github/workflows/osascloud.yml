@@ -1,16 +1,16 @@
 name: Deploy - Osas Cloud
 
 # Hands images to Osas Cloud, which runs them (docs/OSASCLOUD.md):
-#   dev passes "CI - Web"  → build a staging image → record it in Osas Cloud staging and deploy
-#   tag v*.*.* on dev      → build the production image → record it in production and deploy
+#   main passes "CI"         → build a staging image → record it in Osas Cloud staging and deploy
+#   tag v*.*.* on main     → build the production image → record it in production and deploy
 #   manual run             → deploy any image to either environment
 # Every job is skipped until the repository variable OSASCLOUD_URL is set.
 
 on:
   workflow_run:
-    workflows: ['CI - Web']
+    workflows: ['CI']
     types: [completed]
-    branches: [dev]
+    branches: [main]
   push:
     tags:
       - 'v*.*.*'
@@ -111,8 +111,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify release belongs to dev
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/dev
+      - name: Verify release belongs to main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
       - uses: actions/setup-node@v4
         with:

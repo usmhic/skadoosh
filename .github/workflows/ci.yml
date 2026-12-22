@@ -1,0 +1,152 @@
+# Runs on every pull request and every push to main. Needs no secrets.
+#
+#   checks  format, lint, typecheck, unit + integration tests (Postgres service), build
+#   mobile  JS bundle for both Expo apps (no store builds here)
+#   docker  builds the web and play images and smoke-tests each beside a throwaway Postgres
+#
+# Deploys and store builds live in their own workflows (docker.yml, play-deploy.yml,
+# osascloud.yml, mobile-*.yml, play-android.yml); see docs/deployment.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  checks:
+    name: Lint, typecheck, test and build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # Test-only database for apps/play-server's integration tests.
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Test the CI and Osas Cloud scripts
+        run: |
+          node scripts/ci-check.mjs log-runner node --test scripts/ci-check.test.mjs
+          node scripts/ci-check.mjs osascloud node --test scripts/osascloud.test.mjs
+
+      - name: Check the environment template and Dockerfiles
+        run: |
+          node scripts/ci-check.mjs environment node scripts/check-env.mjs
+          node scripts/ci-check.mjs docker-manifests node scripts/check-docker-manifests.mjs
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Format
+        run: node scripts/ci-check.mjs format pnpm format:check
+
+      - name: Lint
+        run: node scripts/ci-check.mjs lint pnpm lint
+
+      - name: Typecheck
+        run: node scripts/ci-check.mjs types pnpm typecheck
+
+      - name: Test
+        run: node scripts/ci-check.mjs tests pnpm test
+
+      - name: Play migrations match the schema
+        working-directory: apps/play-server
+        run: pnpm db:check
+
+      - name: Build
+        env:
+          DATABASE_URL: postgresql://build@localhost/stub
+          APP_URL: http://localhost:3000
+        run: node scripts/ci-check.mjs build pnpm build
+
+      - name: Upload check logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-logs
+          path: ci-logs/*.log
+          retention-days: 14
+          if-no-files-found: warn
+
+  mobile:
+    name: Mobile bundles (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [mobile, play-mobile]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Export the Android JS bundle
+        working-directory: apps/${{ matrix.app }}
+        run: npx expo export --platform android --output-dir dist --clear
+
+  docker:
+    name: Docker image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: web
+            file: Dockerfile
+          - image: play
+            file: apps/play/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          load: true
+          push: false
+          tags: skadoosh-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
+      - name: Smoke test
+        run: scripts/docker-smoke.sh ${{ matrix.image }} skadoosh-${{ matrix.image }}:ci
