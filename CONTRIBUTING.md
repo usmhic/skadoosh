@@ -24,9 +24,8 @@ here? The [tutorial](docs/tutorial/README.md) walks through the system in five s
 
 ## Branches and commits
 
-- `main` is the released branch and is always green. `dev` is where changes come together
-  before a release, and is brought level with `main` after each one.
-- Work on a branch from `dev` named `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`,
+- `main` is the only long-lived branch, and is always green.
+- Work on a branch from `main` named `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`,
   `refactor/…` or `test/…`.
 - Write commits as [Conventional Commits](https://www.conventionalcommits.org/), imperative and
   scoped where it helps: `feat(play): add Stitch`, `fix(mobile): send the session cookie`,
@@ -55,9 +54,8 @@ Then:
 - Don't break public routes, API procedures, environment variable names or data without a
   migration path and a CHANGELOG entry under "Breaking".
 
-Open the pull request against `dev` and fill in the template. CI must pass before it merges.
-Maintainers merge with a merge commit and delete the branch, then release `dev` to `main` with a
-pull request of its own.
+Open the pull request against `main` and fill in the template. CI must pass before it merges.
+Maintainers merge with a merge commit and delete the branch.
 
 ## Using AI coding tools
 

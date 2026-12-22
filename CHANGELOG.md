@@ -30,7 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   custom-format file per weekday); `docs/deployment.md` explains how to restore one.
 - A `Docs links` CI job: lychee checks every link and `#anchor` between the Markdown files.
 - `.github/copilot-instructions.md`, pointing GitHub Copilot to `AGENTS.md`.
-- More README screenshots: a creator's portfolio and Parrot School, one of the learning games.
+- More README screenshots: Parrot School and Frames, a creator's portfolio, and the games on a
+  phone. The README now opens with the tagline "Gaming platform for players and communities",
+  says plainly that the project is open source, and splits the features into players and
+  communities.
 - `CLAUDE.md`, and an `AGENTS.md` with the workflow, where to make common changes and the code
   style; `CONTRIBUTING.md` explains how to use AI coding tools here.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.
@@ -227,9 +230,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the maths" writes the questions and rules out in words. Its notes use the new key
   `conveyor-trees`.
 - Field notes are one shared component, used by Night Flock and Conveyor Panic.
-- **Branches:** `main` is the branch that ships. Work merges into `dev` first, and `dev` is
-  released to `main` and then kept level with it. CI also runs on pushes to `dev`. Every workflow
-  that followed `dev` (Osas Cloud staging, releases, contracts, mobile builds, Dependabot) now
+- **Branches:** `main` is the only long-lived branch; work branches merge into it through pull
+  requests. Every workflow that followed `dev` (Osas Cloud staging, releases, contracts, mobile builds, Dependabot) now
   follows `main`, and release tags must be on `main`.
 - **Image names:** the images are `ghcr.io/usmhic/skadoosh-web` and
   `ghcr.io/usmhic/skadoosh-play` (was `ghcr.io/usmhic/skadoosh:play`, which still gets each `main`
@@ -320,6 +322,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The unused home-page screenshot (`docs/images/web-home.png`); the README opens on the games.
 - `web-ci.yml` and `play-ci.yml` (replaced by `ci.yml`), `play-deploy.yml` (merged into
   `docker.yml`) and `docs/REVIEW_LOG.md`.
 

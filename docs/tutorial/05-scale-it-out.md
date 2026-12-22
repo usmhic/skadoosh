@@ -102,7 +102,7 @@ docker compose -f docker-compose.yml -f compose.scale.yml down -v
 
 That's the tour. From here:
 
-- Pick an issue, branch from `dev` and follow [CONTRIBUTING.md](../../CONTRIBUTING.md).
+- Pick an issue, branch from `main` and follow [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - Read [architecture.md](../architecture.md) for the decisions behind the layout.
 - Read how changes reach users in [deployment.md](../deployment.md): CI, images and releases.
 
