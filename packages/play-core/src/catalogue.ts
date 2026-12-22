@@ -38,6 +38,25 @@ export const CATALOGUE: GameInfo[] = [
     platforms: ['web', 'ios', 'android'],
   },
   {
+    id: 'parrot',
+    name: 'Parrot School',
+    tagline: 'Teach Pip to talk. What you read it is what it says.',
+    description:
+      'Pip the parrot says what it has heard most often. Choose which cards to read it, and how many times, so it says the line you want. Later Pip remembers more, rolls the dice when it talks, and hears words in pieces. Every chapter ends with a field report on what you were really doing.',
+    status: 'live',
+    category: 'puzzle',
+    minutes: '1–3 min',
+    badges: [
+      { id: 'chatterbox', name: 'Chatterbox', hint: 'Score 400 on one lesson', score: 400 },
+      { id: 'first-words', name: 'First words', hint: 'Get Pip to say its first line' },
+      { id: 'cool-head', name: 'Cool head', hint: 'Set the right boldness for both tasks' },
+      { id: 'word-smith', name: 'Word smith', hint: 'Three stars on a lesson of word pieces' },
+      { id: 'field-notes', name: 'Field notes', hint: 'Finish all four chapters' },
+    ],
+    plate: '#7cc6b8',
+    platforms: ['web', 'ios', 'android'],
+  },
+  {
     id: 'bloom',
     name: 'Bloom',
     tagline: 'Match flowers to water the bed until every patch is green.',

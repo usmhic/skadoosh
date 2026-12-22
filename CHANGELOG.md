@@ -37,6 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fences, sheep that wander, curved meadows and fog. Each chapter ends in a Field Report that names
   what the player was doing (training a classifier, overfitting, bias and variance, sample size),
   replays their night as data points, and asks one question that comes back days later.
+- **Parrot School**, a new puzzle game that secretly teaches how language models write. Pip the
+  parrot says, word by word, what it has most often heard next; choose which cards to read it, and
+  how often, so it says the line asked for. Four chapters of five lessons: next-word prediction,
+  a two-word context window, temperature (one lesson sets it per task: calm for a sum, bold for a
+  song) and word pieces that build words Pip never heard whole. Field Reports cite Google's LLM
+  course, Claude's context-window docs and Hugging Face on decoding and tokenizers.
 - `packages/fields`: what each game teaches, chapter by chapter, with every report line's sources,
   and when a recall question comes back (after 1, 3, 7 and 21 days).
 - **Bloom**, a new puzzle game on the web and in the phone app: swap flowers to line up three, and
