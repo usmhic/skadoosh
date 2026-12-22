@@ -177,6 +177,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Conveyor Panic** now secretly teaches binary numbers. Bays are numbered from 0 on the left and
+  the belts always form a full tree, so the way to a bay is its number in binary. Four chapters of
+  three shifts: crates marked with a colour and a row of lamps, then lamps alone, then eight bays,
+  then numbered crates, then points that flip after every crate. Each chapter ends in a Field
+  Report (bits, powers of two and place value, binary search, the toggle flip-flop) with sources and
+  a question that comes back days later. A run can start at any chapter that has been reached, and
+  "Show the maths" marks each fork 0 and 1 and gives every bay its other notation.
+- Field notes are one shared component, used by Night Flock and Conveyor Panic.
+
 - **Branches:** `main` is the branch that ships, and `dev` is kept level with it. Every workflow
   that followed `dev` (Osas Cloud staging, releases, contracts, mobile builds, Dependabot) now
   follows `main`, and release tags must be on `main`.

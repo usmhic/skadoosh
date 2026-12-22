@@ -251,9 +251,9 @@ export const CATALOGUE: GameInfo[] = [
   {
     id: 'conveyor',
     name: 'Conveyor Panic',
-    tagline: 'Swing the points and send every crate down the right chute.',
+    tagline: 'Swing the points and send every crate to its own bay.',
     description:
-      'Crates roll down a tree of belts. Tap a yellow point to swing it, so each crate drops into the chute of its own colour. Every shift adds chutes and speed, and later some points swing by themselves.',
+      'Crates roll down a tree of belts. Tap a yellow point to swing it, so each crate drops into its own bay. The colours go after a few shifts and the lamps on the crates are all you have, then come numbered crates and points that swing by themselves.',
     status: 'live',
     category: 'action',
     minutes: '2–4 min',
@@ -273,14 +273,15 @@ export const CATALOGUE: GameInfo[] = [
       {
         id: 'clean-shift',
         name: 'Clean shift',
-        hint: 'Finish shift 3 or later with no wrong chutes',
+        hint: 'Finish shift 3 or later with no wrong bays',
       },
       {
         id: 'streak-50',
         name: 'Fifty straight',
-        hint: 'Send 50 crates in a row to the right chute',
+        hint: 'Send 50 crates in a row to the right bay',
       },
       { id: 'night-shift', name: 'Night shift', hint: 'Finish shift 8' },
+      { id: 'field-notes', name: 'Field notes', hint: 'Finish all four chapters' },
     ],
     plate: '#d8d2c4',
     platforms: ['web', 'ios', 'android'],

@@ -1,5 +1,13 @@
-import { fill, type Chapter, type Field, type Question } from '@skaddosh/fields';
-import { CheckIcon, XIcon } from 'lucide-react';
+import {
+  fill,
+  revealedValues,
+  isRevealed,
+  type Chapter,
+  type Field,
+  type FieldsState,
+  type Question,
+} from '@skaddosh/fields';
+import { CheckIcon, LockIcon, XIcon } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { sound } from '../lib/sound';
@@ -258,6 +266,104 @@ export function RecallCard({
           {answered ? 'Play' : 'Ask me later'}
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A game's field notes: every chapter, sealed until its report has been earned, and each earned
+ * report to read again.
+ */
+export function FieldNotes({
+  field,
+  state,
+  look,
+  sealed,
+  intro,
+  replay,
+  onClose,
+}: {
+  field: Field;
+  state: FieldsState;
+  /** The figure a chapter's report showed, drawn again from its saved numbers. */
+  replay?: (chapter: number, values: Record<string, string | number>) => ReactNode;
+  look: ReportLook;
+  /** What unseals a chapter, like "Sealed until meadow 5 is done". */
+  sealed: (chapter: number) => string;
+  /** Shown before any chapter is revealed. */
+  intro: string;
+  onClose: () => void;
+}) {
+  const [open, setOpen] = useState<number | null>(null);
+  const heading: CSSProperties = { fontFamily: look.font, fontWeight: 800 };
+  const shown = field.chapters.filter((c) => isRevealed(state, field.gameId, c.n)).length;
+  if (open !== null) {
+    const values = revealedValues(state, field.gameId, open);
+    return (
+      <FieldReport
+        field={field}
+        chapter={field.chapters[open - 1]!}
+        values={values}
+        replay={replay?.(open, values)}
+        look={look}
+        onAnswer={() => {}}
+        onDone={() => setOpen(null)}
+        doneLabel="Back to the notes"
+      />
+    );
+  }
+  return (
+    <div
+      className="w-[min(24rem,92vw)] rounded-3xl border-[3px] p-5 text-left"
+      style={{ background: look.paper, borderColor: look.ink, color: look.ink }}
+      role="dialog"
+      aria-label="Field notes"
+    >
+      <h2 className="text-2xl" style={heading}>
+        Field notes
+      </h2>
+      <p className="mt-1 text-sm">{shown ? `The field: ${field.name}.` : intro}</p>
+      <ul className="mt-3 grid gap-2">
+        {field.chapters.map((c) => {
+          const known = isRevealed(state, field.gameId, c.n);
+          return (
+            <li key={c.n}>
+              <button
+                type="button"
+                disabled={!known}
+                onClick={() => {
+                  sound.play('tap');
+                  setOpen(c.n);
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left disabled:opacity-60"
+                style={{ borderColor: look.ink, background: '#fff' }}
+              >
+                <span
+                  className="grid size-8 shrink-0 place-items-center rounded-full border-2"
+                  style={{ ...heading, borderColor: look.ink }}
+                >
+                  {known ? c.n : <LockIcon className="size-4" />}
+                </span>
+                <span className="leading-tight">
+                  <span className="block" style={heading}>
+                    {known ? c.title : `Chapter ${c.n}`}
+                  </span>
+                  <span className="block text-sm">{known ? c.line : sealed(c.n)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {shown === field.chapters.length ? <p className="mt-3 text-sm">{field.summary}</p> : null}
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-4 h-11 w-full rounded-full border-2 text-lg"
+        style={{ ...heading, borderColor: look.ink, background: '#fff' }}
+      >
+        Close
+      </button>
     </div>
   );
 }

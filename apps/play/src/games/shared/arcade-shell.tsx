@@ -243,6 +243,7 @@ export function RunResult({
   stars,
   starLabel,
   onAgain,
+  extra,
 }: {
   title: string;
   score: number;
@@ -251,6 +252,8 @@ export function RunResult({
   stars: number;
   starLabel?: string;
   onAgain: () => void;
+  /** Anything the game adds under the result, like a field report to read. */
+  extra?: ReactNode;
 }) {
   const gap = award.bestScore - score;
   useEffect(() => {
@@ -314,6 +317,7 @@ export function RunResult({
         {award.rankUp ? <RankUp rank={award.rankUp} delay={800} /> : null}
         <NewBadges keys={award.badges} />
       </div>
+      {extra}
       <PlayButton onClick={onAgain} label="Again" again />
     </Overlay>
   );

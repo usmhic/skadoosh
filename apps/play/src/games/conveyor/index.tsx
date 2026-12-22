@@ -2,7 +2,7 @@ import { gameInfo } from '@skaddosh/play-core';
 import '@fontsource/saira-stencil-one';
 import { onePageGame } from '../types';
 import { ConveyorPage } from './conveyor-page';
-import { BLACK, FLOOR, HAZARD } from './runner';
+import { BLACK, FLOOR, HAZARD, LAMP } from './runner';
 
 export const conveyorGame = onePageGame(
   gameInfo('conveyor'),
@@ -51,7 +51,8 @@ function ConveyorCover() {
           stroke={BLACK}
           strokeWidth={1.2}
         />
-        <rect x={47.6} y={10.6} width={4.8} height={4.8} fill="#ece6d8" />
+        <rect x={46} y={11.2} width={8} height={3.6} fill="#ece6d8" opacity={0.5} />
+        <circle cx={50} cy={13} r={1.6} fill="#f4efe3" stroke={BLACK} strokeWidth={0.6} />
       </g>
       <circle cx={50} cy={26} r={6} fill={HAZARD} stroke={BLACK} strokeWidth={1.4} />
       <path
@@ -60,8 +61,8 @@ function ConveyorCover() {
         transform="rotate(35 50 26)"
       />
       {[
-        { x: 28, fill: '#2f6fb3' },
-        { x: 72, fill: '#d8452b' },
+        { x: 28, fill: '#2f6fb3', lit: false },
+        { x: 72, fill: '#d8452b', lit: true },
       ].map((c) => (
         <g key={c.x}>
           <rect
@@ -76,6 +77,14 @@ function ConveyorCover() {
           />
           <rect x={c.x - 9} y={62} width={18} height={7} fill="#151515" />
           <rect x={c.x - 10} y={70} width={20} height={5} fill={c.fill} />
+          <circle
+            cx={c.x}
+            cy={72.5}
+            r={1.5}
+            fill={c.lit ? LAMP : '#f4efe3'}
+            stroke={BLACK}
+            strokeWidth={0.6}
+          />
         </g>
       ))}
     </svg>

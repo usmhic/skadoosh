@@ -1,6 +1,7 @@
 import {
   beltLength,
   beltPoints,
+  bitsOf,
   CONVEYOR,
   crateAt,
   createGame,
@@ -12,6 +13,7 @@ import {
   type ConveyorEvent,
   type ConveyorState,
   type Crate,
+  type Label,
   type Rng,
   type Switch,
 } from '@skaddosh/conveyor';
@@ -23,10 +25,14 @@ import { ArcadeRunner } from '../shared/arcade-runner';
  * Draws Conveyor Panic and runs its loop. The engine (packages/conveyor) moves the crates and
  * keeps score; here it's a factory floor seen from above: painted concrete, black rubber belts
  * with rollers ticking past, yellow turntables at the points and steel chutes along the bottom,
- * each painted with its colour and a stencilled shape so colour isn't the only clue.
+ * each with a plate that says which crates it takes.
  *
  * The belt a turntable isn't pointing at is drawn faded, so the route each crate will take reads
  * at a glance. Tap a turntable (or press its number on a keyboard) to swing it.
+ *
+ * Crates and bays are marked by the shift's label: a colour with a row of lamps, the lamps alone
+ * on plain cardboard, or a stencilled number. "Show the maths" adds 0 and 1 beside each
+ * turntable's two belts and each bay's number in the other notation.
  */
 
 export interface Hud {
@@ -52,15 +58,20 @@ const STEEL_DARK = '#6d7376';
 const BELT = '#2a2a2a';
 const RED = '#d8452b';
 const PAINT = '#ece6d8';
+/** A lit lamp, and the plain cardboard of crates with no colour. */
+export const LAMP = '#f28a1e';
+/** A dark lamp is drawn hollow, as ○ is beside ● in the reports. */
+const LAMP_OFF = '#f4efe3';
+const CARDBOARD = '#c99d62';
 
-/** Crate colours, each with a shape stencilled on it. */
+/** Crate colours, for the first shifts; the lamps beside them are the second clue. */
 export const CRATE_COLOURS = [
-  { fill: '#d8452b', name: 'red', shape: 'circle' },
-  { fill: '#2f6fb3', name: 'blue', shape: 'square' },
-  { fill: '#3d9a5b', name: 'green', shape: 'triangle' },
-  { fill: '#8a4fb0', name: 'purple', shape: 'diamond' },
-  { fill: '#e47c1e', name: 'orange', shape: 'cross' },
-  { fill: '#2a9a9a', name: 'teal', shape: 'bar' },
+  { fill: '#d8452b', name: 'red' },
+  { fill: '#2f6fb3', name: 'blue' },
+  { fill: '#3d9a5b', name: 'green' },
+  { fill: '#8a4fb0', name: 'purple' },
+  { fill: '#e47c1e', name: 'orange' },
+  { fill: '#2a9a9a', name: 'teal' },
 ] as const;
 const GOLD = '#e8b923';
 
@@ -75,11 +86,19 @@ interface Swing {
 interface Sinker {
   x: number;
   y: number;
-  colour: number;
-  gold: boolean;
+  crate: Crate;
   t: number;
   wrong: boolean;
 }
+
+/** What a shift's first banner says, beyond "faster". */
+const SHIFT_NEWS: Record<number, string> = {
+  1: 'match the colours',
+  3: 'no colours now: follow the lamps',
+  4: 'eight bays: the first lamp is the top point',
+  7: 'the crates come numbered',
+  10: 'red points swing after every crate',
+};
 
 export class ConveyorRunner extends ArcadeRunner {
   private game: ConveyorState;
@@ -93,6 +112,7 @@ export class ConveyorRunner extends ArcadeRunner {
   private banner: { text: string; sub: string; t: number } | null = null;
   private hudAt = 0;
   private showKeys = false;
+  private maths = false;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -106,15 +126,24 @@ export class ConveyorRunner extends ArcadeRunner {
     this.boot();
   }
 
-  start(): void {
+  /** Shows 0 and 1 on the belts and each bay's number in the other notation. */
+  setMaths(on: boolean): void {
+    this.maths = on;
+  }
+
+  start(firstShift = 1): void {
     this.rng = seeded((Date.now() * 7) & 0xfffffff);
-    this.game = createGame(this.rng);
+    this.game = createGame(this.rng, firstShift);
     drain(this.game);
     this.swings.clear();
     this.lit.clear();
     this.sinkers = [];
     this.appear = 0;
-    this.banner = { text: 'Shift 1', sub: 'match the colours', t: 1.6 };
+    this.banner = {
+      text: `Shift ${firstShift}`,
+      sub: SHIFT_NEWS[firstShift] ?? 'faster',
+      t: 1.8,
+    };
     this.mode = 'play';
     this.resetEffects();
     this.flash = 0;
@@ -225,27 +254,27 @@ export class ConveyorRunner extends ArcadeRunner {
       this.appear = 0;
       return;
     }
-    const nearest = new Map<number, { colour: number; left: number }>();
+    const nearest = new Map<number, { value: number; left: number }>();
     for (const c of g.crates) {
       const n = g.layout.nodes[c.to]!;
       if (n.kind !== 'switch') continue;
       const left = beltLength(beltPoints(g.layout, c.from, c.to)) - c.d;
       const seen = nearest.get(n.id);
-      if (!seen || left < seen.left) nearest.set(n.id, { colour: c.colour, left });
+      if (!seen || left < seen.left) nearest.set(n.id, { value: c.value, left });
     }
-    for (const [id, { colour, left }] of nearest) {
+    for (const [id, { value, left }] of nearest) {
       if (left > 9) continue;
       const n = g.layout.nodes[id] as Switch;
-      const want = this.leads(n.out[0], colour) ? 0 : 1;
+      const want = this.leads(n.out[0], value) ? 0 : 1;
       if (n.way !== want) flip(g, id);
     }
   }
 
-  private leads(node: number, colour: number): boolean {
+  private leads(node: number, value: number): boolean {
     const m = this.game.layout.nodes[node]!;
     return m.kind === 'chute'
-      ? m.colour === colour
-      : this.leads(m.out[0], colour) || this.leads(m.out[1], colour);
+      ? m.value === value
+      : this.leads(m.out[0], value) || this.leads(m.out[1], value);
   }
 
   private react(e: ConveyorEvent): void {
@@ -265,17 +294,10 @@ export class ConveyorRunner extends ArcadeRunner {
         const good = e.type === 'deliver';
         const x = this.sx(chute.x);
         const y = this.sy(chute.y);
-        this.sinkers.push({
-          x,
-          y,
-          colour: e.crate.colour,
-          gold: e.crate.gold,
-          t: 0,
-          wrong: !good,
-        });
+        this.sinkers.push({ x, y, crate: e.crate, t: 0, wrong: !good });
         this.lit.set(chute.id, { t: 0.45, good });
         if (good) {
-          const colour = e.crate.gold ? GOLD : CRATE_COLOURS[e.crate.colour]!.fill;
+          const colour = e.crate.gold ? GOLD : (CRATE_COLOURS[e.crate.colour]?.fill ?? LAMP);
           for (let i = 0; i < (e.crate.gold ? 14 : 6); i++)
             this.spark(
               x + (Math.random() - 0.5) * this.crate,
@@ -307,7 +329,7 @@ export class ConveyorRunner extends ArcadeRunner {
           sound.play('klaxon');
           this.shake(0.45);
           this.flashWith(RED, 0.22);
-          this.floater(x, y - this.crate * 1.6, 'wrong chute', RED, 5, 1);
+          this.floater(x, y - this.crate * 1.6, 'wrong bay', RED, 5, 1);
           buzz([25, 40, 25]);
         }
         return;
@@ -327,12 +349,8 @@ export class ConveyorRunner extends ArcadeRunner {
         this.swings.clear();
         if (e.shift > 1 && !quiet) {
           sound.play('start');
-          const flippers = this.switches().some((s) => s.flipper);
-          this.banner = {
-            text: `Shift ${e.shift}`,
-            sub: flippers && e.shift === 4 ? 'red points swing by themselves' : 'faster',
-            t: 1.4,
-          };
+          const news = SHIFT_NEWS[e.shift];
+          this.banner = { text: `Shift ${e.shift}`, sub: news ?? 'faster', t: news ? 2.2 : 1.4 };
         }
         return;
       case 'over':
@@ -510,12 +528,13 @@ export class ConveyorRunner extends ArcadeRunner {
 
   private drawChute(c: Chute): void {
     const { ctx } = this;
+    const { label, depth } = this.game.layout;
     const x = this.sx(c.x);
     const y = this.sy(c.y);
     const size = this.crate;
-    const w = Math.min(size * 1.9, (this.area.w / 100) * this.chuteSpacing() * 0.86);
+    const spacing = (this.area.w / 100) * this.chuteSpacing();
+    const w = Math.min(size * 1.9, spacing * 0.86);
     const h = size * 1.5;
-    const colour = CRATE_COLOURS[c.colour]!;
     const glow = this.lit.get(c.id);
     // Painted bay on the floor.
     ctx.fillStyle = PAINT;
@@ -530,10 +549,31 @@ export class ConveyorRunner extends ArcadeRunner {
     ctx.fillStyle = '#151515';
     roundRect(ctx, x - w / 2 + 4, y + 4, w - 8, h * 0.52, 3);
     ctx.fill();
-    // The colour band and its shape.
-    ctx.fillStyle = colour.fill;
-    ctx.fillRect(x - w / 2 + 2, y + h * 0.62, w - 4, h * 0.36);
-    this.shape(colour.shape, x, y + h * 0.8, h * 0.13, PAINT);
+    // The bay's mark on a plate as wide as the bay allows.
+    const plateW = Math.max(w - 4, Math.min(spacing * 0.94, size * 2.2));
+    const plateH = h * 0.4;
+    const plateY = y + h * 0.6;
+    const colour = CRATE_COLOURS[c.colour];
+    ctx.fillStyle = label === 'colour' && colour ? colour.fill : PAINT;
+    ctx.strokeStyle = BLACK;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, x - plateW / 2, plateY, plateW, plateH, 3);
+    ctx.fill();
+    ctx.stroke();
+    const mid = plateY + plateH / 2;
+    if (label === 'number') this.digits(String(c.value), x, mid, plateH * 0.86, BLACK);
+    else
+      this.lamps(
+        bitsOf(c.value, depth),
+        x,
+        mid,
+        Math.min(plateH * 0.32, (plateW - 6) / (depth * 2.5)),
+      );
+    if (this.maths) {
+      // The other notation in the mouth: the number for lamps, the bits for a number.
+      const text = label === 'number' ? c.value.toString(2).padStart(depth, '0') : String(c.value);
+      this.digits(text, x, y + 4 + h * 0.26, h * 0.34, PAINT, '600 ', true);
+    }
     if (glow) {
       const t = glow.t / 0.45;
       ctx.strokeStyle = glow.good ? '#2f9e4f' : RED;
@@ -543,6 +583,49 @@ export class ConveyorRunner extends ArcadeRunner {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
+  }
+
+  /** A row of lamps, left to right: lit for 1, dark for 0. */
+  private lamps(bits: boolean[], x: number, y: number, r: number): void {
+    const { ctx } = this;
+    const step = r * 2.5;
+    const left = x - ((bits.length - 1) * step) / 2;
+    bits.forEach((lit, i) => {
+      const cx = left + i * step;
+      ctx.beginPath();
+      ctx.arc(cx, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? LAMP : LAMP_OFF;
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.2, r * 0.32);
+      ctx.strokeStyle = BLACK;
+      ctx.stroke();
+      if (lit) {
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.3, y - r * 0.3, r * 0.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd9a0';
+        ctx.fill();
+      }
+    });
+  }
+
+  /** Text centred on a point, in the stencil face unless `plain`. */
+  private digits(
+    text: string,
+    x: number,
+    y: number,
+    height: number,
+    fill: string,
+    weight = '',
+    plain = false,
+  ): void {
+    const { ctx } = this;
+    ctx.font = plain
+      ? `${weight}${Math.round(height)}px "Geist Variable", sans-serif`
+      : `${Math.round(height)}px ${STENCIL}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y + height * 0.04);
   }
 
   private chuteSpacing(): number {
@@ -594,6 +677,24 @@ export class ConveyorRunner extends ArcadeRunner {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+    if (this.maths) {
+      // 0 on the left belt, 1 on the right.
+      ctx.save();
+      ctx.font = `700 ${Math.round(r * 0.62)}px "Geist Variable", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const side of [0, 1] as const) {
+        const tx = x + (side === 0 ? -1 : 1) * r * 0.95;
+        const ty = y + r * 1.5;
+        ctx.fillStyle = BLACK;
+        ctx.beginPath();
+        ctx.arc(tx, ty, r * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = side === 1 ? LAMP : PAINT;
+        ctx.fillText(String(side), tx, ty + 1);
+      }
+      ctx.restore();
+    }
     if (this.showKeys && this.mode === 'play') {
       const index = this.switches().indexOf(s) + 1;
       if (index <= 9) {
@@ -608,70 +709,50 @@ export class ConveyorRunner extends ArcadeRunner {
 
   private drawCrate(c: Crate): void {
     const [wx, wy] = crateAt(this.game.layout, c);
-    this.box(this.sx(wx), this.sy(wy), c.colour, c.gold, 1);
+    this.box(this.sx(wx), this.sy(wy), c, 1);
   }
 
   private drawSinker(s: Sinker): void {
     const t = s.t / 0.5;
-    this.box(s.x, s.y + this.crate * 0.5 * t, s.colour, s.gold, 1 - t, 1 - t * 0.5);
+    this.box(s.x, s.y + this.crate * 0.5 * t, s.crate, 1 - t, 1 - t * 0.5);
   }
 
-  private box(x: number, y: number, colour: number, gold: boolean, alpha: number, scale = 1): void {
+  /** How wide a crate is: wide enough for its lamps. */
+  private crateWidth(label: Label, depth: number, size: number): number {
+    return label === 'number' ? size : Math.max(size, size * (0.3 + depth * 0.4));
+  }
+
+  private box(x: number, y: number, crate: Crate, alpha: number, scale = 1): void {
     const { ctx } = this;
+    const { label, depth } = this.game.layout;
     const size = this.crate * scale;
-    const c = CRATE_COLOURS[colour]!;
+    const w = this.crateWidth(label, depth, size);
+    const colour = CRATE_COLOURS[crate.colour];
+    const fill = crate.gold ? GOLD : label === 'colour' && colour ? colour.fill : CARDBOARD;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(x - size / 2 + 3, y - size / 2 + 4, size, size);
-    ctx.fillStyle = gold ? GOLD : c.fill;
+    ctx.fillRect(x - w / 2 + 3, y - size / 2 + 4, w, size);
+    ctx.fillStyle = fill;
     ctx.strokeStyle = BLACK;
     ctx.lineWidth = 2;
-    roundRect(ctx, x - size / 2, y - size / 2, size, size, size * 0.12);
+    roundRect(ctx, x - w / 2, y - size / 2, w, size, size * 0.12);
     ctx.fill();
     ctx.stroke();
-    // Tape across the lid.
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(x - size / 2 + 2, y - size * 0.08, size - 4, size * 0.16);
-    if (gold) {
+    if (crate.gold && label === 'colour' && colour) {
       // The crate's real colour as a band, so a gold crate still says where it goes.
-      ctx.fillStyle = c.fill;
-      ctx.fillRect(x - size / 2 + 2, y - size / 2 + 2, size - 4, size * 0.22);
+      ctx.fillStyle = colour.fill;
+      ctx.fillRect(x - w / 2 + 2, y - size / 2 + 2, w - 4, size * 0.2);
     }
-    this.shape(c.shape, x, y + (gold ? size * 0.08 : 0), size * 0.2, gold ? BLACK : PAINT);
+    if (label === 'number') {
+      this.digits(String(crate.value), x, y, size * 0.78, BLACK);
+    } else {
+      // A strip of tape with the lamps on it.
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(x - w / 2 + 2, y - size * 0.22, w - 4, size * 0.44);
+      this.lamps(bitsOf(crate.value, depth), x, y, size * 0.16);
+    }
     ctx.restore();
-  }
-
-  private shape(kind: string, x: number, y: number, r: number, fill: string): void {
-    const { ctx } = this;
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    switch (kind) {
-      case 'circle':
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        break;
-      case 'square':
-        ctx.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
-        break;
-      case 'triangle':
-        ctx.moveTo(x, y - r);
-        ctx.lineTo(x + r, y + r * 0.8);
-        ctx.lineTo(x - r, y + r * 0.8);
-        break;
-      case 'diamond':
-        ctx.moveTo(x, y - r * 1.1);
-        ctx.lineTo(x + r, y);
-        ctx.lineTo(x, y + r * 1.1);
-        ctx.lineTo(x - r, y);
-        break;
-      case 'cross':
-        ctx.rect(x - r, y - r * 0.32, r * 2, r * 0.64);
-        ctx.rect(x - r * 0.32, y - r, r * 0.64, r * 2);
-        break;
-      default:
-        ctx.rect(x - r * 1.1, y - r * 0.4, r * 2.2, r * 0.8);
-    }
-    ctx.fill();
   }
 
   private drawBanner(b: { text: string; sub: string; t: number }): void {
