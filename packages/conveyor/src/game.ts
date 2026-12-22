@@ -1,29 +1,30 @@
 /**
- * Conveyor Panic. Crates ride a belt down from the top of the screen through a tree of switches
- * to the chutes (bays) along the bottom. Each crate says which bay it belongs in. Tap a switch to
- * flip which way it sends the next crate. A crate in the wrong bay costs a life; three and the
- * shift ends the run.
+ * Conveyor Panic. Crates ride a belt down from the top of the screen through a tree of points
+ * (switches) to the bays along the bottom. Each bay's plate says which crates it takes, by their
+ * traits: big or small, heavy or light, a red or blue sticker, fragile or sturdy. A crate in the
+ * wrong bay costs a life; three and the run ends.
  *
- * The tree is always full: every switch has two sides, every bay is the same number of switches
- * down. Bays are numbered from 0 on the left, so the way to bay n is n written in binary, top
- * switch first: 0 is left and 1 is right. The game never says so until a Field Report does.
+ * Every point asks one yes-or-no question about the crate in front of it, and sends it right for
+ * yes and left for no. Tap a point to change its question. So the player is building a decision
+ * tree: which question to ask first, which to ask on each branch, and which traits to ignore. The
+ * game never says so until a Field Report does.
  *
  * A run is a string of shifts, in four chapters of three:
- *  1. Lamps: crates and bays carry a colour and a row of lamps; shift 3 drops the colours.
- *  2. Eight bays: three switches deep, lamps only.
- *  3. Numbers: crates and bays carry ordinary numbers.
- *  4. Flippers: some switches flip by themselves after every crate that passes.
- * After shift 12 the fourth chapter's rules carry on, faster. Clear a shift with no mistakes for
- * three stars and a life back.
+ *  1. One question: a single point, then two levels asking the same question.
+ *  2. Branches: each side of the tree may need its own question, and some bays sit higher up.
+ *  3. Deeper trees: three levels of questions.
+ *  4. Noise: traits that no bay cares about, more crates and a faster belt.
+ * Each shift starts held, so the points can be set before the belt runs. After shift 12 the last
+ * chapter carries on, faster. Clear a shift with no mistakes for three stars and a life back.
  *
  * The world is 100 by 100 units; the runner stretches it to the screen. Crates move along each
- * belt at the shift's speed, in units a second, and only decide their way when they reach a
- * switch, so a flip counts right up to the last moment.
+ * belt at the shift's speed, in units a second, and are routed by the question a point asks when
+ * they reach it, so a question can be changed right up to the last moment.
  */
 
 export const CONVEYOR = {
   LIVES: 3,
-  /** Points for a crate in the right chute, before the streak bonus. */
+  /** Points for a crate in the right bay, before the streak bonus. */
   POINTS_CRATE: 10,
   /** Extra points per crate in the current streak, capped. */
   POINTS_STREAK: 2,
@@ -33,26 +34,38 @@ export const CONVEYOR = {
   POINTS_PERFECT: 50,
   /** Seconds between shifts, while the new belts swing in. */
   INTERMISSION: 1.8,
-  /** Where the top switch and the chutes sit. */
+  /** Where the top point and the bays sit. */
   TOP: 16,
   BOTTOM: 90,
-  /** How far above the top switch crates appear. */
+  /** How far above the top point crates appear. */
   ENTRY: -6,
 } as const;
 
-export const COLOURS = 6;
+/** What a crate can be asked about. */
+export type Trait = 'big' | 'heavy' | 'red' | 'fragile';
+export const TRAITS: readonly Trait[] = ['big', 'heavy', 'red', 'fragile'];
+export type Traits = Record<Trait, boolean>;
+
+/** A decision tree: ask a trait, then go to `no` or `yes`; a missing branch is a bay. */
+export interface Tree {
+  ask: Trait;
+  no?: Tree;
+  yes?: Tree;
+}
 
 export interface Switch {
   kind: 'switch';
   id: number;
   x: number;
   y: number;
-  /** Children: [left, right]. */
+  /** Children: [no, yes], drawn [left, right]. */
   out: [number, number];
-  /** 0 sends the next crate left, 1 right. */
+  /** Which way it points: 0 left, 1 right. */
   way: 0 | 1;
-  /** Flips by itself after each crate. */
-  flipper: boolean;
+  /** The question the player has it asking; null until one is chosen. */
+  question: Trait | null;
+  /** The question that sorts every crate right here. */
+  truth: Trait;
 }
 
 export interface Chute {
@@ -62,18 +75,17 @@ export interface Chute {
   y: number;
   /** Its number: 0 on the left, counting up to the right. */
   value: number;
-  /** Its paint, in shifts that use colours; -1 otherwise. */
-  colour: number;
+  /** The crates it takes: the answers on the way down to it. */
+  rule: Partial<Traits>;
 }
 
 export type Node = Switch | Chute;
 
 export interface Crate {
   id: number;
+  traits: Traits;
   /** The bay it belongs in. */
   value: number;
-  /** Its paint, in shifts that use colours; -1 otherwise. */
-  colour: number;
   gold: boolean;
   /** The belt it is on: from node (or -1 for the entry) to node. */
   from: number;
@@ -84,26 +96,17 @@ export interface Crate {
 
 export interface Layout {
   nodes: Node[];
-  /** The top switch. */
+  /** The top point. */
   root: number;
-  /** Switches from the top to any bay. */
+  /** Points from the top to the deepest bay. */
   depth: number;
-  /** What the crates and bays are marked with. */
-  label: Label;
-}
-
-/** How crates and bays are marked: colours with lamps, lamps alone, or numbers. */
-export type Label = 'colour' | 'lamps' | 'number';
-
-/** A crate that reached its bay, kept as the example for a shift's report. */
-export interface Delivered {
-  value: number;
-  depth: number;
+  /** Traits that vary on this shift's crates. */
+  traits: Trait[];
 }
 
 export type ConveyorEvent =
-  | { type: 'flip'; node: number }
-  | { type: 'auto-flip'; node: number }
+  | { type: 'ask'; node: number; question: Trait }
+  | { type: 'route'; node: number; way: 0 | 1 }
   | {
       type: 'deliver';
       crate: Crate;
@@ -114,6 +117,7 @@ export type ConveyorEvent =
   | { type: 'wrong'; crate: Crate; chute: number }
   | { type: 'shift-clear'; shift: number; mistakes: number; bonus: number }
   | { type: 'shift-start'; shift: number }
+  | { type: 'release' }
   | { type: 'over' };
 
 export interface ConveyorState {
@@ -135,11 +139,11 @@ export interface ConveyorState {
   mistakes: number;
   /** Seconds left of the pause between shifts; 0 while a shift runs. */
   pause: number;
+  /** The shift waits for the player to release the belt. */
+  held: boolean;
+  /** Questions changed this shift after the belt started. */
+  changes: number;
   cleared: Cleared[];
-  /** The crate delivered this shift that best shows how the lamps read. */
-  example: Delivered | null;
-  /** Times a flipper swung by itself this shift. */
-  autoFlips: number;
   over: boolean;
   nextId: number;
   events: ConveyorEvent[];
@@ -149,8 +153,13 @@ export interface Cleared {
   shift: number;
   mistakes: number;
   delivered: number;
-  example: Delivered | null;
-  autoFlips: number;
+  /** Points in the tree, and its depth. */
+  questions: number;
+  depth: number;
+  /** Traits that varied but no bay cared about. */
+  ignored: Trait[];
+  /** The tree as the player set it, as text like "big? (no: red?) (yes: red?)". */
+  tree: string;
 }
 
 export type Rng = () => number;
@@ -170,9 +179,9 @@ export function seeded(seed: number): Rng {
 // ── Shifts ───────────────────────────────────────────────────────────────
 
 export interface ShiftSpec {
-  depth: 1 | 2 | 3;
-  label: Label;
-  flippers: number;
+  tree: Tree;
+  /** Traits that vary on the crates; any not in the tree are noise. */
+  traits: Trait[];
   /** Belt speed, in units a second. */
   speed: number;
   /** Belt distance between crates as they appear. */
@@ -180,37 +189,98 @@ export interface ShiftSpec {
   crates: number;
 }
 
+const ask = (trait: Trait, no?: Tree, yes?: Tree): Tree => ({ ask: trait, no, yes });
+
 /** Shifts 1 to 12: four chapters of three. */
 const SHIFTS: ShiftSpec[] = [
-  { depth: 1, label: 'colour', flippers: 0, speed: 15, gap: 34, crates: 8 },
-  { depth: 2, label: 'colour', flippers: 0, speed: 16, gap: 32, crates: 10 },
-  { depth: 2, label: 'lamps', flippers: 0, speed: 15, gap: 34, crates: 12 },
-  { depth: 3, label: 'lamps', flippers: 0, speed: 13, gap: 38, crates: 10 },
-  { depth: 3, label: 'lamps', flippers: 0, speed: 14.5, gap: 35, crates: 12 },
-  { depth: 3, label: 'lamps', flippers: 0, speed: 16, gap: 33, crates: 14 },
-  { depth: 2, label: 'number', flippers: 0, speed: 16, gap: 32, crates: 12 },
-  { depth: 3, label: 'number', flippers: 0, speed: 14.5, gap: 36, crates: 12 },
-  { depth: 3, label: 'number', flippers: 0, speed: 16, gap: 33, crates: 14 },
-  { depth: 3, label: 'number', flippers: 1, speed: 14.5, gap: 38, crates: 12 },
-  { depth: 3, label: 'number', flippers: 2, speed: 15, gap: 38, crates: 14 },
-  { depth: 3, label: 'number', flippers: 3, speed: 15.5, gap: 37, crates: 14 },
+  { tree: ask('big'), traits: ['big'], speed: 13, gap: 34, crates: 8 },
+  { tree: ask('red'), traits: ['big', 'red'], speed: 14, gap: 32, crates: 10 },
+  {
+    tree: ask('big', ask('red'), ask('red')),
+    traits: ['big', 'red'],
+    speed: 14,
+    gap: 34,
+    crates: 12,
+  },
+  {
+    tree: ask('heavy', ask('big'), ask('big')),
+    traits: ['big', 'heavy', 'red'],
+    speed: 14,
+    gap: 34,
+    crates: 12,
+  },
+  {
+    tree: ask('big', ask('heavy'), ask('red')),
+    traits: ['big', 'heavy', 'red'],
+    speed: 14,
+    gap: 34,
+    crates: 12,
+  },
+  {
+    tree: ask('red', undefined, ask('heavy', undefined, ask('big'))),
+    traits: ['big', 'heavy', 'red'],
+    speed: 15,
+    gap: 32,
+    crates: 14,
+  },
+  {
+    tree: ask('big', ask('heavy', ask('red'), ask('red')), ask('heavy', ask('red'), ask('red'))),
+    traits: ['big', 'heavy', 'red'],
+    speed: 13,
+    gap: 38,
+    crates: 12,
+  },
+  {
+    tree: ask('fragile', ask('big', ask('red'), ask('heavy')), ask('red')),
+    traits: ['big', 'heavy', 'red', 'fragile'],
+    speed: 13,
+    gap: 38,
+    crates: 14,
+  },
+  {
+    tree: ask('heavy', ask('red', undefined, ask('big')), ask('fragile', ask('big'), undefined)),
+    traits: ['big', 'heavy', 'red', 'fragile'],
+    speed: 14,
+    gap: 36,
+    crates: 14,
+  },
+  {
+    tree: ask('red', ask('big'), ask('big')),
+    traits: ['big', 'heavy', 'red', 'fragile'],
+    speed: 16,
+    gap: 30,
+    crates: 16,
+  },
+  {
+    tree: ask('fragile', ask('heavy'), ask('heavy', ask('red'), undefined)),
+    traits: ['big', 'heavy', 'red', 'fragile'],
+    speed: 16,
+    gap: 30,
+    crates: 16,
+  },
+  {
+    tree: ask('big', ask('red', undefined, ask('heavy')), ask('heavy', ask('red'), undefined)),
+    traits: ['big', 'heavy', 'red', 'fragile'],
+    speed: 17,
+    gap: 28,
+    crates: 18,
+  },
 ];
 
 export const SHIFTS_PER_CHAPTER = 3;
 export const CHAPTERS = 4;
 
-/** The rules for a shift. Past shift 12 the last chapter carries on, a little faster each time. */
+/** The rules for a shift. Past shift 12 the last chapter's trees come round again, faster. */
 export function shiftSpec(shift: number): ShiftSpec {
   const known = SHIFTS[Math.max(1, shift) - 1];
   if (known) return known;
   const extra = shift - SHIFTS.length;
+  const base = SHIFTS[SHIFTS.length - 3 + ((extra - 1) % 3)]!;
   return {
-    depth: 3,
-    label: 'number',
-    flippers: 2 + (extra % 2),
-    speed: Math.min(26, 15.5 + extra),
-    gap: Math.max(26, 37 - extra),
-    crates: Math.min(24, 14 + extra),
+    ...base,
+    speed: Math.min(26, base.speed + extra),
+    gap: Math.max(22, base.gap - extra),
+    crates: Math.min(24, base.crates + extra),
   };
 }
 
@@ -235,38 +305,52 @@ export function starsForShift(mistakes: number): 1 | 2 | 3 {
   return mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
 }
 
-/** A bay's number as its row of lamps, top switch first: true is lit, the way right. */
-export function bitsOf(value: number, depth: number): boolean[] {
-  return Array.from({ length: depth }, (_, i) => ((value >> (depth - 1 - i)) & 1) === 1);
-}
+export const depthOf = (tree: Tree | undefined): number =>
+  tree ? 1 + Math.max(depthOf(tree.no), depthOf(tree.yes)) : 0;
 
-/** The number a row of lamps stands for. */
-export function valueOf(bits: boolean[]): number {
-  return bits.reduce((n, lit) => n * 2 + (lit ? 1 : 0), 0);
+export const questionsIn = (tree: Tree | undefined): number =>
+  tree ? 1 + questionsIn(tree.no) + questionsIn(tree.yes) : 0;
+
+/** Every trait a tree asks about. */
+export const traitsIn = (tree: Tree | undefined): Set<Trait> =>
+  new Set(tree ? [tree.ask, ...traitsIn(tree.no), ...traitsIn(tree.yes)] : []);
+
+/** Which bay (counting leaves from the left) a crate belongs in. */
+export function bayFor(tree: Tree, traits: Traits): number {
+  const leavesIn = (t: Tree | undefined): number => (t ? leavesIn(t.no) + leavesIn(t.yes) : 1);
+  let t: Tree | undefined = tree;
+  let offset = 0;
+  while (t) {
+    if (traits[t.ask]) {
+      offset += leavesIn(t.no);
+      t = t.yes;
+    } else t = t.no;
+  }
+  return offset;
 }
 
 /**
- * A full tree of switches `depth` deep, with its 2^depth bays evenly along the bottom, numbered
- * from 0 on the left, and each switch above the middle of its two sides.
+ * The points and bays for a tree: bays evenly along the bottom, numbered from the left, each
+ * point above the middle of its two sides, one row per level. Every point starts unset.
  */
 export function makeLayout(shift: number, rng: Rng): Layout {
   const spec = shiftSpec(shift);
-  const { depth } = spec;
-  const bays = 2 ** depth;
+  const depth = depthOf(spec.tree);
+  const leaves = questionsIn(spec.tree) + 1;
   const rowGap = (CONVEYOR.BOTTOM - 14 - CONVEYOR.TOP) / depth;
-  const margin = 100 / (bays * 2);
+  const margin = 100 / (leaves * 2);
   const nodes: Node[] = [];
   let value = 0;
-  const place = (level: number): number => {
+  const place = (t: Tree | undefined, level: number, rule: Partial<Traits>): number => {
     const id = nodes.length;
-    if (level === depth) {
+    if (!t) {
       nodes.push({
         kind: 'chute',
         id,
-        x: margin + (value * (100 - 2 * margin)) / (bays - 1),
+        x: leaves === 1 ? 50 : margin + (value * (100 - 2 * margin)) / (leaves - 1),
         y: CONVEYOR.BOTTOM,
         value: value++,
-        colour: -1,
+        rule,
       });
       return id;
     }
@@ -277,31 +361,18 @@ export function makeLayout(shift: number, rng: Rng): Layout {
       y: CONVEYOR.TOP + level * rowGap,
       out: [-1, -1],
       way: rng() < 0.5 ? 0 : 1,
-      flipper: false,
+      question: null,
+      truth: t.ask,
     });
-    const l = place(level + 1);
-    const r = place(level + 1);
+    const l = place(t.no, level + 1, { ...rule, [t.ask]: false });
+    const r = place(t.yes, level + 1, { ...rule, [t.ask]: true });
     const node = nodes[id] as Switch;
     node.out = [l, r];
     node.x = (nodes[l]!.x + nodes[r]!.x) / 2;
     return id;
   };
-  place(0);
-
-  if (spec.label === 'colour') {
-    const palette = shuffle(
-      Array.from({ length: COLOURS }, (_, i) => i),
-      rng,
-    );
-    for (const n of nodes) if (n.kind === 'chute') n.colour = palette[n.value % COLOURS]!;
-  }
-
-  // Flippers, never every switch.
-  const switches = nodes.filter((n): n is Switch => n.kind === 'switch');
-  for (const s of shuffle(switches, rng).slice(0, Math.min(spec.flippers, switches.length - 1)))
-    s.flipper = true;
-
-  return { nodes, root: 0, depth, label: spec.label };
+  place(spec.tree, 0, {});
+  return { nodes, root: 0, depth, traits: [...spec.traits] };
 }
 
 /** The bay with a number. */
@@ -309,13 +380,14 @@ export function bayOf(layout: Layout, value: number): Chute {
   return layout.nodes.find((n): n is Chute => n.kind === 'chute' && n.value === value)!;
 }
 
-function shuffle<T>(list: T[], rng: Rng): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
+/** The tree as the points are set now, in words: "big? (no: red?) (yes: red?)". */
+export function treeText(layout: Layout, id = layout.root): string {
+  const n = layout.nodes[id]!;
+  if (n.kind === 'chute') return '';
+  const q = `${n.question ?? '…'}?`;
+  const no = treeText(layout, n.out[0]);
+  const yes = treeText(layout, n.out[1]);
+  return no || yes ? `${q}${no ? ` (no: ${no})` : ''}${yes ? ` (yes: ${yes})` : ''}` : q;
 }
 
 // ── Belts ────────────────────────────────────────────────────────────────
@@ -368,7 +440,7 @@ export function crateAt(layout: Layout, crate: Crate): [number, number] {
 export function createGame(rng: Rng, firstShift = 1): ConveyorState {
   const state: ConveyorState = {
     shift: 0,
-    layout: { nodes: [], root: 0, depth: 1, label: 'colour' },
+    layout: { nodes: [], root: 0, depth: 1, traits: [] },
     crates: [],
     queue: 0,
     total: 0,
@@ -381,9 +453,9 @@ export function createGame(rng: Rng, firstShift = 1): ConveyorState {
     bestStreak: 0,
     mistakes: 0,
     pause: 0,
+    held: true,
+    changes: 0,
     cleared: [],
-    example: null,
-    autoFlips: 0,
     over: false,
     nextId: 1,
     events: [],
@@ -400,25 +472,45 @@ function startShift(state: ConveyorState, shift: number, rng: Rng): void {
   state.total = spec.crates;
   state.queue = state.total;
   state.delivered = 0;
-  state.example = null;
-  state.autoFlips = 0;
   state.speed = spec.speed;
   state.nextIn = 0.6;
   state.mistakes = 0;
   state.pause = 0;
+  state.held = true;
+  state.changes = 0;
   state.events.push({ type: 'shift-start', shift });
 }
 
-/** Flips a switch. False when there is no such switch or the run isn't on. */
-export function flip(state: ConveyorState, node: number): boolean {
-  const n = state.layout.nodes[node];
-  if (!n || n.kind !== 'switch' || state.over || state.pause > 0) return false;
-  n.way = n.way === 0 ? 1 : 0;
-  state.events.push({ type: 'flip', node });
+/** Starts the belt for a held shift. */
+export function release(state: ConveyorState): boolean {
+  if (!state.held || state.over || state.pause > 0) return false;
+  state.held = false;
+  state.events.push({ type: 'release' });
   return true;
 }
 
-/** The switch nearest a point, within `reach` units, for taps. */
+/**
+ * Changes the question a point asks, to the next trait this shift's crates vary in. False when
+ * there is no such point or the run isn't on.
+ */
+export function cycleQuestion(state: ConveyorState, node: number): boolean {
+  const n = state.layout.nodes[node];
+  if (!n || n.kind !== 'switch' || state.over || state.pause > 0) return false;
+  const traits = state.layout.traits;
+  const at = n.question ? traits.indexOf(n.question) : -1;
+  n.question = traits[(at + 1) % traits.length]!;
+  if (!state.held) state.changes++;
+  state.events.push({ type: 'ask', node, question: n.question });
+  return true;
+}
+
+/** Sets a point's question outright, for previews, tests and the start screen. */
+export function setQuestion(state: ConveyorState, node: number, question: Trait): void {
+  const n = state.layout.nodes[node];
+  if (n && n.kind === 'switch') n.question = question;
+}
+
+/** The point nearest a spot, within `reach` units, for taps. */
 export function switchNear(
   state: ConveyorState,
   x: number,
@@ -438,27 +530,30 @@ export function switchNear(
   return best;
 }
 
-/** The chute a crate would reach if no switch changed. */
+/** Which way a point sends a crate: by its question, or the way it points if it has none. */
+export function wayFor(n: Switch, crate: Crate): 0 | 1 {
+  return n.question ? (crate.traits[n.question] ? 1 : 0) : n.way;
+}
+
+/** The bay a crate would reach with the points as they are. */
 export function routeOf(state: ConveyorState, crate: Crate): number {
   let node = crate.to;
   for (;;) {
     const n = state.layout.nodes[node]!;
     if (n.kind === 'chute') return node;
-    node = n.out[n.way];
+    node = n.out[wayFor(n, crate)];
   }
 }
 
-function pickValue(state: ConveyorState, rng: Rng): number {
-  const bays = 2 ** state.layout.depth;
-  // Avoid long runs of one bay: re-roll once if it matches the last crate.
-  const last = state.crates[state.crates.length - 1]?.value;
-  let v = Math.floor(rng() * bays);
-  if (v === last) v = Math.floor(rng() * bays);
-  return v;
+/** A crate with random traits among those the shift varies; the rest are off. */
+function newTraits(state: ConveyorState, rng: Rng): Traits {
+  const traits: Traits = { big: false, heavy: false, red: false, fragile: false };
+  for (const t of state.layout.traits) traits[t] = rng() < 0.5;
+  return traits;
 }
 
 export function step(state: ConveyorState, dt: number, rng: Rng): void {
-  if (state.over) return;
+  if (state.over || state.held) return;
   if (state.pause > 0) {
     state.pause -= dt;
     if (state.pause <= 0) startShift(state, state.shift + 1, rng);
@@ -469,11 +564,11 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
     state.nextIn -= dt;
     if (state.nextIn <= 0) {
       state.queue--;
-      const value = pickValue(state, rng);
+      const traits = newTraits(state, rng);
       state.crates.push({
         id: state.nextId++,
-        value,
-        colour: bayOf(state.layout, value).colour,
+        traits,
+        value: bayFor(shiftSpec(state.shift).tree, traits),
         gold: state.shift >= 2 && rng() < 0.08,
         from: -1,
         to: state.layout.root,
@@ -495,13 +590,11 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
         break;
       }
       crate.d -= length;
+      const way = wayFor(node, crate);
+      if (way !== node.way) state.events.push({ type: 'route', node: node.id, way });
+      node.way = way;
       crate.from = node.id;
-      crate.to = node.out[node.way];
-      if (node.flipper) {
-        node.way = node.way === 0 ? 1 : 0;
-        state.autoFlips++;
-        state.events.push({ type: 'auto-flip', node: node.id });
-      }
+      crate.to = node.out[way];
     }
     if (state.over) return;
   }
@@ -510,12 +603,16 @@ export function step(state: ConveyorState, dt: number, rng: Rng): void {
     const bonus =
       CONVEYOR.POINTS_SHIFT * state.shift + (state.mistakes === 0 ? CONVEYOR.POINTS_PERFECT : 0);
     state.score += bonus;
+    const spec = shiftSpec(state.shift);
+    const used = traitsIn(spec.tree);
     state.cleared.push({
       shift: state.shift,
       mistakes: state.mistakes,
       delivered: state.delivered,
-      example: state.example,
-      autoFlips: state.autoFlips,
+      questions: questionsIn(spec.tree),
+      depth: depthOf(spec.tree),
+      ignored: spec.traits.filter((t) => !used.has(t)),
+      tree: treeText(state.layout),
     });
     if (state.mistakes === 0) state.lives = Math.min(CONVEYOR.LIVES, state.lives + 1);
     state.events.push({
@@ -533,8 +630,6 @@ function arrive(state: ConveyorState, crate: Crate, chute: Chute): void {
   state.delivered++;
   if (chute.value === crate.value) {
     state.streak++;
-    const example = { value: crate.value, depth: state.layout.depth };
-    if (!state.example || telling(example) >= telling(state.example)) state.example = example;
     state.bestStreak = Math.max(state.bestStreak, state.streak);
     const points =
       (CONVEYOR.POINTS_CRATE +
@@ -558,15 +653,6 @@ function arrive(state: ConveyorState, crate: Crate, chute: Chute): void {
     state.over = true;
     state.events.push({ type: 'over' });
   }
-}
-
-/**
- * How well a crate shows off its lamps, for picking a report's example: more lit lamps, with at
- * least one dark among them, like ●○● for 5.
- */
-function telling({ value, depth }: Delivered): number {
-  const lit = bitsOf(value, depth).filter(Boolean).length;
-  return lit + (lit < depth ? 1.5 : 0) + value / 100;
 }
 
 /** Takes the events since the last call. */

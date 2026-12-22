@@ -211,13 +211,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Conveyor Panic** now secretly teaches binary numbers. Bays are numbered from 0 on the left and
-  the belts always form a full tree, so the way to a bay is its number in binary. Four chapters of
-  three shifts: crates marked with a colour and a row of lamps, then lamps alone, then eight bays,
-  then numbered crates, then points that flip after every crate. Each chapter ends in a Field
-  Report (bits, powers of two and place value, binary search, the toggle flip-flop) with sources and
-  a question that comes back days later. A run can start at any chapter that has been reached, and
-  "Show the maths" marks each fork 0 and 1 and gives every bay its other notation.
+- **Conveyor Panic** now secretly teaches decision trees. Crates are big or small, heavy or light,
+  red or blue, fragile or sturdy, and each bay's plate shows the traits it takes. Every point asks
+  one question (tap it to change which), crates go right for yes and left for no, and the belt runs
+  once the points are set. Four chapters of three shifts: one question, branches where each side
+  asks its own question, deeper trees with bays that come early, and traits that make no
+  difference. Each chapter ends in a Field Report (splits, depth, feature importance, noise) drawn
+  from the tree that sorted the shift, with sources and a question that comes back days later. "Show
+  the maths" writes the questions and rules out in words. Its notes use the new key
+  `conveyor-trees`.
 - Field notes are one shared component, used by Night Flock and Conveyor Panic.
 - **Branches:** `main` is the branch that ships. Work merges into `dev` first, and `dev` is
   released to `main` and then kept level with it. CI also runs on pushes to `dev`. Every workflow

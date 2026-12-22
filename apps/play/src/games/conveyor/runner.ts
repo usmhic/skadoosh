@@ -1,21 +1,21 @@
 import {
-  beltLength,
   beltPoints,
-  bitsOf,
   CONVEYOR,
   crateAt,
   createGame,
+  cycleQuestion,
   drain,
-  flip,
+  release,
   seeded,
+  setQuestion,
   step,
   type Chute,
   type ConveyorEvent,
   type ConveyorState,
   type Crate,
-  type Label,
   type Rng,
   type Switch,
+  type Trait,
 } from '@skaddosh/conveyor';
 import { buzz } from '../../lib/haptics';
 import { sound } from '../../lib/sound';
@@ -27,12 +27,11 @@ import { ArcadeRunner } from '../shared/arcade-runner';
  * with rollers ticking past, yellow turntables at the points and steel chutes along the bottom,
  * each with a plate that says which crates it takes.
  *
- * The belt a turntable isn't pointing at is drawn faded, so the route each crate will take reads
- * at a glance. Tap a turntable (or press its number on a keyboard) to swing it.
- *
- * Crates and bays are marked by the shift's label: a colour with a row of lamps, the lamps alone
- * on plain cardboard, or a stencilled number. "Show the maths" adds 0 and 1 beside each
- * turntable's two belts and each bay's number in the other notation.
+ * Every turntable carries a tag with the question it asks: a picture of a trait and a question
+ * mark. Tap a turntable (or press its number on a keyboard) to change its question; it then swings
+ * right for yes and left for no as each crate reaches it. Crates show their traits (size, steel
+ * bands when heavy, a red or blue sticker, a glass mark when fragile) and each bay's plate shows
+ * the traits it takes. "Show the maths" writes the questions and rules out in words.
  */
 
 export interface Hud {
@@ -42,6 +41,8 @@ export interface Hud {
   delivered: number;
   total: number;
   streak: number;
+  /** The belt waits for the player to start it. */
+  held: boolean;
 }
 
 export interface RunnerOptions {
@@ -58,22 +59,18 @@ const STEEL_DARK = '#6d7376';
 const BELT = '#2a2a2a';
 const RED = '#d8452b';
 const PAINT = '#ece6d8';
-/** A lit lamp, and the plain cardboard of crates with no colour. */
-export const LAMP = '#f28a1e';
-/** A dark lamp is drawn hollow, as ○ is beside ● in the reports. */
-const LAMP_OFF = '#f4efe3';
 const CARDBOARD = '#c99d62';
-
-/** Crate colours, for the first shifts; the lamps beside them are the second clue. */
-export const CRATE_COLOURS = [
-  { fill: '#d8452b', name: 'red' },
-  { fill: '#2f6fb3', name: 'blue' },
-  { fill: '#3d9a5b', name: 'green' },
-  { fill: '#8a4fb0', name: 'purple' },
-  { fill: '#e47c1e', name: 'orange' },
-  { fill: '#2a9a9a', name: 'teal' },
-] as const;
+const STICKER = { red: '#d8452b', blue: '#2f6fb3' } as const;
+const GLASS = '#c8e6ef';
 const GOLD = '#e8b923';
+
+/** Each trait in words, as [no, yes]. */
+const WORDS: Record<Trait, [string, string]> = {
+  big: ['small', 'big'],
+  heavy: ['light', 'heavy'],
+  red: ['blue', 'red'],
+  fragile: ['sturdy', 'fragile'],
+};
 
 export const STENCIL = '"Saira Stencil One", "Geist Variable", sans-serif';
 
@@ -91,13 +88,17 @@ interface Sinker {
   wrong: boolean;
 }
 
-/** What a shift's first banner says, beyond "faster". */
+/** What a shift's first banner says, beyond setting the points. */
 const SHIFT_NEWS: Record<number, string> = {
-  1: 'match the colours',
-  3: 'no colours now: follow the lamps',
-  4: 'eight bays: the first lamp is the top point',
-  7: 'the crates come numbered',
-  10: 'red points swing after every crate',
+  1: 'tap the point to choose its question',
+  2: 'one of these traits makes no difference',
+  3: 'two levels of questions',
+  4: 'which question comes first?',
+  5: 'each side can ask its own question',
+  6: 'some bays come early',
+  7: 'three levels deep',
+  8: 'a deeper tree, with branches',
+  10: 'more traits than you need',
 };
 
 export class ConveyorRunner extends ArcadeRunner {
@@ -126,7 +127,7 @@ export class ConveyorRunner extends ArcadeRunner {
     this.boot();
   }
 
-  /** Shows 0 and 1 on the belts and each bay's number in the other notation. */
+  /** Writes the questions and the bays' rules out in words. */
   setMaths(on: boolean): void {
     this.maths = on;
   }
@@ -156,7 +157,7 @@ export class ConveyorRunner extends ArcadeRunner {
   /** The floor area the layout fills, clear of the top bar and the bottom strip. */
   private get area(): { x: number; y: number; w: number; h: number } {
     const top = Math.max(100, this.height * 0.12);
-    const bottom = Math.max(56, this.height * 0.08);
+    const bottom = Math.max(76, this.height * 0.1);
     const h = this.height - top - bottom;
     const w = Math.min(this.width - 16, h * 0.95, 760);
     return { x: (this.width - w) / 2, y: top, w, h };
@@ -187,9 +188,16 @@ export class ConveyorRunner extends ArcadeRunner {
   }
 
   private tap(node: number): void {
-    if (!flip(this.game, node)) return;
+    if (!cycleQuestion(this.game, node)) return;
     sound.play('clack');
     buzz(6);
+  }
+
+  /** Starts the belt once the points are set. */
+  run(): void {
+    if (this.mode !== 'play' || !release(this.game)) return;
+    sound.play('start');
+    this.pushHud();
   }
 
   protected onPointer(type: 'down' | 'move' | 'up', x: number, y: number): void {
@@ -210,6 +218,11 @@ export class ConveyorRunner extends ArcadeRunner {
 
   protected onKey(e: KeyboardEvent, down: boolean): void {
     if (!down || this.mode !== 'play' || e.repeat) return;
+    if ((e.key === ' ' || e.key === 'Enter') && this.game.held) {
+      e.preventDefault();
+      this.run();
+      return;
+    }
     const n = Number(e.key);
     if (!Number.isInteger(n) || n < 1) return;
     const target = this.switches()[n - 1];
@@ -245,7 +258,7 @@ export class ConveyorRunner extends ArcadeRunner {
     }
   }
 
-  /** On the start screen the line runs itself, with the odd slip. */
+  /** On the start screen the line runs itself, every point asking the right question. */
   private autoplay(): void {
     const g = this.game;
     if (g.over || g.shift > 3) {
@@ -254,40 +267,21 @@ export class ConveyorRunner extends ArcadeRunner {
       this.appear = 0;
       return;
     }
-    const nearest = new Map<number, { value: number; left: number }>();
-    for (const c of g.crates) {
-      const n = g.layout.nodes[c.to]!;
-      if (n.kind !== 'switch') continue;
-      const left = beltLength(beltPoints(g.layout, c.from, c.to)) - c.d;
-      const seen = nearest.get(n.id);
-      if (!seen || left < seen.left) nearest.set(n.id, { value: c.value, left });
+    if (g.held) {
+      for (const n of g.layout.nodes) if (n.kind === 'switch') setQuestion(g, n.id, n.truth);
+      release(g);
     }
-    for (const [id, { value, left }] of nearest) {
-      if (left > 9) continue;
-      const n = g.layout.nodes[id] as Switch;
-      const want = this.leads(n.out[0], value) ? 0 : 1;
-      if (n.way !== want) flip(g, id);
-    }
-  }
-
-  private leads(node: number, value: number): boolean {
-    const m = this.game.layout.nodes[node]!;
-    return m.kind === 'chute'
-      ? m.value === value
-      : this.leads(m.out[0], value) || this.leads(m.out[1], value);
   }
 
   private react(e: ConveyorEvent): void {
     const quiet = this.mode !== 'play';
     switch (e.type) {
-      case 'flip':
+      case 'ask':
+      case 'route':
         return;
-      case 'auto-flip': {
-        const n = this.game.layout.nodes[e.node]!;
-        this.ring(this.sx(n.x), this.sy(n.y), RED, this.disc, 0.3, 0.6, 2);
-        if (!quiet) sound.play('tick');
+      case 'release':
+        if (!quiet) this.banner = null;
         return;
-      }
       case 'deliver':
       case 'wrong': {
         const chute = this.game.layout.nodes[e.chute] as Chute;
@@ -297,7 +291,7 @@ export class ConveyorRunner extends ArcadeRunner {
         this.sinkers.push({ x, y, crate: e.crate, t: 0, wrong: !good });
         this.lit.set(chute.id, { t: 0.45, good });
         if (good) {
-          const colour = e.crate.gold ? GOLD : (CRATE_COLOURS[e.crate.colour]?.fill ?? LAMP);
+          const colour = e.crate.gold ? GOLD : STICKER[e.crate.traits.red ? 'red' : 'blue'];
           for (let i = 0; i < (e.crate.gold ? 14 : 6); i++)
             this.spark(
               x + (Math.random() - 0.5) * this.crate,
@@ -350,7 +344,11 @@ export class ConveyorRunner extends ArcadeRunner {
         if (e.shift > 1 && !quiet) {
           sound.play('start');
           const news = SHIFT_NEWS[e.shift];
-          this.banner = { text: `Shift ${e.shift}`, sub: news ?? 'faster', t: news ? 2.2 : 1.4 };
+          this.banner = {
+            text: `Shift ${e.shift}`,
+            sub: news ?? 'set the points, then run',
+            t: 2.4,
+          };
         }
         return;
       case 'over':
@@ -382,6 +380,7 @@ export class ConveyorRunner extends ArcadeRunner {
       delivered: g.delivered,
       total: g.total,
       streak: g.streak,
+      held: g.held,
     });
   }
 
@@ -414,7 +413,7 @@ export class ConveyorRunner extends ArcadeRunner {
     }
   }
 
-  protected drawWorld(clock: number): void {
+  protected drawWorld(_clock: number): void {
     const { ctx } = this;
     const g = this.game;
     const a = this.area;
@@ -436,7 +435,7 @@ export class ConveyorRunner extends ArcadeRunner {
     this.drawBelt(-1, g.layout.root, true);
     for (const n of g.layout.nodes) if (n.kind === 'chute') this.drawChute(n);
     for (const s of this.sinkers) this.drawSinker(s);
-    for (const n of g.layout.nodes) if (n.kind === 'switch') this.drawTurntable(n, clock);
+    for (const n of g.layout.nodes) if (n.kind === 'switch') this.drawTurntable(n);
     ctx.restore();
 
     for (const c of g.crates) this.drawCrate(c);
@@ -528,51 +527,58 @@ export class ConveyorRunner extends ArcadeRunner {
 
   private drawChute(c: Chute): void {
     const { ctx } = this;
-    const { label, depth } = this.game.layout;
     const x = this.sx(c.x);
     const y = this.sy(c.y);
     const size = this.crate;
     const spacing = (this.area.w / 100) * this.chuteSpacing();
     const w = Math.min(size * 1.9, spacing * 0.86);
-    const h = size * 1.5;
+    const mouth = size * 0.75;
+    const plateW = Math.min(spacing * 0.94, size * 2.6);
+    const plateH = size * 1.3;
+    const plateY = y + mouth + 3;
+    const h = mouth + 3 + plateH;
     const glow = this.lit.get(c.id);
     // Painted bay on the floor.
     ctx.fillStyle = PAINT;
-    ctx.fillRect(x - w / 2 - 4, y - 4, w + 8, h + 12);
+    ctx.fillRect(x - w / 2 - 4, y - 4, w + 8, mouth + 8);
     // The steel lip and the dark mouth.
     ctx.fillStyle = STEEL;
     ctx.strokeStyle = BLACK;
     ctx.lineWidth = 2;
-    roundRect(ctx, x - w / 2, y, w, h, 4);
+    roundRect(ctx, x - w / 2, y, w, mouth, 4);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#151515';
-    roundRect(ctx, x - w / 2 + 4, y + 4, w - 8, h * 0.52, 3);
+    roundRect(ctx, x - w / 2 + 4, y + 4, w - 8, mouth - 8, 3);
     ctx.fill();
-    // The bay's mark on a plate as wide as the bay allows.
-    const plateW = Math.max(w - 4, Math.min(spacing * 0.94, size * 2.2));
-    const plateH = h * 0.4;
-    const plateY = y + h * 0.6;
-    const colour = CRATE_COLOURS[c.colour];
-    ctx.fillStyle = label === 'colour' && colour ? colour.fill : PAINT;
+    // The plate: the traits this bay takes, two to a row.
+    ctx.fillStyle = PAINT;
     ctx.strokeStyle = BLACK;
     ctx.lineWidth = 1.5;
-    roundRect(ctx, x - plateW / 2, plateY, plateW, plateH, 3);
+    roundRect(ctx, x - plateW / 2, plateY, plateW, plateH, 4);
     ctx.fill();
     ctx.stroke();
-    const mid = plateY + plateH / 2;
-    if (label === 'number') this.digits(String(c.value), x, mid, plateH * 0.86, BLACK);
-    else
-      this.lamps(
-        bitsOf(c.value, depth),
-        x,
-        mid,
-        Math.min(plateH * 0.32, (plateW - 6) / (depth * 2.5)),
-      );
+    const rule = Object.entries(c.rule) as Array<[Trait, boolean]>;
+    const cols = Math.min(2, Math.max(1, rule.length));
+    const rows = Math.ceil(rule.length / cols);
+    const icon = Math.min((plateW - 6) / cols, (plateH - 6) / Math.max(1, rows), size * 1.05);
+    rule.forEach(([trait, yes], i) => {
+      const row = Math.floor(i / cols);
+      const inRow = Math.min(cols, rule.length - row * cols);
+      const col = i % cols;
+      const cx = x + (col - (inRow - 1) / 2) * icon;
+      const cy = plateY + plateH / 2 + (row - (rows - 1) / 2) * icon;
+      this.traitIcon(trait, yes, cx, cy, icon * 0.9);
+    });
     if (this.maths) {
-      // The other notation in the mouth: the number for lamps, the bits for a number.
-      const text = label === 'number' ? c.value.toString(2).padStart(depth, '0') : String(c.value);
-      this.digits(text, x, y + 4 + h * 0.26, h * 0.34, PAINT, '600 ', true);
+      const words = rule.map(([t, yes]) => WORDS[t][yes ? 1 : 0]).join(' ') || 'any';
+      this.words(
+        words,
+        x,
+        y + mouth / 2,
+        Math.min(mouth * 0.42, (w - 8) / (words.length * 0.52)),
+        PAINT,
+      );
     }
     if (glow) {
       const t = glow.t / 0.45;
@@ -585,47 +591,86 @@ export class ConveyorRunner extends ArcadeRunner {
     }
   }
 
-  /** A row of lamps, left to right: lit for 1, dark for 0. */
-  private lamps(bits: boolean[], x: number, y: number, r: number): void {
+  /**
+   * A trait as a small picture, for plates and tags: a big or small box, a weight or a feather,
+   * a red or blue sticker, a glass or a crossed-out glass. Size `s` is the icon's width.
+   */
+  private traitIcon(trait: Trait, yes: boolean, x: number, y: number, s: number): void {
     const { ctx } = this;
-    const step = r * 2.5;
-    const left = x - ((bits.length - 1) * step) / 2;
-    bits.forEach((lit, i) => {
-      const cx = left + i * step;
-      ctx.beginPath();
-      ctx.arc(cx, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = lit ? LAMP : LAMP_OFF;
-      ctx.fill();
-      ctx.lineWidth = Math.max(1.2, r * 0.32);
-      ctx.strokeStyle = BLACK;
-      ctx.stroke();
-      if (lit) {
-        ctx.beginPath();
-        ctx.arc(cx - r * 0.3, y - r * 0.3, r * 0.3, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffd9a0';
-        ctx.fill();
+    ctx.save();
+    ctx.lineWidth = Math.max(1, s * 0.09);
+    ctx.strokeStyle = BLACK;
+    switch (trait) {
+      case 'big': {
+        const b = yes ? s * 0.8 : s * 0.45;
+        ctx.fillStyle = CARDBOARD;
+        ctx.fillRect(x - b / 2, y - b / 2, b, b);
+        ctx.strokeRect(x - b / 2, y - b / 2, b, b);
+        break;
       }
-    });
+      case 'heavy':
+        if (yes) {
+          // A kettlebell.
+          ctx.fillStyle = BLACK;
+          ctx.beginPath();
+          ctx.arc(x, y + s * 0.1, s * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y - s * 0.2, s * 0.16, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          // A feather.
+          ctx.fillStyle = '#f7f3ea';
+          ctx.beginPath();
+          ctx.ellipse(x, y, s * 0.16, s * 0.4, Math.PI / 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        break;
+      case 'red':
+        ctx.fillStyle = yes ? STICKER.red : STICKER.blue;
+        ctx.beginPath();
+        ctx.arc(x, y, s * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        break;
+      case 'fragile':
+        // A wine glass, crossed out when sturdy.
+        ctx.fillStyle = GLASS;
+        ctx.beginPath();
+        ctx.moveTo(x - s * 0.24, y - s * 0.38);
+        ctx.lineTo(x + s * 0.24, y - s * 0.38);
+        ctx.lineTo(x, y + s * 0.02);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y + s * 0.02);
+        ctx.lineTo(x, y + s * 0.32);
+        ctx.moveTo(x - s * 0.16, y + s * 0.34);
+        ctx.lineTo(x + s * 0.16, y + s * 0.34);
+        ctx.stroke();
+        if (!yes) {
+          ctx.strokeStyle = RED;
+          ctx.lineWidth = Math.max(1.2, s * 0.11);
+          ctx.beginPath();
+          ctx.moveTo(x - s * 0.36, y + s * 0.36);
+          ctx.lineTo(x + s * 0.36, y - s * 0.36);
+          ctx.stroke();
+        }
+        break;
+    }
+    ctx.restore();
   }
 
-  /** Text centred on a point, in the stencil face unless `plain`. */
-  private digits(
-    text: string,
-    x: number,
-    y: number,
-    height: number,
-    fill: string,
-    weight = '',
-    plain = false,
-  ): void {
+  /** Plain text centred on a point. */
+  private words(text: string, x: number, y: number, height: number, fill: string): void {
     const { ctx } = this;
-    ctx.font = plain
-      ? `${weight}${Math.round(height)}px "Geist Variable", sans-serif`
-      : `${Math.round(height)}px ${STENCIL}`;
+    ctx.font = `600 ${Math.max(7, Math.round(height))}px "Geist Variable", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = fill;
-    ctx.fillText(text, x, y + height * 0.04);
+    ctx.fillText(text, x, y);
   }
 
   private chuteSpacing(): number {
@@ -635,37 +680,25 @@ export class ConveyorRunner extends ArcadeRunner {
     return xs[1]! - xs[0]!;
   }
 
-  private drawTurntable(s: Switch, clock: number): void {
+  private drawTurntable(s: Switch): void {
     const { ctx } = this;
     const x = this.sx(s.x);
     const y = this.sy(s.y);
     const r = this.disc;
     const swing = this.swings.get(s.id)?.angle ?? (s.way === 0 ? -1 : 1);
     // Plate.
-    ctx.fillStyle = s.flipper ? RED : HAZARD;
+    ctx.fillStyle = HAZARD;
     ctx.strokeStyle = BLACK;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    if (s.flipper) {
-      // A ticking dash ring: it swings by itself.
-      ctx.save();
-      ctx.strokeStyle = PAINT;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([3, 4]);
-      ctx.lineDashOffset = clock * 10;
-      ctx.beginPath();
-      ctx.arc(x, y, r * 0.78, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
     // Arrow pointing down the live belt.
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(swing * 0.62);
-    ctx.fillStyle = s.flipper ? PAINT : BLACK;
+    ctx.fillStyle = BLACK;
     ctx.beginPath();
     ctx.moveTo(-r * 0.2, -r * 0.45);
     ctx.lineTo(r * 0.2, -r * 0.45);
@@ -677,23 +710,23 @@ export class ConveyorRunner extends ArcadeRunner {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
-    if (this.maths) {
-      // 0 on the left belt, 1 on the right.
-      ctx.save();
-      ctx.font = `700 ${Math.round(r * 0.62)}px "Geist Variable", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (const side of [0, 1] as const) {
-        const tx = x + (side === 0 ? -1 : 1) * r * 0.95;
-        const ty = y + r * 1.5;
-        ctx.fillStyle = BLACK;
-        ctx.beginPath();
-        ctx.arc(tx, ty, r * 0.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = side === 1 ? LAMP : PAINT;
-        ctx.fillText(String(side), tx, ty + 1);
-      }
-      ctx.restore();
+    // The question tag, above and to the left of the plate.
+    const tag = r * 1.25;
+    const tx = x - r * 1.35;
+    const ty = y - r * 0.95;
+    ctx.fillStyle = s.question ? PAINT : HAZARD;
+    ctx.strokeStyle = BLACK;
+    ctx.lineWidth = 2;
+    roundRect(ctx, tx - tag * 0.62, ty - tag * 0.5, tag * 1.24, tag, tag * 0.25);
+    ctx.fill();
+    ctx.stroke();
+    if (s.question) {
+      this.traitIcon(s.question, true, tx - tag * 0.14, ty, tag * 0.72);
+      this.words('?', tx + tag * 0.36, ty + 1, tag * 0.62, BLACK);
+      if (this.maths)
+        this.words(`${WORDS[s.question][1]}?`, tx, ty - tag * 0.95, tag * 0.48, BLACK);
+    } else {
+      this.words('?', tx, ty + 1, tag * 0.8, BLACK);
     }
     if (this.showKeys && this.mode === 'play') {
       const index = this.switches().indexOf(s) + 1;
@@ -717,41 +750,39 @@ export class ConveyorRunner extends ArcadeRunner {
     this.box(s.x, s.y + this.crate * 0.5 * t, s.crate, 1 - t, 1 - t * 0.5);
   }
 
-  /** How wide a crate is: wide enough for its lamps. */
-  private crateWidth(label: Label, depth: number, size: number): number {
-    return label === 'number' ? size : Math.max(size, size * (0.3 + depth * 0.4));
-  }
-
+  /** A crate, drawn with the traits this shift's crates vary in. */
   private box(x: number, y: number, crate: Crate, alpha: number, scale = 1): void {
     const { ctx } = this;
-    const { label, depth } = this.game.layout;
-    const size = this.crate * scale;
-    const w = this.crateWidth(label, depth, size);
-    const colour = CRATE_COLOURS[crate.colour];
-    const fill = crate.gold ? GOLD : label === 'colour' && colour ? colour.fill : CARDBOARD;
+    const traits = this.game.layout.traits;
+    const has = (t: Trait) => traits.includes(t) && crate.traits[t];
+    const size =
+      this.crate * scale * (traits.includes('big') ? (crate.traits.big ? 1.22 : 0.82) : 1);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(x - w / 2 + 3, y - size / 2 + 4, w, size);
-    ctx.fillStyle = fill;
+    ctx.fillRect(x - size / 2 + 3, y - size / 2 + 4, size, size);
+    ctx.fillStyle = crate.gold ? GOLD : CARDBOARD;
     ctx.strokeStyle = BLACK;
     ctx.lineWidth = 2;
-    roundRect(ctx, x - w / 2, y - size / 2, w, size, size * 0.12);
+    roundRect(ctx, x - size / 2, y - size / 2, size, size, size * 0.12);
     ctx.fill();
     ctx.stroke();
-    if (crate.gold && label === 'colour' && colour) {
-      // The crate's real colour as a band, so a gold crate still says where it goes.
-      ctx.fillStyle = colour.fill;
-      ctx.fillRect(x - w / 2 + 2, y - size / 2 + 2, w - 4, size * 0.2);
+    if (has('heavy')) {
+      // Steel bands.
+      ctx.fillStyle = '#4a4f52';
+      ctx.fillRect(x - size * 0.32, y - size / 2 + 1, size * 0.12, size - 2);
+      ctx.fillRect(x + size * 0.2, y - size / 2 + 1, size * 0.12, size - 2);
     }
-    if (label === 'number') {
-      this.digits(String(crate.value), x, y, size * 0.78, BLACK);
-    } else {
-      // A strip of tape with the lamps on it.
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.fillRect(x - w / 2 + 2, y - size * 0.22, w - 4, size * 0.44);
-      this.lamps(bitsOf(crate.value, depth), x, y, size * 0.16);
+    if (traits.includes('red')) {
+      ctx.fillStyle = STICKER[crate.traits.red ? 'red' : 'blue'];
+      ctx.beginPath();
+      ctx.arc(x - size * 0.02, y - size * 0.04, size * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
+    if (has('fragile'))
+      this.traitIcon('fragile', true, x + size * 0.28, y + size * 0.24, size * 0.42);
     ctx.restore();
   }
 

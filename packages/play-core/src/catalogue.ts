@@ -331,9 +331,9 @@ export const CATALOGUE: GameInfo[] = [
   {
     id: 'conveyor',
     name: 'Conveyor Panic',
-    tagline: 'Swing the points and send every crate to its own bay.',
+    tagline: 'Give every point a question and send each crate to the bay that fits it.',
     description:
-      'Crates roll down a tree of belts. Tap a yellow point to swing it, so each crate drops into its own bay. The colours go after a few shifts and the lamps on the crates are all you have, then come numbered crates and points that swing by themselves.',
+      'Crates roll down a tree of belts, each one big or small, heavy or light, red or blue. Tap a point to choose the question it asks, then run the belt. Find which traits matter, which order to ask them in, and when a deeper tree is worth it.',
     status: 'live',
     category: 'action',
     minutes: '2–4 min',

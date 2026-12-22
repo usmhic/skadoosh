@@ -1,11 +1,13 @@
 import {
-  bitsOf,
   chapterEndedBy,
   CHAPTERS,
   firstShiftOf,
+  shiftSpec,
   starsForShift,
   type Cleared,
   type ConveyorState,
+  type Trait,
+  type Tree,
 } from '@skaddosh/conveyor';
 import { dueChapter, FIELDS, isRevealed, recallQuestion } from '@skaddosh/fields';
 import { badgeKey, gameOf, type RunAward } from '@skaddosh/play-core';
@@ -28,10 +30,15 @@ import {
   RunResult,
   useStartKeys,
 } from '../shared/arcade-shell';
-import { BLACK, ConveyorRunner, FLOOR, HAZARD, LAMP, STENCIL, type Hud } from './runner';
+import { BLACK, ConveyorRunner, FLOOR, HAZARD, STENCIL, type Hud } from './runner';
 
 export const CONVEYOR_ID = 'conveyor';
-const FIELD = FIELDS[CONVEYOR_ID]!;
+/**
+ * The field notes have their own id: the binary notes this game used to teach are kept under
+ * 'conveyor', and their reveals mean nothing for decision trees.
+ */
+const NOTES_ID = 'conveyor-trees';
+const FIELD = FIELDS[NOTES_ID]!;
 const LOOK: ReportLook = { ink: BLACK, paper: '#f4efe3', accent: '#b4561a', font: STENCIL };
 
 interface Result {
@@ -52,6 +59,7 @@ const EMPTY_HUD: Hud = {
   delivered: 0,
   total: 10,
   streak: 0,
+  held: true,
 };
 
 /** The feats a finished run earned, as badge keys. */
@@ -66,19 +74,31 @@ export function featsOf(game: ConveyorState, allNotes: boolean): string[] {
 
 /** The numbers a chapter's report quotes, from the shift that ended it. */
 export function valuesOf(cleared: Cleared): Record<string, string | number> {
-  const example = cleared.example ?? { value: 0, depth: 1 };
-  const bits = bitsOf(example.value, example.depth);
   return {
+    shift: cleared.shift,
+    tree: cleared.tree,
+    questions: cleared.questions,
+    depth: cleared.depth,
+    ignored: cleared.ignored.length
+      ? cleared.ignored.map((t) => NAMES[t]).join(' and ')
+      : 'nothing',
     right: cleared.delivered - cleared.mistakes,
-    depth: example.depth,
-    flips: cleared.autoFlips,
-    exValue: example.value,
-    exBits: bits.map((b) => (b ? '1' : '0')).join(''),
-    exLamps: bits.map((b) => (b ? '●' : '○')).join(''),
-    exRoute: bits.map((b) => (b ? 'right' : 'left')).join(', '),
-    exSum: `${bits.map((b, i) => (b ? 2 ** (bits.length - 1 - i) : 0)).join(' + ')} = ${example.value}`,
   };
 }
+
+/** Each trait as a question, and in plain words. */
+const ASKS: Record<Trait, string> = {
+  big: 'Big?',
+  heavy: 'Heavy?',
+  red: 'Red?',
+  fragile: 'Fragile?',
+};
+const NAMES: Record<Trait, string> = {
+  big: 'size',
+  heavy: 'weight',
+  red: 'colour',
+  fragile: 'fragility',
+};
 
 export function ConveyorPage() {
   const { state, finishRun } = usePlay();
@@ -90,7 +110,7 @@ export function ConveyorPage() {
   const fieldsRef = useRef(fields);
   fieldsRef.current = fields;
   // A question from an earlier chapter, once, before the first shift.
-  const [recall] = useState(() => dueChapter(fields.state, CONVEYOR_ID));
+  const [recall] = useState(() => dueChapter(fields.state, NOTES_ID));
   const [phase, setPhase] = useState<'recall' | 'ready' | 'play' | 'over' | 'report' | 'notes'>(
     recall ? 'recall' : 'ready',
   );
@@ -99,7 +119,7 @@ export function ConveyorPage() {
   const [reports, setReports] = useState<Report[]>([]);
   const [maths, setMaths] = useState(false);
   const best = gameOf(state, CONVEYOR_ID).best?.score ?? 0;
-  const known = (n: number) => isRevealed(fields.state, CONVEYOR_ID, n);
+  const known = (n: number) => isRevealed(fields.state, NOTES_ID, n);
   const shown = FIELD.chapters.filter((c) => known(c.n)).length;
   // A chapter can be started from once the one before it has been revealed.
   const starts = FIELD.chapters.filter((c) => c.n === 1 || known(c.n - 1)).map((c) => c.n);
@@ -115,13 +135,13 @@ export function ConveyorPage() {
         const fresh: Report[] = [];
         for (const cleared of game.cleared) {
           const chapter = chapterEndedBy(cleared.shift);
-          if (!chapter || isRevealed(f.state, CONVEYOR_ID, chapter)) continue;
+          if (!chapter || isRevealed(f.state, NOTES_ID, chapter)) continue;
           const values = valuesOf(cleared);
-          f.reveal(CONVEYOR_ID, chapter, values);
+          f.reveal(NOTES_ID, chapter, values);
           fresh.push({ chapter, values });
         }
         const revealed =
-          FIELD.chapters.filter((c) => isRevealed(f.state, CONVEYOR_ID, c.n)).length + fresh.length;
+          FIELD.chapters.filter((c) => isRevealed(f.state, NOTES_ID, c.n)).length + fresh.length;
         const award = finishRef.current({
           gameId: CONVEYOR_ID,
           score: game.score,
@@ -184,28 +204,41 @@ export function ConveyorPage() {
       }
       bottom={
         phase === 'play' ? (
-          <div className="mx-auto flex max-w-md items-center gap-3 px-4 text-sm font-bold">
-            <span className="shrink-0 uppercase" style={{ fontFamily: STENCIL }}>
-              Shift {hud.shift}
-            </span>
-            <span
-              className="relative h-3 flex-1 overflow-hidden rounded-sm border-2"
-              style={{ borderColor: BLACK, background: '#ece6d8' }}
-              aria-label={`${hud.delivered} of ${hud.total} crates`}
-            >
-              <span
-                className="absolute inset-y-0 left-0 transition-[width] duration-200"
-                style={{
-                  width: `${(100 * hud.delivered) / Math.max(1, hud.total)}%`,
-                  background: HAZARD,
-                }}
-              />
-            </span>
-            <span className="flex shrink-0 gap-1.5" aria-label={`${hud.lives} lives`}>
-              {[0, 1, 2].map((i) => (
-                <Lamp key={i} lit={i < hud.lives} />
-              ))}
-            </span>
+          <div className="mx-auto flex max-w-md flex-col gap-2 px-4">
+            {hud.held ? (
+              <button
+                type="button"
+                onClick={() => runnerRef.current?.run()}
+                className="animate-pop mx-auto rounded-sm border-2 px-5 py-1.5 text-lg uppercase"
+                style={{ borderColor: BLACK, background: HAZARD, fontFamily: STENCIL }}
+              >
+                Run the belt
+              </button>
+            ) : (
+              <div className="flex items-center gap-3 text-sm font-bold">
+                <span className="shrink-0 uppercase" style={{ fontFamily: STENCIL }}>
+                  Shift {hud.shift}
+                </span>
+                <span
+                  className="relative h-3 flex-1 overflow-hidden rounded-sm border-2"
+                  style={{ borderColor: BLACK, background: '#ece6d8' }}
+                  aria-label={`${hud.delivered} of ${hud.total} crates`}
+                >
+                  <span
+                    className="absolute inset-y-0 left-0 transition-[width] duration-200"
+                    style={{
+                      width: `${(100 * hud.delivered) / Math.max(1, hud.total)}%`,
+                      background: HAZARD,
+                    }}
+                  />
+                </span>
+                <span className="flex shrink-0 gap-1.5" aria-label={`${hud.lives} lives`}>
+                  {[0, 1, 2].map((i) => (
+                    <Lamp key={i} lit={i < hud.lives} />
+                  ))}
+                </span>
+              </div>
+            )}
           </div>
         ) : null
       }
@@ -215,13 +248,13 @@ export function ConveyorPage() {
           <RecallCard
             question={recallQuestion(
               FIELD.chapters[recall - 1]!,
-              fields.state.cards[`${CONVEYOR_ID}:${recall}`]!,
+              fields.state.cards[`${NOTES_ID}:${recall}`]!,
             )}
             look={LOOK}
-            onAnswer={(right) => fields.answer(CONVEYOR_ID, recall, right)}
+            onAnswer={(right) => fields.answer(NOTES_ID, recall, right)}
             onDone={() => setPhase('ready')}
             onLater={() => {
-              fields.snooze(CONVEYOR_ID, recall);
+              fields.snooze(NOTES_ID, recall);
               setPhase('ready');
             }}
           />
@@ -241,21 +274,23 @@ export function ConveyorPage() {
             </span>
           </h1>
           <div className="mt-6 grid grid-cols-3 gap-5 text-xs font-semibold sm:text-sm short:mt-3">
-            <Legend label="Tap a yellow point to swing it">
+            <Legend label="Tap a point to change its question">
               <span
-                className="grid size-7 place-items-center rounded-full border-2 text-sm"
-                style={{ background: HAZARD, borderColor: BLACK }}
+                className="grid h-7 place-items-center rounded-md border-2 px-1.5 text-sm font-bold"
+                style={{ background: '#f4efe3', borderColor: BLACK }}
               >
-                ↓
+                Big?
               </span>
             </Legend>
-            <Legend label="Each crate to its own bay">
+            <Legend label="Each crate to the bay that fits it">
               <span
-                className="flex h-6 items-center gap-1 rounded-sm border-2 px-1"
-                style={{ background: '#2f6fb3', borderColor: BLACK }}
+                className="grid size-7 place-items-center rounded-sm border-2"
+                style={{ background: '#c99d62', borderColor: BLACK }}
               >
-                <Bulb lit />
-                <Bulb />
+                <span
+                  className="size-3 rounded-full border-[1.5px]"
+                  style={{ background: '#d8452b', borderColor: BLACK }}
+                />
               </span>
             </Legend>
             <Legend label="Three wrong bays and the line stops">
@@ -327,7 +362,7 @@ export function ConveyorPage() {
             state={fields.state}
             look={LOOK}
             sealed={(n) => `Sealed until shift ${n * 3} is done`}
-            intro="Every three shifts end with a report on what you were really doing."
+            intro="Every three shifts end with a report on what you were really building."
             replay={replayOf}
             onClose={() => setPhase('ready')}
           />
@@ -387,40 +422,43 @@ export function ConveyorPage() {
   );
 }
 
-/** A report's figure, from the numbers it quotes. */
-function replayOf(chapter: number, values: Record<string, string | number>) {
-  if (chapter === 4) return <Counter />;
-  const value = Number(values.exValue);
-  const depth = Number(values.depth);
-  return Number.isInteger(value) && depth >= 1 && depth <= 3 ? (
-    <Replay value={value} depth={depth} />
-  ) : null;
+/** A report's figure: the tree that sorted the shift which ended the chapter. */
+function replayOf(_chapter: number, values: Record<string, string | number>) {
+  const shift = Number(values.shift);
+  return Number.isInteger(shift) && shift >= 1 ? <TreeFigure tree={shiftSpec(shift).tree} /> : null;
 }
 
-/**
- * The example crate's trip redrawn as a binary tree: each fork marked 0 and 1, its route lit, the
- * bays numbered, and the lamps read off as a number.
- */
-function Replay({ value, depth }: { value: number; depth: number }) {
-  const bits = bitsOf(value, depth);
-  const bays = 2 ** depth;
-  const W = 240;
-  const rowH = 34;
-  const xOf = (row: number, i: number) => ((i + 0.5) * W) / 2 ** row;
-  const yOf = (row: number) => 14 + row * rowH;
-  // The index, along each row, of the node the crate passed.
-  const path = bits.reduce<number[]>((p, b) => [...p, p[p.length - 1]! * 2 + (b ? 1 : 0)], [0]);
-  const edges: Array<{ row: number; i: number; side: 0 | 1; on: boolean }> = [];
-  for (let row = 0; row < depth; row++)
-    for (let i = 0; i < 2 ** row; i++)
-      for (const side of [0, 1] as const)
-        edges.push({
-          row,
-          i,
-          side,
-          on: path[row] === i && path[row + 1] === i * 2 + side,
-        });
-  const H = yOf(depth) + 26;
+/** Where a tree's questions and leaves sit, row by row, with leaves spread evenly. */
+interface Placed {
+  x: number;
+  row: number;
+  ask?: Trait;
+  kids: Placed[];
+  side?: 'no' | 'yes';
+}
+
+function place(tree: Tree | undefined, row: number, next: { leaf: number }): Placed {
+  if (!tree) return { x: next.leaf++, row, kids: [] };
+  const no = { ...place(tree.no, row + 1, next), side: 'no' as const };
+  const yes = { ...place(tree.yes, row + 1, next), side: 'yes' as const };
+  return { x: (no.x + yes.x) / 2, row, ask: tree.ask, kids: [no, yes] };
+}
+
+function flatten(p: Placed): Placed[] {
+  return [p, ...p.kids.flatMap(flatten)];
+}
+
+/** A decision tree as a diagram: questions in boxes, no to the left, yes to the right, bays below. */
+function TreeFigure({ tree }: { tree: Tree }) {
+  const next = { leaf: 0 };
+  const root = place(tree, 0, next);
+  const all = flatten(root);
+  const rows = Math.max(...all.map((p) => p.row)) + 1;
+  const W = 260;
+  const step = W / next.leaf;
+  const X = (p: Placed) => (p.x + 0.5) * step;
+  const Y = (p: Placed) => 18 + p.row * 44;
+  const H = 18 + (rows - 1) * 44 + 22;
   return (
     <figure>
       <svg
@@ -428,144 +466,68 @@ function Replay({ value, depth }: { value: number; depth: number }) {
         className="w-full rounded-2xl border-2 bg-white"
         style={{ borderColor: BLACK }}
         role="img"
-        aria-label={`The route to bay ${value}: ${bits.map((b) => (b ? 1 : 0)).join('')}`}
+        aria-label={`A decision tree with ${all.filter((p) => p.ask).length} questions`}
       >
-        {edges.map(({ row, i, side, on }) => {
-          const x1 = xOf(row, i);
-          const x2 = xOf(row + 1, i * 2 + side);
-          return (
-            <g key={`${row}-${i}-${side}`}>
-              <line
-                x1={x1}
-                y1={yOf(row)}
-                x2={x2}
-                y2={yOf(row + 1)}
-                stroke={on ? LAMP : '#bdb6a6'}
-                strokeWidth={on ? 3.5 : 1.5}
-                strokeLinecap="round"
-              />
+        {all.flatMap((p) =>
+          p.kids.map((k) => (
+            <g key={`${X(p)}-${Y(p)}-${k.side}`}>
+              <line x1={X(p)} y1={Y(p)} x2={X(k)} y2={Y(k)} stroke="#9a9384" strokeWidth={1.5} />
               <text
-                x={(x1 + x2) / 2 + (side ? 5 : -5)}
-                y={(yOf(row) + yOf(row + 1)) / 2}
+                x={(X(p) + X(k)) / 2 + (k.side === 'yes' ? 9 : -9)}
+                y={(Y(p) + Y(k)) / 2}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fontSize={9}
-                fontWeight={700}
-                fill={on ? BLACK : '#9a9384'}
+                fill="#7a7466"
               >
-                {side}
+                {k.side}
               </text>
             </g>
-          );
-        })}
-        {Array.from({ length: depth }, (_, row) =>
-          Array.from({ length: 2 ** row }, (_, i) => (
-            <circle
-              key={`n${row}-${i}`}
-              cx={xOf(row, i)}
-              cy={yOf(row)}
-              r={4.5}
-              fill={path[row] === i ? HAZARD : '#e8e2d4'}
-              stroke={BLACK}
-              strokeWidth={1.5}
-            />
           )),
         )}
-        {Array.from({ length: bays }, (_, i) => (
-          <text
-            key={`b${i}`}
-            x={xOf(depth, i)}
-            y={yOf(depth) + 12}
-            textAnchor="middle"
-            fontSize={11}
-            fontWeight={i === value ? 800 : 500}
-            fill={i === value ? BLACK : '#7a7466'}
-          >
-            {i}
-          </text>
-        ))}
-      </svg>
-      <figcaption className="mt-2 text-center text-sm">
-        <span className="inline-flex gap-1 align-middle">
-          {bits.map((b, i) => (
-            <Bulb key={i} lit={b} />
-          ))}
-        </span>
-        {' → '}
-        <span className="font-mono font-bold">{bits.map((b) => (b ? '1' : '0')).join('')}</span>
-        {' → '}
-        {bits
-          .map((b, i) => (b ? 2 ** (depth - 1 - i) : 0))
-          .join(' + ')} = <b>{value}</b>
-      </figcaption>
-    </figure>
-  );
-}
-
-/**
- * Three toggles counting 0 to 7, as lamps: the 1s row flips on every count, the 2s on every
- * second and the 4s on every fourth, as the red points flipped on every crate.
- */
-function Counter() {
-  const counts = Array.from({ length: 8 }, (_, n) => n);
-  const places = [4, 2, 1];
-  const W = 240;
-  const col = (W - 34) / 8;
-  const x = (n: number) => 34 + col * (n + 0.5);
-  const y = (row: number) => 30 + row * 24;
-  return (
-    <figure>
-      <svg
-        viewBox={`0 0 ${W} 104`}
-        className="w-full rounded-2xl border-2 bg-white"
-        style={{ borderColor: BLACK }}
-        role="img"
-        aria-label="Counting from 0 to 7 in binary with three lamps"
-      >
-        {counts.map((n) => (
-          <text key={`c${n}`} x={x(n)} y={13} textAnchor="middle" fontSize={11} fontWeight={700}>
-            {n}
-          </text>
-        ))}
-        {places.map((p, row) => (
-          <g key={p}>
-            <text
-              x={14}
-              y={y(row)}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={10}
-              fill="#7a7466"
-            >
-              {p}s
-            </text>
-            {counts.map((n) => (
-              <circle
-                key={n}
-                cx={x(n)}
-                cy={y(row)}
-                r={6}
-                fill={n & p ? LAMP : '#f4efe3'}
+        {all.map((p) =>
+          p.ask ? (
+            <g key={`n${X(p)}-${Y(p)}`}>
+              <rect
+                x={X(p) - 26}
+                y={Y(p) - 10}
+                width={52}
+                height={20}
+                rx={6}
+                fill={HAZARD}
                 stroke={BLACK}
                 strokeWidth={1.5}
               />
-            ))}
-          </g>
-        ))}
+              <text
+                x={X(p)}
+                y={Y(p) + 0.5}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={10}
+                fontWeight={700}
+              >
+                {ASKS[p.ask]}
+              </text>
+            </g>
+          ) : (
+            <rect
+              key={`l${X(p)}-${Y(p)}`}
+              x={X(p) - 9}
+              y={Y(p) - 8}
+              width={18}
+              height={14}
+              rx={2}
+              fill="#9aa0a3"
+              stroke={BLACK}
+              strokeWidth={1.2}
+            />
+          ),
+        )}
       </svg>
       <figcaption className="mt-2 text-center text-sm">
-        Three toggles count to 7: the 1s flip every count, the 2s every second, the 4s every fourth.
+        One tree that sorts this shift: every crate answers its way down to one bay.
       </figcaption>
     </figure>
-  );
-}
-
-function Bulb({ lit }: { lit?: boolean }) {
-  return (
-    <span
-      className="inline-block size-2.5 rounded-full border-[1.5px]"
-      style={{ background: lit ? LAMP : '#f4efe3', borderColor: BLACK }}
-    />
   );
 }
 

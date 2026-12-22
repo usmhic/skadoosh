@@ -44,7 +44,7 @@ export interface Chapter {
 }
 
 export interface Field {
-  /** The game that teaches it, by catalogue id. */
+  /** The game that teaches it, by catalogue id, or a key of its own when the game changed field. */
   gameId: string;
   name: string;
   /** Shown once every chapter has been revealed. */
