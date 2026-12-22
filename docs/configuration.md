@@ -63,6 +63,12 @@ default or is optional.
 | `MINIO_SECRET_KEY`   | empty                   | Secret key.                                                                                                                                                                                                                              |
 | `UPLOAD_MAX_SIZE_MB` | `12`                    | Largest image upload accepted.                                                                                                                                                                                                           |
 
+### Cache (optional)
+
+| Variable    | Default | Meaning                                                                                                                                                                                                                 |
+| ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `REDIS_URL` | empty   | Valkey or Redis (`redis://host:6379`) shared by every web replica, so rate limits hold across replicas. Empty: each replica keeps its own limits in memory. If the server can't be reached, the app falls back to that. |
+
 ### Optional integrations
 
 | Variable                                                                   | Default                            | Meaning                                                                                              |

@@ -149,7 +149,7 @@ async function ensureRoute(row: TripRow, stops: StopRow[], rateKey: string) {
       .where(eq(trip.id, row.id));
     return;
   }
-  rateLimit(rateKey, 20, MINUTE);
+  await rateLimit(rateKey, 20, MINUTE);
   try {
     const result = await directions(
       row.mode,
@@ -624,7 +624,7 @@ export const tripsRouter = router({
     )
     .query(async ({ ctx, input }) => {
       if (!orsConfig().enabled) return [];
-      rateLimit(`search:${ctx.session.user.id}`, 60, MINUTE);
+      await rateLimit(`search:${ctx.session.user.id}`, 60, MINUTE);
       return autocomplete(input.q, input.near);
     }),
 
@@ -637,7 +637,7 @@ export const tripsRouter = router({
       lng: input.lng,
     };
     if (!orsConfig().enabled) return fallback;
-    rateLimit(`search:${ctx.session.user.id}`, 60, MINUTE);
+    await rateLimit(`search:${ctx.session.user.id}`, 60, MINUTE);
     const place = await reverseGeocode(input.lat, input.lng).catch(() => null);
     // Keep the exact dropped point, but use the nearest place's name if it's close by.
     if (!place || haversineMeters(place, input) > 2_000) return fallback;

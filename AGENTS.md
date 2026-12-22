@@ -23,31 +23,72 @@ intentionally use the `@skaddosh/*` scope.
 - `packages/contracts`: Foundry contracts (`KudosToken`, `CreativeRegistry`), tests, deploy script,
   and the generated ABI. Run its tools with `pnpm --filter @skaddosh/contracts contracts:<build|test|abi>`.
 - `packages/i18n` and `packages/ui`: shared language and UI primitives.
+- `docs/`: the long-form docs; `docs/tutorial/` is a guided tour for newcomers, and a good first
+  read for an agent too.
 - `deploy/osascloud/skaddosh.json` and `scripts/osascloud.mjs`: the Osas Cloud layout for hosted
   environments, and the `pnpm osascloud` CLI that applies it and deploys (`docs/osascloud.md`).
 
-Read `docs/architecture.md` before changing boundaries or data flow, `docs/product.md` /
+Read `docs/architecture.md` before changing boundaries or data flow, `docs/scaling.md` before
+adding infrastructure or anything that keeps state in a server's memory, `docs/product.md` /
 `docs/kudos.md` before changing product surfaces or anything that moves Kudos, and `docs/chain.md` /
 `docs/identity.md` before touching contracts, chain operations, or verification, and `docs/travel.md` before
 changing travel collections or OpenRouteService calls.
 
 ## Commands
 
-Use the pinned Node and pnpm versions from `mise.toml`.
+Use the pinned Node and pnpm versions from `mise.toml` (Node 24.18, pnpm 11.6).
 
 - Install: `pnpm install --frozen-lockfile`
 - Develop: `pnpm dev` (creator platform), `pnpm play:dev` and `pnpm play:serve` (games)
 - Check: `pnpm format:check`, `pnpm lint` (ESLint), `pnpm typecheck` (tsc)
-- Test: `pnpm test` (the play server's tests need `TEST_DATABASE_URL`)
+- Test: `pnpm test`, or one package: `pnpm --filter @skaddosh/<name> test`. Tests use `node:test`
+  run through `tsx`; the play server's tests need `TEST_DATABASE_URL`.
 - Build: `pnpm build`
-- Database: `pnpm db:prepare`
-- Whole stack: `docker compose up --build`
+- Database: `pnpm db:prepare` (development), `pnpm db:generate` after changing a schema
+- Whole stack: `docker compose up --build`; scaled out: add `-f compose.scale.yml`
+- Repository checks CI also runs: `node scripts/check-docker-manifests.mjs`, `node scripts/check-env.mjs`
 
-Copy `.env.example` to `.env` before commands that require services. Work on a branch from
-`main` and open a pull request into `main`; CI (`ci.yml`) must pass.
+Copy `.env.example` to `.env` before commands that require services. Most packages (every game
+engine, `play-core`, `design`, `sound`, the pure parts of `api`) test without a database.
+
+## Workflow
+
+- Branch from `dev` (`feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, `refactor/…`, `test/…`) and
+  open the pull request into `dev`. `main` only receives release pull requests from `dev`.
+- Conventional Commits, imperative, subject under about 72 characters: `fix(api): …`.
+- One logical change per pull request; fill in `.github/PULL_REQUEST_TEMPLATE.md`.
+- Done means: format, lint, typecheck, tests and build pass; docs, `.env.example`,
+  `docs/configuration.md` and `CHANGELOG.md` (`Unreleased`) updated where behaviour changed; no
+  breaking change to routes, procedures, environment variable names or data without a migration
+  path.
+
+## Where to make common changes
+
+| Change                           | Start in                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| A page on the web                | `apps/web/src/app/<route>/`                                                                |
+| An API procedure                 | `packages/api/src/routers/<area>.ts` (registered in `packages/api/src/index.ts`)           |
+| A table or column                | `packages/db/src/schema.ts`, then `pnpm db:generate`, the seed and the docs                |
+| A phone screen (creator app)     | `apps/mobile/src/screens/`, navigation in `apps/mobile/src/navigation/`                    |
+| A setting                        | `.env.example`, `docs/configuration.md`, and the code that reads it                        |
+| A translation                    | `packages/i18n/src/index.ts`                                                               |
+| A game's rules                   | `packages/<game>/src/` (pure TypeScript, tested); drawing in `apps/play/src/games/<game>/` |
+| The games' server or leaderboard | `apps/play-server/src/` (`api.ts`, `schema.ts`)                                            |
+| Docker images or CI              | `Dockerfile`, `apps/play/Dockerfile`, `.github/workflows/`; see `docs/deployment.md`       |
+| Hosting and scaling              | `docs/scaling.md`, `compose.scale.yml`, `deploy/osascloud/skaddosh.json`                   |
+
+## Code style
+
+- TypeScript `strict`, ESLint flat config, Prettier (width 100, single quotes, trailing commas).
+- Match the code around you; keep functions small and pure where the domain allows (game engines,
+  `kudos-economy.ts`, `trip-planning.ts` have no I/O so they test without a database).
+- Comments say why, not what. User-facing copy is plain and friendly.
+- Don't add a dependency when a few lines will do; when you do, pin it and explain it in the PR.
 
 ## Guardrails
 
+- Keep web and play servers stateless: shared state goes in Postgres, S3 storage or Valkey
+  (`REDIS_URL`), never only in one process's memory or disk.
 - Run commands from the repository root unless a package README says otherwise.
 - Preserve end-to-end tRPC types; do not duplicate API contracts in a client.
 - Keep database changes in the schema, migration, seed, and docs together.

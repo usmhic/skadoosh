@@ -17,6 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docker.yml` publishes both images to GHCR after CI passes on `main` (`main`, `sha-<short>`) and
   on release tags (`X.Y.Z`, `X.Y`, `latest`); `screenshots.yml` refreshes the README screenshots.
 - A README for each app and for the main packages, and `packages/README.md` listing every package.
+- `docs/scaling.md`: where each piece should be hosted, growth stages with their triggers, costs
+  to start small, and the tools left out on purpose (RabbitMQ, Kubernetes and others) with why.
+- `compose.scale.yml`: two web replicas behind a Caddy load balancer, sharing a Valkey cache.
+- `REDIS_URL` (optional): Valkey or Redis that every web replica shares, so per-account rate
+  limits hold across replicas. Without it, or if it can't be reached, each replica keeps its own
+  limits as before. Add the empty `REDIS_URL=` line to an existing `.env` so
+  `scripts/check-env.mjs` keeps passing.
+- `docs/tutorial/`: five short quests that teach the system hands-on.
+- `CLAUDE.md`, and an `AGENTS.md` with the workflow, where to make common changes and the code
+  style; `CONTRIBUTING.md` explains how to use AI coding tools here.
 - `MINIO_PUBLIC_URL`: where browsers load uploads from when it differs from `MINIO_ENDPOINT`.
 - `docs/configuration.md`, `docs/deployment.md` and a rewritten `docs/development.md`.
 - `@skaddosh/api` exports `RouterInputs` and `RouterOutputs`.
@@ -177,7 +187,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Branches:** `main` is the branch that ships, and `dev` is kept level with it. Every workflow
+- **Branches:** `main` is the branch that ships. Work merges into `dev` first, and `dev` is
+  released to `main` and then kept level with it. CI also runs on pushes to `dev`. Every workflow
   that followed `dev` (Osas Cloud staging, releases, contracts, mobile builds, Dependabot) now
   follows `main`, and release tags must be on `main`.
 - **Image names:** the images are `ghcr.io/usmhic/skadoosh-web` and
