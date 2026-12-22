@@ -20,10 +20,12 @@ const authClientInstance = createAuthClient({
 });
 
 export const authClient: ReturnType<typeof createAuthClient> = authClientInstance;
-export const getAuthCookie = () =>
-  "getCookie" in authClientInstance && typeof authClientInstance.getCookie === "function"
-    ? authClientInstance.getCookie()
+/** The stored session cookie, for requests the auth client doesn't make itself (tRPC, checkout). */
+export async function getAuthCookie(): Promise<string> {
+  return "getCookie" in authClientInstance && typeof authClientInstance.getCookie === "function"
+    ? await authClientInstance.getCookie()
     : "";
+}
 export const { signIn, signUp, signOut, useSession, requestPasswordReset, resetPassword } = authClient;
 
 /** Open Google OAuth in the system browser and return on the redirect URI. */

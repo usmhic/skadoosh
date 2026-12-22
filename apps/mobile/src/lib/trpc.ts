@@ -11,8 +11,8 @@ export const trpcClient = trpc.createClient({
     httpBatchLink({
       url: mobileConfig.trpcUrl,
       transformer: superjson,
-      headers() {
-        const cookie = getAuthCookie();
+      async headers() {
+        const cookie = await getAuthCookie();
         return cookie ? { cookie } : {};
       },
       fetch(url, options) {

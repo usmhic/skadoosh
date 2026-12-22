@@ -236,7 +236,7 @@ export function ProfileScreen({ navigation }: P) {
     setCheckoutPending(true);
     setCheckoutError("");
     try {
-      const authCookie = getAuthCookie();
+      const authCookie = await getAuthCookie();
       const res = await fetch(mobileConfig.kudosCheckoutUrl, {
         method: "POST",
         headers: {

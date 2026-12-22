@@ -1,3 +1,4 @@
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { router } from "./trpc";
 import { worksRouter }    from "./routers/works";
 import { creatorsRouter } from "./routers/creators";
@@ -34,6 +35,10 @@ export const appRouter = router({
 });
 
 export type AppRouter = typeof appRouter;
+/** What each procedure returns, for clients that keep a local copy (e.g. an editor draft). */
+export type RouterOutputs = inferRouterOutputs<AppRouter>;
+/** What each procedure accepts. */
+export type RouterInputs = inferRouterInputs<AppRouter>;
 export * from "./trpc";
 export type { DiscoverItem, DiscoverMode } from "./routers/discover";
 export { reconcileChainOps } from "./lib/chain-ops";

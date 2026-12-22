@@ -7,9 +7,12 @@ import { trpc } from "@/lib/trpc";
 import { theme as T } from "@/lib/theme";
 import { mobileConfig } from "@/config/mobile-env";
 import type { RootStackParams } from "@/navigation";
+import type { RouterInputs, RouterOutputs } from "@skaddosh/api";
 
 type P = NativeStackScreenProps<RootStackParams, "EditPortfolio">;
-type Draft = any;
+type MinePortfolio = RouterOutputs["portfolios"]["mine"];
+type Draft = MinePortfolio["portfolio"] & { premium: boolean; published: boolean };
+type SaveInput = RouterInputs["portfolios"]["saveMine"];
 const PORTFOLIO_SECTIONS = ["about", "articles", "contact"] as const;
 const CUSTOM_DOMAIN_TARGET = (() => {
   try {
@@ -78,14 +81,14 @@ export function EditPortfolioScreen({ navigation, route }: P) {
   const analytics = trpc.portfolios.analyticsMine.useQuery(undefined, { enabled: !!session });
   const savePortfolio = trpc.portfolios.saveMine.useMutation({
     onSuccess: async (saved) => {
-      setDraft((current: Draft) => current ? { ...current, ...saved } : current);
+      setDraft((current: Draft | null) => current ? { ...current, ...saved } : current);
       setStatus("Saved");
       await utils.portfolios.mine.invalidate();
     },
     onError: (error) => setStatus(error.message),
   });
 
-  const [draft, setDraft] = useState<Draft>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
@@ -134,7 +137,7 @@ export function EditPortfolioScreen({ navigation, route }: P) {
   }
 
   const content = draft.content;
-  const updateDraft = (patch: Partial<Draft>) => setDraft((current: Draft) => current ? { ...current, ...patch } : current);
+  const updateDraft = (patch: Partial<Draft>) => setDraft((current) => (current ? ({ ...current, ...patch } as Draft) : current));
   const updateContent = (patch: Partial<Draft["content"]>) => updateDraft({ content: { ...content, ...patch } });
   const updateSite = (patch: Partial<Draft["content"]["siteConfig"]>) => updateContent({ siteConfig: { ...content.siteConfig, ...patch } });
   const setResearch = (research: Draft["content"]["research"]) => updateContent({ research });
@@ -147,7 +150,7 @@ export function EditPortfolioScreen({ navigation, route }: P) {
       username: draft.username,
       displayName: draft.displayName,
       prompt: draft.prompt,
-      profileType: draft.profileType || "individual",
+      profileType: (draft.profileType || "individual") as SaveInput["profileType"],
       published: true,
       customization: {
         themePreset: draft.customization.themePreset || "skaddosh",
@@ -317,11 +320,11 @@ export function EditPortfolioScreen({ navigation, route }: P) {
           <Field label="What label" value={content.aboutStory.whatIDo.label} onChange={(label) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, label } } })} />
           <Field label="What title" value={content.aboutStory.whatIDo.title} onChange={(title) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, title } } })} />
           <Field label="What body" value={content.aboutStory.whatIDo.body} onChange={(body) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, body } } })} multiline />
-          {(content.aboutStory.whatIDo.pillars || []).map((pillar: any, index: number) => (
+          {(content.aboutStory.whatIDo.pillars || []).map((pillar, index) => (
             <View key={`${pillar.k}-${index}`} style={{ gap: 8, borderWidth: 1, borderColor: T.colors.border, borderRadius: T.radius.md, padding: 10 }}>
-              <Field label="Pillar title" value={pillar.k} onChange={(k) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((item: any, i: number) => i === index ? { ...item, k } : item) } } })} />
-              <Field label="Pillar detail" value={pillar.v} onChange={(v) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((item: any, i: number) => i === index ? { ...item, v } : item) } } })} />
-              <TouchableOpacity onPress={() => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.filter((_: any, i: number) => i !== index) } } })}>
+              <Field label="Pillar title" value={pillar.k} onChange={(k) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((item, i) => i === index ? { ...item, k } : item) } } })} />
+              <Field label="Pillar detail" value={pillar.v} onChange={(v) => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.map((item, i) => i === index ? { ...item, v } : item) } } })} />
+              <TouchableOpacity onPress={() => updateContent({ aboutStory: { ...content.aboutStory, whatIDo: { ...content.aboutStory.whatIDo, pillars: content.aboutStory.whatIDo.pillars.filter((_, i) => i !== index) } } })}>
                 <Text style={{ color: T.colors.red, fontWeight: "800" }}>Remove pillar</Text>
               </TouchableOpacity>
             </View>
@@ -334,16 +337,16 @@ export function EditPortfolioScreen({ navigation, route }: P) {
         </Card>
 
         <Card title="Timeline">
-          {(content.timeline || []).map((item: any, index: number) => (
+          {(content.timeline || []).map((item, index) => (
             <View key={item.id} style={{ gap: 10, borderWidth: 1, borderColor: T.colors.border, borderRadius: T.radius.md, padding: 12 }}>
-              <Field label="Year / period" value={item.year} onChange={(year) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, year } : entry))} />
-              <ChoiceRow label="Type" value={item.type} options={["work", "academic", "project", "award"]} onChange={(type) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, type } : entry))} />
-              <Field label="Title" value={item.title} onChange={(title) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, title } : entry))} />
-              <Field label="Organization / place" value={item.org} onChange={(org) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, org } : entry))} />
-              <Field label="Description" value={item.description} onChange={(description) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, description } : entry))} multiline />
-              <Field label="Tags" value={joinCsv(item.tags)} onChange={(value) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, tags: splitCsv(value) } : entry))} />
-              <Field label="Image URL" value={item.image || ""} onChange={(image) => setTimeline(content.timeline.map((entry: any, i: number) => i === index ? { ...entry, image } : entry))} />
-              <TouchableOpacity onPress={() => setTimeline(content.timeline.filter((_: any, i: number) => i !== index))}>
+              <Field label="Year / period" value={item.year} onChange={(year) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, year } : entry))} />
+              <ChoiceRow label="Type" value={item.type} options={["work", "academic", "project", "award"]} onChange={(type) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, type } : entry))} />
+              <Field label="Title" value={item.title} onChange={(title) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, title } : entry))} />
+              <Field label="Organization / place" value={item.org} onChange={(org) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, org } : entry))} />
+              <Field label="Description" value={item.description} onChange={(description) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, description } : entry))} multiline />
+              <Field label="Tags" value={joinCsv(item.tags)} onChange={(value) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, tags: splitCsv(value) } : entry))} />
+              <Field label="Image URL" value={item.image || ""} onChange={(image) => setTimeline(content.timeline.map((entry, i) => i === index ? { ...entry, image } : entry))} />
+              <TouchableOpacity onPress={() => setTimeline(content.timeline.filter((_, i) => i !== index))}>
                 <Text style={{ color: T.colors.red, fontWeight: "800" }}>Remove milestone</Text>
               </TouchableOpacity>
             </View>
@@ -356,14 +359,14 @@ export function EditPortfolioScreen({ navigation, route }: P) {
         </Card>
 
         <Card title="Research / writing / notes">
-          {(content.research || []).map((item: any, index: number) => (
+          {(content.research || []).map((item, index) => (
             <View key={item.id} style={{ gap: 10, borderWidth: 1, borderColor: T.colors.border, borderRadius: T.radius.md, padding: 12 }}>
-              <Field label="Field / topic" value={item.field} onChange={(field) => setResearch(content.research.map((entry: any, i: number) => i === index ? { ...entry, field } : entry))} />
-              <ChoiceRow label="Status" value={item.status} options={["ongoing", "published", "exploratory"]} onChange={(status) => setResearch(content.research.map((entry: any, i: number) => i === index ? { ...entry, status } : entry))} />
-              <Field label="Title" value={item.title} onChange={(title) => setResearch(content.research.map((entry: any, i: number) => i === index ? { ...entry, title } : entry))} />
-              <Field label="Description" value={item.description} onChange={(description) => setResearch(content.research.map((entry: any, i: number) => i === index ? { ...entry, description } : entry))} multiline />
-              <Field label="Collaborators" value={joinCsv(item.collaborators)} onChange={(value) => setResearch(content.research.map((entry: any, i: number) => i === index ? { ...entry, collaborators: splitCsv(value) } : entry))} />
-              <TouchableOpacity onPress={() => setResearch(content.research.filter((_: any, i: number) => i !== index))}>
+              <Field label="Field / topic" value={item.field} onChange={(field) => setResearch(content.research.map((entry, i) => i === index ? { ...entry, field } : entry))} />
+              <ChoiceRow label="Status" value={item.status} options={["ongoing", "published", "exploratory"]} onChange={(status) => setResearch(content.research.map((entry, i) => i === index ? { ...entry, status } : entry))} />
+              <Field label="Title" value={item.title} onChange={(title) => setResearch(content.research.map((entry, i) => i === index ? { ...entry, title } : entry))} />
+              <Field label="Description" value={item.description} onChange={(description) => setResearch(content.research.map((entry, i) => i === index ? { ...entry, description } : entry))} multiline />
+              <Field label="Collaborators" value={joinCsv(item.collaborators)} onChange={(value) => setResearch(content.research.map((entry, i) => i === index ? { ...entry, collaborators: splitCsv(value) } : entry))} />
+              <TouchableOpacity onPress={() => setResearch(content.research.filter((_, i) => i !== index))}>
                 <Text style={{ color: T.colors.red, fontWeight: "800" }}>Remove item</Text>
               </TouchableOpacity>
             </View>
@@ -376,12 +379,12 @@ export function EditPortfolioScreen({ navigation, route }: P) {
         </Card>
 
         <Card title="Personal layer">
-          {(content.hobbies || []).map((item: any, index: number) => (
+          {(content.hobbies || []).map((item, index) => (
             <View key={item.id} style={{ gap: 10, borderWidth: 1, borderColor: T.colors.border, borderRadius: T.radius.md, padding: 12 }}>
-              <Field label="Icon / emoji" value={item.emoji} onChange={(emoji) => setHobbies(content.hobbies.map((entry: any, i: number) => i === index ? { ...entry, emoji } : entry))} />
-              <Field label="Title" value={item.title} onChange={(title) => setHobbies(content.hobbies.map((entry: any, i: number) => i === index ? { ...entry, title } : entry))} />
-              <Field label="Description" value={item.description} onChange={(description) => setHobbies(content.hobbies.map((entry: any, i: number) => i === index ? { ...entry, description } : entry))} multiline />
-              <TouchableOpacity onPress={() => setHobbies(content.hobbies.filter((_: any, i: number) => i !== index))}>
+              <Field label="Icon / emoji" value={item.emoji} onChange={(emoji) => setHobbies(content.hobbies.map((entry, i) => i === index ? { ...entry, emoji } : entry))} />
+              <Field label="Title" value={item.title} onChange={(title) => setHobbies(content.hobbies.map((entry, i) => i === index ? { ...entry, title } : entry))} />
+              <Field label="Description" value={item.description} onChange={(description) => setHobbies(content.hobbies.map((entry, i) => i === index ? { ...entry, description } : entry))} multiline />
+              <TouchableOpacity onPress={() => setHobbies(content.hobbies.filter((_, i) => i !== index))}>
                 <Text style={{ color: T.colors.red, fontWeight: "800" }}>Remove item</Text>
               </TouchableOpacity>
             </View>
@@ -414,7 +417,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ChoiceRow({
+function ChoiceRow<T extends string>({
   label,
   value,
   options,
@@ -422,8 +425,8 @@ function ChoiceRow({
 }: {
   label: string;
   value: string;
-  options: string[];
-  onChange: (value: string) => void;
+  options: readonly T[];
+  onChange: (value: T) => void;
 }) {
   return (
     <View style={{ gap: 8 }}>
