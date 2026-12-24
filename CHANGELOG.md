@@ -193,8 +193,8 @@ The entries below were written before this cleanup and describe parts that are g
   (local to the device, with a ledger), Supernova stars, wing supernovas and daily streaks. Ships as
   a static Docker image (`apps/play/Dockerfile`, `pnpm play:docker`) with CI in `play-ci.yml`, and
   Tauri 2 templates for macOS, Windows, Android and iOS (`play-desktop.yml`, `play-mobile.yml`).
-  Business plan in [docs/frames-business-plan.md](docs/frames-business-plan.md).
-- **Travel collections** ([docs/travel.md](docs/travel.md)): gallery collections of places in the
+  Business plan in docs/frames-business-plan.md.
+- **Travel collections** (docs/travel.md): gallery collections of places in the
   order they happened, each with up to 12 photos, captions, and a story. They're shown on a Leaflet
   map with photo pins, the journey drawn between places, and a photo lightbox. Place search and
   journey lines come from OpenRouteService through a server-side client with a journey cache and
@@ -212,7 +212,7 @@ The entries below were written before this cleanup and describe parts that are g
   - A floating mobile tab bar, a site footer, and redesigned auth pages with a brand panel.
   - Consistent widths and headings across Explore, Read, Studio, and project pages.
 
-- Gallery and ownership release ([docs/research.md](docs/research.md)): appreciation, backing,
+- Gallery and ownership release (docs/research.md): appreciation, backing,
   licensing, and contribution are now four distinct, clearly explained ways to support work, and
   Kudos never grant ownership.
 - Licences: Personal, Commercial, and Exclusive tiers priced in Kudos, versioned plain-language
@@ -236,8 +236,8 @@ The entries below were written before this cleanup and describe parts that are g
 - Mobile: Explore gallery, project pages (give Kudos, buy licences, contributors), Kudos, and
   Verify screens, plus the new palette.
 - Migration `0002_creative_ownership` (verification, wallets, licences, contributors, chain
-  operations, mediums) with seed data, [docs/chain.md](docs/chain.md), and
-  [docs/identity.md](docs/identity.md).
+  operations, mediums) with seed data, docs/chain.md, and
+  docs/identity.md.
 - Logged web CI checks, pinned CI Node versions, corrected dev/release documentation, and a dated repository review/cleanup record. Scheduled dependency version PRs are paused.
 
 ### Changed

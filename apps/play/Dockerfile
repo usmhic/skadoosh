@@ -16,7 +16,6 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/play-server/package.json           apps/play-server/package.json
 COPY apps/play/package.json                  apps/play/package.json
-COPY packages/contracts/package.json         packages/contracts/package.json
 COPY packages/conveyor/package.json          packages/conveyor/package.json
 COPY packages/design/package.json            packages/design/package.json
 COPY packages/fields/package.json            packages/fields/package.json
