@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The play server no longer reads `APP_SCHEME` and `APPLE_APP_BUNDLE_IDENTIFIER`, which only the
   phone app needed. Leaving them set does no harm.
 
+### Added
+
+- A website, <https://usmhic.github.io/skadoosh/>: a landing page and all six games, playable with no
+  account and no server. `pnpm site` builds it for any static host.
+
 ### Changed
 
 - The "Full house" achievement now asks for six games. "Regular", which needed the old daily room,

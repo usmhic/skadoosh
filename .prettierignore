@@ -8,3 +8,4 @@ pnpm-lock.yaml
 ci-logs/
 apps/play/src-tauri/
 apps/play-server/drizzle/
+**/dist-site/

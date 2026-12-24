@@ -108,10 +108,17 @@ export class ApiError extends Error {
 
 const UNREACHABLE = "The leaderboard can't be reached right now.";
 
+/**
+ * False in the static build (GitHub Pages), which has no server: no names, sign-in or leaderboard,
+ * and no request is ever sent. Progress stays on the device, as it does for any guest.
+ */
+export const HAS_SERVER = import.meta.env.VITE_SERVER !== 'off';
+
 async function call(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<Response> {
+  if (!HAS_SERVER) throw new ApiError(UNREACHABLE);
   try {
     return await fetch(`/api/${path}`, {
       method: init.method ?? 'GET',

@@ -13,6 +13,8 @@ apps/play
   src/games/shared        What games share: the frame, level maps, lessons, canvas loop
   src/games/registry.ts   The game list: add a game here
   src/lib/guest.ts        The player: guest, sign-in, progress sync and the leaderboard API
+  src/site-page.tsx       The website's landing page, rendered to plain HTML
+  site                    What builds the website: the landing page and the games with no server
   src-tauri               Tauri 2 shell for macOS and Windows (template)
   Dockerfile              node:24-alpine image, port 8080, settings from the environment
   compose.yaml            The image with its own Postgres
@@ -32,6 +34,20 @@ pnpm build        # static build in apps/play/dist
 ```
 
 Without the server the games still play, and the leaderboard says it can't be reached.
+
+## The website
+
+<https://usmhic.github.io/skadoosh/> is a static build: a landing page, and the games under `play/`.
+
+```bash
+pnpm site --serve   # builds apps/play/dist-site and serves it on http://localhost:4173
+```
+
+It builds the games with `VITE_SERVER=off`: no request ever leaves the page, nobody is asked for a
+name, and the leaderboard and sign-in are hidden. Progress stays in the browser.
+`.github/workflows/pages.yml` publishes it when `main` changes. The folder also works on any other
+static host; set `SITE_URL` when building so link previews carry the right address. After changing
+the top of the landing page, redraw the preview picture as `site/share.mjs` explains.
 
 ## Players and the leaderboard
 

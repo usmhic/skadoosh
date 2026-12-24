@@ -4,8 +4,10 @@
 
 **Small games that quietly teach how AI thinks.**
 
-Six short games with a world leaderboard. Play one, then see the real idea behind what you just
-did. Open source under the MIT licence.
+Six short games. Play one, then see the real idea behind what you just did. Open source under the
+MIT licence.
+
+**[Play them now, in your browser](https://usmhic.github.io/skadoosh/)**
 
 [![CI](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -36,8 +38,9 @@ called, where it's used, and the sources behind it.
 | ----------------------------------------------------- | ---------------------------------------------------------- |
 | ![The Parrot School map](docs/images/play-parrot.png) | ![The Conveyor Panic start](docs/images/play-conveyor.png) |
 
-Play as a guest straight away. Signing in with Google or Apple keeps your runs, rank and
-achievements across devices.
+On the [website](https://usmhic.github.io/skadoosh/) the games need no account and no server: your
+stars stay in your browser. Run the server below to add names, a world leaderboard and sign-in with
+Google or Apple, which keeps runs, rank and achievements across devices.
 
 ## Run it
 
@@ -72,6 +75,7 @@ pnpm dev                                          # the games on http://localhos
 | `pnpm test`                                        | Every test ([needs Postgres](CONTRIBUTING.md#tests)) |
 | `pnpm lint`, `pnpm typecheck`, `pnpm format:check` | The other checks CI runs                             |
 | `pnpm build`                                       | Production build                                     |
+| `pnpm site --serve`                                | The website: a landing page and the games, no server |
 
 ## What's inside
 

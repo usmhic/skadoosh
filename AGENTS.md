@@ -10,6 +10,8 @@ Internal packages use the `@skaddosh/*` scope; that spelling is intentional.
 - `apps/play`: the games (Vite + React) with a Tauri 2 desktop shell. See `apps/play/README.md`.
 - `apps/play-server`: serves them, with the leaderboard API, guest/Google/Apple sign-in (Better
   Auth) and the Postgres schema (Drizzle).
+- `apps/play/site`: the website on GitHub Pages: a landing page (`apps/play/src/site-page.tsx`) and
+  the same games built with `VITE_SERVER=off`, so without names, sign-in or leaderboard.
 - `packages/<game>`: each game's rules (`flock`, `parrot`, `lostfound`, `valley`, `hunch`,
   `conveyor`), pure TypeScript with no DOM.
 - `packages/fields`: what each game teaches, with sources. `packages/play-core`: the game list,
@@ -23,6 +25,7 @@ Use the pinned Node and pnpm versions from `mise.toml`, from the repository root
 - Install: `pnpm install --frozen-lockfile`
 - Develop: `pnpm dev` (games, :5180) and `pnpm serve` (server, :8080)
 - Check: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
+- Website: `pnpm site --serve` (:4173)
 - One package: `pnpm --filter @skaddosh/<name> test`. The server's tests need `TEST_DATABASE_URL`.
 - After changing the schema: `pnpm --filter @skaddosh/play-server db:generate`
 - Whole stack: `docker compose up --build`

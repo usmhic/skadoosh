@@ -20,6 +20,7 @@
     "dev": "pnpm --filter @skaddosh/play dev",
     "serve": "pnpm --filter @skaddosh/play-server dev",
     "build": "turbo build",
+    "site": "pnpm --filter @skaddosh/play site",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "turbo typecheck",

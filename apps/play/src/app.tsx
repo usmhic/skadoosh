@@ -3,7 +3,15 @@ import { rankOf, type PlayState, type RunInput } from '@skaddosh/play-core';
 import { GuestDialog } from './components/guest-dialog';
 import { Header } from './components/header';
 import { GAME_MODULES } from './games/registry';
-import { connect, pullProgress, pushProgress, reportRun, useAccount, useGuest } from './lib/guest';
+import {
+  connect,
+  HAS_SERVER,
+  pullProgress,
+  pushProgress,
+  reportRun,
+  useAccount,
+  useGuest,
+} from './lib/guest';
 import { exitImmersive } from './lib/immersive';
 import { PlayProvider, usePlay } from './lib/play-store';
 import { href, useRoute } from './lib/router';
@@ -14,7 +22,7 @@ import { RankPage } from './pages/rank-page';
 function Route({ path }: { path: string }) {
   if (path === '/') return <GalleryPage />;
   if (path === '/rank') return <RankPage />;
-  if (path === '/leaders') return <LeadersPage />;
+  if (path === '/leaders' && HAS_SERVER) return <LeadersPage />;
   for (const game of GAME_MODULES) {
     const page = game.page(path);
     if (page) return page;
@@ -108,7 +116,7 @@ export function App() {
       <main>
         <Route path={path} />
       </main>
-      {guest ? null : <GuestDialog />}
+      {guest || !HAS_SERVER ? null : <GuestDialog />}
     </PlayProvider>
   );
 }

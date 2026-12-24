@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "site": "node site/build.mjs",
     "typecheck": "tsc --noEmit",
     "tauri": "pnpm dlx @tauri-apps/cli@2.13.1",
     "tauri:icons": "pnpm dlx @tauri-apps/cli@2.13.1 icon public/brand/icon-512.png",

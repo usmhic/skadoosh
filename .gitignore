@@ -34,6 +34,7 @@ service-account*.json
 out/
 build/
 dist/
+dist-site/
 coverage/
 *.tsbuildinfo
 

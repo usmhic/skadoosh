@@ -1,5 +1,8 @@
 # Deployment
 
+To offer only the games, with no accounts and no leaderboard, any static host will do: see
+[the website](../apps/play/README.md#the-website). The rest of this page is about the full server.
+
 One image, `ghcr.io/usmhic/skadoosh-play` (linux/amd64 and linux/arm64), holds the games and their
 server. It needs a Postgres.
 
