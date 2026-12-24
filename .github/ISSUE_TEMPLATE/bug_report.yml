@@ -12,9 +12,9 @@ body:
     attributes:
       label: Where does this happen?
       options:
-        - Web (Next.js)
-        - Mobile (Expo)
-        - Shared package (api / auth / db / i18n / ui)
+        - A game
+        - Leaderboard, sign-in or progress
+        - Desktop app
         - Not sure / infrastructure
     validations:
       required: true

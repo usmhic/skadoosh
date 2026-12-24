@@ -52,8 +52,8 @@ export const GALLERY_BADGES: GalleryBadge[] = [
   {
     id: 'full-house',
     name: 'Full house',
-    hint: 'Play 12 different games',
-    earned: (s) => gamesPlayed(s) >= 12,
+    hint: 'Play 6 different games',
+    earned: (s) => gamesPlayed(s) >= 6,
   },
   {
     id: 'star-catcher',
@@ -84,12 +84,6 @@ export const GALLERY_BADGES: GalleryBadge[] = [
     name: 'Planet',
     hint: 'Reach the Planet rank',
     earned: rankAtLeast(4),
-  },
-  {
-    id: 'regular',
-    name: 'Regular',
-    hint: 'Solve the daily room 7 days running',
-    earned: (s) => Object.values(s.games).some((g) => g.streak.best >= 7),
   },
 ];
 

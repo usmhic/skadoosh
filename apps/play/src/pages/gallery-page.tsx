@@ -14,6 +14,9 @@ import { cn } from '../lib/cn';
 import { usePlay } from '../lib/play-store';
 import { href } from '../lib/router';
 
+/** The categories that have a game on them. */
+const SHELVES = CATEGORIES.filter((c) => GAMES.some((game) => game.category === c.id));
+
 /**
  * The home page: the games, one card each, the most recently opened first. A row of category
  * chips on top filters them; every visit starts on All.
@@ -32,7 +35,7 @@ export function GalleryPage() {
     <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-6xl flex-col gap-3 p-3 sm:gap-4 sm:p-4">
       <h1 className="sr-only">skadoosh</h1>
       <nav aria-label="Categories" className="flex shrink-0 justify-center gap-2">
-        {[{ id: 'all' as const, name: 'All' }, ...CATEGORIES].map((c) => (
+        {[{ id: 'all' as const, name: 'All' }, ...SHELVES].map((c) => (
           <button
             key={c.id}
             type="button"

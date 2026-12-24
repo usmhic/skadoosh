@@ -326,14 +326,6 @@ html[data-immersive] body {
   }
 }
 
-/* Inside the phone app's own home screen, the app is the header: the site's steps aside. */
-html[data-embedded] {
-  --header-h: 0px;
-}
-html[data-embedded] .site-header {
-  display: none;
-}
-
 /* Game controls keep clear of the notch, the rounded corners and the home bar. */
 @utility safe-top {
   padding-top: max(0.75rem, env(safe-area-inset-top));
@@ -356,7 +348,7 @@ html[data-embedded] .site-header {
   }
 }
 
-/* Tile games (Bloom, Fizz): the next level on the map breathes, rings spread, cleared tiles
+/* Level maps and tiles: the next level on the map breathes, rings spread, cleared tiles
    shrink away, a cheer floats up, a hinted tile wiggles. */
 @keyframes tile-pulse {
   50% {

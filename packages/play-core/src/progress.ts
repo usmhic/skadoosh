@@ -4,10 +4,8 @@ import { rankOf, type Rank } from './rank';
 /**
  * Progress for skadoosh play, kept on the player's device. No account, no server.
  *
- * Hot Kudos here are play Kudos: they look and behave like the Hot Kudos in docs/kudos.md (a
- * starter grant, earned by doing, spent on help), and every change writes a ledger row, but
- * they never touch the account wallet. Bridging them to real Kudos would go through
- * packages/api/src/lib/kudos-ledger.ts, as AGENTS.md requires.
+ * Kudos are points, not money: a starter grant, earned by playing, and every change writes a
+ * ledger row.
  *
  * Supernova stars: every room awards up to three stars. When every room in a group (a wing of
  * the gallery) holds three stars, the group goes supernova and pays a one-time bonus. Action
@@ -17,7 +15,7 @@ import { rankOf, type Rank } from './rank';
  */
 
 export const PLAY_KUDOS = {
-  /** Same as the account signup grant in kudos-economy.ts. */
+  /** What a new player starts with. */
   STARTER_GRANT: 25,
   /** Paid once per star the first time it's earned, so replays only pay for improvement. */
   PER_STAR: 2,
@@ -274,7 +272,7 @@ export function recordSolve(
 export interface RunInput {
   gameId: string;
   score: number;
-  /** The furthest stage reached (a galaxy in Nova Rush). */
+  /** The furthest stage reached (a lesson, or a shift in Conveyor Panic). */
   galaxy: number;
   /** Stages cleared this run, each with the stars it earned. */
   clears: Array<{ id: string; stars: Exclude<Stars, 0> }>;
@@ -504,7 +502,7 @@ export function saveState(store: KeyValueStore | undefined, state: PlayState): v
 }
 
 /**
- * Games with a level map (Bloom and the other phone games) keep each level as a stage called
+ * Games with a level map (all but Conveyor Panic) keep each level as a stage called
  * `level-<n>`. These read it back.
  */
 export function levelStars(state: PlayState, gameId: string, level: number): Stars {

@@ -13,7 +13,6 @@
     "db:check": "scripts/check-migrations.sh"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.29",
     "@skaddosh/play-core": "workspace:*",
     "better-auth": "1.7.29",
     "drizzle-orm": "0.45.2",

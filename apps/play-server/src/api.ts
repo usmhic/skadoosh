@@ -123,8 +123,8 @@ export function createApi(auth: Auth, sql: Sql, now = () => Date.now()) {
   }
 
   /**
-   * The app's way to keep a guest's runs after signing in: it sends the guest's old session
-   * token, which proves the guest was theirs. Browsers don't need this; it happens on the way
+   * How a client without cookies keeps a guest's runs after signing in: it sends the guest's old
+   * session token, which proves the guest was theirs. Browsers don't need this; it happens on the way
    * back from Google or Apple.
    */
   async function claim(req: IncomingMessage, body: Record<string, unknown>) {

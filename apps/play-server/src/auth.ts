@@ -1,4 +1,3 @@
-import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { anonymous, bearer } from 'better-auth/plugins';
@@ -10,8 +9,8 @@ import * as schema from './schema';
 /**
  * Sign-in. Everyone starts as a guest (an anonymous user, no details asked). Signing in with
  * Google or Apple keeps the guest's runs and points: in a browser the guest is folded into the
- * account on the way back from Google or Apple; the mobile app does the same through
- * POST /api/me/claim. Browsers use a cookie, the app sends the session token as a bearer token.
+ * account on the way back from Google or Apple; other clients do the same through
+ * POST /api/me/claim. Browsers use a cookie, other clients can send the session token as a bearer token.
  */
 export function createAuth(env: Env, db: Db, sql: Sql) {
   return betterAuth({
@@ -47,7 +46,7 @@ export function createAuth(env: Env, db: Db, sql: Sql) {
         '/sign-in/anonymous': { window: 60 * 60, max: 30 },
       },
     },
-    trustedOrigins: [env.publicUrl, `${env.appScheme}://`, ...env.trustedOrigins],
+    trustedOrigins: [env.publicUrl, ...env.trustedOrigins],
     advanced: {
       useSecureCookies: env.publicUrl.startsWith('https://'),
     },
@@ -59,7 +58,6 @@ export function createAuth(env: Env, db: Db, sql: Sql) {
           mergePlayer(sql, anonymousUser.user.id, newUser.user.id),
       }),
       bearer(),
-      expo(),
     ],
   });
 }

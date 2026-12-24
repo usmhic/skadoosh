@@ -36,7 +36,7 @@ export interface GameInfo {
   platforms?: Platform[];
   /** The card's plate colour, as hex, for apps that draw the card themselves. */
   plate?: string;
-  /** False for games with no score to rank, like Frames. */
+  /** False for games with no score to rank. */
   leaderboard?: boolean;
   /** The game's own achievement badges. */
   badges?: GameBadge[];

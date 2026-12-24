@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode } from 'react';
 /**
  * Everything the app needs to know about one game. Each game's folder exports one of these from
  * its index.tsx, and games/registry.ts lists them: that list is the only place a new game is
- * added. The rules of a game live in a package of its own (like @skaddosh/frames), so other
+ * added. The rules of a game live in a package of its own (like @skaddosh/parrot), so other
  * platforms can play the same game.
  */
 export interface GameModule {

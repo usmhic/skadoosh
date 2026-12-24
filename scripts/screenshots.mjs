@@ -1,7 +1,7 @@
-// Takes the README screenshots from running web and play containers.
+// Takes the README screenshots from a running play container.
 // Used by .github/workflows/screenshots.yml; needs Playwright with Chromium installed in
 // PLAYWRIGHT_DIR (the workflow installs it there, so the repo carries no browser dependency).
-//   WEB_URL=http://localhost:3000 PLAY_URL=http://localhost:8080 node scripts/screenshots.mjs
+//   PLAY_URL=http://localhost:8080 node scripts/screenshots.mjs
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,27 +9,15 @@ import { join } from 'node:path';
 const require = createRequire(join(process.env.PLAYWRIGHT_DIR ?? process.cwd(), 'noop.js'));
 const { chromium } = require('playwright');
 
-const web = process.env.WEB_URL ?? 'http://localhost:3000';
 const play = process.env.PLAY_URL ?? 'http://localhost:8080';
 const out = new URL('../docs/images/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
-// The first project in the seeded "rising" feed, read over the public tRPC API.
-const input = encodeURIComponent(JSON.stringify({ json: { mode: 'rising', limit: 1 } }));
-const feed = await fetch(`${web}/api/trpc/discover.feed?input=${input}`).then((r) => r.json());
-const project = feed.result.data.json.items.find((item) => item.kind === 'project');
-
 const shots = [
-  { name: 'web-explore', url: `${web}/explore` },
-  { name: 'web-travel', url: `${web}/travel` },
-  ...(project ? [{ name: 'web-project', url: `${web}/projects/${project.id}` }] : []),
-  // A seeded creator's portfolio (packages/db/src/seed.ts).
-  { name: 'web-portfolio', url: `${web}/nora-vale` },
-  { name: 'web-explore-phone', url: `${web}/explore`, phone: true },
   { name: 'play-gallery', url: `${play}/` },
   { name: 'play-gallery-phone', url: `${play}/`, phone: true },
-  { name: 'play-frames', url: `${play}/#/frames` },
   { name: 'play-parrot', url: `${play}/#/parrot` },
+  { name: 'play-conveyor', url: `${play}/#/conveyor` },
 ];
 
 const browser = await chromium.launch();

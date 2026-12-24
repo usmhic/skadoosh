@@ -12,9 +12,9 @@ body:
     attributes:
       label: Where does this apply?
       options:
-        - Web (Next.js)
-        - Mobile (Expo)
-        - Shared package (api / auth / db / i18n / ui)
+        - A game
+        - Leaderboard, sign-in or progress
+        - Desktop app
         - Cross-cutting / infrastructure
     validations:
       required: true

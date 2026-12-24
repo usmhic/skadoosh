@@ -1,18 +1,11 @@
 # The whole stack for local use: `docker compose up --build`, no setup needed.
 #
-#   web    http://localhost:3000   skaddosh (Next.js app and API), seeded with fictional demo data
-#   play   http://localhost:8080   skadoosh play (games, leaderboard, guest sign-in)
-#   s3     http://localhost:9000   S3-compatible storage for uploads (file browser on 9001)
-#   db     localhost:5432          Postgres, databases skaddosh and skadoosh_play
+#   play   http://localhost:8080   the games, leaderboard and guest sign-in
+#   db     localhost:5432          Postgres, database skadoosh_play
 #
-# Values come from .env when it exists (copy .env.example). Anything left empty falls back to the
-# local-only defaults below, which are not secret: never expose this stack as is. For production
-# see docs/deployment.md. `docker compose down -v` deletes the data volumes.
+# The defaults below are for local use and are not secret: never expose this stack as is. For a
+# server see docs/deployment.md. `docker compose down -v` deletes the data volumes.
 name: skadoosh
-
-x-local-defaults:
-  postgres-password: &postgres-password ${POSTGRES_PASSWORD:-local-only-postgres-password}
-  auth-secret: &auth-secret ${AUTH_SECRET:-local-only-auth-secret-change-me-0123456789}
 
 services:
   db:
@@ -21,7 +14,7 @@ services:
     environment:
       POSTGRES_DB: skaddosh
       POSTGRES_USER: skaddosh
-      POSTGRES_PASSWORD: *postgres-password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres-password}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -32,57 +25,7 @@ services:
       timeout: 5s
       retries: 20
 
-  # S3-compatible storage for uploads (SeaweedFS; any S3 service works in production). Buckets are
-  # created on first upload; anonymous visitors may read, so uploaded images load in the browser.
-  s3:
-    image: chrislusf/seaweedfs:4.59
-    restart: unless-stopped
-    command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json
-    configs:
-      - source: s3-identities
-        target: /etc/seaweedfs/s3.json
-    volumes:
-      - s3_data:/data
-    ports:
-      - '127.0.0.1:${MINIO_PORT:-9000}:8333' # S3 API
-      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:8888' # file browser
-    healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8333/healthz']
-      interval: 5s
-      timeout: 5s
-      retries: 30
-
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        APP_URL: ${APP_URL:-http://localhost:3000}
-    image: skadoosh-web:local
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-      s3:
-        condition: service_healthy
-    env_file:
-      - path: ./.env
-        required: false
-    environment:
-      DATABASE_URL: postgresql://skaddosh:${POSTGRES_PASSWORD:-local-only-postgres-password}@db:5432/skaddosh
-      AUTH_SECRET: *auth-secret
-      APP_URL: ${APP_URL:-http://localhost:3000}
-      MINIO_ENDPOINT: http://s3:8333
-      MINIO_PUBLIC_URL: http://localhost:${MINIO_PORT:-9000}
-      MINIO_BUCKET: ${MINIO_BUCKET:-skaddosh}
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-skaddosh}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-local-only-s3-secret}
-      # A local demo stack: load the fictional demo data on start.
-      RUN_SEED: 'true'
-    ports:
-      - '${WEB_PORT:-3000}:3000'
-
-  # skadoosh play. It creates its database on first start and applies its own migrations.
+  # Creates its database on first start and applies its own migrations.
   play:
     build:
       context: .
@@ -94,7 +37,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://skaddosh:${POSTGRES_PASSWORD:-local-only-postgres-password}@db:5432/skadoosh_play
-      AUTH_SECRET: *auth-secret
+      AUTH_SECRET: ${AUTH_SECRET:-local-only-auth-secret-change-me-0123456789}
       PUBLIC_URL: http://localhost:${PLAY_PORT:-8080}
     ports:
       - '${PLAY_PORT:-8080}:8080'
@@ -104,74 +47,33 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  # Optional services, off unless you name their profile (docs/scaling.md).
-
-  # `docker compose --profile cache up`: Valkey, which web replicas share for rate limits. Set
-  # REDIS_URL=redis://cache:6379 in .env so the web app uses it.
-  cache:
-    image: valkey/valkey:8-alpine
-    profiles: [cache]
-    restart: unless-stopped
-    command: ['valkey-server', '--save', '', '--appendonly', 'no']
-    healthcheck:
-      test: ['CMD', 'valkey-cli', 'ping']
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
-  # `docker compose --profile backup up -d`: dumps both databases once a day into the `backups`
-  # volume, one file per weekday, so each is replaced a week later. Copy them off the machine too.
+  # Off unless you ask for it: `docker compose --profile backup up -d` dumps the database once a
+  # day into the `backups` volume, one file per weekday. Copy them off the machine too.
   backup:
     image: postgres:16-alpine
     profiles: [backup]
     restart: unless-stopped
-    # Both apps create and migrate their databases on start, so wait for them.
     depends_on:
-      web:
-        condition: service_healthy
       play:
         condition: service_healthy
     environment:
       PGHOST: db
       PGUSER: skaddosh
-      PGPASSWORD: *postgres-password
-    # Custom-format dumps are compressed; restore one with pg_restore (docs/deployment.md).
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-only-postgres-password}
     entrypoint:
       - sh
       - -c
       - |
         while :; do
           day=$$(date +%a)
-          for name in skaddosh skadoosh_play; do
-            if pg_dump --format=custom --dbname="$$name" --file=/backups/partial.dump; then
-              mv /backups/partial.dump "/backups/$$name-$$day.dump" && echo "backed up $$name"
-            fi
-          done
+          if pg_dump --format=custom --dbname=skadoosh_play --file=/backups/partial.dump; then
+            mv /backups/partial.dump "/backups/skadoosh_play-$$day.dump" && echo "backed up"
+          fi
           sleep 86400
         done
     volumes:
       - backups:/backups
 
-configs:
-  s3-identities:
-    content: |
-      {
-        "identities": [
-          { "name": "anonymous", "actions": ["Read"] },
-          {
-            "name": "skaddosh",
-            "credentials": [
-              {
-                "accessKey": "${MINIO_ACCESS_KEY:-skaddosh}",
-                "secretKey": "${MINIO_SECRET_KEY:-local-only-s3-secret}"
-              }
-            ],
-            "actions": ["Admin", "Read", "List", "Tagging", "Write"]
-          }
-        ]
-      }
-
 volumes:
   postgres_data:
-  s3_data:
   backups:

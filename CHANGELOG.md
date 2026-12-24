@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- skadoosh is now only its six learning games: Night Flock, Parrot School, Lost & Found, Foggy
+  Valley, Hunch and Conveyor Panic. The older games are gone from the gallery and their links show
+  "This page isn't in the gallery". Players keep their Kudos, stars, rank and leaderboard runs.
+- Removed the creator platform (web app, phone app, API, database package and contracts), its
+  `skadoosh-web` image, the Osas Cloud layout and CLI, and the games' phone app. The code stays in
+  the Git history, up to commit `ec61a72`.
+- `docker compose up` no longer starts the web app or file storage; the `cache` profile and
+  `compose.scale.yml` are gone. The games keep their database, `skadoosh_play`.
+- The play server no longer reads `APP_SCHEME` and `APPLE_APP_BUNDLE_IDENTIFIER`, which only the
+  phone app needed. Leaving them set does no harm.
+
+### Changed
+
+- The "Full house" achievement now asks for six games. "Regular", which needed the old daily room,
+  can no longer be earned; players who have it keep its Kudos.
+- `pnpm dev` and `pnpm serve` start the games and their server (they were `play:dev` and
+  `play:serve`).
+
+The entries below were written before this cleanup and describe parts that are gone.
+
 ### Added
 
 - A single `CI` workflow for every pull request and push to `main`: Prettier, ESLint, type checks,

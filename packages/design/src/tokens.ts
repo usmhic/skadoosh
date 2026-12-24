@@ -5,7 +5,7 @@ import { oklch, type Oklch } from './color';
  * brand's violet, coral and amber used as flat inks, a few naturals beside them (moss, sea,
  * clay), ink outlines and hard offset shadows like a sticker or a board-game box.
  *
- * These are the one source of the look for the web games and the phone app. The web reads them
+ * These are the one source of the look for the games. The web reads them
  * as CSS variables from tokens.css (generated: `pnpm --filter @skaddosh/design css`); the app
  * reads them as hex through `palette()`.
  */
@@ -35,7 +35,7 @@ export const colors = {
     cold: oklch(0.5, 0.09, 230),
     coldSoft: oklch(0.93, 0.025, 230),
     verified: oklch(0.52, 0.1, 145),
-    /** The Frames gallery: a warm wall, ink frames, and paper mats. */
+    /** A gallery: a warm wall, ink frames, and paper mats. */
     wall: oklch(0.94, 0.02, 82),
     frame: oklch(0.23, 0.014, 60),
     mat: oklch(0.985, 0.008, 85),

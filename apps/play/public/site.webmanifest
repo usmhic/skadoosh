@@ -1,7 +1,7 @@
 {
   "name": "skadoosh",
   "short_name": "skadoosh",
-  "description": "Quick action and puzzle games: Nova Rush, Pulsar, Orbit Hop, Constellation, Wormhole and Frames.",
+  "description": "Night Flock, Parrot School, Lost & Found, Foggy Valley, Hunch and Conveyor Panic: small games that quietly teach how AI thinks.",
   "start_url": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

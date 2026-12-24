@@ -9,13 +9,7 @@ export interface Env {
   publicUrl: string;
   authSecret: string;
   google: { clientId: string; clientSecret: string } | null;
-  apple: {
-    clientId: string;
-    clientSecret: string;
-    appBundleIdentifier?: string;
-  } | null;
-  /** The mobile app's link scheme, so sign-in can hand back to the app. */
-  appScheme: string;
+  apple: { clientId: string; clientSecret: string } | null;
   /** Extra origins allowed to call the API with cookies (comma-separated). */
   trustedOrigins: string[];
   distDir: string;
@@ -43,18 +37,13 @@ export function readEnv(
     throw new Error('PUBLIC_URL must be the address players open, like https://games.example.com');
   const pair = (id?: string, secret?: string) =>
     id && secret ? { clientId: id, clientSecret: secret } : null;
-  const apple = pair(source.APPLE_CLIENT_ID, source.APPLE_CLIENT_SECRET);
   return {
     port,
     databaseUrl,
     publicUrl,
     authSecret: authSecret || DEV_SECRET,
     google: pair(source.GOOGLE_CLIENT_ID, source.GOOGLE_CLIENT_SECRET),
-    apple: apple && {
-      ...apple,
-      appBundleIdentifier: source.APPLE_APP_BUNDLE_IDENTIFIER || undefined,
-    },
-    appScheme: source.APP_SCHEME || 'skadoosh',
+    apple: pair(source.APPLE_CLIENT_ID, source.APPLE_CLIENT_SECRET),
     trustedOrigins: (source.TRUSTED_ORIGINS ?? '')
       .split(',')
       .map((s) => s.trim())

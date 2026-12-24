@@ -3,25 +3,8 @@ pnpm-lock.yaml
 **/node_modules/
 **/dist/
 **/build/
-**/.next/
-**/.expo/
 **/.turbo/
 **/coverage/
 ci-logs/
-apps/mobile/android/
-apps/mobile/ios/
-apps/play-mobile/android/
-apps/play-mobile/ios/
 apps/play/src-tauri/
-packages/contracts/lib/
-packages/contracts/out/
-packages/contracts/cache/
-packages/contracts/broadcast/
-packages/contracts/abi/
-packages/contracts/deployments/
-packages/db/drizzle/
 apps/play-server/drizzle/
-**/fastlane/
-
-# Kept byte-identical with the copies in other repositories
-scripts/check-env.mjs

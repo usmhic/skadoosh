@@ -1,15 +1,12 @@
 # Runs on every pull request and every push to main. Needs no secrets.
 #
 #   checks  format, lint, typecheck, unit + integration tests (Postgres service), build
-#   mobile  JS bundle for both Expo apps (no store builds here)
-#   docker  builds the web and play images, smoke-tests each beside a throwaway Postgres, and
-#           runs the matching example in examples/ against the running container
-#   compose `docker compose up` on a clean clone, every service healthy, then compose.scale.yml
-#           with two web replicas, one of them stopped
+#   docker  builds the image, smoke-tests it beside a throwaway Postgres, and runs
+#           examples/play-api against the running container
+#   compose `docker compose up` on a clean clone, every service healthy
 #   docs    every link and #anchor between the Markdown files resolves (lychee, offline)
 #
-# Deploys and store builds live in their own workflows (docker.yml, osascloud.yml,
-# mobile-*.yml, play-android.yml); see docs/deployment.md.
+# docker.yml publishes the image after this passes on main; see docs/deployment.md.
 name: CI
 
 on:
@@ -27,8 +24,6 @@ concurrency:
 
 env:
   TURBO_TELEMETRY_DISABLED: '1'
-  NEXT_TELEMETRY_DISABLED: '1'
-  EXPO_NO_TELEMETRY: '1'
 
 jobs:
   checks:
@@ -60,15 +55,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      - name: Test the CI and Osas Cloud scripts
-        run: |
-          node scripts/ci-check.mjs log-runner node --test scripts/ci-check.test.mjs
-          node scripts/ci-check.mjs osascloud node --test scripts/osascloud.test.mjs
+      - name: Test the CI script
+        run: node scripts/ci-check.mjs log-runner node --test scripts/ci-check.test.mjs
 
-      - name: Check the environment template and Dockerfiles
-        run: |
-          node scripts/ci-check.mjs environment node scripts/check-env.mjs
-          node scripts/ci-check.mjs docker-manifests node scripts/check-docker-manifests.mjs
+      - name: Check the Dockerfile
+        run: node scripts/ci-check.mjs docker-manifests node scripts/check-docker-manifests.mjs
 
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
@@ -89,9 +80,6 @@ jobs:
         run: pnpm db:check
 
       - name: Build
-        env:
-          DATABASE_URL: postgresql://build@localhost/stub
-          APP_URL: http://localhost:3000
         run: node scripts/ci-check.mjs build pnpm build
 
       - name: Upload check logs
@@ -114,58 +102,19 @@ jobs:
         with:
           args: >-
             --offline --include-fragments --no-progress
-            --exclude-path node_modules --exclude-path packages/contracts/lib
+            --exclude-path node_modules
             './**/*.md'
           fail: true
 
-  mobile:
-    name: Mobile bundles (${{ matrix.app }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [mobile, play-mobile]
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Export the Android JS bundle
-        working-directory: apps/${{ matrix.app }}
-        run: npx expo export --platform android --output-dir dist --clear
-
   docker:
-    name: Docker image (${{ matrix.image }})
+    name: Docker image
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - image: web
-            file: Dockerfile
-            example: SKADDOSH_URL=http://localhost:3000 EXPECT_ITEMS=true pnpm --filter @skaddosh/example-trpc-client start
-          - image: play
-            file: apps/play/Dockerfile
-            example: PLAY_URL=http://localhost:8080 pnpm --filter @skaddosh/example-play-api start
     steps:
       - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install the examples
-        run: pnpm install --frozen-lockfile --ignore-scripts --filter "./examples/**..."
 
       - uses: docker/setup-buildx-action@v3
 
@@ -173,17 +122,17 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{ matrix.file }}
+          file: apps/play/Dockerfile
           load: true
           push: false
-          tags: skadoosh-${{ matrix.image }}:ci
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+          tags: skadoosh-play:ci
+          cache-from: type=gha,scope=play
+          cache-to: type=gha,scope=play,mode=max
 
       - name: Smoke test and example
         env:
-          SMOKE_THEN: ${{ matrix.example }}
-        run: scripts/docker-smoke.sh ${{ matrix.image }} skadoosh-${{ matrix.image }}:ci
+          SMOKE_THEN: PLAY_URL=http://localhost:8080 node examples/play-api/src/index.ts
+        run: apps/play-server/scripts/smoke.sh skadoosh-play:ci
 
   compose:
     name: Docker Compose stack
@@ -194,29 +143,13 @@ jobs:
       - name: Start the whole stack from a clean clone
         run: docker compose up --build --detach --wait --wait-timeout 300
 
-      - name: Check every service answers
-        run: |
-          curl -fsS http://localhost:3000/api/health | grep -q '"ok":true'
-          curl -fsS http://localhost:3000/explore -o /dev/null
-          curl -fsS http://localhost:8080/healthz
-          curl -fsS http://localhost:9000/healthz -o /dev/null
-
-      # compose.scale.yml: two web replicas behind Caddy, sharing Valkey (docs/scaling.md).
-      - name: Scale out to two web replicas
-        run: docker compose -f docker-compose.yml -f compose.scale.yml up --detach --wait --wait-timeout 300
-
-      - name: Check the site survives losing a replica
-        run: |
-          docker compose -f docker-compose.yml -f compose.scale.yml ps --format '{{.Name}}' | grep -c web | grep -qx 2
-          docker stop skadoosh-web-1
-          for i in 1 2 3 4 5 6; do
-            curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:3000/api/health | grep -q '"ok":true'
-          done
+      - name: Check it answers
+        run: curl -fsS http://localhost:8080/healthz
 
       - name: Logs
         if: failure()
-        run: docker compose -f docker-compose.yml -f compose.scale.yml logs --tail 100
+        run: docker compose logs --tail 100
 
       - name: Stop
         if: always()
-        run: docker compose -f docker-compose.yml -f compose.scale.yml down -v
+        run: docker compose down -v

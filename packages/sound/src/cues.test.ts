@@ -41,7 +41,7 @@ test('a mood plays a bass note every eighth beat and stays in its scale', () => 
 
 test('a quiet beat plays nothing', () => {
   assert.deepEqual(
-    moodBeat(MOODS.pond, 5, () => 0.99),
+    moodBeat(MOODS.meadow, 5, () => 0.99),
     [],
   );
 });

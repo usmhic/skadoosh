@@ -1,11 +1,9 @@
 import { rankOf, type PlayState, type RunInput } from '@skaddosh/play-core';
 import { useSyncExternalStore } from 'react';
-import { appShell } from './app-shell';
 
 /**
  * Who's playing on this device. Everyone starts as a guest: a name and a country, no sign-up.
- * The server keeps the guest in a cookie (or, inside the phone app, a token the app holds), so
- * their runs reach the world leaderboard. Signing in with Google or Apple keeps the same name,
+ * The server keeps the guest in a cookie, so their runs reach the world leaderboard. Signing in with Google or Apple keeps the same name,
  * runs and progress, and lets progress follow them to another device. Without a server (a local
  * preview, or offline) the guest still plays here, and their runs stay off the board.
  */
@@ -114,17 +112,11 @@ async function call(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<Response> {
-  const shell = appShell();
-  const token = shell?.token;
   try {
     return await fetch(`/api/${path}`, {
       method: init.method ?? 'GET',
-      // Inside the phone app the token is the only sign-in; the web view's cookies aren't used.
-      credentials: shell ? 'omit' : 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
@@ -194,8 +186,6 @@ async function register(force = false): Promise<void> {
       });
       // "Already signed in as a guest" is fine; anything else means no server.
       if (!res.ok && res.status !== 400) return;
-      const token = res.headers.get('set-auth-token');
-      if (token) appShell()?.send({ type: 'token', token });
     }
     const { player } = await api<{ player: Player }>('me', {
       method: 'PUT',
@@ -248,7 +238,6 @@ export async function startOver(progressKeys: string[]): Promise<void> {
     const res = await call('me', { method: 'DELETE' });
     if (!res.ok && res.status !== 401 && snapshot.account)
       throw new ApiError("Your account couldn't be deleted just now.");
-    appShell()?.send({ type: 'signed-out' });
   }
   clear(progressKeys);
   set({ account: null });
@@ -256,15 +245,10 @@ export async function startOver(progressKeys: string[]): Promise<void> {
 }
 
 /**
- * Signs in with Google or Apple. A guest's name, runs and rank come along. In the browser this
- * leaves the page and comes back; in the phone app, the app does it.
+ * Signs in with Google or Apple. A guest's name, runs and rank come along. This leaves the page
+ * and comes back.
  */
 export async function signIn(provider: Provider): Promise<void> {
-  const shell = appShell();
-  if (shell) {
-    shell.send({ type: 'sign-in', provider });
-    return;
-  }
   await register();
   const { url } = await api<{ url: string }>('auth/sign-in/social', {
     method: 'POST',
@@ -282,9 +266,7 @@ export async function signIn(provider: Provider): Promise<void> {
  * again brings everything back.
  */
 export async function signOut(): Promise<void> {
-  const shell = appShell();
-  if (shell) shell.send({ type: 'sign-out' });
-  else await call('auth/sign-out', { method: 'POST', body: {} });
+  await call('auth/sign-out', { method: 'POST', body: {} });
   set({ account: null });
   save(null);
 }

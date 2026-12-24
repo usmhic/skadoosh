@@ -17,7 +17,7 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directories: [/, /apps/play]
+    directory: /apps/play
     open-pull-requests-limit: 0
     schedule:
       interval: weekly

@@ -4,7 +4,7 @@
  *
  * Every stage a player has cleared is a star, and its type comes from the best stars earned
  * there: one star makes a red dwarf, two a yellow sun, three a blue giant. A finished group of
- * three-star stages (a Frames wing, or five stages in a row of an action game) goes supernova.
+ * three-star stages (five in a row of one game) goes supernova.
  * Rank points add up the stars by type, plus a little for each game's best score. Each rank
  * asks for enough points and, from Moon up, for enough stars of the right type, so grinding
  * one easy stage can't carry a player up the ladder.

@@ -30,7 +30,7 @@
     "targets": "all",
     "category": "PuzzleGame",
     "shortDescription": "A gallery of small puzzle games",
-    "longDescription": "Nova Rush, Pulsar, Orbit Hop, Frames, Constellation and Wormhole: quick action and puzzle games from skadoosh. Earn Kudos and Supernova stars.",
+    "longDescription": "Night Flock, Parrot School, Lost & Found, Foggy Valley, Hunch and Conveyor Panic: small games that quietly teach how AI thinks.",
     "copyright": "© usmhic",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
   }

@@ -1,15 +1,13 @@
-# Publishes the container images to GHCR, one image per deployable:
+# Publishes the container image to GHCR:
 #
-#   ghcr.io/<owner>/skadoosh-web     skaddosh web app and API (Dockerfile)
-#   ghcr.io/<owner>/skadoosh-play    skadoosh play: games, leaderboard and sign-in (apps/play/Dockerfile)
+#   ghcr.io/<owner>/skadoosh-play    the games, leaderboard and sign-in (apps/play/Dockerfile)
 #
-# Tags (the same scheme in every usmhic repository, see docs/deployment.md):
+# Tags (see docs/deployment.md):
 #   main, sha-<7>                   every main commit that passed CI
 #   X.Y.Z, X.Y, latest, sha-<7>     a vX.Y.Z release tag
 #
-# Images are only built from commits that passed CI (ci.yml builds and smoke-tests both on every
+# Images are only built from commits that passed CI (ci.yml builds and smoke-tests it on every
 # pull request), and reuse its layer cache. Uses only GITHUB_TOKEN; no secret is baked in.
-# The web image bakes in APP_URL (repository variable) because the browser bundle needs it.
 name: Docker images
 
 on:
@@ -49,13 +47,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - app: web
-            file: Dockerfile
-            platforms: linux/amd64
-            description: skaddosh web app and API (Next.js)
           - app: play
             file: apps/play/Dockerfile
-            # Multi-arch on main too: the games image already served arm64 servers before.
             platforms: linux/amd64,linux/arm64
             description: 'skadoosh play: small games with a leaderboard'
     steps:
@@ -124,8 +117,6 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,scope=${{ matrix.app }},mode=max
-          build-args: |
-            APP_URL=${{ vars.APP_URL || 'https://skadoosh.osas.cloud' }}
 
       - name: Summary
         run: |

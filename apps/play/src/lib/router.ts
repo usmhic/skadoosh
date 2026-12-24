@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Hash routes (#/frames/foyer-1) so the same build works on any static host, inside Docker,
+ * Hash routes (#/parrot/3) so the same build works on any static host, inside Docker,
  * and inside the Tauri shells, with no server rewrites.
  */
 export function currentPath(): string {

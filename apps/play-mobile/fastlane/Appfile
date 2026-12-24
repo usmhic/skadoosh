@@ -1,2 +1,0 @@
-package_name(ENV["ANDROID_PACKAGE_NAME"] || "com.osascloud.skadoosh.play")
-json_key_file(ENV["GOOGLE_PLAY_JSON_KEY_PATH"]) if ENV["GOOGLE_PLAY_JSON_KEY_PATH"]

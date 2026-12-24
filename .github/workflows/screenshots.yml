@@ -1,4 +1,4 @@
-# Refreshes the README screenshots in docs/images from freshly built images with seeded demo data,
+# Refreshes the README screenshots in docs/images from a freshly built image,
 # and commits them to the branch it ran on. Run it by hand (Actions → Screenshots → Run workflow),
 # or push a commit whose message contains [screenshots].
 name: Screenshots
@@ -29,17 +29,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Build the web image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          load: true
-          tags: skadoosh-web:shots
-          cache-from: type=gha,scope=web
-          build-args: APP_URL=http://localhost:3000
-
-      - name: Build the play image
+      - name: Build the image
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -48,20 +38,15 @@ jobs:
           tags: skadoosh-play:shots
           cache-from: type=gha,scope=play
 
-      - name: Start both apps with demo data
+      - name: Start the games
         run: |
           docker network create shots
           docker run -d --name db --network shots -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine
           until docker exec db pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
-          docker run -d --name web --network shots -p 3000:3000 \
-            -e DATABASE_URL=postgresql://postgres@db:5432/postgres \
-            -e AUTH_SECRET=ci-only-auth-secret-that-is-long-enough \
-            -e APP_URL=http://localhost:3000 -e RUN_SEED=true skadoosh-web:shots
           docker run -d --name play --network shots -p 8080:8080 \
             -e DATABASE_URL=postgres://postgres@db:5432/skadoosh_play \
             -e AUTH_SECRET=ci-only-auth-secret-that-is-long-enough \
             -e PUBLIC_URL=http://localhost:8080 skadoosh-play:shots
-          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health >/dev/null 2>&1 && break; sleep 2; done
           for i in $(seq 1 30); do curl -fsS http://localhost:8080/healthz >/dev/null 2>&1 && break; sleep 1; done
 
       - name: Install Playwright

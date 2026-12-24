@@ -38,8 +38,8 @@ jar="$(mktemp)"
 post() { curl -fsS -b "$jar" -c "$jar" -H "Origin: $base" -H "Content-Type: application/json" "$@"; }
 post -X POST -d '{}' "$base/api/auth/sign-in/anonymous" >/dev/null
 post -X PUT -d '{"name":"Smoke","country":"GB"}' "$base/api/me" | grep -q '"name":"Smoke"'
-post -X POST -d '{"game":"nova","score":42,"level":1,"points":5}' "$base/api/runs" >/dev/null
-curl -fsS "$base/api/leaderboard?game=nova" | grep -q '"name":"Smoke"'
+post -X POST -d '{"game":"flock","score":42,"level":1,"points":5}' "$base/api/runs" >/dev/null
+curl -fsS "$base/api/leaderboard?game=flock" | grep -q '"name":"Smoke"'
 # Optional extra checks against the running container (CI runs the examples here).
 if [ -n "${SMOKE_THEN:-}" ]; then bash -c "$SMOKE_THEN"; fi
 echo "Smoke test passed"
