@@ -353,6 +353,10 @@ The entries below were written before this cleanup and describe parts that are g
 - `web-ci.yml` and `play-ci.yml` (replaced by `ci.yml`), `play-deploy.yml` (merged into
   `docker.yml`) and `docs/REVIEW_LOG.md`.
 
+### Security
+
+- Updated Turborepo to 2.9.14, which fixes known vulnerabilities in the build tool.
+
 ## [0.1.0] - 2026-07-18
 
 ### Added
