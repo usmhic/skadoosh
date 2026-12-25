@@ -31,3 +31,4 @@ Closes #
 - [ ] I updated relevant documentation (README, `docs/`, CONTRIBUTING) if behavior or setup changed
 - [ ] I updated `apps/play/.env.example` and `apps/play/README.md` if I added, renamed, or removed an environment variable
 - [ ] I added a `CHANGELOG.md` entry under `[Unreleased]` if this is user-facing
+- [ ] I accept the [contributor agreement](../CLA.md)

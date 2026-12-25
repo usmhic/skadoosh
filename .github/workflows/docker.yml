@@ -87,11 +87,11 @@ jobs:
             latest=${{ startsWith(github.ref, 'refs/tags/v') }}
           labels: |
             org.opencontainers.image.description=${{ matrix.description }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
             org.opencontainers.image.revision=${{ env.SHA }}
           annotations: |
             org.opencontainers.image.description=${{ matrix.description }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
 
       # Until 2026-12: the games image was ghcr.io/<owner>/skadoosh:play. Keep that tag moving with
       # main so servers that pull it keep getting updates; see the CHANGELOG.

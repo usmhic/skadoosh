@@ -54,7 +54,7 @@ LABEL org.opencontainers.image.title="skadoosh-play" \
       org.opencontainers.image.source="https://github.com/usmhic/skadoosh" \
       org.opencontainers.image.description="skadoosh: small games with a leaderboard, guest play and Google or Apple sign-in" \
       org.opencontainers.image.authors="usmhic" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 
 WORKDIR /app
 # The server is bundled into one file, so there are no packages to install: it, its database

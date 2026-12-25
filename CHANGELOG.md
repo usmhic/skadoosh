@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- skadoosh is now licensed under the AGPL-3.0-or-later instead of MIT, with a paid commercial licence for
+  those who need to keep their changes private. Copies already obtained under MIT stay under MIT. See
+  [LICENSING.md](LICENSING.md). Contributors accept a short [agreement](CLA.md).
 - The "Full house" achievement now asks for six games. "Regular", which needed the old daily room,
   can no longer be earned; players who have it keep its Kudos.
 - `pnpm dev` and `pnpm serve` start the games and their server (they were `play:dev` and

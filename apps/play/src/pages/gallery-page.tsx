@@ -59,6 +59,14 @@ export function GalleryPage() {
           </li>
         ))}
       </ul>
+      <p className="mt-auto pt-2 text-center text-xs text-muted-foreground">
+        <a
+          href="https://github.com/usmhic/skadoosh"
+          className="inline-block px-2 py-1.5 underline hover:text-foreground"
+        >
+          Open source
+        </a>
+      </p>
     </div>
   );
 }

@@ -48,6 +48,12 @@ line, run the checks yourself, and say in the pull request when a large part was
 
 Follow the steps in [apps/play/README.md](apps/play/README.md#adding-a-game).
 
+## License
+
+Before your first pull request is merged, you accept the short [contributor agreement](CLA.md) by
+ticking its box. You keep your copyright; the agreement lets the project be offered under the
+[AGPL and a commercial licence](LICENSING.md).
+
 ## Questions
 
 Open an [issue](https://github.com/usmhic/skadoosh/issues). For security problems, follow

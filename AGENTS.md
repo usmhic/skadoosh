@@ -2,7 +2,8 @@
 
 ## Product
 
-skadoosh is six small games that teach how AI thinks, with a world leaderboard. Open source (MIT).
+skadoosh is six small games that teach how AI thinks, with a world leaderboard. Open source (AGPL-3.0-or-later, with
+a commercial option: `LICENSING.md`).
 Internal packages use the `@skaddosh/*` scope; that spelling is intentional.
 
 ## Map
@@ -50,6 +51,8 @@ Use the pinned Node and pnpm versions from `mise.toml`, from the repository root
 
 ## Guardrails
 
+- Never add a dependency whose licence conflicts with the AGPL or with selling a commercial licence. MIT, BSD,
+  ISC, Apache-2.0, MPL-2.0 and LGPL are fine; GPL, AGPL and non-commercial ones are not.
 - Keep the server stateless: shared state goes in Postgres.
 - Don't rename a game's id, a progress key or an environment variable without a migration path:
   players' saved progress and runs depend on them.

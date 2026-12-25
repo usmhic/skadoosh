@@ -1,9 +1,9 @@
 {
   "name": "skaddosh",
   "version": "0.1.0",
-  "description": "skadoosh: small games that teach how AI thinks, with a world leaderboard. Open source, MIT.",
+  "description": "skadoosh: small games that teach how AI thinks, with a world leaderboard. Open source, AGPL.",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "author": {
     "name": "usmhic",
     "url": "https://github.com/usmhic"

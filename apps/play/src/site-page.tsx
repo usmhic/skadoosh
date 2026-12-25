@@ -240,7 +240,8 @@ export function SitePage() {
 
       <footer className="foot">
         <p>
-          skadoosh is open source, under the <a href={`${REPO}/blob/main/LICENSE`}>MIT licence</a>.
+          skadoosh is open source, under the <a href={`${REPO}/blob/main/LICENSE`}>AGPL</a>. Closed
+          products need a <a href={`${REPO}/blob/main/LICENSING.md`}>commercial licence</a>.
         </p>
         <p>
           <a href={REPO}>GitHub</a>

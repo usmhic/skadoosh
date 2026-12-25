@@ -5,12 +5,12 @@
 **Small games that quietly teach how AI thinks.**
 
 Six short games. Play one, then see the real idea behind what you just did. Open source under the
-MIT licence.
+AGPL.
 
 **[Play them now, in your browser](https://usmhic.github.io/skadoosh/)**
 
 [![CI](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml/badge.svg)](https://github.com/usmhic/skadoosh/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](./LICENSE)
 
 [Contributing](CONTRIBUTING.md) · [Deployment](docs/deployment.md)
 
@@ -93,4 +93,6 @@ examples/play-api  Play a round over plain HTTP
 
 ## License
 
-[MIT](LICENSE) © [usmhic](https://github.com/usmhic)
+skadoosh is free software under the [GNU Affero General Public License v3.0 or later](LICENSE), for
+businesses too. To keep your changes private or build it into a closed product, you need a
+[commercial licence](LICENSING.md).
