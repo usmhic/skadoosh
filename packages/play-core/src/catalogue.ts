@@ -7,6 +7,57 @@ import type { GameInfo } from './games';
  */
 export const CATALOGUE: GameInfo[] = [
   {
+    id: 'switchback',
+    name: 'Switchback',
+    tagline: 'Tap to switch lanes. Miss the walls, grab the gems.',
+    description:
+      'A ball races up a two-lane road at night. Tap anywhere and it hops to the other lane. Walls come down one lane at a time and gems sit in the open one; every twelve walls the road gets faster. One wall and the run is over, and the next one starts with a tap.',
+    status: 'live',
+    category: 'quick',
+    minutes: 'Under a minute',
+    badges: [
+      { id: 'on-a-roll', name: 'On a roll', hint: 'Score 1,000 in one run', score: 1000 },
+      { id: 'fast-lane', name: 'Fast lane', hint: 'Score 3,000 in one run', score: 3000 },
+      { id: 'gem-streak', name: 'Gem streak', hint: 'Grab 10 gems in a row' },
+      { id: 'daredevil', name: 'Daredevil', hint: 'Make 10 close calls in one run' },
+    ],
+    plate: '#8f7be0',
+  },
+  {
+    id: 'starjar',
+    name: 'Star Jar',
+    tagline: 'Slide the jar to catch falling stars. Dodge the rocks.',
+    description:
+      'Stars fall from the night sky and your jar follows your finger. Catch them in a row for a bigger multiplier. Rocks fall too: three in the jar and it breaks, but a gold star mends a crack. Every twelve stars the sky gets busier.',
+    status: 'live',
+    category: 'quick',
+    minutes: '1–2 min',
+    badges: [
+      { id: 'stargazer', name: 'Stargazer', hint: 'Score 1,000 in one run', score: 1000 },
+      { id: 'milky-way', name: 'Milky Way', hint: 'Score 3,000 in one run', score: 3000 },
+      { id: 'forty-winks', name: 'Forty winks', hint: 'Catch 40 stars in a row' },
+      { id: 'not-a-scratch', name: 'Not a scratch', hint: 'Reach level 6 without a crack' },
+    ],
+    plate: '#f2d36b',
+  },
+  {
+    id: 'puff',
+    name: 'Puff',
+    tagline: 'Hold to blow up the balloon. Let go in the gold ring.',
+    description:
+      'Hold anywhere and the balloon swells, faster the bigger it gets. Let go while its edge is inside the gold ring and it floats away for points; too soon and it fizzles, too long and it pops. Three lost balloons end the run, and every five the balloons get quicker.',
+    status: 'live',
+    category: 'quick',
+    minutes: 'Under a minute',
+    badges: [
+      { id: 'full-of-air', name: 'Full of air', hint: 'Score 1,000 in one run', score: 1000 },
+      { id: 'hot-air', name: 'Hot air', hint: 'Score 3,000 in one run', score: 3000 },
+      { id: 'hat-trick', name: 'Hat trick', hint: 'Three bullseyes in a row' },
+      { id: 'steady-hands', name: 'Steady hands', hint: 'Tie off 15 balloons in a row' },
+    ],
+    plate: '#ff8fb0',
+  },
+  {
     id: 'flock',
     name: 'Night Flock',
     tagline: 'Fence the flock by day. Will your fence hold the new flock at night?',

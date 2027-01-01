@@ -4,8 +4,8 @@
 
 **Small games that quietly teach how AI thinks.**
 
-Six short games. Play one, then see the real idea behind what you just did. Open source under the
-AGPL.
+Six short games. Play one, then see the real idea behind what you just did. Plus three quick ones
+that are just for fun. Open source under the AGPL.
 
 **[Play them now, in your browser](https://usmhic.github.io/skadoosh/)**
 
@@ -31,7 +31,15 @@ AGPL.
 | **Hunch**          | Put a number on which jar the beads came from                        | Thinking in odds             |
 | **Conveyor Panic** | Give every point a question and send each crate to its bay           | Decision trees               |
 
-Each game has four chapters. A chapter ends with a Field Report: what you did, what it's really
+And three quick games with nothing to learn, fun from the first tap:
+
+| Game           | You                                                   |
+| -------------- | ----------------------------------------------------- |
+| **Switchback** | Tap to switch lanes, miss the walls and grab the gems |
+| **Star Jar**   | Slide a jar to catch falling stars and dodge rocks    |
+| **Puff**       | Hold to blow up a balloon and let go in the gold ring |
+
+Each learning game has four chapters. A chapter ends with a Field Report: what you did, what it's really
 called, where it's used, and the sources behind it.
 
 | Parrot School                                         | Conveyor Panic                                             |

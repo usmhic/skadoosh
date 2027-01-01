@@ -1,8 +1,9 @@
 import type { GameBadge } from './achievements';
 /** The shelves of the gallery. */
-export type GameCategory = 'action' | 'puzzle' | 'brain';
+export type GameCategory = 'quick' | 'action' | 'puzzle' | 'brain';
 
 export const CATEGORIES: Array<{ id: GameCategory; name: string }> = [
+  { id: 'quick', name: 'Quick' },
   { id: 'action', name: 'Action' },
   { id: 'puzzle', name: 'Puzzle' },
   { id: 'brain', name: 'Brain' },

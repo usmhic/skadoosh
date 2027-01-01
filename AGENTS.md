@@ -2,7 +2,7 @@
 
 ## Product
 
-skadoosh is six small games that teach how AI thinks, with a world leaderboard. Open source (AGPL-3.0-or-later, with
+skadoosh is six small games that teach how AI thinks, and three quick ones just for fun, with a world leaderboard. Open source (AGPL-3.0-or-later, with
 a commercial option: `LICENSING.md`).
 Internal packages use the `@skaddosh/*` scope; that spelling is intentional.
 
@@ -14,7 +14,8 @@ Internal packages use the `@skaddosh/*` scope; that spelling is intentional.
 - `apps/play/site`: the website on GitHub Pages: a landing page (`apps/play/src/site-page.tsx`) and
   the same games built with `VITE_SERVER=off`, so without names, sign-in or leaderboard.
 - `packages/<game>`: each game's rules (`flock`, `parrot`, `lostfound`, `valley`, `hunch`,
-  `conveyor`), pure TypeScript with no DOM.
+  `conveyor`, and the quick games `switchback`, `starjar`, `puff`), pure TypeScript with no DOM.
+  The quick games share one page, `apps/play/src/games/shared/quick-page.tsx`.
 - `packages/fields`: what each game teaches, with sources. `packages/play-core`: the game list,
   progress, ranks and achievements. `packages/design`: tokens. `packages/sound`: sounds as data.
 - `examples/play-api`: a client that CI runs against the Docker image.

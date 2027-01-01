@@ -11,6 +11,9 @@ TypeScript source directly, so there is no build step.
 | `valley`            | Foggy Valley: a hiker in fog feels the slope and steps downhill to the village                             |
 | `hunch`             | Hunch: put a number on which jar the beads came from                                                       |
 | `conveyor`          | Conveyor Panic: ask each crate the right questions to reach its bay                                        |
+| `switchback`        | Switchback, a quick game: tap to hop lanes past the walls and grab the gems                                |
+| `starjar`           | Star Jar, a quick game: slide the jar to catch falling stars and dodge the rocks                           |
+| `puff`              | Puff, a quick game: hold to blow up a balloon and let go inside the gold ring                              |
 | `fields`            | What each game teaches: chapters, Field Reports with sources, and when recall questions come back          |
 | `play-core`         | The game list, local progress, Kudos, ranks and achievements                                               |
 | `kudos`             | Kudos as a token in the player's wallet: the contract (Foundry) and the wallet calls the games make        |

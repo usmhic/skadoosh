@@ -24,6 +24,9 @@ COPY packages/parrot/package.json            packages/parrot/package.json
 COPY packages/lostfound/package.json         packages/lostfound/package.json
 COPY packages/valley/package.json            packages/valley/package.json
 COPY packages/hunch/package.json             packages/hunch/package.json
+COPY packages/switchback/package.json        packages/switchback/package.json
+COPY packages/starjar/package.json           packages/starjar/package.json
+COPY packages/puff/package.json              packages/puff/package.json
 COPY packages/kudos/package.json             packages/kudos/package.json
 COPY packages/play-core/package.json         packages/play-core/package.json
 COPY packages/sound/package.json             packages/sound/package.json
@@ -42,6 +45,9 @@ COPY packages/parrot packages/parrot
 COPY packages/lostfound packages/lostfound
 COPY packages/valley packages/valley
 COPY packages/hunch packages/hunch
+COPY packages/switchback packages/switchback
+COPY packages/starjar packages/starjar
+COPY packages/puff packages/puff
 COPY packages/kudos packages/kudos
 COPY packages/fields packages/fields
 COPY apps/play apps/play

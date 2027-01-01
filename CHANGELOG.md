@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Three quick games, first in the gallery on a new Quick shelf: Switchback (tap to switch lanes),
+  Star Jar (slide to catch stars) and Puff (hold to blow up a balloon). Nothing to learn or set up,
+  under a minute a run, and they pay Kudos, stars and badges like the others. Their rules are in
+  `packages/switchback`, `packages/starjar` and `packages/puff`.
 - Kudos in players' own wallets: a `KudosPoints` token contract (`packages/kudos`, Foundry, tested
   in CI) and a wallet card on the rank page that connects a browser wallet and adds the Kudos
   earned in play. Players claim their own Kudos, up to a daily limit, and can't send or sell them,

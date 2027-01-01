@@ -153,6 +153,16 @@ export const MOODS = {
     gain: 0.035,
     lowpass: 900,
   },
+  /** The quick games: bright and a little faster, so a run feels like a run. */
+  arcade: {
+    root: NOTE.C4,
+    scale: [0, 2, 4, 7, 9, 12],
+    bpm: 132,
+    wave: 'square',
+    density: 0.5,
+    gain: 0.03,
+    lowpass: 2200,
+  },
 } satisfies Record<string, Mood>;
 
 export type MoodName = keyof typeof MOODS;

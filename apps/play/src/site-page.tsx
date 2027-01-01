@@ -10,7 +10,8 @@ import { GAME_MODULES } from './games/registry';
 
 const REPO = 'https://github.com/usmhic/skadoosh';
 
-/** What each game is really about, in the words of its field reports. */
+/** What each learning game is really about, in the words of its field reports. The quick games
+ * teach nothing and aren't listed. */
 const LEARN: Record<string, [does: string, called: string]> = {
   flock: ['You put a fence between white sheep and dark ones.', 'a linear classifier'],
   parrot: ['Pip says the word it has heard most often.', 'a language model'],
@@ -135,7 +136,7 @@ export function SitePage() {
             <h1>Play first. Find out it was AI after.</h1>
             <p>
               Six small games, two minutes a round. Each one is a real idea from machine learning,
-              wearing a costume.
+              wearing a costume. And three quick ones that are just for fun.
             </p>
           </div>
           <Meadow />
@@ -173,7 +174,7 @@ export function SitePage() {
             </p>
           </div>
           <dl>
-            {GAME_MODULES.map(({ info }) => (
+            {GAME_MODULES.filter(({ info }) => LEARN[info.id]).map(({ info }) => (
               <div key={info.id}>
                 <dt>
                   {LEARN[info.id]![0]} <span>{info.name}</span>

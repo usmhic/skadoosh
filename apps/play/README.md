@@ -115,3 +115,5 @@ need Rust, plus Xcode (macOS) or WebKitGTK (Linux). Add signing before a release
 4. Record each run with `usePlay().finishRun({ gameId, score, galaxy, clears })`, so Kudos, stars
    and the leaderboard work like the others.
 5. If it teaches something, write its chapters and sources in `packages/fields`.
+6. A quick arcade game (one input, a run under a minute) can skip the page and the start screen:
+   give `QuickPage` in `src/games/shared/quick-page.tsx` a canvas runner, as Switchback does.
