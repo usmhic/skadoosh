@@ -24,6 +24,7 @@ COPY packages/parrot/package.json            packages/parrot/package.json
 COPY packages/lostfound/package.json         packages/lostfound/package.json
 COPY packages/valley/package.json            packages/valley/package.json
 COPY packages/hunch/package.json             packages/hunch/package.json
+COPY packages/kudos/package.json             packages/kudos/package.json
 COPY packages/play-core/package.json         packages/play-core/package.json
 COPY packages/sound/package.json             packages/sound/package.json
 COPY packages/typescript-config/package.json packages/typescript-config/package.json
@@ -41,6 +42,7 @@ COPY packages/parrot packages/parrot
 COPY packages/lostfound packages/lostfound
 COPY packages/valley packages/valley
 COPY packages/hunch packages/hunch
+COPY packages/kudos packages/kudos
 COPY packages/fields packages/fields
 COPY apps/play apps/play
 COPY apps/play-server apps/play-server

@@ -5,6 +5,7 @@
 #           examples/play-api against the running container
 #   compose `docker compose up` on a clean clone, every service healthy
 #   docs    every link and #anchor between the Markdown files resolves (lychee, offline)
+#   kudos   the Kudos token contract builds and its Foundry tests pass (packages/kudos/contracts)
 #
 # docker.yml publishes the image after this passes on main; see docs/deployment.md.
 name: CI
@@ -90,6 +91,23 @@ jobs:
           path: ci-logs/*.log
           retention-days: 14
           if-no-files-found: warn
+
+  kudos:
+    name: Kudos contract
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/kudos/contracts
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Build
+        run: forge build --sizes
+
+      - name: Test
+        run: forge test -vvv
 
   docs:
     name: Docs links

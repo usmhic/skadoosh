@@ -42,12 +42,15 @@ export function PlayProvider({
   children,
   onRun,
   badgesOf,
+  onKudos,
 }: {
   children: ReactNode;
   /** Told about every finished run, after it is saved here. */
   onRun?: (input: RunInput, state: PlayState) => void;
   /** A game's own badges, so a score that earns one is noticed. */
   badgesOf?: (gameId: string) => GameBadge[] | undefined;
+  /** Told how many Kudos play just earned (positive) or spent (negative). */
+  onKudos?: (delta: number) => void;
 }) {
   const [state, setState] = useState<PlayState>(() => {
     const loaded = loadState(storage());
@@ -63,21 +66,25 @@ export function PlayProvider({
   const solve = useCallback(
     (input: SolveInput) => {
       // Read the latest saved state so two tabs don't pay the same stars twice.
-      const { state: next, award } = recordSolve(loadState(storage()), input);
+      const before = loadState(storage());
+      const { state: next, award } = recordSolve(before, input);
       commit(next);
+      onKudos?.(next.kudos - before.kudos);
       return award;
     },
-    [commit],
+    [commit, onKudos],
   );
 
   const spendHint = useCallback(
     (gameId: string, ref: string) => {
-      const next = spendOnHint(loadState(storage()), gameId, ref);
+      const before = loadState(storage());
+      const next = spendOnHint(before, gameId, ref);
       if (!next) return false;
       commit(next);
+      onKudos?.(next.kudos - before.kudos);
       return true;
     },
-    [commit],
+    [commit, onKudos],
   );
 
   const finishRun = useCallback(
@@ -86,12 +93,14 @@ export function PlayProvider({
         ...run,
         feats: [...(run.feats ?? []), ...scoreFeats(run.gameId, badgesOf?.(run.gameId), run.score)],
       };
-      const { state: next, award } = recordRun(loadState(storage()), input);
+      const before = loadState(storage());
+      const { state: next, award } = recordRun(before, input);
       commit(next);
+      onKudos?.(next.kudos - before.kudos);
       onRun?.(input, next);
       return award;
     },
-    [commit, onRun, badgesOf],
+    [commit, onRun, badgesOf, onKudos],
   );
 
   const open = useCallback(

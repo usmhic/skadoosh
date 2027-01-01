@@ -99,6 +99,9 @@ need Rust, plus Xcode (macOS) or WebKitGTK (Linux). Add signing before a release
 - **Stars:** each level or shift earns up to three. Five in a row with three stars go supernova.
 - **Kudos** are points, not money: 25 to start, 2 per new star, up to 10 for a run's score, and a
   bonus for achievements and supernovas. Every change writes a ledger row.
+- **Kudos in a wallet:** builds set up with a Kudos token (`VITE_KUDOS_TOKEN`) let players keep
+  their Kudos as a token in their own wallet, from their rank page. See
+  [packages/kudos](../../packages/kudos/README.md).
 - **Ranks** come from stars and each game's best score, from Stardust up to Black hole. Higher
   ranks also ask for better stars, so repeating one easy level can't carry a player up.
 

@@ -83,6 +83,9 @@ importers:
       '@skaddosh/hunch':
         specifier: workspace:*
         version: link:../../packages/hunch
+      '@skaddosh/kudos':
+        specifier: workspace:*
+        version: link:../../packages/kudos
       '@skaddosh/lostfound':
         specifier: workspace:*
         version: link:../../packages/lostfound
@@ -244,6 +247,21 @@ importers:
         version: 5.9.3
 
   packages/hunch:
+    devDependencies:
+      '@skaddosh/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 22.0.0
+        version: 22.0.0
+      tsx:
+        specifier: 4.19.0
+        version: 4.19.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/kudos:
     devDependencies:
       '@skaddosh/typescript-config':
         specifier: workspace:*

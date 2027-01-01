@@ -13,6 +13,7 @@ import {
   useGuest,
 } from './lib/guest';
 import { exitImmersive } from './lib/immersive';
+import { findWallets, notePlayKudos } from './lib/kudos-wallet';
 import { PlayProvider, usePlay } from './lib/play-store';
 import { href, useRoute } from './lib/router';
 import { GalleryPage } from './pages/gallery-page';
@@ -101,6 +102,7 @@ export function App() {
   const guest = useGuest();
   useEffect(() => {
     void connect();
+    findWallets();
   }, []);
   // Full screen belongs to rounds; going back to a lobby or the gallery leaves it.
   const inRound = GAME_MODULES.some((game) => game.isRound(path));
@@ -109,7 +111,7 @@ export function App() {
     document.documentElement.toggleAttribute('data-in-game', inRound);
   }, [inRound]);
   return (
-    <PlayProvider onRun={shareRun} badgesOf={badgesOf}>
+    <PlayProvider onRun={shareRun} badgesOf={badgesOf} onKudos={notePlayKudos}>
       <OpenTracker path={path} />
       <ProgressSync />
       <Header />

@@ -13,6 +13,7 @@ TypeScript source directly, so there is no build step.
 | `conveyor`          | Conveyor Panic: ask each crate the right questions to reach its bay                                        |
 | `fields`            | What each game teaches: chapters, Field Reports with sources, and when recall questions come back          |
 | `play-core`         | The game list, local progress, Kudos, ranks and achievements                                               |
+| `kudos`             | Kudos as a token in the player's wallet: the contract (Foundry) and the wallet calls the games make        |
 | `design`            | Colours, type, spacing, radius and motion tokens; `pnpm --filter @skaddosh/design css` writes `tokens.css` |
 | `sound`             | Every effect and tune, synthesized with Web Audio from a few lines of data                                 |
 | `typescript-config` | Shared `tsconfig` bases                                                                                    |

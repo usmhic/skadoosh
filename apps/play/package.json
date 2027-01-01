@@ -30,6 +30,7 @@
     "@skaddosh/fields": "workspace:*",
     "@skaddosh/flock": "workspace:*",
     "@skaddosh/hunch": "workspace:*",
+    "@skaddosh/kudos": "workspace:*",
     "@skaddosh/lostfound": "workspace:*",
     "@skaddosh/parrot": "workspace:*",
     "@skaddosh/play-core": "workspace:*",

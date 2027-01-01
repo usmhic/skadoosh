@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Kudos in players' own wallets: a `KudosPoints` token contract (`packages/kudos`, Foundry, tested
+  in CI) and a wallet card on the rank page that connects a browser wallet and adds the Kudos
+  earned in play. Players claim their own Kudos, up to a daily limit, and can't send or sell them,
+  so the site needs no server. Off until a build sets `VITE_KUDOS_TOKEN`.
 - A website, <https://usmhic.github.io/skadoosh/>: a landing page and all six games, playable with no
   account and no server. `pnpm site` builds it for any static host.
 
