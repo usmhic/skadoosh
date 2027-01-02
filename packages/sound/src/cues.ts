@@ -117,6 +117,39 @@ export const CUES = {
   wrong: [{ wave: 'square', from: 180, to: 150, dur: 0.16, gain: 0.08, lowpass: 700 }],
   right: arpeggio([NOTE.E5, NOTE.A5], 0.06, 'sine', 0.16, 0.18),
   tick: [{ wave: 'square', from: 2000, dur: 0.02, gain: 0.04, lowpass: 4000 }],
+
+  // ── Quick games: hops, catches, pops ────────────────────────────────────
+  hop: [
+    { wave: 'triangle', from: 380, to: 760, dur: 0.08, gain: 0.14 },
+    { wave: 'noise', from: 1800, to: 3600, dur: 0.07, gain: 0.05 },
+  ],
+  gem: [
+    { wave: 'sine', from: 1318.5, dur: 0.12, gain: 0.12 },
+    { wave: 'sine', from: 1975.5, at: 0.05, dur: 0.22, gain: 0.1 },
+    { wave: 'triangle', from: 2637, at: 0.05, dur: 0.1, gain: 0.04 },
+  ],
+  chime: [
+    { wave: 'sine', from: NOTE.A5, dur: 0.3, gain: 0.13 },
+    { wave: 'sine', from: NOTE.A5 * 2, dur: 0.18, gain: 0.05 },
+  ],
+  combo: arpeggio([NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6, NOTE.E5 * 2], 0.045, 'square', 0.07, 0.12),
+  crack: [
+    { wave: 'noise', from: 2600, to: 900, dur: 0.18, gain: 0.22 },
+    { wave: 'square', from: 160, to: 70, dur: 0.2, gain: 0.08, lowpass: 900 },
+  ],
+  pop: [
+    { wave: 'noise', from: 1500, to: 400, dur: 0.12, gain: 0.3 },
+    { wave: 'sine', from: 220, to: 60, dur: 0.15, gain: 0.25 },
+  ],
+  squeak: [{ wave: 'sine', from: 520, to: 560, dur: 0.06, gain: 0.05 }],
+  fizzle: [
+    { wave: 'sawtooth', from: 700, to: 120, dur: 0.55, gain: 0.06, lowpass: 1500 },
+    { wave: 'noise', from: 900, to: 300, dur: 0.5, gain: 0.05 },
+  ],
+  boom: [
+    { wave: 'sine', from: 120, to: 40, dur: 0.5, gain: 0.3 },
+    { wave: 'noise', from: 600, to: 120, dur: 0.45, gain: 0.2 },
+  ],
 } satisfies Record<string, Cue>;
 
 export type CueName = keyof typeof CUES;

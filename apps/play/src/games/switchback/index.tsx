@@ -7,11 +7,8 @@ import { BALL, GEM, NIGHT, SwitchbackRunner, WALL } from './runner';
 const GAME: QuickGame = {
   id: 'switchback',
   label: 'Switchback',
-  title: (
-    <>
-      Switch<span style={{ color: BALL }}>back</span>
-    </>
-  ),
+  title: 'Switchback',
+  titleColours: ['#fff6a8', '#ff5ce1'],
   background: NIGHT,
   mood: 'arcade',
   accent: BALL,
@@ -42,7 +39,7 @@ export const switchbackGame = onePageGame(
   SwitchbackPage,
 );
 
-/** The card: two lanes running up into the dark, a wall in one and the ball hopping across. */
+/** The card: a neon road running to a striped sun, a wall ahead and the ball hopping across. */
 function SwitchbackCover() {
   return (
     <svg
@@ -51,30 +48,31 @@ function SwitchbackCover() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <path d="M36 0 H64 L78 80 H22 Z" fill="#2a1d5c" stroke={INK} strokeWidth={1.2} />
-      <path d="M50 4 V14 M50 24 V36 M50 48 V62 M50 72 V80" stroke="#6a57c2" strokeWidth={1.6} />
-      <rect x={52} y={20} width={13} height={4} rx={1} fill={WALL} stroke={INK} strokeWidth={1} />
-      <rect x={30} y={40} width={16} height={5} rx={1} fill={WALL} stroke={INK} strokeWidth={1} />
-      <rect
-        x={37}
-        y={23}
-        width={5}
-        height={5}
-        transform="rotate(45 39.5 25.5)"
-        fill={GEM}
-        stroke={INK}
-        strokeWidth={1}
+      <rect width={100} height={30} fill="#4a1370" />
+      <path d="M34 30 A16 16 0 0 1 66 30 Z" fill="#ff8a5c" stroke={INK} strokeWidth={1} />
+      <path d="M36 24 H64 M35 27 H65" stroke="#4a1370" strokeWidth={1.2} />
+      <path
+        d="M0 30 L14 22 L24 27 L34 21 L40 30 M60 30 L70 20 L82 27 L92 22 L100 28 V30 Z"
+        fill="#2a0b4a"
       />
+      <rect y={30} width={100} height={50} fill="#12062a" />
+      <path d="M0 40 H100 M0 52 H100 M0 68 H100" stroke="#ff3df0" strokeWidth={0.6} opacity={0.6} />
+      <path d="M50 30 L6 80 H94 Z" fill="#1b0b3d" stroke="#ff5ce1" strokeWidth={1.4} />
+      <path d="M50 36 V40 M50 46 V52 M50 60 V70" stroke="#ff5ce1" strokeWidth={1.2} />
+      <rect x={51} y={40} width={12} height={5} fill={WALL} stroke={INK} strokeWidth={0.8} />
+      <rect x={51} y={40} width={12} height={1.5} fill="#ffb0c4" />
+      <path d="M38 50 l3 -3 l3 3 l-3 3 z" fill={GEM} stroke={INK} strokeWidth={0.8} />
       <g className="transition-transform duration-300 group-hover:-translate-x-4">
+        <ellipse cx={62} cy={76} rx={6} ry={1.6} fill="#000" opacity={0.4} />
         <path
-          d="M46 66 Q54 56 60 62"
+          d="M44 72 Q53 58 62 66"
           fill="none"
           stroke={BALL}
           strokeWidth={1.2}
           strokeDasharray="2 2"
         />
-        <circle cx={60} cy={64} r={6} fill={BALL} stroke={INK} strokeWidth={1.2} />
-        <circle cx={58} cy={62} r={1.6} fill="#fff" />
+        <circle cx={62} cy={67} r={6.5} fill={BALL} stroke={INK} strokeWidth={1.2} />
+        <circle cx={59.5} cy={64.5} r={1.8} fill="#fff" />
       </g>
     </svg>
   );

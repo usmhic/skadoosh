@@ -2,8 +2,8 @@
  * Switchback: a ball runs up a road with two lanes. Tap and it hops to the other lane. Walls
  * come down one lane at a time; gems sit in the open lane. That's the whole game.
  *
- * Distances are in screen heights: the ball sits near the bottom, and about one unit of road is
- * in view ahead of it. Every wall is placed far enough after the one before it that a quick tap
+ * Distances are in road units, about a screen's height each where the ball is; the road runs
+ * three units ahead to the horizon. Every wall is placed far enough after the one before it that a quick tap
  * always gets through, so a crash is always the player's own late tap, never a trap.
  */
 
@@ -37,7 +37,7 @@ export const SWITCHBACK = {
   /** Walls passed per level. */
   PER_LEVEL: 12,
   /** Road speed at level 1, in screen heights a second, and what each level adds. */
-  SPEED: 0.6,
+  SPEED: 0.7,
   SPEED_STEP: 0.07,
   SPEED_MAX: 1.5,
   /** Seconds a hop from one lane to the other takes. */
@@ -145,9 +145,9 @@ export function hop(state: SwitchbackState): SwitchbackEvent[] {
   return [{ type: 'hop', lane: state.lane }];
 }
 
-/** Keeps a couple of screens of road ahead of the ball. */
+/** Keeps the road laid out to the horizon ahead of the ball. */
 function fill(state: SwitchbackState): void {
-  while (state.lastWall.at < state.at + 1.6) {
+  while (state.lastWall.at < state.at + 3.2) {
     const level = state.level;
     // Measured at the next level's speed, so road laid down before a speed-up is still fair.
     const gap = gapOf(level) * speedOf(level + 1);

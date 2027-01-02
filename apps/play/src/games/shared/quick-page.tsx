@@ -49,6 +49,8 @@ export interface QuickGame {
   legend: Array<{ label: string; icon: ReactNode }>;
   /** The HUD colour for the score and chips. */
   accent: string;
+  /** Two colours for the title's gradient. */
+  titleColours: [string, string];
   maxLives?: number;
   /** What the combo chip says, like "×3". */
   comboLabel?: (combo: number) => string;
@@ -112,8 +114,10 @@ export function QuickPage({ game }: { game: QuickGame }) {
         phase === 'play' ? (
           <>
             <span
-              className="font-display text-4xl font-extrabold tabular-nums short:text-3xl"
-              style={{ textShadow: `0 0 18px ${game.accent}` }}
+              // A fresh key on every point replays the pop, so each score feels like a hit.
+              key={hud.score}
+              className="animate-pop font-display text-4xl font-extrabold tabular-nums short:text-3xl"
+              style={{ textShadow: `0 0 18px ${game.accent}, 0 2px 0 rgba(0,0,0,0.5)` }}
             >
               {hud.score.toLocaleString()}
             </span>
@@ -155,7 +159,16 @@ export function QuickPage({ game }: { game: QuickGame }) {
     >
       {phase === 'ready' ? (
         <Overlay>
-          <h1 className="font-display text-6xl font-extrabold leading-none tracking-tight sm:text-7xl short:text-5xl">
+          <h1
+            className="animate-pop font-display text-6xl font-extrabold leading-none tracking-tight sm:text-7xl short:text-5xl"
+            style={{
+              backgroundImage: `linear-gradient(180deg, ${game.titleColours[0]}, ${game.titleColours[1]})`,
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: `drop-shadow(0 0 24px ${game.accent}88) drop-shadow(0 4px 0 rgba(0,0,0,0.45))`,
+            }}
+          >
             {game.title}
           </h1>
           <div className="mt-6 flex justify-center gap-6 text-sm font-semibold short:mt-3">

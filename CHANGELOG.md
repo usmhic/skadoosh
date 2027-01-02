@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Star Jar (slide to catch stars) and Puff (hold to blow up a balloon). Nothing to learn or set up,
   under a minute a run, and they pay Kudos, stars and badges like the others. Their rules are in
   `packages/switchback`, `packages/starjar` and `packages/puff`.
+- The quick games look and feel richer: Switchback runs on a neon road to a striped sun with a
+  new colour scheme each level, Star Jar has an aurora and a moon and its jar fills with the stars
+  you catch, and Puff is set at a fair at sunset with a pump, shaded balloons and confetti. New
+  sounds for hops, gems, catches, pops and crashes, and a camera kick on big moments.
 - Kudos in players' own wallets: a `KudosPoints` token contract (`packages/kudos`, Foundry, tested
   in CI) and a wallet card on the rank page that connects a browser wallet and adds the Kudos
   earned in play. Players claim their own Kudos, up to a daily limit, and can't send or sell them,

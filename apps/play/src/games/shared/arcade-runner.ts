@@ -53,6 +53,8 @@ export abstract class ArcadeRunner {
   protected timeScale = 1;
   protected trauma = 0;
   protected flash = 0;
+  /** A quick zoom towards the middle on a big moment; decays by itself. Off unless a game punches. */
+  protected zoom = 0;
   protected flashColor = '#ffffff';
   protected particles: Particle[] = [];
   protected floaters: Floater[] = [];
@@ -112,6 +114,7 @@ export abstract class ArcadeRunner {
     this.timeScale = 1;
     this.trauma = 0;
     this.flash = 0.3;
+    this.zoom = 0;
     this.flashColor = '#ffffff';
     this.paused = false;
     this.dyingFor = 0;
@@ -324,6 +327,12 @@ export abstract class ArcadeRunner {
     this.trauma = Math.min(1, this.trauma + amount);
   }
 
+  /** Kicks the camera in a little, for a hit that should feel heavy. */
+  protected punch(amount: number): void {
+    if (this.reducedMotion) return;
+    this.zoom = Math.min(1, this.zoom + amount);
+  }
+
   protected pause(seconds: number): void {
     if (this.reducedMotion) return;
     this.hitStop = Math.max(this.hitStop, seconds);
@@ -372,6 +381,7 @@ export abstract class ArcadeRunner {
     this.rings = this.rings.filter((r) => r.life > 0);
     this.trauma = Math.max(0, this.trauma - 1.8 * dt);
     this.flash = Math.max(0, this.flash - 2.2 * dt);
+    this.zoom = Math.max(0, this.zoom - 4 * dt);
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────
@@ -450,6 +460,12 @@ export abstract class ArcadeRunner {
     const shake = this.trauma * this.trauma * 2.4 * this.unit;
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
+    if (this.zoom > 0) {
+      const z = 1 + this.zoom * this.zoom * 0.06;
+      ctx.translate(this.width / 2, this.height / 2);
+      ctx.scale(z, z);
+      ctx.translate(-this.width / 2, -this.height / 2);
+    }
 
     this.drawWorld(clock);
 

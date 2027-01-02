@@ -7,11 +7,8 @@ import { COLOURS, DUSK, PuffRunner, RING } from './runner';
 const GAME: QuickGame = {
   id: 'puff',
   label: 'Puff',
-  title: (
-    <>
-      Puff<span style={{ color: RING }}>!</span>
-    </>
-  ),
+  title: 'Puff!',
+  titleColours: ['#fff1a8', '#ff6fa0'],
   background: DUSK,
   mood: 'arcade',
   accent: RING,

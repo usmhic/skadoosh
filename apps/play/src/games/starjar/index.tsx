@@ -14,11 +14,8 @@ const starPoints = (x: number, y: number, r: number) =>
 const GAME: QuickGame = {
   id: 'starjar',
   label: 'Star Jar',
-  title: (
-    <>
-      Star <span style={{ color: STAR }}>Jar</span>
-    </>
-  ),
+  title: 'Star Jar',
+  titleColours: ['#ffffff', '#ffd84a'],
   background: SKY,
   mood: 'arcade',
   accent: STAR,
